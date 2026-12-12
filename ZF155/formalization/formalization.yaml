@@ -1,0 +1,43 @@
+version: "v0.4"
+project:
+  name: "Independence of ZF155 from first-order ZF"
+  description: >-
+    The literal 155-state binary machine never halts on a blank tape.
+    Neither its closed halting sentence nor its negation is provable in ZF.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: MIT
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03F30", "03D10"]
+status:
+  scope: >-
+    Comparator checks literal nonhalting and two-sided independence of a
+    closed sentence representing the literal table in all membership structures.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: Lean 4.36.0, Turing and a Python decoder.
+alignment:
+  namespace: ZF155
+  statements:
+    - source: "The blank-tape machine never halts"
+      lean: ZF155.blank_tape_nonhalting
+      module: Solution
+      status: proved
+    - source: "ZF cannot prove the halting sentence"
+      lean: ZF155.unprovable_halting_sentence
+      module: ZF155
+      status: proved
+    - source: "ZF cannot prove the negation of the same sentence"
+      lean: ZF155.unprovable_nonhalting_sentence
+      module: ZF155
+      status: proved
+    - source: "The literal machine has a halting sentence independent of ZF"
+      lean: ZF155.independent
+      module: Solution
+      status: proved

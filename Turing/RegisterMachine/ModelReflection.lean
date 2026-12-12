@@ -39,6 +39,32 @@ theorem arithRMStepCode_det {R P : ℕ} {prog : Program (Fin R) (Fin P)} {u v₁
   subst hs
   exact congrArg (encodeRMStateA A) (arithRMStep_det hPA hst1 hst2)
 
+/-- A halting trace of standard length reflects to a native run. Only
+the time coordinate has to be standard, even if the β-code is not. -/
+theorem halts_of_standard_trace {R P : Nat} {prog : Program (Fin R) (Fin P)}
+    {start : State (Fin R) (Fin P)} {finish : ArithRMState A R P}
+    {k : Nat} {a b : A}
+    (tr : ArithRMReaches A prog (ofNatA A k) a b (ArithRMState.ofNat A start) finish)
+    (stop : prog finish.pc = .halt) : PartialRun.Halts (step prog) start := by
+  by_contra never
+  have live (i : Nat) (hi : i ≤ k) :
+      ∃ s, PartialRun.advance (step prog) start i = some s ∧
+        betaA A a b (ofNatA A i) = encodeRMStateA A (ArithRMState.ofNat A s) := by
+    induction i with
+    | zero => exact ⟨start, rfl, tr.1⟩
+    | succ i ih =>
+      obtain ⟨s, run, atS⟩ := ih (by omega)
+      cases e : step prog s with
+      | none => exact (never ⟨i, s, run, e⟩).elim
+      | some t =>
+        refine ⟨t, by rw [PartialRun.advance_succ, run]; exact e, ?_⟩
+        exact arithRMStepCode_det hPA (tr.2.1 _ ((pa_ofNat_lt_iff hPA).mpr hi))
+          ⟨_, _, atS, rfl, rmStep_arithRMStep prog e⟩
+  obtain ⟨s, run, atS⟩ := live k le_rfl
+  have eq := pa_encodeRMState_inj hPA (atS.symm.trans tr.2.2)
+  have halt : prog s.pc = .halt := (congrArg (fun t => prog t.pc) eq).trans stop
+  exact never ⟨k, s, run, by simp [step, halt]⟩
+
 /-- Shifted agreement of two `ArithRMReaches` traces starting from the same state at offset `i₀`. -/
 theorem arithRMReaches_shift_agree {R P : ℕ} {prog : Turing.RegisterMachine.Program (Fin R) (Fin P)}
     {k a b m am bm i₀ : A} {s₀ sₖ s₁ s_mid : ArithRMState A R P}

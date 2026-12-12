@@ -55,7 +55,7 @@ theorem discharge {premises : List Nat} {p : Nat} (proof : pureLogic.Ctx premise
   induction premises generalizing p with
   | nil => exact proof.empty
   | cons q qs ih =>
-    simpa only [List.reverse_cons, List.foldr_append, List.foldr_cons, List.foldr_nil,
-      pureLogic, extensionLogic] using ih proof.deduction
+    simpa only [List.reverse_cons, List.foldr_append, List.foldr_cons, List.foldr_nil]
+      using ih (p := Turing.ClassicalProof.Named.cI q p) proof.deduction
 
 end Turing.Calculus.CGB2.Named.ClosedContext

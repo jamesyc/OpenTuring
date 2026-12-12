@@ -64,7 +64,7 @@ def propositionalLogic (P : Nat → Prop) (base : ∀ {p}, CGB2Proof p → P p)
   peirce a b := base (RestrictedImplication.peirce implicationRules a b).down
   r2 _ a b := base (proof_identity (cI a b))
   h1 _ a := base (proof_dne a)
-  h2 _ _ a := base (proof_identity a)
+  universalVacuity _ _ _ h := h
 
 private abbrev logic := propositionalLogic CGB2Proof (fun h => h) (fun a h => .mp h a)
 

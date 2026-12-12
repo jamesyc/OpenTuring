@@ -13,7 +13,7 @@ open Turing.Calculus.SevenHead.Generic
 under the actual Hilbert rules. Its base lemmas remain library proofs. -/
 def extensionLogic (P : Nat → Prop) (base : ∀ {p}, Turing.ClassicalProof.Named.CGB2Proof p → P p)
     (mp : ∀ {a b}, P a → P (Turing.ClassicalProof.Named.cI a b) → P b)
-    (gen : ∀ x {a}, P a → P (Turing.ClassicalProof.Named.cQ x a)) : Logic Nat where
+    (gen : ∀ x {a}, P a → P (Turing.ClassicalProof.Named.cQ x a)) : Logic Nat := CommutingLogic.toLogic {
   imp := Turing.ClassicalProof.Named.cI
   mem := Turing.ClassicalProof.Named.cM
   eq := Turing.ClassicalProof.Named.cE
@@ -27,7 +27,7 @@ def extensionLogic (P : Nat → Prop) (base : ∀ {p}, Turing.ClassicalProof.Nam
   peirce a b := base (gb2_cPeirce a b)
   r2 x a b := base (.mp (gb2_cSwap _ _ _) (gb2_cAxA1 a x b))
   h1 x a := base (gb2_cAxA6 x a)
-  h2 x y a := base (.axA5' y x a)
+  h2 x y a := base (.axA5' y x a) }
 
 variable {P : Nat → Prop} (base : ∀ {p}, Turing.ClassicalProof.Named.CGB2Proof p → P p)
   (mp : ∀ {a b}, P a → P (Turing.ClassicalProof.Named.cI a b) → P b)
@@ -107,7 +107,7 @@ theorem equalityDefinition_proof (x y : Nat) : Turing.ClassicalProof.Named.CGB2P
   have body := (iffCongr (wrap u x (by dsimp [u]; omega)) (wrap u y (by dsimp [u]; omega))).andCongr
     (iffCongr (wrap x u (by dsimp [u]; omega)) (wrap y u (by dsimp [u]; omega)))
   have result := L.allIff u body.empty
-  simpa only [equalityDefinition, toCGB2, cEqM, cEqMu, cIff, cAnd, L, extensionLogic,
+  simpa only [equalityDefinition, toCGB2, cEqM, cEqMu, cIff, cAnd, L, extensionLogic, CommutingLogic.toLogic,
     Codes.iff, Codes.and, Codes.neg, u] using result
 
 /-- Reusable conversion of literal pure ASTs to the ordinary compiler's
@@ -124,7 +124,7 @@ theorem raw_compilation (p : Turing.Calculus.CGB2.Primitive.Formula)
     obtain ⟨q₁, q₂⟩ := hq pure.2 separated.2
     have pi : L.Ctx [] (L.iff (sw p.code) (toCGB2 (named p))) := .andIntro (.thm p₁) (.thm p₂)
     have qi : L.Ctx [] (L.iff (sw q.code) (toCGB2 (named q))) := .andIntro (.thm q₁) (.thm q₂)
-    simpa only [Turing.Calculus.CGB2.Primitive.Formula.code, sw_cI_sw, named, toCGB2, L, extensionLogic]
+    simpa only [Turing.Calculus.CGB2.Primitive.Formula.code, sw_cI_sw, named, toCGB2, L, extensionLogic, CommutingLogic.toLogic]
       using And.intro (pi.impCongr qi).andLeft.empty (pi.impCongr qi).andRight.empty
   | Q x p hp =>
     obtain ⟨p₁, p₂⟩ := hp pure separated
@@ -137,7 +137,7 @@ theorem raw_compilation (p : Turing.Calculus.CGB2.Primitive.Formula)
     have b : L.Ctx [L.neg (Turing.ClassicalProof.Named.cM (sw y) (sw x)), L.neg (cMem (sw x) (sw y))] Turing.ClassicalProof.Named.cF :=
       .mp (.mp .head (.thm forward)) (Logic.Ctx.head.up _)
     simpa only [Turing.Calculus.CGB2.Primitive.Formula.code, sw_cM_sw, named, toCGB2,
-      L, extensionLogic, Codes.neg]
+      L, extensionLogic, CommutingLogic.toLogic, Codes.neg]
       using And.intro a.deduction.deduction.empty b.byContra.deduction.empty
   | E x y => exact pure.elim
 

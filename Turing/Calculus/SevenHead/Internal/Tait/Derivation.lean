@@ -36,7 +36,9 @@ noncomputable def T : EqLogic V where
   peirce a b := by rw [pr_iff]; simpa using L.S.peirce a b
   r2 d a h := by rw [pr_iff]; simpa using L.S.r2 d a h
   h1 d h := by rw [pr_iff]; simpa [Codes.head1, Codes.ex, Codes.neg] using L.S.h1 d h
-  h2 d a h := by rw [pr_iff]; simpa [Codes.head2] using L.S.h2 d a h
+  universalVacuity x y a h := by
+    rw [pr_iff] at h ⊢
+    simpa using L.S.toLogic.universalVacuity x y a (by simpa using h)
   E := ceqv
   ok x := x ≠ rlab 0
   witness x y hxy hx hy := by

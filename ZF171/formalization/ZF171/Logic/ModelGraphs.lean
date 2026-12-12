@@ -2,7 +2,6 @@ module
 
 public import Turing.SetTheory.Membership.DefinableHistory
 public import Turing.SetTheory.Membership.ZF
-public import ZF171.Logic.ArithmeticSyntax
 public import ZF171.Logic.History
 
 open Turing.Logic.Membership

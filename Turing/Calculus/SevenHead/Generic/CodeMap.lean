@@ -84,8 +84,9 @@ def logic : Logic X where
     (S.r2 (f.label x) (f.formula a) (f.formula b))
   h1 x a := (f.preserves (.imp (.imp (.all x (.imp (.all x (.atom a)) .bot)) .bot)
     (.atom a))).mpr (S.h1 (f.label x) (f.formula a))
-  h2 x y a := (f.preserves (.imp (.all x (.all y (.atom a)))
-    (.all y (.all x (.atom a))))).mpr (S.h2 (f.label x) (f.label y) (f.formula a))
+  universalVacuity x y a h := (f.preserves (.imp (.all y (.atom a))
+    (.all x (.all y (.atom a))))).mpr (S.universalVacuity (f.label x) (f.label y)
+      (f.formula a) ((f.preserves (.imp (.atom a) (.all x (.atom a)))).mp h))
 
 end CodeMap
 

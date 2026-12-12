@@ -384,10 +384,12 @@ private theorem h3_add1_ne_add2 (m : PAM M) : m + 1 ≠ m + 2 :=
 
 private theorem h3_add1_ne_self (m : PAM M) : m + 1 ≠ m := (ne_of_lt (lt_succ_self_pam m)).symm
 
+variable [J : HilbertTarget M]
+
 /-- `p ∈ q` as `cMtA p q` versus the canonical `cMemA p q`. -/
 private theorem h3_mt_mem (p q : PAM M) (hpq : p ≠ q) :
-    CProofA (PAM M) (cIA (PAM M) (cMtA p q) (cMemA p q)) ∧
-    CProofA (PAM M) (cIA (PAM M) (cMemA p q) (cMtA p q)) := by
+    J.proves (cIA (PAM M) (cMtA p q) (cMemA p q)) ∧
+    J.proves (cIA (PAM M) (cMemA p q) (cMtA p q)) := by
   let m := max p q
   have hp : p ≤ m := le_max_left _ _
   have hq : q ≤ m := le_max_right _ _
@@ -396,44 +398,14 @@ private theorem h3_mt_mem (p q : PAM M) (hpq : p ≠ q) :
   have hSq : m + 1 ≠ q := h3_ne_add1 hq
   have hUp : m + 1 + 1 ≠ p := h3_ne_add1 (le_trans hp (le_of_lt (lt_succ_self_pam m)))
   have hUq : m + 1 + 1 ≠ q := h3_ne_add1 (le_trans hq (le_of_lt (lt_succ_self_pam m)))
-  have hmw : CProofA (PAM M) (cIA (PAM M) (cMemWA (m + 1) (m + 1 + 1) p q) (cMemA p q)) :=
+  have hmw : J.proves (cIA (PAM M) (cMemWA (m + 1) (m + 1 + 1) p q) (cMemA p q)) :=
     tA_memW_rename (m + 1) (m + 1 + 1) (m + 1) (m + 2) p q hS (h3_add1_ne_add2 m) hSp hSq hUp hUq
       hSp hSq (h3_ne_add2 hp) (h3_ne_add2 hq)
-  have hwm : CProofA (PAM M) (cIA (PAM M) (cMemA p q) (cMemWA (m + 1) (m + 1 + 1) p q)) :=
+  have hwm : J.proves (cIA (PAM M) (cMemA p q) (cMemWA (m + 1) (m + 1 + 1) p q)) :=
     tA_memW_rename (m + 1) (m + 2) (m + 1) (m + 1 + 1) p q (h3_add1_ne_add2 m) hS hSp hSq
       (h3_ne_add2 hp) (h3_ne_add2 hq) hSp hSq hUp hUq
   exact ⟨cProof_cComp (tA_mt_to_memW (m + 1) (m + 1 + 1) p q hpq hS hSp hSq hUp hUq) hmw,
     cProof_cComp hwm (tA_memW_to_mt (m + 1) (m + 1 + 1) p q hpq hS hSp hSq hUp hUq)⟩
-
-theorem cgb2AxA_sound {ψ : PAM M} (hψ : CGB2AxA ψ) : CProofA (PAM M) (toCGB2A ψ) := by
-  rcases hψ with ⟨φ, d, h, had, hah, rfl⟩
-  simp only [toCGB2A_ex, toCGB2A_and, foHullPA, foHullSA, foSubA, foHullBA, toCGB2A_all,
-    toCGB2A_imp, toCGB2A_neg, toCGB2A_mem]
-  generalize toCGB2A φ = a at had hah ⊢
-  have hda : d ≠ a := Ne.symm had
-  let F := cFA (PAM M)
-  let Bc := cQA (PAM M) d (cIA (PAM M) a (cIA (PAM M)
-    (cQA (PAM M) d (cIA (PAM M) a (cIA (PAM M) (cMemA d a) F))) F))
-  let Subc := cQA (PAM M) a (cIA (PAM M) (cMemA a h) (cMemA a d))
-  let Sc := cQA (PAM M) h (cIA (PAM M) Subc Bc)
-  let Pc := cQA (PAM M) d (cIA (PAM M) (cQA (PAM M) h (cIA (PAM M) Sc (cIA (PAM M) a F)))
-    (cIA (PAM M) (cMemA d a) F))
-  have hB : CProofA (PAM M) (cIA (PAM M) (tBA a a d) Bc) := by
-    refine cProof_cRM d _ _ (cProof_cImpCongr (cProof_cId a) (cProof_cNegCongr ?_))
-    exact cProof_cRM d _ _ (cProof_cImpCongr (cProof_cId a) (cProof_cNegCongr
-      (h3_mt_mem d a hda).1))
-  have hSub : CProofA (PAM M) (cIA (PAM M) Subc (tSubA a d h)) :=
-    cProof_cRM a _ _ (cProof_cImpCongr (h3_mt_mem a h hah).1 (h3_mt_mem a d had).2)
-  have hS : CProofA (PAM M) (cIA (PAM M) (tSA a a d h) Sc) :=
-    cProof_cRM h _ _ (cProof_cImpCongr hSub hB)
-  have hP : CProofA (PAM M) (cIA (PAM M) (tPA a a d h) Pc) :=
-    cProof_cRM d _ _ (cProof_cImpCongr (cProof_cRM h _ _ (cProof_cImpCongr hS (cProof_cId _)))
-      (cProof_cNegCongr (h3_mt_mem d a hda).2))
-  have hcore : CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) a (cIA (PAM M)
-      (cIA (PAM M) (cIA (PAM M) Pc (cIA (PAM M) Bc F)) F) F)) (tCoreA a a d h)) := by
-    refine cProof_cRM a _ _ (cProof_cComp (cProof_cDne _) ?_)
-    exact cProof_cImpCongr hP (cProof_cNegCongr hB)
-  exact cProof_mp (cProof_cNegCongr hcore) (tA_GB2 a d h had hah)
 
 end CodeAndAxioms
 
@@ -456,31 +428,34 @@ private theorem q_add1_ne_add2 (m : PAM M) : m + 1 ≠ m + 2 :=
 
 private theorem q_le_succ (m : PAM M) : m ≤ m + 1 := le_of_lt (lt_succ_self_pam m)
 
+variable [J : HilbertTarget M]
+
 /-! ### Renaming the canonical bound variables -/
 
 theorem tA_eqM_to_u (x y U : PAM M) (hUx : U ≠ x) (hUy : U ≠ y) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMA x y) (cEqMuA U x y)) :=
+    J.proves (cIA (PAM M) (cEqMA x y) (cEqMuA U x y)) :=
   tA_eqm_rename (max x y +
     1) U x y (q_ne_add1 (le_max_left _ _)) (q_ne_add1 (le_max_right _ _)) hUx hUy
 
 theorem tA_u_to_eqM (x y U : PAM M) (hUx : U ≠ x) (hUy : U ≠ y) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA U x y) (cEqMA x y)) :=
+    J.proves (cIA (PAM M) (cEqMuA U x y) (cEqMA x y)) :=
   tA_eqm_rename U (max x y +
     1) x y hUx hUy (q_ne_add1 (le_max_left _ _)) (q_ne_add1 (le_max_right _ _))
 
 theorem tA_mem_to_W (a b W U : PAM M) (hWU : W ≠ U) (hWa : W ≠ a) (hWb : W ≠ b) (hUa : U ≠ a)
-    (hUb : U ≠ b) : CProofA (PAM M) (cIA (PAM M) (cMemA a b) (cMemWA W U a b)) :=
+    (hUb : U ≠ b) : J.proves (cIA (PAM M) (cMemA a b) (cMemWA W U a b)) :=
   tA_memW_rename _ _ W U a b (q_add1_ne_add2 _) hWU (q_ne_add1 (le_max_left _ _))
     (q_ne_add1 (le_max_right _ _)) (q_ne_add2 (le_max_left _ _)) (q_ne_add2 (le_max_right _ _))
     hWa hWb hUa hUb
 
 theorem tA_W_to_mem (a b W U : PAM M) (hWU : W ≠ U) (hWa : W ≠ a) (hWb : W ≠ b) (hUa : U ≠ a)
-    (hUb : U ≠ b) : CProofA (PAM M) (cIA (PAM M) (cMemWA W U a b) (cMemA a b)) :=
+    (hUb : U ≠ b) : J.proves (cIA (PAM M) (cMemWA W U a b) (cMemA a b)) :=
   tA_memW_rename W U _ _ a b hWU (q_add1_ne_add2 _) hWa hWb hUa hUb (q_ne_add1 (le_max_left _ _))
     (q_ne_add1 (le_max_right _ _)) (q_ne_add2 (le_max_left _ _)) (q_ne_add2 (le_max_right _ _))
 
 /-! ### Pure-`{M'}` translation -/
 
+omit J in
 theorem cPureMemA_toCGB2A (φ : PAM M) : cPureMemA (toCGB2A φ) = 1 := by
   have hdef : PADef1 (fun φ₀ : PAM M ↦ cPureMemA (toCGB2A φ₀) = 1) :=
     paDef_eq (paFun_cPureMemA (paFun_toCGB2A (paFun_proj 0))) (paFun_const 1)
@@ -501,14 +476,14 @@ theorem cPureMemA_toCGB2A (φ : PAM M) : cPureMemA (toCGB2A φ) = 1 := by
 /-! ### Layer A: Vacuous Quantification for `usesVarA v φ = 0` -/
 
 theorem cProof_vacQuant_usesVar (v φ : PAM M) (hv : usesVarA v φ = 0) :
-    CProofA (PAM M) (cIA (PAM M) (toCGB2A φ) (cQA (PAM M) v (toCGB2A φ))) := by
+    J.proves (cIA (PAM M) (toCGB2A φ) (cQA (PAM M) v (toCGB2A φ))) := by
   have hdef : PADef1 (fun φ₀ : PAM M ↦ ∀ v₀ : PAM M, usesVarA v₀ φ₀ = 0 →
-      CProofA (PAM M) (cIA (PAM M) (toCGB2A φ₀) (cQA (PAM M) v₀ (toCGB2A φ₀)))) := by
+      J.proves (cIA (PAM M) (toCGB2A φ₀) (cQA (PAM M) v₀ (toCGB2A φ₀)))) := by
     have hbody : PADefN 2 (fun xs : Fin 2 → PAM M ↦
         usesVarA (xs 1) (xs 0) = 0 →
-        CProofA (PAM M) (cIA (PAM M) (toCGB2A (xs 0)) (cQA (PAM M) (xs 1) (toCGB2A (xs 0))))) :=
+        J.proves (cIA (PAM M) (toCGB2A (xs 0)) (cQA (PAM M) (xs 1) (toCGB2A (xs 0))))) :=
       paDef_imp (paDef_eq (paFun_usesVarA (paFun_proj 1) (paFun_proj 0)) (paFun_const 0))
-        (paDef_cProofA (paFun_cIA (paFun_toCGB2A (paFun_proj 0))
+        (J.defined (paFun_cIA (paFun_toCGB2A (paFun_proj 0))
           (paFun_cQA (paFun_proj 1) (paFun_toCGB2A (paFun_proj 0)))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all hbody)
     refine forall_congr' fun v₀ ↦ ?_
@@ -556,11 +531,10 @@ theorem cProof_vacQuant_usesVar (v φ : PAM M) (hv : usesVarA v φ = 0) :
   · have hlt₂ : fArg2A c < c := by simpa [← h] using lt_fAllA_right (fArg1A c) (fArg2A c)
     rw [h, usesVarA_all, bOrA_zero_iff, bEqA_zero_iff] at hvu
     rw [h, toCGB2A_all]
-    exact cProof_cComp (cProof_cRM (fArg1A c) _ _ (ih _ hlt₂ v₀ hvu.2))
-      (cProof_axA5' v₀ (fArg1A c) (toCGB2A (fArg2A c)))
+    exact cProof_allVacuity v₀ (fArg1A c) _ (ih _ hlt₂ v₀ hvu.2)
 
 theorem cProof_vacQuant_neg_form (v φ : PAM M) (hv : usesVarA v φ = 0) :
-    CProofA (PAM M) (cIA (PAM M) (cIA (PAM M) (toCGB2A φ) (cFA (PAM M)))
+    J.proves (cIA (PAM M) (cIA (PAM M) (toCGB2A φ) (cFA (PAM M)))
       (cQA (PAM M) v (cIA (PAM M) (toCGB2A φ) (cFA (PAM M))))) :=
   cProof_cImp_vacQuant v (toCGB2A φ) (cFA (PAM M)) (cProof_vacQuant_usesVar v φ hv)
     (cProof_cExFalso (cQA (PAM M) v (cFA (PAM M))))
@@ -568,14 +542,14 @@ theorem cProof_vacQuant_neg_form (v φ : PAM M) (hv : usesVarA v φ = 0) :
 /-! ### Layer B: Bidirectional Leibniz substitution through `cEqMuA u y x` -/
 
 theorem cProof_cImp_leibniz {e a₁ a₂ b₁ b₂ : PAM M}
-    (ha1 : CProofA (PAM M) (cIA (PAM M) e (cIA (PAM M) a₁ a₂)))
-    (ha2 : CProofA (PAM M) (cIA (PAM M) e (cIA (PAM M) a₂ a₁)))
-    (hb1 : CProofA (PAM M) (cIA (PAM M) e (cIA (PAM M) b₁ b₂)))
-    (hb2 : CProofA (PAM M) (cIA (PAM M) e (cIA (PAM M) b₂ b₁))) :
-    CProofA (PAM M) (cIA (PAM M) e (cIA (PAM M) (cIA (PAM M) a₁ b₁) (cIA (PAM M) a₂ b₂))) ∧
-    CProofA (PAM M) (cIA (PAM M) e (cIA (PAM M) (cIA (PAM M) a₂ b₂) (cIA (PAM M) a₁ b₁))) := by
+    (ha1 : J.proves (cIA (PAM M) e (cIA (PAM M) a₁ a₂)))
+    (ha2 : J.proves (cIA (PAM M) e (cIA (PAM M) a₂ a₁)))
+    (hb1 : J.proves (cIA (PAM M) e (cIA (PAM M) b₁ b₂)))
+    (hb2 : J.proves (cIA (PAM M) e (cIA (PAM M) b₂ b₁))) :
+    J.proves (cIA (PAM M) e (cIA (PAM M) (cIA (PAM M) a₁ b₁) (cIA (PAM M) a₂ b₂))) ∧
+    J.proves (cIA (PAM M) e (cIA (PAM M) (cIA (PAM M) a₂ b₂) (cIA (PAM M) a₁ b₁))) := by
   constructor
-  · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro (cProofLP_imp_intro ?_))
+  · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro (cProofLP_imp_intro ?_))
     have ha : CProofLP [a₂, cIA (PAM M) a₁ b₁, e] a₁ :=
       cProofLP_mp (cProofLP_mp (cProofLP_of_proof ha2)
         (cProofLP_mem (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) (cProofLP_head _ _)
@@ -583,7 +557,7 @@ theorem cProof_cImp_leibniz {e a₁ a₂ b₁ b₂ : PAM M}
       cProofLP_mp (cProofLP_mem (List.Mem.tail _ (List.Mem.head _))) ha
     exact cProofLP_mp (cProofLP_mp (cProofLP_of_proof hb1)
       (cProofLP_mem (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hb
-  · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro (cProofLP_imp_intro ?_))
+  · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro (cProofLP_imp_intro ?_))
     have ha : CProofLP [a₁, cIA (PAM M) a₂ b₂, e] a₂ :=
       cProofLP_mp (cProofLP_mp (cProofLP_of_proof ha1)
         (cProofLP_mem (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) (cProofLP_head _ _)
@@ -594,8 +568,8 @@ theorem cProof_cImp_leibniz {e a₁ a₂ b₁ b₂ : PAM M}
 
 private theorem q_eq_hyp (x y u U a : PAM M) (hux : u ≠ x) (huy : u ≠ y) (hUx : U ≠ x) (hUy : U ≠ y)
     (_hUa : U ≠ a) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x) (cEqMuA U a (if a = x then y else a))) ∧
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x) (cEqMuA U (if a = x then y else a) a)) := by
+    J.proves (cIA (PAM M) (cEqMuA u y x) (cEqMuA U a (if a = x then y else a))) ∧
+    J.proves (cIA (PAM M) (cEqMuA u y x) (cEqMuA U (if a = x then y else a) a)) := by
   by_cases hax : a = x
   · subst hax
     rw [ite_eq_left rfl]
@@ -604,6 +578,7 @@ private theorem q_eq_hyp (x y u U a : PAM M) (hux : u ≠ x) (huy : u ≠ y) (hU
   · rw [ite_eq_right hax]
     exact ⟨cProof_mp (cProof_cK _ _) (tA_eqm_refl U a), cProof_mp (cProof_cK _ _) (tA_eqm_refl U a)⟩
 
+omit J in
 private theorem q_ite_ne_of {a x y U : PAM M} (hUa : U ≠ a) (hUy : U ≠ y) :
     U ≠ (if a = x then y else a) := by
   split_ifs
@@ -611,9 +586,9 @@ private theorem q_ite_ne_of {a x y U : PAM M} (hUa : U ≠ a) (hUy : U ≠ y) :
   · exact hUa
 
 theorem cProof_mem_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M) (cMemA a b)
+    J.proves (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M) (cMemA a b)
       (cMemA (if a = x then y else a) (if b = x then y else b)))) ∧
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M)
+    J.proves (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M)
       (cMemA (if a = x then y else a) (if b = x then y else b)) (cMemA a b))) := by
   let a' := if a = x then y else a
   let b' := if b = x then y else b
@@ -649,7 +624,7 @@ theorem cProof_mem_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
   have cs2 := tA_memW_cong_s W U a' a b' hWU hWa' hWa
   have ct2 := tA_memW_cong_t W U b' b a hWU hWb' hWb hUb' hUb
   constructor
-  · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
     have he := cProofLP_mem (L := [cMemA a b, cEqMuA u y x]) (List.Mem.tail _ (List.Mem.head _))
     have m1 := cProofLP_mp (cProofLP_of_proof r1) (cProofLP_head (cMemA a b) [cEqMuA u y x])
     have m2 := cProofLP_mp (cProofLP_mp (cProofLP_of_proof cs1)
@@ -657,7 +632,7 @@ theorem cProof_mem_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
     have m3 := cProofLP_mp (cProofLP_mp (cProofLP_of_proof ct1)
       (cProofLP_mp (cProofLP_of_proof eb1) he)) m2
     exact cProofLP_mp (cProofLP_of_proof r2) m3
-  · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
     have he := cProofLP_mem (L := [cMemA a' b', cEqMuA u y x]) (List.Mem.tail _ (List.Mem.head _))
     have m1 := cProofLP_mp (cProofLP_of_proof r3) (cProofLP_head (cMemA a' b') [cEqMuA u y x])
     have m2 := cProofLP_mp (cProofLP_mp (cProofLP_of_proof cs2)
@@ -667,9 +642,9 @@ theorem cProof_mem_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
     exact cProofLP_mp (cProofLP_of_proof r4) m3
 
 theorem cProof_eq_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M) (cEqMA a b)
+    J.proves (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M) (cEqMA a b)
       (cEqMA (if a = x then y else a) (if b = x then y else b)))) ∧
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M)
+    J.proves (cIA (PAM M) (cEqMuA u y x) (cIA (PAM M)
       (cEqMA (if a = x then y else a) (if b = x then y else b)) (cEqMA a b))) := by
   let a' := if a = x then y else a
   let b' := if b = x then y else b
@@ -688,7 +663,7 @@ theorem cProof_eq_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
   rcases q_eq_hyp x y u U a hux huy hUx hUy hUa with ⟨ea1, ea2⟩
   rcases q_eq_hyp x y u U b hux huy hUx hUy hUb with ⟨eb1, eb2⟩
   constructor
-  · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
     have he := cProofLP_mem (L := [cEqMA a b, cEqMuA u y x]) (List.Mem.tail _ (List.Mem.head _))
     have hab := cProofLP_mp (cProofLP_of_proof (tA_eqM_to_u a b U hUa hUb))
       (cProofLP_head (cEqMA a b) [cEqMuA u y x])
@@ -697,7 +672,7 @@ theorem cProof_eq_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
     have h2 := cProofLP_mp (cProofLP_mp (cProofLP_of_proof (tA_eqm_trans U a' b b')) h1)
       (cProofLP_mp (cProofLP_of_proof eb1) he)
     exact cProofLP_mp (cProofLP_of_proof (tA_u_to_eqM a' b' U hUa' hUb')) h2
-  · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
     have he := cProofLP_mem (L := [cEqMA a' b', cEqMuA u y x]) (List.Mem.tail _ (List.Mem.head _))
     have hab := cProofLP_mp (cProofLP_of_proof (tA_eqM_to_u a' b' U hUa' hUb'))
       (cProofLP_head (cEqMA a' b') [cEqMuA u y x])
@@ -710,21 +685,21 @@ theorem cProof_eq_leibniz (x y u a b : PAM M) (hux : u ≠ x) (huy : u ≠ y) :
 /-- Bidirectional Leibniz substitution `y ≡_u x → (φ ↔ φ[x:=y])` for every `FOFormula` code. -/
 theorem cProof_leibniz_form (x y u φ : PAM M) (hux : u ≠ x) (huy : u ≠ y)
     (hbx : hasBoundA x φ = 0) (hby : hasBoundA y φ = 0) (hu : usesVarA u φ = 0) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x)
+    J.proves (cIA (PAM M) (cEqMuA u y x)
       (cIA (PAM M) (toCGB2A φ) (toCGB2A (substA x y φ)))) ∧
-    CProofA (PAM M) (cIA (PAM M) (cEqMuA u y x)
+    J.proves (cIA (PAM M) (cEqMuA u y x)
       (cIA (PAM M) (toCGB2A (substA x y φ)) (toCGB2A φ))) := by
   have hdef : PADef1 (fun φ₀ : PAM M ↦ ∀ x₀ y₀ u₀ : PAM M, u₀ ≠ x₀ → u₀ ≠ y₀ →
       hasBoundA x₀ φ₀ = 0 → hasBoundA y₀ φ₀ = 0 → usesVarA u₀ φ₀ = 0 →
-      CProofA (PAM M) (cIA (PAM M) (cEqMuA u₀ y₀ x₀)
+      J.proves (cIA (PAM M) (cEqMuA u₀ y₀ x₀)
         (cIA (PAM M) (toCGB2A φ₀) (toCGB2A (substA x₀ y₀ φ₀)))) ∧
-      CProofA (PAM M) (cIA (PAM M) (cEqMuA u₀ y₀ x₀)
+      J.proves (cIA (PAM M) (cEqMuA u₀ y₀ x₀)
         (cIA (PAM M) (toCGB2A (substA x₀ y₀ φ₀)) (toCGB2A φ₀)))) := by
     have hbody : PADefN 4 (fun xs : Fin 4 → PAM M ↦ xs 3 ≠ xs 1 → xs 3 ≠ xs 2 →
         hasBoundA (xs 1) (xs 0) = 0 → hasBoundA (xs 2) (xs 0) = 0 → usesVarA (xs 3) (xs 0) = 0 →
-        CProofA (PAM M) (cIA (PAM M) (cEqMuA (xs 3) (xs 2) (xs 1))
+        J.proves (cIA (PAM M) (cEqMuA (xs 3) (xs 2) (xs 1))
           (cIA (PAM M) (toCGB2A (xs 0)) (toCGB2A (substA (xs 1) (xs 2) (xs 0))))) ∧
-        CProofA (PAM M) (cIA (PAM M) (cEqMuA (xs 3) (xs 2) (xs 1))
+        J.proves (cIA (PAM M) (cEqMuA (xs 3) (xs 2) (xs 1))
           (cIA (PAM M) (toCGB2A (substA (xs 1) (xs 2) (xs 0))) (toCGB2A (xs 0))))) :=
       paDef_imp (paDef_not (paDef_eq (paFun_proj 3) (paFun_proj 1)))
         (paDef_imp (paDef_not (paDef_eq (paFun_proj 3) (paFun_proj 2)))
@@ -732,11 +707,11 @@ theorem cProof_leibniz_form (x y u φ : PAM M) (hux : u ≠ x) (huy : u ≠ y)
             (paDef_imp (paDef_eq (paFun_hasBoundA (paFun_proj 2) (paFun_proj 0)) (paFun_const 0))
               (paDef_imp (paDef_eq (paFun_usesVarA (paFun_proj 3) (paFun_proj 0)) (paFun_const 0))
                 (paDef_and
-                  (paDef_cProofA (paFun_cIA (paFun_cEqMuA (paFun_proj 3) (paFun_proj 2)
+                  (J.defined (paFun_cIA (paFun_cEqMuA (paFun_proj 3) (paFun_proj 2)
                     (paFun_proj 1))
                     (paFun_cIA (paFun_toCGB2A (paFun_proj 0))
                       (paFun_toCGB2A (paFun_substA (paFun_proj 1) (paFun_proj 2) (paFun_proj 0))))))
-                  (paDef_cProofA (paFun_cIA (paFun_cEqMuA (paFun_proj 3) (paFun_proj 2)
+                  (J.defined (paFun_cIA (paFun_cEqMuA (paFun_proj 3) (paFun_proj 2)
                     (paFun_proj 1))
                     (paFun_cIA (paFun_toCGB2A (paFun_substA (paFun_proj 1) (paFun_proj 2)
                       (paFun_proj 0)))
@@ -774,18 +749,18 @@ theorem cProof_leibniz_form (x y u φ : PAM M) (hux : u ≠ x) (huy : u ≠ y)
     rw [h, substA_all, ite_eq_right hx.1.symm, toCGB2A_all, toCGB2A_all]
     rcases ih _ hlt₂ x₀ y₀ u₀ hux₀ huy₀ hx.2 hy.2 hu₀.2 with ⟨ha1, ha2⟩
     have hve :
-      CProofA (PAM M) (cIA (PAM M) (cEqMuA u₀ y₀ x₀) (cQA (PAM M) (fArg1A c) (cEqMuA u₀ y₀ x₀))) :=
+      J.proves (cIA (PAM M) (cEqMuA u₀ y₀ x₀) (cQA (PAM M) (fArg1A c) (cEqMuA u₀ y₀ x₀))) :=
       cProof_cVacQuant (fArg1A c) _ (cPureMemA_cEqMuA u₀ y₀ x₀)
         (cUsesVarA_cEqMuA_false hu₀.1.symm hy.1.symm hx.1.symm)
     constructor
     · have h1 :=
-        cProofLP_gen_list (fArg1A c) (cProofLP_imp_elim (@cProofLP_imp_elim M _ _ [] _ _ ha1))
-      refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+        cProofLP_gen_list (fArg1A c) (cProofLP_imp_elim (@cProofLP_imp_elim M _ _ J [] _ _ ha1))
+      refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
       exact cProofLP_mp (cProofLP_mp (cProofLP_of_proof h1) (cProofLP_head _ _))
         (cProofLP_mp (cProofLP_of_proof hve) (cProofLP_mem (List.Mem.tail _ (List.Mem.head _))))
     · have h1 :=
-        cProofLP_gen_list (fArg1A c) (cProofLP_imp_elim (@cProofLP_imp_elim M _ _ [] _ _ ha2))
-      refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+        cProofLP_gen_list (fArg1A c) (cProofLP_imp_elim (@cProofLP_imp_elim M _ _ J [] _ _ ha2))
+      refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
       exact cProofLP_mp (cProofLP_mp (cProofLP_of_proof h1) (cProofLP_head _ _))
         (cProofLP_mp (cProofLP_of_proof hve) (cProofLP_mem (List.Mem.tail _ (List.Mem.head _))))
 
@@ -793,7 +768,7 @@ theorem cProof_leibniz_form (x y u φ : PAM M) (hux : u ≠ x) (huy : u ≠ y)
 
 theorem cProof_allElim_form (x y φ : PAM M)
     (hbx : hasBoundA x φ = 0) (hby : hasBoundA y φ = 0) :
-    CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) x (toCGB2A φ)) (toCGB2A (substA x y φ))) := by
+    J.proves (cIA (PAM M) (cQA (PAM M) x (toCGB2A φ)) (toCGB2A (substA x y φ))) := by
   by_cases hxy : x = y
   · subst hxy
     rw [substA_self]
@@ -812,9 +787,9 @@ theorem cProof_allElim_form (x y φ : PAM M)
 
 theorem cProof_alphaRename_usesVar (x y φ : PAM M)
     (hbx : hasBoundA x φ = 0) (hy : usesVarA y φ = 0) :
-    CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) x (toCGB2A φ)) (cQA (PAM M) y
+    J.proves (cIA (PAM M) (cQA (PAM M) x (toCGB2A φ)) (cQA (PAM M) y
       (toCGB2A (substA x y φ)))) ∧
-    CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) y (toCGB2A (substA x y φ))) (cQA (PAM M) x
+    J.proves (cIA (PAM M) (cQA (PAM M) y (toCGB2A (substA x y φ))) (cQA (PAM M) x
       (toCGB2A φ))) := by
   by_cases hxy : x = y
   · subst hxy; rw [substA_self]; exact ⟨cProof_cId _, cProof_cId _⟩
@@ -840,6 +815,7 @@ theorem cProof_alphaRename_usesVar (x y φ : PAM M)
 
 /-! ### Layer E: `cProof_freshAlpha` and `cProof_vacQuant_hasFree` -/
 
+omit J in
 theorem cFormDepthA_freshAlphaA (B φ : PAM M) :
     cFormDepthA (freshAlphaA B φ) = cFormDepthA φ := by
   have hdef : PADef1 (fun φ₀ : PAM M ↦ ∀ B₀ : PAM M,
@@ -871,19 +847,19 @@ theorem cFormDepthA_freshAlphaA (B φ : PAM M) :
     rw [ih _ hlt₂ B₀]
 
 theorem cProof_freshAlpha (B φ : PAM M) (hB : freshVarA φ ≤ B) :
-    CProofA (PAM M) (cIA (PAM M) (toCGB2A φ) (toCGB2A (freshAlphaA B φ))) ∧
-    CProofA (PAM M) (cIA (PAM M) (toCGB2A (freshAlphaA B φ)) (toCGB2A φ)) := by
+    J.proves (cIA (PAM M) (toCGB2A φ) (toCGB2A (freshAlphaA B φ))) ∧
+    J.proves (cIA (PAM M) (toCGB2A (freshAlphaA B φ)) (toCGB2A φ)) := by
   have hdef : PADef1 (fun φ₀ : PAM M ↦ ∀ B₀ : PAM M, freshVarA φ₀ ≤ B₀ →
-      CProofA (PAM M) (cIA (PAM M) (toCGB2A φ₀) (toCGB2A (freshAlphaA B₀ φ₀))) ∧
-      CProofA (PAM M) (cIA (PAM M) (toCGB2A (freshAlphaA B₀ φ₀)) (toCGB2A φ₀))) := by
+      J.proves (cIA (PAM M) (toCGB2A φ₀) (toCGB2A (freshAlphaA B₀ φ₀))) ∧
+      J.proves (cIA (PAM M) (toCGB2A (freshAlphaA B₀ φ₀)) (toCGB2A φ₀))) := by
     have hbody : PADefN 2 (fun xs : Fin 2 → PAM M ↦ freshVarA (xs 0) ≤ xs 1 →
-        CProofA (PAM M) (cIA (PAM M) (toCGB2A (xs 0)) (toCGB2A (freshAlphaA (xs 1) (xs 0)))) ∧
-        CProofA (PAM M) (cIA (PAM M) (toCGB2A (freshAlphaA (xs 1) (xs 0))) (toCGB2A (xs 0)))) :=
+        J.proves (cIA (PAM M) (toCGB2A (xs 0)) (toCGB2A (freshAlphaA (xs 1) (xs 0)))) ∧
+        J.proves (cIA (PAM M) (toCGB2A (freshAlphaA (xs 1) (xs 0))) (toCGB2A (xs 0)))) :=
       paDef_imp (paDef_le (paFun_freshVarA (paFun_proj 0)) (paFun_proj 1))
         (paDef_and
-          (paDef_cProofA (paFun_cIA (paFun_toCGB2A (paFun_proj 0))
+          (J.defined (paFun_cIA (paFun_toCGB2A (paFun_proj 0))
             (paFun_toCGB2A (paFun_freshAlphaA (paFun_proj 1) (paFun_proj 0)))))
-          (paDef_cProofA (paFun_cIA (paFun_toCGB2A (paFun_freshAlphaA (paFun_proj 1)
+          (J.defined (paFun_cIA (paFun_toCGB2A (paFun_freshAlphaA (paFun_proj 1)
             (paFun_proj 0)))
             (paFun_toCGB2A (paFun_proj 0)))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all hbody)
@@ -906,13 +882,13 @@ theorem cProof_freshAlpha (B φ : PAM M) (hB : freshVarA φ ≤ B) :
       (le_freshAlphaNextA B₀ _)) with ⟨hb1, hb2⟩
     rw [h, freshAlphaA_imp, toCGB2A_imp, toCGB2A_imp]
     constructor
-    · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+    · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
       have ha' := cProofLP_mp (cProofLP_of_proof ha2)
         (cProofLP_head (toCGB2A (freshAlphaA B₀ (fArg1A c))) [cIA (PAM M) (toCGB2A (fArg1A c))
           (toCGB2A (fArg2A c))])
       have hb' := cProofLP_mp (cProofLP_mem (List.Mem.tail _ (List.Mem.head _))) ha'
       exact cProofLP_mp (cProofLP_of_proof hb1) hb'
-    · refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+    · refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
       have ha' := cProofLP_mp (cProofLP_of_proof ha1)
         (cProofLP_head (toCGB2A (fArg1A c))
           [cIA (PAM M) (toCGB2A (freshAlphaA B₀ (fArg1A c)))
@@ -933,16 +909,16 @@ theorem cProof_freshAlpha (B φ : PAM M) (hB : freshVarA φ ≤ B) :
     exact ⟨cProof_cComp (cProof_cRM x _ _ hb1) ha1, cProof_cComp ha2 (cProof_cRM x _ _ hb2)⟩
 
 theorem cProof_vacQuant_hasFree (v φ : PAM M) (hv : hasFreeA v φ = 0) :
-    CProofA (PAM M) (cIA (PAM M) (toCGB2A φ) (cQA (PAM M) v (toCGB2A φ))) := by
+    J.proves (cIA (PAM M) (toCGB2A φ) (cQA (PAM M) v (toCGB2A φ))) := by
   have hdef : PADef1 (fun d₀ : PAM M ↦ ∀ φ₀ v₀ : PAM M, cFormDepthA φ₀ = d₀ →
       hasFreeA v₀ φ₀ = 0 →
-        CProofA (PAM M) (cIA (PAM M) (toCGB2A φ₀) (cQA (PAM M) v₀ (toCGB2A φ₀)))) := by
+        J.proves (cIA (PAM M) (toCGB2A φ₀) (cQA (PAM M) v₀ (toCGB2A φ₀)))) := by
     have hbody : PADefN 3 (fun xs : Fin 3 → PAM M ↦
         cFormDepthA (xs 1) = xs 0 → hasFreeA (xs 2) (xs 1) = 0 →
-        CProofA (PAM M) (cIA (PAM M) (toCGB2A (xs 1)) (cQA (PAM M) (xs 2) (toCGB2A (xs 1))))) :=
+        J.proves (cIA (PAM M) (toCGB2A (xs 1)) (cQA (PAM M) (xs 2) (toCGB2A (xs 1))))) :=
       paDef_imp (paDef_eq (paFun_cFormDepthA (paFun_proj 1)) (paFun_proj 0))
         (paDef_imp (paDef_eq (paFun_hasFreeA (paFun_proj 2) (paFun_proj 1)) (paFun_const 0))
-          (paDef_cProofA (paFun_cIA (paFun_toCGB2A (paFun_proj 1))
+          (J.defined (paFun_cIA (paFun_toCGB2A (paFun_proj 1))
             (paFun_cQA (paFun_proj 2) (paFun_toCGB2A (paFun_proj 1))))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all (paDef_all hbody))
     refine forall_congr' fun φ₀ ↦ forall_congr' fun v₀ ↦ ?_
@@ -1006,16 +982,16 @@ theorem cProof_vacQuant_hasFree (v φ : PAM M) (hv : hasFreeA v φ = 0) :
       have hfr1 : hasFreeA v₀ body₁ = 0 := hasFreeA_substA_self hvy hby'
       have ih_b1 := ih _ hd_b1 body₁ v₀ rfl hfr1
       have hfwd :
-        CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) v₀ (toCGB2A body₀)) (cQA (PAM M) y
+        J.proves (cIA (PAM M) (cQA (PAM M) v₀ (toCGB2A body₀)) (cQA (PAM M) y
         (toCGB2A body₁))) :=
         cProof_cComp (cProof_cRM v₀ _ _ hf1) ha1
       have hbwd :
-        CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) y (toCGB2A body₁)) (cQA (PAM M) v₀
+        J.proves (cIA (PAM M) (cQA (PAM M) y (toCGB2A body₁)) (cQA (PAM M) v₀
         (toCGB2A body₀))) :=
         cProof_cComp ha2 (cProof_cRM v₀ _ _ hf2)
-      have hmid : CProofA (PAM M) (cIA (PAM M) (cQA (PAM M) y (toCGB2A body₁))
+      have hmid : J.proves (cIA (PAM M) (cQA (PAM M) y (toCGB2A body₁))
           (cQA (PAM M) v₀ (cQA (PAM M) y (toCGB2A body₁)))) :=
-        cProof_cComp (cProof_cRM y _ _ ih_b1) (cProof_axA5' v₀ y (toCGB2A body₁))
+        cProof_allVacuity v₀ y _ ih_b1
       have hres := cProof_cComp hfwd (cProof_cComp hmid (cProof_cRM v₀ _ _ hbwd))
       rw [h, toCGB2A_all]
       dsimp only [z₀, body₀] at hzv hres
@@ -1026,10 +1002,12 @@ theorem cProof_vacQuant_hasFree (v φ : PAM M) (hv : hasFreeA v φ = 0) :
         · exact absurd ((bEqA_zero_iff _ _).mpr (Ne.symm hzv)) hbad
         · exact hok
       rw [h, toCGB2A_all]
-      exact cProof_cComp (cProof_cRM z₀ _ _ (ih _ hd2 body₀ v₀ rfl hfr2))
-        (cProof_axA5' v₀ z₀ (toCGB2A body₀))
+      exact cProof_allVacuity v₀ z₀ _ (ih _ hd2 body₀ v₀ rfl hfr2)
 
 /-! ### Variable bounds for `cEqMuA` / `cMemWA` / `cEqMA` / `cMemA` -/
+
+section
+omit J
 
 theorem left_lt_cEqMuA (u x y : PAM M) : x < cEqMuA u x y := by
   refine lt_of_cUsesVarA (fun h0 ↦ ?_)
@@ -1059,18 +1037,20 @@ theorem lt_cMemA_left (a b : PAM M) : a < cMemA a b := left_lt_cMemWA _ _ _ _
 
 theorem lt_cMemA_right (a b : PAM M) : b < cMemA a b := right_lt_cMemWA _ _ _ _
 
+end
+
 /-! ### Equality rules for `cEqMA` / `cMemA` -/
 
-theorem cProof_cEqM_refl (x : PAM M) : CProofA (PAM M) (cEqMA x x) := tA_eqm_refl _ x
+theorem cProof_cEqM_refl (x : PAM M) : J.proves (cEqMA x x) := tA_eqm_refl _ x
 
 theorem cProof_cEqM_trans (x y z : PAM M) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMA x y) (cIA (PAM M) (cEqMA x z) (cEqMA y z))) := by
+    J.proves (cIA (PAM M) (cEqMA x y) (cIA (PAM M) (cEqMA x z) (cEqMA y z))) := by
   let m := max x (max y z)
   have hxm : x ≤ m := le_max_left _ _
   have hym : y ≤ m := le_trans (le_max_left y z) (le_max_right _ _)
   have hzm : z ≤ m := le_trans (le_max_right y z) (le_max_right _ _)
   let U := m + 1
-  refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
   have hxy := cProofLP_mp (cProofLP_of_proof (tA_eqM_to_u x y U (q_ne_add1 hxm) (q_ne_add1 hym)))
     (cProofLP_mem (L := [cEqMA x z, cEqMA x y]) (List.Mem.tail _ (List.Mem.head _)))
   have hxz := cProofLP_mp (cProofLP_of_proof (tA_eqM_to_u x z U (q_ne_add1 hxm) (q_ne_add1 hzm)))
@@ -1080,7 +1060,7 @@ theorem cProof_cEqM_trans (x y z : PAM M) :
   exact cProofLP_mp (cProofLP_of_proof (tA_u_to_eqM y z U (q_ne_add1 hym) (q_ne_add1 hzm))) hyz
 
 theorem cProof_cEqM_memL (x y z : PAM M) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMA x y) (cIA (PAM M) (cMemA x z) (cMemA y z))) := by
+    J.proves (cIA (PAM M) (cEqMA x y) (cIA (PAM M) (cMemA x z) (cMemA y z))) := by
   let m := max x (max y z)
   have hxm : x ≤ m := le_max_left _ _
   have hym : y ≤ m := le_trans (le_max_left y z) (le_max_right _ _)
@@ -1088,7 +1068,7 @@ theorem cProof_cEqM_memL (x y z : PAM M) :
   let S := m + 1
   have hS1 : S ≠ S + 1 := (q_ne_add1 le_rfl).symm
   have hU : ∀ {t : PAM M}, t ≤ m → S + 1 ≠ t := fun ht ↦ q_ne_add1 (le_trans ht (q_le_succ m))
-  refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
   have he := cProofLP_mp (cProofLP_of_proof (tA_eqM_to_u x y (S + 1) (hU hxm) (hU hym)))
     (cProofLP_mem (L := [cMemA x z, cEqMA x y]) (List.Mem.tail _ (List.Mem.head _)))
   have hm := cProofLP_mp (cProofLP_of_proof (tA_mem_to_W x z S (S + 1) hS1 (q_ne_add1 hxm)
@@ -1099,7 +1079,7 @@ theorem cProof_cEqM_memL (x y z : PAM M) :
     (q_ne_add1 hzm) (hU hym) (hU hzm))) hm2
 
 theorem cProof_cEqM_memR (x y z : PAM M) :
-    CProofA (PAM M) (cIA (PAM M) (cEqMA x y) (cIA (PAM M) (cMemA z x) (cMemA z y))) := by
+    J.proves (cIA (PAM M) (cEqMA x y) (cIA (PAM M) (cMemA z x) (cMemA z y))) := by
   let m := max x (max y z)
   have hxm : x ≤ m := le_max_left _ _
   have hym : y ≤ m := le_trans (le_max_left y z) (le_max_right _ _)
@@ -1107,7 +1087,7 @@ theorem cProof_cEqM_memR (x y z : PAM M) :
   let S := m + 1
   have hS1 : S ≠ S + 1 := (q_ne_add1 le_rfl).symm
   have hU : ∀ {t : PAM M}, t ≤ m → S + 1 ≠ t := fun ht ↦ q_ne_add1 (le_trans ht (q_le_succ m))
-  refine @cProofLP_imp_intro M _ _ [] _ _ (cProofLP_imp_intro ?_)
+  refine @cProofLP_imp_intro M _ _ J [] _ _ (cProofLP_imp_intro ?_)
   have he := cProofLP_mp (cProofLP_of_proof (tA_eqM_to_u x y (S + 1) (hU hxm) (hU hym)))
     (cProofLP_mem (L := [cMemA z x, cEqMA x y]) (List.Mem.tail _ (List.Mem.head _)))
   have hm := cProofLP_mp (cProofLP_of_proof (tA_mem_to_W z x S (S + 1) hS1 (q_ne_add1 hzm)
@@ -1116,6 +1096,42 @@ theorem cProof_cEqM_memR (x y z : PAM M) :
     (tA_memW_cong_t S (S + 1) x y z hS1 (q_ne_add1 hxm) (q_ne_add1 hym) (hU hxm) (hU hym))) he) hm
   exact cProofLP_mp (cProofLP_of_proof (tA_W_to_mem z y S (S + 1) hS1 (q_ne_add1 hzm)
     (q_ne_add1 hym) (hU hzm) (hU hym))) hm2
+
+theorem cgb2AxA_sound {ψ : PAM M} (hψ : CGB2AxA ψ) : J.proves (toCGB2A ψ) := by
+  rcases hψ with ⟨φ, d, h, had, hah, rfl⟩
+  -- Both clauses bind d. Ordinary syntax supplies this vacuity even
+  -- when the target proof system has no general repeated-binder rule.
+  have vac := cProof_vacQuant_hasFree d
+    (fNegA (fAndA (foHullPA φ (toCGB2A φ) d h) (foHullBA φ (toCGB2A φ) d))) (by
+      simp [fAndA, fNegA, foHullPA, foHullBA, bOrA_zero_iff, bAndA_zero_iff,
+        bNotA_zero_iff, bEqA_zero_iff])
+  simp only [toCGB2A_ex, toCGB2A_and, foHullPA, foHullSA, foSubA, foHullBA, toCGB2A_all,
+    toCGB2A_imp, toCGB2A_neg, toCGB2A_mem] at vac ⊢
+  generalize toCGB2A φ = a at had hah vac ⊢
+  have hda : d ≠ a := Ne.symm had
+  let F := cFA (PAM M)
+  let Bc := cQA (PAM M) d (cIA (PAM M) a (cIA (PAM M)
+    (cQA (PAM M) d (cIA (PAM M) a (cIA (PAM M) (cMemA d a) F))) F))
+  let Subc := cQA (PAM M) a (cIA (PAM M) (cMemA a h) (cMemA a d))
+  let Sc := cQA (PAM M) h (cIA (PAM M) Subc Bc)
+  let Pc := cQA (PAM M) d (cIA (PAM M) (cQA (PAM M) h (cIA (PAM M) Sc (cIA (PAM M) a F)))
+    (cIA (PAM M) (cMemA d a) F))
+  have hB : J.proves (cIA (PAM M) (tBA a a d) Bc) := by
+    refine cProof_cRM d _ _ (cProof_cImpCongr (cProof_cId a) (cProof_cNegCongr ?_))
+    exact cProof_cRM d _ _ (cProof_cImpCongr (cProof_cId a) (cProof_cNegCongr
+      (h3_mt_mem d a hda).1))
+  have hSub : J.proves (cIA (PAM M) Subc (tSubA a d h)) :=
+    cProof_cRM a _ _ (cProof_cImpCongr (h3_mt_mem a h hah).1 (h3_mt_mem a d had).2)
+  have hS : J.proves (cIA (PAM M) (tSA a a d h) Sc) :=
+    cProof_cRM h _ _ (cProof_cImpCongr hSub hB)
+  have hP : J.proves (cIA (PAM M) (tPA a a d h) Pc) :=
+    cProof_cRM d _ _ (cProof_cImpCongr (cProof_cRM h _ _ (cProof_cImpCongr hS (cProof_cId _)))
+      (cProof_cNegCongr (h3_mt_mem d a hda).2))
+  have hcore : J.proves (cIA (PAM M) (cQA (PAM M) a (cIA (PAM M)
+      (cIA (PAM M) (cIA (PAM M) Pc (cIA (PAM M) Bc F)) F) F)) (tShiftedCoreA a a d h)) := by
+    refine cProof_cRM a _ _ (cProof_cComp vac (cProof_cRM d _ _ (cProof_cComp (cProof_cDne _) ?_)))
+    exact cProof_cImpCongr hP (cProof_cNegCongr hB)
+  exact cProof_mp (cProof_cNegCongr hcore) (tA_shiftedGB2 a d h had hah)
 
 end Quantifiers
 
@@ -1197,13 +1213,15 @@ theorem paFun_ctxCGB2ImpA {k : ℕ} {fΓ fw : (Fin k → PAM M) → PAM M}
   · exact absurd h0 (fConsA_ne_zero ψ Γ)
   · rw [fListHeadA_cons, fListTailA_cons] at hr; exact hr.symm
 
-theorem cctx_ax {Γ w : PAM M} (hw : CProofA (PAM M) w) : CProofA (PAM M) (ctxCGB2ImpA Γ w) := by
+variable [J : HilbertTarget M]
+
+theorem cctx_ax {Γ w : PAM M} (hw : J.proves w) : J.proves (ctxCGB2ImpA Γ w) := by
   have hdef : PADef1 (fun Γ₀ : PAM M ↦ ∀ w₀ : PAM M,
-    CProofA (PAM M) w₀ → CProofA (PAM M) (ctxCGB2ImpA Γ₀ w₀)) := by
+    J.proves w₀ → J.proves (ctxCGB2ImpA Γ₀ w₀)) := by
     have hbody : PADefN 2 (fun xs : Fin 2 → PAM M ↦
-        CProofA (PAM M) (xs 1) → CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 1))) :=
-      paDef_imp (paDef_cProofA (paFun_proj 1))
-        (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 1)))
+        J.proves (xs 1) → J.proves (ctxCGB2ImpA (xs 0) (xs 1))) :=
+      paDef_imp (J.defined (paFun_proj 1))
+        (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 1)))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all hbody)
     refine forall_congr' fun w₀ ↦ ?_
     rw [show (0 : Fin 2) = (0 : Fin 1).castSucc from rfl, Fin.snoc_castSucc,
@@ -1214,18 +1232,18 @@ theorem cctx_ax {Γ w : PAM M} (hw : CProofA (PAM M) w) : CProofA (PAM M) (ctxCG
   · rw [fConsA_eta h0, ctxCGB2ImpA_cons]
     exact ih (fListTailA Γ₀) (fListTailA_lt h0) _ (cProof_mp (cProof_cK _ _) h)
 
-theorem cctx_map {Γ A B : PAM M} (hAB : CProofA (PAM M) (cIA (PAM M) A B))
-    (hA : CProofA (PAM M) (ctxCGB2ImpA Γ A)) : CProofA (PAM M) (ctxCGB2ImpA Γ B) := by
+theorem cctx_map {Γ A B : PAM M} (hAB : J.proves (cIA (PAM M) A B))
+    (hA : J.proves (ctxCGB2ImpA Γ A)) : J.proves (ctxCGB2ImpA Γ B) := by
   have hdef : PADef1 (fun Γ₀ : PAM M ↦ ∀ A₀ B₀ : PAM M,
-      CProofA (PAM M) (cIA (PAM M) A₀ B₀) → CProofA (PAM M) (ctxCGB2ImpA Γ₀ A₀) →
-      CProofA (PAM M) (ctxCGB2ImpA Γ₀ B₀)) := by
+      J.proves (cIA (PAM M) A₀ B₀) → J.proves (ctxCGB2ImpA Γ₀ A₀) →
+      J.proves (ctxCGB2ImpA Γ₀ B₀)) := by
     have hbody : PADefN 3 (fun xs : Fin 3 → PAM M ↦
-        CProofA (PAM M) (cIA (PAM M) (xs 1) (xs 2)) →
-        CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 1)) →
-          CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 2))) :=
-      paDef_imp (paDef_cProofA (paFun_cIA (paFun_proj 1) (paFun_proj 2)))
-        (paDef_imp (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 1)))
-          (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2))))
+        J.proves (cIA (PAM M) (xs 1) (xs 2)) →
+        J.proves (ctxCGB2ImpA (xs 0) (xs 1)) →
+          J.proves (ctxCGB2ImpA (xs 0) (xs 2))) :=
+      paDef_imp (J.defined (paFun_cIA (paFun_proj 1) (paFun_proj 2)))
+        (paDef_imp (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 1)))
+          (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all (paDef_all hbody))
     refine forall_congr' fun A₀ ↦ forall_congr' fun B₀ ↦ ?_
     rw [show (0 : Fin 3) = ((0 : Fin 1).castSucc).castSucc from rfl,
@@ -1240,19 +1258,19 @@ theorem cctx_map {Γ A B : PAM M} (hAB : CProofA (PAM M) (cIA (PAM M) A B))
     rw [hc, ctxCGB2ImpA_cons] at h₂ ⊢
     exact ih (fListTailA Γ₀) (fListTailA_lt h0) _ _ (cProof_mp (cProof_cB' _ _ _) h₁) h₂
 
-theorem cctx_mp {Γ A B : PAM M} (h1 : CProofA (PAM M) (ctxCGB2ImpA Γ (cIA (PAM M) A B)))
-    (h2 : CProofA (PAM M) (ctxCGB2ImpA Γ A)) : CProofA (PAM M) (ctxCGB2ImpA Γ B) := by
+theorem cctx_mp {Γ A B : PAM M} (h1 : J.proves (ctxCGB2ImpA Γ (cIA (PAM M) A B)))
+    (h2 : J.proves (ctxCGB2ImpA Γ A)) : J.proves (ctxCGB2ImpA Γ B) := by
   have hdef : PADef1 (fun Γ₀ : PAM M ↦ ∀ A₀ B₀ : PAM M,
-      CProofA (PAM M) (ctxCGB2ImpA Γ₀ (cIA (PAM M) A₀ B₀)) →
-      CProofA (PAM M) (ctxCGB2ImpA Γ₀ A₀) → CProofA (PAM M) (ctxCGB2ImpA Γ₀ B₀)) := by
+      J.proves (ctxCGB2ImpA Γ₀ (cIA (PAM M) A₀ B₀)) →
+      J.proves (ctxCGB2ImpA Γ₀ A₀) → J.proves (ctxCGB2ImpA Γ₀ B₀)) := by
     have hbody : PADefN 3 (fun xs : Fin 3 → PAM M ↦
-        CProofA (PAM M) (ctxCGB2ImpA (xs 0) (cIA (PAM M) (xs 1) (xs 2))) →
-        CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 1)) →
-          CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 2))) :=
+        J.proves (ctxCGB2ImpA (xs 0) (cIA (PAM M) (xs 1) (xs 2))) →
+        J.proves (ctxCGB2ImpA (xs 0) (xs 1)) →
+          J.proves (ctxCGB2ImpA (xs 0) (xs 2))) :=
       paDef_imp
-        (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_cIA (paFun_proj 1) (paFun_proj 2))))
-        (paDef_imp (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 1)))
-          (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2))))
+        (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_cIA (paFun_proj 1) (paFun_proj 2))))
+        (paDef_imp (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 1)))
+          (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all (paDef_all hbody))
     refine forall_congr' fun A₀ ↦ forall_congr' fun B₀ ↦ ?_
     rw [show (0 : Fin 3) = ((0 : Fin 1).castSucc).castSucc from rfl,
@@ -1269,13 +1287,13 @@ theorem cctx_mp {Γ A B : PAM M} (h1 : CProofA (PAM M) (ctxCGB2ImpA Γ (cIA (PAM
     exact ih (fListTailA Γ₀) (fListTailA_lt h0) _ _ hs hb
 
 theorem cctx_hyp {φ Γ : PAM M} (h : ctxMemA φ Γ) :
-    CProofA (PAM M) (ctxCGB2ImpA Γ (toCGB2A φ)) := by
+    J.proves (ctxCGB2ImpA Γ (toCGB2A φ)) := by
   have hdef : PADef1 (fun Γ₀ : PAM M ↦ ∀ φ₀ : PAM M, ctxMemA φ₀ Γ₀ →
-      CProofA (PAM M) (ctxCGB2ImpA Γ₀ (toCGB2A φ₀))) := by
+      J.proves (ctxCGB2ImpA Γ₀ (toCGB2A φ₀))) := by
     have hbody : PADefN 2 (fun xs : Fin 2 → PAM M ↦
-        ctxMemA (xs 1) (xs 0) → CProofA (PAM M) (ctxCGB2ImpA (xs 0) (toCGB2A (xs 1)))) :=
+        ctxMemA (xs 1) (xs 0) → J.proves (ctxCGB2ImpA (xs 0) (toCGB2A (xs 1)))) :=
       paDef_imp (paDef_ctxMemA (paFun_proj 1) (paFun_proj 0))
-        (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_toCGB2A (paFun_proj 1))))
+        (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_toCGB2A (paFun_proj 1))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all hbody)
     refine forall_congr' fun φ₀ ↦ ?_
     rw [show (0 : Fin 2) = (0 : Fin 1).castSucc from rfl, Fin.snoc_castSucc,
@@ -1291,17 +1309,17 @@ theorem cctx_hyp {φ Γ : PAM M} (h : ctxMemA φ Γ) :
     · exact cctx_map (cProof_cK _ _) (ih (fListTailA Γ₀) (fListTailA_lt h0) φ₀ htail)
 
 theorem cctx_weaken {Γ Δ w : PAM M} (hsub : CtxSubsetA Γ Δ)
-    (h : CProofA (PAM M) (ctxCGB2ImpA Γ w)) : CProofA (PAM M) (ctxCGB2ImpA Δ w) := by
+    (h : J.proves (ctxCGB2ImpA Γ w)) : J.proves (ctxCGB2ImpA Δ w) := by
   have hdef : PADef1 (fun Γ₀ : PAM M ↦ ∀ Δ₀ w₀ : PAM M,
-      CtxSubsetA Γ₀ Δ₀ → CProofA (PAM M) (ctxCGB2ImpA Γ₀ w₀) →
-        CProofA (PAM M) (ctxCGB2ImpA Δ₀ w₀)) := by
+      CtxSubsetA Γ₀ Δ₀ → J.proves (ctxCGB2ImpA Γ₀ w₀) →
+        J.proves (ctxCGB2ImpA Δ₀ w₀)) := by
     have hbody : PADefN 3 (fun xs : Fin 3 → PAM M ↦
         CtxSubsetA (xs 0) (xs 1) →
-        CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 2)) →
-          CProofA (PAM M) (ctxCGB2ImpA (xs 1) (xs 2))) :=
+        J.proves (ctxCGB2ImpA (xs 0) (xs 2)) →
+          J.proves (ctxCGB2ImpA (xs 1) (xs 2))) :=
       paDef_imp (paDef_ctxSubsetA (paFun_proj 0) (paFun_proj 1))
-        (paDef_imp (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2)))
-          (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 1) (paFun_proj 2))))
+        (paDef_imp (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2)))
+          (J.defined (paFun_ctxCGB2ImpA (paFun_proj 1) (paFun_proj 2))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all (paDef_all hbody))
     refine forall_congr' fun Δ₀ ↦ forall_congr' fun w₀ ↦ ?_
     rw [show (0 : Fin 3) = ((0 : Fin 1).castSucc).castSucc from rfl,
@@ -1322,17 +1340,17 @@ theorem cctx_weaken {Γ Δ w : PAM M} (hsub : CtxSubsetA Γ Δ)
     exact cctx_mp (ih (fListTailA Γ₀) (fListTailA_lt h0) Δ₀ _ htl hd) (cctx_hyp hhd)
 
 theorem cctx_allI {x Γ w : PAM M} (hfr : CtxFreshA x Γ)
-    (h : CProofA (PAM M) (ctxCGB2ImpA Γ w)) : CProofA (PAM M) (ctxCGB2ImpA Γ (cQA (PAM M) x w)) :=
+    (h : J.proves (ctxCGB2ImpA Γ w)) : J.proves (ctxCGB2ImpA Γ (cQA (PAM M) x w)) :=
       by
   have hdef : PADef1 (fun Γ₀ : PAM M ↦ ∀ x₀ w₀ : PAM M,
-      CtxFreshA x₀ Γ₀ → CProofA (PAM M) (ctxCGB2ImpA Γ₀ w₀) →
-      CProofA (PAM M) (ctxCGB2ImpA Γ₀ (cQA (PAM M) x₀ w₀))) := by
+      CtxFreshA x₀ Γ₀ → J.proves (ctxCGB2ImpA Γ₀ w₀) →
+      J.proves (ctxCGB2ImpA Γ₀ (cQA (PAM M) x₀ w₀))) := by
     have hbody : PADefN 3 (fun xs : Fin 3 → PAM M ↦
-        CtxFreshA (xs 1) (xs 0) → CProofA (PAM M) (ctxCGB2ImpA (xs 0) (xs 2)) →
-        CProofA (PAM M) (ctxCGB2ImpA (xs 0) (cQA (PAM M) (xs 1) (xs 2)))) :=
+        CtxFreshA (xs 1) (xs 0) → J.proves (ctxCGB2ImpA (xs 0) (xs 2)) →
+        J.proves (ctxCGB2ImpA (xs 0) (cQA (PAM M) (xs 1) (xs 2)))) :=
       paDef_imp (paDef_ctxFreshA (paFun_proj 1) (paFun_proj 0))
-        (paDef_imp (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2)))
-          (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_cQA (paFun_proj 1)
+        (paDef_imp (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_proj 2)))
+          (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_cQA (paFun_proj 1)
             (paFun_proj 2)))))
     refine paDefN_congr (fun xs ↦ ?_) (paDef_all (paDef_all hbody))
     refine forall_congr' fun x₀ ↦ forall_congr' fun w₀ ↦ ?_
@@ -1355,13 +1373,13 @@ theorem cctx_allI {x Γ w : PAM M} (hfr : CtxFreshA x Γ)
     exact cctx_map (cProof_mp (cProof_cB (toCGB2A (fListHeadA Γ₀))
       (cQA (PAM M) x₀ (toCGB2A (fListHeadA Γ₀))) (cQA (PAM M) x₀ w₀)) hvac) ha1
 
-/-- **Internal `nd_to_cgb2` compiler**: every `NDProvA CGB2AxA Γ φ` compiles to `CProofA (PAM M)
+/-- **Internal `nd_to_cgb2` compiler**: every `NDProvA CGB2AxA Γ φ` compiles to `J.proves
 (ctxCGB2ImpA Γ (toCGB2A φ))`. -/
-theorem ndProvA_cgb2_to_cProofA {Γ φ : PAM M} (hd : NDProvA CGB2AxA Γ φ) :
-    CProofA (PAM M) (ctxCGB2ImpA Γ (toCGB2A φ)) := by
+theorem HilbertTarget.compile {Γ φ : PAM M} (hd : NDProvA CGB2AxA Γ φ) :
+    J.proves (ctxCGB2ImpA Γ (toCGB2A φ)) := by
   refine ndProvA_strong_ind paDef_cgb2AxA
-    (P := fun Γ₀ φ₀ ↦ CProofA (PAM M) (ctxCGB2ImpA Γ₀ (toCGB2A φ₀)))
-    (paDef_cProofA (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_toCGB2A (paFun_proj 1))))
+    (P := fun Γ₀ φ₀ ↦ J.proves (ctxCGB2ImpA Γ₀ (toCGB2A φ₀)))
+    (J.defined (paFun_ctxCGB2ImpA (paFun_proj 0) (paFun_toCGB2A (paFun_proj 1))))
     (fun Γ₀ φ₀ hs ↦ ?_) hd
   rcases hs with h1 | h2 | ⟨Γ', hsub, hl⟩ | ⟨ψ, χ, rfl, hl⟩ | ⟨ψ, h1, h2⟩ | ⟨ψ, rfl⟩ |
       ⟨ψ, rfl⟩ | ⟨x, ψ, rfl, hfr, hl⟩ | ⟨x, y, ψ, rfl, hbx, hby, hl⟩ | ⟨x, ψ, χ, rfl⟩ |
@@ -1387,13 +1405,25 @@ theorem ndProvA_cgb2_to_cProofA {Γ φ : PAM M} (hd : NDProvA CGB2AxA Γ φ) :
   · simp only [toCGB2A_imp, toCGB2A_eq, toCGB2A_pred]
     exact cctx_ax (cProof_mp (cProof_cK _ _) (cProof_cId _))
 
-/-- Compile an internal natural-deduction refutation to a Hilbert refutation. -/
-theorem ndProvA_cgb2_refutation (h : NDProvA CGB2AxA (0 : PAM M) (fBotA M)) :
-    CProofA (PAM M) (ofNatA (PAM M) 1) := by
-  have h1 := ndProvA_cgb2_to_cProofA h
-  rw [ctxCGB2ImpA_zero, toCGB2A_bot] at h1
-  exact cProof_mp (cProof_cExFalso (ofNatA (PAM M) 1)) h1
+/-- Stop at the logical falsity code. A consumer need not adopt the
+numeral used to signal a successful certificate check. -/
+theorem HilbertTarget.falsum (h : NDProvA CGB2AxA (0 : PAM M) (fBotA M)) :
+    J.proves (cFA (PAM M)) := by
+  have proof := HilbertTarget.compile (J := J) h
+  rwa [ctxCGB2ImpA_zero, toCGB2A_bot] at proof
 
 end Compiler
+
+variable {M : Type*} [PAStructure M] [PAModel M]
+
+/-- Specialize the compiler to the native certificate checker. -/
+theorem ndProvA_cgb2_to_cProofA {Γ φ : PAM M} (hd : NDProvA CGB2AxA Γ φ) :
+    CProofA (PAM M) (ctxCGB2ImpA Γ (toCGB2A φ)) :=
+  HilbertTarget.compile (J := certificateTarget) hd
+
+/-- Compile an internal natural-deduction refutation to a Hilbert refutation. -/
+theorem ndProvA_cgb2_refutation (h : NDProvA CGB2AxA (0 : PAM M) (fBotA M)) :
+    CProofA (PAM M) (ofNatA (PAM M) 1) :=
+  cProof_mp (cProof_cExFalso (ofNatA (PAM M) 1)) (HilbertTarget.falsum (J := certificateTarget) h)
 
 end Turing.ClassicalProof.Arithmetic.Internal

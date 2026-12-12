@@ -15,20 +15,24 @@ carrier. The successor convention in the Foundation language is x + 1. -/
 def arithmeticStructure (V : Type*) [ORingStructure V] : PAStructure V :=
   ⟨0,(· + 1),(· + ·),(· * ·)⟩
 
-def translateTerm {n : Nat} (terms : Nat → ArithmeticSemiterm Nat n) :
-    PATerm → ArithmeticSemiterm Nat n
+/-! The parameter type may be empty for a closed sentence or inhabited for
+an induction instance with free parameters. -/
+variable {ξ : Type*}
+
+def translateTerm {n : Nat} (terms : Nat → ArithmeticSemiterm ξ n) :
+    PATerm → ArithmeticSemiterm ξ n
   | .var x => terms x
   | .zero => .func Language.Zero.zero Fin.elim0
   | .succ t => .func Language.Add.add ![translateTerm terms t,.func Language.One.one Fin.elim0]
   | .add a b => .func Language.Add.add ![translateTerm terms a,translateTerm terms b]
   | .mul a b => .func Language.Mul.mul ![translateTerm terms a,translateTerm terms b]
 
-def extend {n : Nat} (terms : Nat → ArithmeticSemiterm Nat n) (x : Nat) :
-    Nat → ArithmeticSemiterm Nat (n + 1) :=
+def extend {n : Nat} (terms : Nat → ArithmeticSemiterm ξ n) (x : Nat) :
+    Nat → ArithmeticSemiterm ξ (n + 1) :=
   fun i => if i = x then #0 else Rew.bShift (terms i)
 
-def translateFormula : {n : Nat} → (Nat → ArithmeticSemiterm Nat n) →
-    PAFormula → ArithmeticSemiformula Nat n
+def translateFormula : {n : Nat} → (Nat → ArithmeticSemiterm ξ n) →
+    PAFormula → ArithmeticSemiformula ξ n
   | _, _, .bot => ⊥
   | _, v, .eq a b => .rel Language.Eq.eq ![translateTerm v a,translateTerm v b]
   | _, v, .and a b => translateFormula v a ⋏ translateFormula v b
@@ -42,13 +46,13 @@ section Model
 variable {V : Type*} [ORingStructure V]
 local instance : PAStructure V := arithmeticStructure V
 
-theorem term_eval {n : Nat} (t : PATerm) (terms : Nat → ArithmeticSemiterm Nat n)
-    (parameters : Nat → V) (args : Fin n → V) :
+theorem term_eval {n : Nat} (t : PATerm) (terms : Nat → ArithmeticSemiterm ξ n)
+    (parameters : ξ → V) (args : Fin n → V) :
     (translateTerm terms t).val args parameters = PATerm.evalIn (fun i => (terms i).val args parameters) t := by
   induction t <;> simp [translateTerm,PATerm.evalIn,Semiterm.val_func, *] <;> rfl
 
-private theorem extend_eval {n : Nat} (terms : Nat → ArithmeticSemiterm Nat n)
-    (parameters : Nat → V) (args : Fin n → V) (x : Nat) (a : V) :
+private theorem extend_eval {n : Nat} (terms : Nat → ArithmeticSemiterm ξ n)
+    (parameters : ξ → V) (args : Fin n → V) (x : Nat) (a : V) :
     (fun i => (extend terms x i).val (a :> args) parameters) =
       Function.update (fun i => (terms i).val args parameters) x a := by
   funext i
@@ -57,8 +61,8 @@ private theorem extend_eval {n : Nat} (terms : Nat → ArithmeticSemiterm Nat n)
     simp [extend]
   · simp [extend,same]
 
-theorem formula_eval {n : Nat} (p : PAFormula) (terms : Nat → ArithmeticSemiterm Nat n)
-    (parameters : Nat → V) (args : Fin n → V) :
+theorem formula_eval {n : Nat} (p : PAFormula) (terms : Nat → ArithmeticSemiterm ξ n)
+    (parameters : ξ → V) (args : Fin n → V) :
     (translateFormula terms p).Eval args parameters ↔
       PAFormula.HoldsIn (fun i => (terms i).val args parameters) p := by
   induction p generalizing n with

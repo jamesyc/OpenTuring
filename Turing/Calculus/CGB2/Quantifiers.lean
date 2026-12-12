@@ -57,7 +57,7 @@ theorem proof_forall_distribution (x a b : Nat) :
 
 /-- The shared context calculus instantiated with the actual numerical
 implication, falsity and universal-quantifier constructors. -/
-def proofLogic : Logic Nat where
+def proofLogic : Logic Nat := CommutingLogic.toLogic {
   imp := cI
   mem := cM
   eq := cE
@@ -71,13 +71,13 @@ def proofLogic : Logic Nat where
   peirce a b := (Turing.Calculus.SevenHead.RestrictedImplication.peirce implicationRules a b).down
   r2 := proof_forall_distribution
   h1 := proof_exists_forall
-  h2 d a h := .axA5' a d h
+  h2 d a h := .axA5' a d h }
 
 /-- Extend the reusable native logic to any proof predicate containing the
 base calculus and closed under its two rules. -/
 def extendLogic (P : Nat → Prop) (base : ∀ {p}, CGB2Proof p → P p)
     (mp : ∀ {a b}, P a → P (cI a b) → P b)
-    (gen : ∀ x {a}, P a → P (cQ x a)) : Logic Nat where
+    (gen : ∀ x {a}, P a → P (cQ x a)) : Logic Nat := CommutingLogic.toLogic {
   toCodes := proofLogic.toCodes
   Prov := P
   mp := mp
@@ -87,6 +87,6 @@ def extendLogic (P : Nat → Prop) (base : ∀ {p}, CGB2Proof p → P p)
   peirce a b := base (proofLogic.peirce a b)
   r2 x a b := base (proofLogic.r2 x a b)
   h1 x a := base (proofLogic.h1 x a)
-  h2 x y a := base (proofLogic.h2 x y a)
+  h2 x y a := base (.axA5' y x a) }
 
 end Turing.Calculus.CGB2

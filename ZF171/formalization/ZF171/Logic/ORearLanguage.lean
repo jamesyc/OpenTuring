@@ -165,7 +165,7 @@ end ZF171.Logic.NamedPA
 namespace ZF171.Logic
 open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
 open Turing.Arithmetic.Model.BinaryHistory
-open Turing.Theory.ZF
+open Turing.Theory.ZF Turing.SetTheory.Arithmetic
 
 def orearRefutation : Turing.Logic.Membership.Formula :=
   (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).formula
@@ -178,6 +178,6 @@ theorem internalHalts_of_orear {A : Type} [L_arith.Structure A] {V : Type u} {E 
     (h : eval E orearRefutation s) : RunSemantics.InternalHalts E := by
   have hp := (I.formulaGraph_correct NamedPA.refutationBF (n := 0) Fin.elim0 default s
     (fun i => Fin.elim0 i)).mp h
-  exact I.internalHalts_of_sigma1 hA M (NamedPA.halts_of_refutation hA hp)
+  exact ZF171.Logic.OmegaPresentation.internalHalts_of_sigma1 I hA M (NamedPA.halts_of_refutation hA hp)
 
 end ZF171.Logic

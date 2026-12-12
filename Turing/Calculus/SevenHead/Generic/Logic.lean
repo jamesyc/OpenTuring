@@ -6,7 +6,7 @@ public import Mathlib.Data.List.Basic
 
 `Logic X` packages a provability predicate on a type of codes `X` closed under
 modus ponens, generalization, the propositional axioms K, S and Peirce, and the
-quantifier axioms: distribution, commutation and `∃x∀x a → a`. Every lemma here
+quantifier axioms: distribution, preservation of vacuity under binding and `∃x∀x a → a`. Every lemma here
 is a fixed proof scheme whose parameters range over `X`, so it holds for
 nonstandard codes as well. `EqLogic X` adds the equality witness `∃x (y = x)`,
 vacuity of atoms in labels they do not mention, and congruence of atoms under
@@ -16,7 +16,7 @@ namespace Turing.Calculus.SevenHead.Generic
 universe u
 
 /-- A calculus with the propositional and quantifier rules. -/
-structure Logic (X : Type u) extends Codes X where
+structure ModalRules (X : Type u) extends Codes X where
   Prov : X → Prop
   mp {a b : X} : Prov a → Prov (imp a b) → Prov b
   gen (x : X) {a : X} : Prov a → Prov (all x a)
@@ -25,7 +25,22 @@ structure Logic (X : Type u) extends Codes X where
   peirce (a b : X) : Prov (imp (imp (imp a b) a) a)
   r2 (d a h : X) : Prov (imp (all d (imp a h)) (imp (all d a) (all d h)))
   h1 (d h : X) : Prov (toCodes.head1 d h)
+
+/-- A previously vacuous variable stays vacuous under a binder. -/
+structure Logic (X : Type u) extends ModalRules X where
+  universalVacuity (x y a : X) (h : Prov (imp a (all x a))) :
+    Prov (imp (all y a) (all x (all y a)))
+
+/-- The ordinary exchange scheme implies the weaker closure rule. -/
+structure CommutingLogic (X : Type u) extends ModalRules X where
   h2 (d a h : X) : Prov (toCodes.head2 d a h)
+
+def CommutingLogic.toLogic {X : Type u} (S : CommutingLogic X) : Logic X where
+  toModalRules := S.toModalRules
+  universalVacuity x y a h := by
+    have first := S.mp (S.gen y h) (S.r2 y a (S.all x a))
+    have last := S.h2 y x a
+    exact S.mp first (S.mp (S.mp last (S.k _ (S.all y a))) (S.s _ _ _))
 
 namespace Logic
 variable {X : Type u} (S : Logic X)
@@ -176,11 +191,6 @@ variable (S)
 
 theorem liftImp (x : X) {a b : X} (p : S.Prov (a ⟹ b)) : S.Prov (S.all x a ⟹ S.all x b) :=
   S.mp (S.gen x p) (S.r2 x a b)
-
-theorem universalVacuity (x y a : X) (h : S.Prov (a ⟹ S.all x a)) :
-    S.Prov (S.all y a ⟹ S.all x (S.all y a)) :=
-  Ctx.empty ((Ctx.hyp (by simp) : S.Ctx [S.all y a] _).mp
-    (.thm (S.liftImp y h)) |>.mp (.thm (S.h2 y x a)) |>.deduction)
 
 variable {S} in
 /-- Head 1 turns a refutation of the body into a universal refutation of its closure. -/

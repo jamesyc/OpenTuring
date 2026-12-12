@@ -21,8 +21,22 @@ class PublicationRouting(unittest.TestCase):
         return result
 
     def test_documentation_and_audit_baseline(self):
-        self.check_route(["README.md", "ZF171/paper/zf171.tex", "I3-276/docs/reproduction.md"])
+        self.check_route(["README.md", "ZF155/paper/zf155.pdf", "ZF171/paper/zf171.tex",
+                          "I3-276/docs/reproduction.md"])
         self.check_route(["ZF171/docs/axioms.txt"], ["ZF171"])
+
+    def test_zf155_publication_inputs(self):
+        for path in ("data/zf155.tm", "scripts/generate.py", "docs/axioms.txt",
+                     "formalization/ZF155/Machine/Decoder.lean", "formalization/comparator.json"):
+            with self.subTest(path=path):
+                result = self.check_route([f"ZF155/{path}"], ["ZF155"])
+                self.assertEqual(result["machines"][0]["project"], "ZF155/formalization")
+
+    def test_guarded_hull_changes_reach_the_machine(self):
+        # Other machines can adopt the same rules without changing this test.
+        plan = ci.route({Path("Turing/Calculus/GuardedHull/Schemes.lean")})
+        self.assertTrue(plan["public"])
+        self.assertIn("ZF155", {m["name"] for m in plan["machines"]})
 
     def test_both_sides_of_machine_rename(self):
         self.check_route(["ZF171/formalization/Old.lean", "I3-276/formalization/New.lean"],
@@ -67,7 +81,7 @@ class PublicationRouting(unittest.TestCase):
         self.assertIn("pipeline_commit: " + pin, preflight)
         self.assertIn("ref: " + pin, check)
         choices = re.search(r"options: \[([^\]]+)\]", preflight)[1]
-        self.assertEqual({p.strip() for p in choices.split(",")}, set(ci.machine_projects()))
+        self.assertCountEqual([p.strip() for p in choices.split(",")], ci.machine_projects().keys())
 
     def test_consumer_paths_follow_fixture_routing(self):
         public = set(ci.route(None)["fixtures"])
@@ -95,11 +109,14 @@ class PublicationRouting(unittest.TestCase):
         core = keys(".")["owned"]
         self.assertEqual(keys(".", "reader"), {"core": core})
         self.assertEqual(keys(".", "consumer"), {})
-        machine = keys("ZF171/formalization")
-        self.assertEqual(machine["core"], core)
-        self.assertTrue(machine["owned"].startswith("ZF171-"))
-        self.assertEqual(set(keys("B279/formalization")), {"core", "owned"})
-        self.assertEqual(set(keys("I3-380")), {"owned"})
+        for name, project in ci.machine_projects().items():
+            with self.subTest(machine=name):
+                machine = keys(project)
+                self.assertTrue(machine["owned"].startswith(f"{name}-"))
+                if Path(".") in ci.dependencies(project):
+                    self.assertEqual(machine["core"], core)
+                else:
+                    self.assertEqual(set(machine), {"owned"})
 
     def test_matrix_covers_all_machines_once(self):
         with redirect_stdout(StringIO()) as output:

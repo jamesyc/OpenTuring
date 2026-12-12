@@ -1,7 +1,6 @@
 module
 
 public import ZF171.Logic.CraigCalibration
-public import ZF171.Calibration.CompactAxioms
 public import ZF171.Calibration.TraceCompiler
 
 /-! Ordinary PA verifies the compact-checker to O'Rear proof translation.
@@ -23,7 +22,7 @@ theorem checker_comparison : CraigCalibration.CheckerComparison := by
   have semantic : A↓[ℒₒᵣ] ⊧ CraigCalibration.oldRefutation → A↓[ℒₒᵣ] ⊧ FFLArithmetic.refutation := by
     intro h
     have old := (CraigCalibration.oldRefutation_eval A).mp h
-    exact CompactProof.refutation_of_compile (Calibration.compact_axiom_line (A := A)) old
+    exact CompactProof.refutation_of_compile (ORear.SevenHead.Calibration.compact_axiom_line (A := A)) old
   simpa [models_iff] using semantic
 
 /-- A consistent ordinary ZF cannot prove nonhalting of the specified machine. -/

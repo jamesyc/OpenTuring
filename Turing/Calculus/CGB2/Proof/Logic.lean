@@ -20,7 +20,7 @@ structure Extension (M : Type) [PAStructure M] [PAModel M] where
 
 /-- The native calculus supplies a portable first-order logic on all internal
 codes, with no well-formedness assumption on the formula parameters. -/
-noncomputable def logic (P : Extension M) : Logic (PAM M) where
+noncomputable def logic (P : Extension M) : Logic (PAM M) := CommutingLogic.toLogic {
   imp := cIA (PAM M)
   mem := cMtA
   eq a b := cIA (PAM M) (cEA (PAM M) a b) (cFA (PAM M))
@@ -35,6 +35,6 @@ noncomputable def logic (P : Extension M) : Logic (PAM M) where
   r2 d a h := P.base (cProof_mp (cProof_cSwap (cQA (PAM M) d a)
     (cQA (PAM M) d (cIA (PAM M) a h)) (cQA (PAM M) d h)) (cProof_cAxA1 a d h))
   h1 d h := P.base (cProof_cAxA6 d h)
-  h2 d a h := P.base (cProof_axA5' a d h)
+  h2 d a h := P.base (cProof_axA5' a d h) }
 
 end Turing.Calculus.CGB2.Proof.Logic

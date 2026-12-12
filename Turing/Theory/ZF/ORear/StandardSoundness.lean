@@ -2,7 +2,7 @@ module
 
 public import Turing.Theory.ZF.ORear.WitnessHulls
 public import Turing.Theory.ZF.ORear.ToZF.Decode
-public import Mathlib.SetTheory.ZFC.Basic
+public import Turing.SetTheory.Hulls.Witness
 
 /-! Soundness of the signed Hilbert calculus in the cumulative hierarchy.
 
@@ -168,55 +168,15 @@ theorem rules_sound
   | mp _ _ hi ha => exact (val_imp _ _ _).mp (hi s) (ha s)
   | gen d _ ih => exact (val_all _ _ _).mpr fun v => ih (Function.update s d v)
 
-/-! ## Witness hulls in the cumulative hierarchy -/
-
-private noncomputable def fiber (R : ZFSet.{0} → ZFSet.{0} → Prop) (x : ZFSet.{0}) : ZFSet.{0} := by
-  classical
-  exact if h : ∃ y, R x y then {h.choose} else ∅
-
-private theorem fiber_sound {R : ZFSet.{0} → ZFSet.{0} → Prop} {x y : ZFSet.{0}} (h : y ∈ fiber R x) : R x y := by
-  classical
-  unfold fiber at h
-  split at h
-  next he =>
-    rw [ZFSet.mem_singleton] at h
-    exact h ▸ he.choose_spec
-  next => exact (ZFSet.notMem_empty _ h).elim
-
-private theorem fiber_complete {R : ZFSet.{0} → ZFSet.{0} → Prop} {x : ZFSet.{0}} (h : ∃ y, R x y) :
-    ∃ y ∈ fiber R x, R x y := by
-  classical
-  exact ⟨h.choose, by simp [fiber, h], h.choose_spec⟩
-
-private noncomputable def stages (R : ZFSet.{0} → ZFSet.{0} → Prop) (seed : ZFSet.{0}) : Nat → ZFSet.{0}
-  | 0 => fiber R seed
-  | n + 1 => ZFSet.iUnion fun z : stages R seed n =>
-      ZFSet.iUnion fun u : z.val.powerset => fiber R u.val
+export Turing.SetTheory.Hulls (witnessHullFor)
 
 /-- The countable union of successive witness sets contains the required
 seed witnesses and covers the subsets of every hull member. -/
 theorem witnessHull (R : ZFSet.{0} → ZFSet.{0} → Prop) (seed : ZFSet.{0}) :
     ∃ C, WitnessHull (fun x y : ZFSet.{0} => x ∈ y) R seed C := by
-  let C := ZFSet.iUnion (stages R seed)
-  refine ⟨C, ?_, ?_⟩
-  · intro h
-    obtain ⟨y, hy, hR⟩ := fiber_complete h
-    exact ⟨y, ZFSet.mem_iUnion.mpr ⟨0, hy⟩, hR⟩
-  · intro z hz
-    obtain ⟨n, hn⟩ := ZFSet.mem_iUnion.mp hz
-    constructor
-    · cases n with
-      | zero => exact ⟨seed, fiber_sound hn⟩
-      | succ n =>
-        obtain ⟨w, hw⟩ := ZFSet.mem_iUnion.mp hn
-        obtain ⟨u, hu⟩ := ZFSet.mem_iUnion.mp hw
-        exact ⟨u.val, fiber_sound hu⟩
-    · intro x hx h
-      obtain ⟨y, hy, hR⟩ := fiber_complete h
-      refine ⟨y, ZFSet.mem_iUnion.mpr ⟨n+1, ?_⟩, hR⟩
-      apply ZFSet.mem_iUnion.mpr
-      refine ⟨⟨z, hn⟩, ZFSet.mem_iUnion.mpr ⟨⟨x, ZFSet.mem_powerset.mpr ?_⟩, hy⟩⟩
-      exact fun _ hh => hx _ hh
+  obtain ⟨C, first, step⟩ := witnessHullFor ZFSet.powerset R seed
+  refine ⟨C, first, fun z hz => ⟨(step z hz).1, fun x hx => ?_⟩⟩
+  exact (step z hz).2 x (ZFSet.mem_powerset.mpr fun _ h => hx _ h)
 
 /-- Every raw derivation is true in the standard cumulative hierarchy,
 including derivations whose gated source and target labels coincide. -/

@@ -19,6 +19,7 @@ Turing machines. Each links to its transition table and theorem statement.
 | Project | Working states | Theory |
 | --- | ---: | --- |
 | [PA196](PA196/README.md) | 196 | Peano arithmetic |
+| [ZF155](ZF155/README.md) | 155 | First-order ZF |
 | [ZF171](ZF171/README.md) | 171 | First-order ZF |
 | [ZF180](ZF180/README.md) | 180 | First-order ZF |
 | [ZF186](ZF186/README.md) | 186 | First-order ZF |

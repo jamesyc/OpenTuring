@@ -1,0 +1,17 @@
+name = "ZF155"
+version = "0.1.0"
+weakLeanArgs = ["-j1", "-M4096"]
+defaultTargets = ["ZF155", "Challenge", "Solution", "ZF155.Supplement.Schedule", "ZF155.Supplement.Obstruction"]
+
+[[require]]
+name = "Turing"
+path = "../.."
+
+[[lean_lib]]
+name = "ZF155"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

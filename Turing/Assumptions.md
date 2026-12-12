@@ -263,6 +263,55 @@ arithmetic graphs and evaluation in an IΣ₁ model. The shared syntax imposes n
 model or induction hypothesis. [Native syntax](Search/CounterExpressions.lean) ·
 [Arithmetic adapter](Search/Arithmetic/CounterExpressions.lean)
 
+### Internal machine histories and proof search
+
+The [seven-head proof compiler](Theory/ZF/ORear/SevenHead/Compiler.lean) assumes
+a model of full PA. Its conclusion is an internal O’Rear natural deduction
+of falsity, with proof length measured in that model.
+[History construction](SetTheory/Arithmetic/InterpretedRun.lean) uses a PA
+model, an interpretation of its numbers and operations, extensionality,
+pairing and pure Replacement. [The Foundation adapter](Theory/ZF/InterpretedHistory.lean)
+supplies these from a nonempty ZF model. Neither object-language Choice
+nor external standardness of the natural numbers is required.
+
+[Internal Hilbert proof induction](Arithmetic/NativePA/Hilbert.lean) assumes
+full PA and definability of the invariant. Its axiom predicate is supplied
+separately. [Register halting](Arithmetic/NativePA/RegisterHalting.lean)
+requires definable register coordinates. [Transposition](Calculus/CGB2/Transpose.lean)
+preserves distinct labels in PA. [Relabeling](Calculus/CGB2/Relabel.lean)
+uses full PA and a definable naming function. Its constructor equations
+do not imply that this function is injective.
+[Distribution](Calculus/CGB2/Distribution.lean) derives A16 and the invariance
+rules using classical propositional logic, generalization and the stated
+distribution scheme for a single binder. It assumes no commutation law for that binder.
+[Guarded hull transfer](Calculus/GuardedHull/Transfer.lean) uses ordered A7
+and modus ponens to combine the three separate premises. Its induction
+requires a definable invariant in full PA. It assumes no implication
+from a ZF refutation to a guarded hull derivation.
+[The marked interpretation](Calculus/GuardedHull/Refutation.lean) transfers
+an internal CGB2 refutation to a definable target with the guarded bundle
+in a PA model. The split adapter supplies that bundle from separate rules.
+Both require the first label to differ from the other two. The latter
+two labels may coincide. [Native validity](Calculus/GuardedHull/Semantics/Hull.lean)
+uses a host set interpretation and a [witness hull](SetTheory/Hulls/Witness.lean).
+Selecting witnesses in Lean adds no Choice axiom to the object theory.
+The canonical extension uses Zorn’s lemma in Lean. The object theory
+remains unchanged. Validity in every canonical world is equivalent to the
+target predicate, so induction is applied only to definable statements
+about codes. No standardness of the model’s natural numbers is required.
+
+[The internal Hilbert compiler](ClassicalProof/Arithmetic/Internal/Hilbert.lean)
+uses PA induction on a definable target predicate. The bundled target
+assumes exchange and the original gate. The shifted target requires the
+witness-quantified hull, membership vacuity, quantified congruence and
+closure of vacuity under quantification. These are target proof rules.
+[Comparison](Calculus/CGB2/Comparison.lean) uses the equality witness and
+pointwise membership transport without requiring vacuity of inequality.
+[The two refutation codes](Theory/ZF/ORear/Internal/RefutationCodes.lean)
+are equivalent as provability targets in models of full PA. The proof
+translates a refutation through ZF internally. It assumes neither ZF
+consistency nor the existence of a ZF model.
+
 ### Generic membership laws and shared coding
 
 [`MembershipClosed`](SetTheory/Classes/MembershipClosed.lean) gives the subset and

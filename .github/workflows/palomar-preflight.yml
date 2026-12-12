@@ -9,7 +9,7 @@ on:
       project:
         description: Machine to verify
         type: choice
-        options: [PA196, ZF171, ZF180, ZF186, ZF192, ZF207, ZF209, I3-276, I3-334, I3-380, I0-387, I0-451, I0-469, B279]
+        options: [PA196, ZF155, ZF171, ZF180, ZF186, ZF192, ZF207, ZF209, I3-276, I3-334, I3-380, I0-387, I0-451, I0-469, B279]
         default: PA196
 
 permissions:

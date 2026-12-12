@@ -19,22 +19,6 @@ open Turing.Calculus.SevenHead.Generic
 section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-lemma le_cantor_left (a b : V) : a ≤ cantor a b := by
-  have h := two_mul_cantor a b
-  have h2 : 2 * a ≤ 2 * cantor a b := by
-    rw [h]
-    calc 2 * a ≤ 2 * (a + b) := by simp
-      _ = (a + b) + (a + b) := two_mul _
-      _ ≤ (a + b) * (a + b) + (a + b) := by simp
-      _ = (a + b) * (a + b + 1) := by rw [mul_add (a + b) (a + b) 1, mul_one]
-      _ ≤ (a + b) * (a + b + 1) + 2 * b := by simp
-  exact le_of_mul_le_mul_left h2 (by simp)
-
-lemma le_cantor_right (a b : V) : b ≤ cantor a b := by
-  have h := two_mul_cantor a b
-  have h2 : 2 * b ≤ 2 * cantor a b := by rw [h]; simp
-  exact le_of_mul_le_mul_left h2 (by simp)
-
 lemma left_le_imp (a b : V) : a ≤ imp a b := le_trans (le_cantor_left a b) (le_four_mul _)
 lemma right_le_imp (a b : V) : b ≤ imp a b := le_trans (le_cantor_right a b) (le_four_mul _)
 

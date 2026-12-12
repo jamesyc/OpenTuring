@@ -179,10 +179,18 @@ window exits, instruction paths and tape layout. [BinaryHistory](Arithmetic/Mode
 interprets the run inside PA. [Progress](Arithmetic/Model/BinaryHistory/Progress.lean)
 tracks positive steps and remaining trace lengths. Use
 [ModelTransfer](RegisterMachine/ModelTransfer.lean) and [ModelReflection](RegisterMachine/ModelReflection.lean)
-for register renaming, bypasses and startup segments. The
+for register renaming, bypasses and startup segments.
+`halts_of_standard_trace` reflects a halting register trace of standard
+length back to native execution, even with a nonstandard trace code. The
 [forward](RegisterMachine/Tape/UnaryDecoderArithmetic.lean) and
 [reverse](RegisterMachine/Tape/UnaryDecoderReflection.lean) simulation proofs
 connect the register program to the tape in that same model.
+
+For a loop whose counter can be nonstandard, prove that each register is
+definable in the parameters. [Register halting](Arithmetic/RegisterHalting.lean)
+then gives a definable halting predicate at a fixed instruction. Use
+[the Foundation adapter](Arithmetic/NativePA/RegisterHalting.lean) for induction
+over an ordered arithmetic structure.
 
 ## From a calculus to a searching machine
 
@@ -245,6 +253,108 @@ It can be imported without the compiler or scheduler. Stack insertion, trace pre
 continuations and scheduler predicates use the shared finite-arity definability
 operations; trace witnesses are quantified directly as finite tuples.
 
+**A different Hilbert enumerator.** [Internal proof induction](Arithmetic/NativePA/Hilbert.lean)
+takes an axiom predicate and constructors for implication and quantification.
+Prove that a definable invariant holds for axioms and survives modus ponens
+and generalization. The conclusion covers β-coded proofs of nonstandard length.
+[CGB2 transposition](Calculus/CGB2/Transpose.lean) recodes formulas and labels
+when pairs are transposed and the membership convention is reversed. It proves
+injectivity and the constructor equations. [Relabel](Calculus/CGB2/Relabel.lean)
+lets a label depend on both its original code and the translated formula
+it names. Supply a definable naming function. Prove any required distinctness
+of its outputs and check the target axioms separately.
+[Distribution](Calculus/CGB2/Distribution.lean) derives A16 from the variant
+that writes disjunction as `(p → a) → a` under the binder. It also proves
+that invariance survives negation and implication. Use `guarded` to
+generalize under a guard and `unguard` when the opposite case is available.
+None of these lemmas assumes that different binders commute.
+
+**Compiling into guarded hull rules.** For a predicate `P p` such as “some
+word produces code `p`”, prove definability in PA. Both presentations use
+zero, ordered A7, distribution, modus ponens and generalization. Supply
+one of the following [rule sets](Calculus/GuardedHull/Transfer.lean).
+
+- `GuardedHull.Rules P` accepts the bundled axiom when `a ≠ d` and `a ≠ h`.
+- `GuardedHull.SplitRules P` accepts unconditional congruence, guarded
+  vacuity and the guarded negative hull separately. Use `.toRules` to
+  build the bundle. Neither presentation requires `d ≠ h`.
+
+[Native schemes](Calculus/GuardedHull/Native.lean) compute on naturals.
+[Standard](Calculus/GuardedHull/Standard.lean) identifies them with the
+PA operations at `Nat`. For validity under a set interpretation, use
+[`Valid.gate` or `Valid.bundled`](Calculus/GuardedHull/Semantics/Hull.lean).
+Choose the transfer theorem by the proof you have.
+
+- For a derivation of `p` from the [bundled schemes](Calculus/GuardedHull.lean),
+  `GuardedHull.eliminate` gives `P p`.
+- For an internal CGB2 refutation (`CInconsistentA`),
+  [`GuardedHull.World.Embedding.refutation`](Calculus/GuardedHull/Refutation.lean)
+  gives `P 1` directly. This route uses a marked interpretation. The
+  [translation](Calculus/GuardedHull/Encoding.lean) sends source code 1 to
+  falsity (code 2). The target keeps codes 1 and 2 distinct.
+
+Both routes allow proofs of nonstandard length. For a different
+translation, [CGB2.Fold](Calculus/CGB2/Fold.lean)
+allows separate interpretations for the four constructors, small codes and
+variable labels. [Substitution](Calculus/GuardedHull/Substitution.lean)
+and [Support](Calculus/GuardedHull/Support.lean) prove the binding laws
+for internally coded matrices with admitted binders.
+
+For a compact ZF checker refutation, [`checker_to_cgb2`](Theory/ZF/ORear/CheckerToCGB2.lean)
+produces the internal CGB2 premise in the same arithmetic model.
+
+**Checking a register program.** [Tagged](RegisterMachine/Decoder/Tagged.lean)
+checks numeric opcodes and successor slots for a given register and label
+count. Prove that every row decodes before constructing the total program.
+The eight-register [layout](RegisterMachine/Blocks/Eight.lean) and
+[patterns](RegisterMachine/Blocks/Patterns.lean) cover programs using a
+Cantor stack, cursor and scratch registers. Label checks include both
+branches. Supply the program and a proof of each local pattern.
+
+Use [native runs](RegisterMachine/Blocks/Native.lean) for counted steps or
+[arithmetic runs](RegisterMachine/Blocks/Arithmetic.lean) to transport
+halting backwards in PA. Both instantiate [`Execution`](RegisterMachine/Blocks/Semantics.lean).
+For a postfix formula sequence, supply its [operations](Calculus/GuardedHull/Emitter.lean),
+start and end labels. [`sound_ops`](Calculus/GuardedHull/Emitter/Verification.lean)
+derives its register effect from the checked code. A [comparison guard](Calculus/GuardedHull/Emitter/Guard.lean)
+can then consume two entries on equality.
+
+**Compiling a word and finding it.** [StackWords](Search/StackWords.lean)
+separates local command effects from continuation preservation. Use
+`Produces.map` for unary steps and `Produces.combine` for a binary step
+that saves the first result above a sentinel. [StackTrials](Search/StackTrials.lean)
+tracks depth in a model using a coded sequence, even at nonstandard lengths.
+
+[FixedConsumption](Search/Coverage/FixedConsumption.lean) proves coverage
+when a restart or growing command takes four Cantor projections and a
+pop leaves at most the first tail. Supply well-founded induction or a
+definable dispatch relation. [Stack](Search/Coverage/Stack.lean) derives
+those transition laws from restart, emit and consume proofs. For a cursor
+with a bias or variable field count, reuse the [projection bounds](Encoding/Pairing/Cursor.lean)
+and prove coverage for that schedule separately.
+
+**Compiling an internal natural deduction.** Use
+[HilbertTarget.compile](ClassicalProof/Arithmetic/Internal/Hilbert.lean)
+with a definable proof predicate and the rules in
+[HilbertCombinators](ClassicalProof/Arithmetic/Internal/HilbertCombinators.lean).
+Use `HilbertTarget.falsum` for a refutation from the empty context.
+The default target checks CGB2 certificates. A custom target can use
+`BindingRules.shifted` to retain the extra quantifier over the hull witness.
+It needs membership vacuity, quantified congruence, and preservation of
+vacuity under a binder. [Comparison](Calculus/CGB2/Comparison.lean)
+transports membership comparisons between labels using the shifted hull.
+Use `Comparison.project` to specialize a comparison at one site.
+Use `Comparison.exclude` when closure supplies a stable predicate that
+excludes every counterexample from the hull. The site and predicate can
+be chosen independently.
+[CommutingLogic.toLogic](Calculus/SevenHead/Generic/Logic.lean) derives
+the vacuity rule for systems with unrestricted exchange.
+
+When a compiler needs a proof of falsity (code
+two) from the checker's code one, use
+[`inconsistent_iff_proves_falsum`](Theory/ZF/ORear/Internal/RefutationCodes.lean).
+The forward direction uses the ZF interpretation and the compiler back to CGB2.
+
 **O’Rear’s numerical Hilbert calculus.** Start with [Codes](Calculus/ORear/Codes.lean)
 for the raw axiom schemes and derivability, or [Decode](Calculus/ORear/Decode.lean)
 for their interpretation. The first coordinate in `cantorPair x y` is the second
@@ -254,6 +364,8 @@ between the named CGB2 calculus and O’Rear’s presentation in both directions
 Use `nativeInconsistent_iff_zfInconsistent` for the interpreter’s operand order.
 [StandardSoundness](Theory/ZF/ORear/StandardSoundness.lean) separately interprets
 the named calculus in the standard cumulative hierarchy.
+[`witnessHullFor`](SetTheory/Hulls/Witness.lean) closes a hull under a set of requests for each witness.
+`witnessHull` specializes those requests to all subsets of the witness.
 
 For nonstandard proofs, [Refutation](Theory/ZF/ORear/Internal/Refutation.lean)
 relates the PA sentence to a model-internal proof certificate.
@@ -300,12 +412,29 @@ predicates and function graphs of any finite arity through `definable_raw` and
 assumption. Function conversion moves the output from the final coordinate to
 Foundation's initial coordinate in one general permutation proof.
 
+For Cantor pairing in a PA model, [`NativePA.Pairing.raw_cantor`](Arithmetic/NativePA/Pairing.lean)
+accounts for the opposite argument orders of the two representations.
+It identifies `(mPair (wrap b) (wrap a)).raw` with `Turing.Internal.cantor a b`.
+
 ## From a sentence to conditional independence
 
 1. **Choose the statement and its semantics.** Use the membership language for first-order equality and membership. The binary history compiler describes runs in a membership structure. The standard-model execution theorems identify those histories with actual machine runs. When only the closed sentence is needed, import its formula module directly. [Membership logic](Logic/Membership.lean) · [History compiler](Logic/BinaryHistoryFormula.lean) · [Standard binary history](SetTheory/StandardBinaryHistory.lean)
 2. **Interpret arithmetic if the proof calls for it.** Supply an `Interp` with a marker, domain, and templates for equality, order, constants, and operation graphs. If numbers occupy a proper subset of the target, give a projection on domain representatives and a `DomainReads` proof. In particular every output admitted by an operation graph on valid inputs must represent the correct value. Then `eval_Jx_onDomain` transports formula evaluation. For a reading on the whole target, use `Reads` and `eval_Jx`. [Interpretation semantics](Arithmetic/Interpretation/DomainSemantics.lean) · [Out-of-domain witness check](../.github/tests/Arithmetic/Interpretation.lean)
    If the proof needs an effective arithmetic theory built from a target theory, `Companion.theory` takes the interpretation and a Δ₁ presentation of the target. Use `theory_admits` for ordinary proofs, `models_translated` for truth in a model, and `refutation` to translate even nonstandard refutations back into the target. The last step needs the interpretation laws and a proof that a marker exists. For membership models satisfying ZF without Foundation, `WellFoundedReader.reads` supplies the arithmetic reading in their well-founded part. [Companion](Arithmetic/Interpretation/Companion.lean) · [Semantics](Arithmetic/Interpretation/CompanionSemantics.lean) · [Internal refutations](Arithmetic/Interpretation/CompanionTransport.lean) · [Well-founded reader](SetTheory/Omega/WellFoundedReader.lean)
 3. **Supply the implication about this machine.** In an arithmetic model satisfying the stated hypotheses, `models_consistency_of_refutation_implies` takes an implication from an internal proof of falsity to an event, plus a proof that the event is absent. It yields truth of the theory's consistency sentence in that model. For unprovability, `unprovable_of_consistency_transfer` takes a transfer from the proposed claim to a proof of consistency in the arithmetic theory, under its consistency and strength assumptions. These are separate obligations. Choose the theory-specific interpretation, event, and direction of transfer required by your final statement. [Generic refutation theorems](Logic/Refutation.lean) · [Generic consistency transfer](Logic/Membership/ExtensionModels.lean) · [I3 named models](Theory/I3/NamedModels.lean) · [arithmetic soundness](Theory/I3/ArithmeticSoundness.lean)
+
+For a proof search using the seven-head checker, [the proof compiler](Theory/ZF/ORear/SevenHead/Compiler.lean)
+translates a checked refutation into O’Rear natural deduction in the same PA model.
+Use [the CGB2 translation](Theory/ZF/ORear/Internal/ZFToCGB2.lean) if your
+search accepts that calculus. You still need a proof that the search reaches
+a halt on the compiled input.
+
+For the reverse trip from PA execution to set-coded history, use
+[history_of_interpreted_run](Theory/ZF/InterpretedHistory.lean) on Foundation’s
+internal ω. For a different interpretation, provide an [OmegaPresentation](SetTheory/Arithmetic/OmegaPresentation.lean)
+to [history_of_sigma1](SetTheory/Arithmetic/InterpretedRun.lean). The
+[projection](Arithmetic/Model/BinaryHistory/Projection.lean) finds the last
+active configuration and its missing row without requiring a unique halt site.
 
 ## Choosing set-theory assumptions
 

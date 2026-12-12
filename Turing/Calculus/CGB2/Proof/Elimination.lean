@@ -18,21 +18,20 @@ structure CProofRules {A : Type*} [L_arith.Structure A] (P : A → Prop) : Prop 
   mp : ∀ {a b}, P (cIA A a b) → P a → P b
   gen : ∀ x {p}, P p → P (cQA A x p)
 
-/-- Eliminate a possibly nonstandard proof certificate using definable
-induction. An external induction on a Lean derivation would not suffice. -/
-theorem cProof_eliminate {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
-    {P : A → Prop} (defined : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0))) (rules : CProofRules P)
+/-- The induction principle may come from either arithmetic presentation.
+Its predicate concerns the actual internally indexed certificate lines. -/
+theorem CProofRules.eliminate {A : Type*} [L_arith.Structure A] {P : A → Prop}
+    (rules : CProofRules P) (hPA : A ⊨ PA)
+    (induct : ∀ len a b : A,
+      let valid := fun i => leA A i len → P (betaA A a b i)
+      (∀ i, (∀ j, ltA A j i → valid j) → valid i) → ∀ i, valid i)
     {p : A} (proof : CProofA A p) : P p := by
   obtain ⟨certificate, steps, final⟩ := proof
   let len := cFstA A certificate
   let a := cFstA A (cSndA A certificate)
   let b := cSndA A (cSndA A certificate)
-  have invariant : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun i => leA A i len → P (betaA A a b i))) (arguments 0)) :=
-    ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const len))).imp
-      (defined.comp (pa_definable_beta hPA (FiniteDefinableFunction.const a)
-        (FiniteDefinableFunction.const b) (FiniteDefinableFunction.proj 0)))
   have all : ∀ i, leA A i len → P (betaA A a b i) := by
-    apply pa_strong_induction hPA (P := fun i => leA A i len → P (betaA A a b i)) invariant
+    apply induct len a b
     intro i ih bounded
     have previous {j : A} (earlier : ltA A j i) : P (betaA A a b j) :=
       ih j earlier (pa_le_trans hPA ((pa_lt_iff_le_and_ne hPA).mp earlier).1 bounded)
@@ -50,5 +49,18 @@ theorem cProof_eliminate {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
     · exact rules.mp (implication ▸ previous hj) (previous hk)
     · exact formula ▸ rules.gen x (previous hj)
   exact final ▸ all len (pa_le_refl hPA len)
+
+/-- Eliminate a possibly nonstandard proof certificate using definable
+induction. An external induction on a Lean derivation would not suffice. -/
+theorem cProof_eliminate {A : Type*} [L_arith.Structure A] (hPA : A ⊨ PA)
+    {P : A → Prop} (defined : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => (P) (arguments 0))) (rules : CProofRules P)
+    {p : A} (proof : CProofA A p) : P p := by
+  refine rules.eliminate hPA ?_ proof
+  intro len a b
+  have invariant : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun i => leA A i len → P (betaA A a b i))) (arguments 0)) :=
+    ((FiniteDefinable.app₂ definable_le (FiniteDefinableFunction.proj 0) (FiniteDefinableFunction.const len))).imp
+      (defined.comp (pa_definable_beta hPA (FiniteDefinableFunction.const a)
+        (FiniteDefinableFunction.const b) (FiniteDefinableFunction.proj 0)))
+  exact pa_strong_induction hPA (P := fun i => leA A i len → P (betaA A a b i)) invariant
 
 end Turing.Calculus.CGB2.Proof

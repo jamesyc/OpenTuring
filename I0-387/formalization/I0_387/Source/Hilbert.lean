@@ -15,19 +15,21 @@ def implicationRules : RestrictedImplication.Rules codes.imp (fun _ _ => True) (
   RestrictedImplication.ofSingle _ rules.implies fun a b c d => rules.head
     (a := c) (b := d) (c := a) (x := b) (by simp [AX.heads, constructors])
 
-def hilbert : Logic X where
-  toCodes := codes
-  Prov := rules.Prov
-  mp := rules.implies
-  gen := rules.generalize
-  k := fun a b => (RestrictedImplication.k (implicationRules rules) a b).down
-  s := fun a b c => (RestrictedImplication.s (implicationRules rules) a b c).down
-  peirce := fun a b => (RestrictedImplication.peirce (implicationRules rules) a b).down
-  r2 a b c := rules.head (a := a) (b := b) (c := c) (x := codes.bot) (by simp [AX.heads, constructors, AX.ex, AX.neg, Codes.ex, Codes.neg])
-  h1 a b := rules.head (a := a) (b := b) (c := codes.bot) (x := codes.bot)
-    (by simp [AX.heads, constructors, AX.ex, AX.neg, Codes.ex, Codes.neg, Codes.head1])
-  h2 a b c := rules.head (a := a) (b := b) (c := c) (x := codes.bot)
-    (by simp [AX.heads, constructors, AX.ex, AX.neg, Codes.ex, Codes.neg, Codes.head2])
+def hilbert : Logic X :=
+  let L : CommutingLogic X := {
+    toCodes := codes
+    Prov := rules.Prov
+    mp := rules.implies
+    gen := rules.generalize
+    k := fun a b => (RestrictedImplication.k (implicationRules rules) a b).down
+    s := fun a b c => (RestrictedImplication.s (implicationRules rules) a b c).down
+    peirce := fun a b => (RestrictedImplication.peirce (implicationRules rules) a b).down
+    r2 a b c := rules.head (a := a) (b := b) (c := c) (x := codes.bot) (by simp [AX.heads, constructors, AX.ex, AX.neg])
+    h1 a b := rules.head (a := a) (b := b) (c := codes.bot) (x := codes.bot)
+      (by simp [AX.heads, constructors, AX.ex, AX.neg, Codes.ex, Codes.neg, Codes.head1])
+    h2 a b c := rules.head (a := a) (b := b) (c := c) (x := codes.bot)
+      (by simp [AX.heads, constructors, AX.ex, AX.neg, Codes.head2]) }
+  ⟨L.toModalRules, L.toLogic.universalVacuity⟩
 
 local notation "L" => rules.hilbert
 local infixr:55 " ⟹ " => codes.imp

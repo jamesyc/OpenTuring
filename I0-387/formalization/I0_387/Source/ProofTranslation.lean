@@ -35,8 +35,10 @@ noncomputable def translatedLogic : Logic V where
   r2 x a b := by simpa [rules, ArithmeticCalculus.rules, NativeHilbert.Rules.hilbert, modelCodes, codes] using ((C.rules (V := V)).hilbert.r2 x (recode a) (recode b))
   h1 x a := by
     simpa [rules, ArithmeticCalculus.rules, NativeHilbert.Rules.hilbert, modelCodes, codes, Codes.head1, Codes.ex, Codes.neg] using ((C.rules (V := V)).hilbert.h1 x (recode a))
-  h2 x y a := by
-    simpa [rules, ArithmeticCalculus.rules, NativeHilbert.Rules.hilbert, modelCodes, codes, Codes.head2] using ((C.rules (V := V)).hilbert.h2 x y (recode a))
+  universalVacuity x y a h := by
+    simpa [rules, ArithmeticCalculus.rules, NativeHilbert.Rules.hilbert, modelCodes, codes] using
+      ((C.rules (V := V)).hilbert.universalVacuity x y (recode a)
+        (by simpa [rules, ArithmeticCalculus.rules, NativeHilbert.Rules.hilbert, modelCodes, codes] using h))
 
 local notation "L" => C.translatedLogic (V := V)
 

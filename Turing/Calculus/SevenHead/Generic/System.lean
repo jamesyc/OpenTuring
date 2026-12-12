@@ -66,7 +66,7 @@ theorem r2 (d a h : X) : S.Prov (S.all d (a ⟹ h) ⟹ S.all d a ⟹ S.all d h) 
   S.mp (S.h6 d a h) (S.exchange (S.all d a) (S.all d (a ⟹ h)) (S.all d h))
 
 /-- The portable calculus read in `S`. -/
-def toLogic : Logic X where
+def toLogic : Logic X := CommutingLogic.toLogic {
   toCodes := S.toCodes
   Prov := S.Prov
   mp := S.mp
@@ -76,7 +76,7 @@ def toLogic : Logic X where
   peirce := S.peirce
   r2 := S.r2
   h1 := S.h1
-  h2 := S.h2
+  h2 := S.h2 }
 
 open Logic in
 theorem eqVacuity (a b c : X) (hca : c ≠ a) (hcb : c ≠ b) :

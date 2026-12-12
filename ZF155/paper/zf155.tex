@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+\begin{center}
+{\Large\bfseries A 155-state machine independent of ZF}
+\end{center}
+
+The machine in \code{data/zf155.tm} runs forever on a blank tape.
+Lean proves both claims for the same closed halting sentence $H_{155}$.
+\[
+ \mathrm{ZF}\nvdash H_{155} \qquad\qquad
+ \mathrm{ZF}\nvdash\neg H_{155}.
+\]
+We use first-order ZF with equality, Foundation, Separation and Replacement,
+without adding Choice. By \code{reads\_history}, $H_{155}$ asserts the
+existence of three internal function graphs for the state and two tape
+stacks, each indexed up to and including the final time.
+\section*{From tape to registers}
+Execution starts in state zero with empty stacks. The sole missing action
+is on zero in state 101. The history stops there. The executable table
+writes one and moves right as it enters the terminal state.
+The table has SHA-256 digest\\
+{\small\code{eb4a2264c240efbf1910c85a09bff32c14d710884a13a19a024c144a7eab8a4a}}.
+
+After 42,692 transitions the control is in state 88 at position $-8$.
+Reading complemented bits from the head leftward gives the 36-bit
+decoder address, least significant bit first. The entry address is one.
+Following the decoder from this address gives 2,313 register sites.
+Lean checks each site against the table, including both successors of
+every tested decrement. The resulting simulation relates halting in both
+directions. The labels below refer to register sites, with entry label 20.
+
+The registers in physical order are $(W,B,T,P,A,D,H,F)$.
+At entry $H=2$ and all others vanish. $B,F$ are scratch registers.
+The stack uses
+\[
+  \pair{x}{w}=(x+w)(x+w+1)/2+w.
+\]
+The stack top is the first coordinate. The pending input $P$ uses
+the same pairing. One read adds its first coordinate to a selected
+register and leaves its second coordinate in $P$.
+
+\section*{An invariant at label 20}
+Call a number valid if the formula it codes holds under every assignment
+in the cumulative set hierarchy. Code zero is true, and one and two are
+false. With $\pi(x,y)=\pair{x}{y}$, the four constructors are
+\[
+\begin{array}{ll}
+ I(x,y)=4\pi(y,x)+4 & x\to y,\\
+ Q(x,y)=4\pi(x,y)+5 & \forall x\,y,\\
+ M(x,y)=4\pi(y,x)+6 & x\notin y,\\
+ E(x,y)=4\pi(y,x)+7 & x\ne y.
+\end{array}
+\]
+A numeral can name a variable or encode a formula. The formula coded
+by $a$ depends only on variables with indices below $a$.
+
+An admissible stack has bottom $\pair{n}{0}$ with $n\ge2$ and zero or
+more valid codes pushed above it. The invariant requires $A=B=F=0$
+and either $W=0$ with $H\ge2$, or $W$ admissible with both $T,H$ valid.
+No condition on $P,D$ is needed.
+
+\newpage
+\section*{Preservation}
+When $W=0$, the program clears $T$, sets it to $H+1$, adds the old
+$H$ to each of $P,A,D$, and clears $H$. The first read into $A$
+therefore leaves at least two, forcing the axiom branch. Its first
+push saves the next trial number at the bottom of the stack.
+
+Otherwise a read into $A$ selects a shift, an implication check, or
+the axiom branch according as the sum is zero, one, or greater.
+The implication check reads into $D$ and tests $H=I(T,D)$.
+On success $D$ is valid by modus ponens. On failure the resulting
+formula is zero. The shift tests $T+H=1$ before popping.
+Two valid codes cannot sum to one. Popping a formula preserves
+validity, and popping the counter leaves $W=0$ with the required bound.
+
+The axiom branch saves $T$, generalizes $H$ at $D$, and then uses
+two further reads to update $D,H$. Write $a,d,h$ for the resulting
+parameters and $u$ for the earlier depth. The next formula is
+$((a\to u)\to d)\to((d\to a)\to(h\to a))$.
+The remaining four formulas are the distribution, congruence,
+vacuity and hull expressions of \code{Schemes.lean}. The first two
+are valid without side conditions. The latter two need $a\ne d$
+and $a\ne h$. The two comparisons at the end remove these entries
+whenever a side condition fails. If the first comparison fires,
+the second compares $d$ with a code strictly larger than $d$.
+Thus distribution and congruence always survive. The subsequent implication check has hypothesis zero,
+which cannot equal an implication code.
+
+For the hull expression, fix an assignment $s$ and let $R(x,y)$
+mean the formula coded by $a$ fails after setting $h$ to $x$ and
+then $d$ to $y$. A set $C$ covers $x$ if whenever $R(x,y)$ has a
+witness, it has a witness in $C$. Start with a witness for $s(h)$
+if one exists. For each element $z$ chosen at a stage and each
+subset $x$ of $z$, include a witness for $x$ at the next stage if
+one exists. The union of these stages covers the seed, every
+element has a predecessor, and all subsets of each element are
+covered. Assign $C$ to the fresh variable $a$. These properties give
+the hull formula, including when $d=h$. This is the witness-hull
+construction used in \code{Valid.gate}.
+
+Each pass takes at least one instruction and returns to label 20.
+A finite halting run would therefore give a shorter one from another
+state satisfying the invariant, a contradiction. The interpretation in the
+standard cumulative hierarchy identifies a history with an actual
+blank-tape halt. Soundness of natural deduction therefore excludes any ZF
+proof of $H_{155}$.
+
+\newpage
+\section*{Why leftover input cannot skip a word}
+Let $k$ be the next trial number, $n$ the stack height including its
+bottom marker, and $p$ the unread input. Write $R(k,n,p)$ for the
+existence of a reachable dispatch state with these coordinates. Write
+$S(p)$ for the second Cantor coordinate. The instruction proofs give
+three facts.
+\begin{itemize}
+\item Initially $R(2,0,0)$ holds.
+\item At height zero, restart produces $R(k+1,m,S^4(p+k))$ for some $m\ge2$.
+\item At positive height a command digit below two removes one stack entry
+and leaves at most $S(p)$ unread. A larger digit increases the height
+and leaves $S^4(p)$ unread.
+\end{itemize}
+
+Fix a word $x$. Suppose it never occurs at height at least $x+2$.
+Say $y$ is a barrier at height $l$ if, for every $k\ge2$ and $n\ge l$,
+whenever $R(k,n,p)$ and $p+i=y$, there is a state $R(k,0,r)$ with
+$r<i$. This includes $i=0$, which rules out reaching $y$ at that height.
+
+The word $x$ is a barrier at height $x+2$. Indeed, when $i>0$ and
+$p<i+n$, the trial can drain to a remainder below $i$. Each command
+leaves at most $S(p)\le p/2$ and decreases height by at most one.
+Induct on $p$, then on $n$ for the case $p=0$.
+
+Write $Z(y)=\pair{0}{\pair{0}{\pair{0}{y}}}$.
+If $y$ is a barrier at height $l+1$ and $l\ge2$, then
+$\pair{2}{Z(y)}$ is a barrier at height $l$.
+For $p+i=\pair{2}{Z(y)}$ with $i\le Z(y)$, moving back $i$ places
+along the Cantor diagonal gives command digit $2+i$ and tail $Z(y)-i$.
+The command increases the height. Either the new input is below $i$,
+or the same diagonal calculation through the three zeros gives
+$S^4(p)+i=y$. In the latter case the previous barrier applies.
+If $i>Z(y)$, the tail is at most $Z(y)+1\le i$, and at least one
+stack entry survives. The drain argument again applies.
+
+Induction now gives a barrier $y\ge2$ at height two. Put
+$t=\pair{0}{Z(y)}$. Starting with $k=2$, there must be trial boundaries
+$R(k,0,p)$ with $p+k\le t$ for every subsequent $k$. To see the induction
+step, put $i=t-(p+k)$. Restart either leaves less than $i$ unread or
+arrives exactly $i$ below $y$. In both cases the next boundary has
+remainder $r<i$, so $r+k+1\le t$. Taking $k=t+2$ is impossible.
+Thus $x$ occurs. The proof in \code{FixedConsumption.lean} uses induction
+on definable predicates, so the same argument applies to a definable
+relation satisfying the three rules inside a model of PA.
+
+\newpage
+\section*{Proof words in a model of arithmetic}
+To work inside an arbitrary model of PA, replace reachability in the
+definition of $R$ by the existence of a dispatch state of that shape
+from which the program never halts internally. If the initial state
+never halts internally, this relation satisfies the three scheduling
+rules. Indeed, each instruction transports halting backwards. The
+predicate is definable in arithmetic, so PA induction suffices for
+the countdown loops even when the register values are nonstandard.
+The stack shape is witnessed by a coded sequence of successive pushes
+from the bottom marker. This proves that one word forcing a halt in
+every sufficiently deep dispatch state suffices.
+
+Write $P(x)$ for the following guarantee at dispatch. For each unread
+continuation $p$ there is an input $q$ that works for every nonzero
+stack $w$. If the program halts with stack $w$, input $p$ and
+$(T,D,H)=(x,0,0)$, it also halts with the same stack, input $q$ and
+$(T,D,H)=(0,0,0)$. This backward implication allows an earlier halt.
+
+An axiom command can save $T$ under a known number of entries.
+Shifts discard those entries. With zero depth and zero target, both
+outcomes of the implication test clear $T$. These operations let us
+save an implication, produce its antecedent above it, and retrieve
+the implication in $H$ without disturbing the antecedent in $T$.
+The test then produces the consequent. To generalize a result, save
+it, use a failed test against zero to set the depth to the desired
+variable, and select the quantified formula from the next axiom command.
+
+The goal is $P(1)$. A reset clears the argument registers while keeping
+the stack nonzero. Choose a final shift as the continuation. It tests
+$T+H=1$ and halts. Thus $P(1)$ supplies a winning word. The halt code
+1 and the consequent 2 used in numerical negation play different roles.
+
+\section*{Compiling the bundled axiom}
+The machine emits separate formulas. If a derivation instead uses a
+bundled axiom, the following calculation lets us compile it as well.
+Write $A$ for congruence, $V$ for guarded vacuity and $U$ for the
+quantified conclusion whose negation is emitted. For $a\ne d$ and
+$a\ne h$ the machine supplies $A,V,U\to 2$, even when $d=h$.
+Put $K=A\to(V\to U)$. Ordered A7 and modus ponens give
+$x\to((x\to y)\to y)$ and composition. Using $A$ and $V$ yields
+\[
+  K\to(V\to U),\qquad (V\to U)\to U .
+\]
+Compose these and then use $U\to 2$ to obtain the bundled axiom
+$K\to 2$. Both occurrences of coverage in $U$ retain the same
+bound hull variable. Induction on the internal proof lines now
+compiles a bundled proof of 1 into a halting history.
+
+\newpage
+\section*{From a coded refutation to a winning word}
+The independence proof uses the bundle derived above. We unpack it
+only for $a\ne d$ and $a\ne h$, allowing $d=h$. Work over the
+arithmetic of an arbitrary ZF model. An internal refutation accepted by
+the compact checker yields a natural deduction of falsity from the five
+axioms in the O'Rear interpretation. The numerical compiler gives a
+CGB2 proof of 1. Its translation sends 1 to 2. To derive $P(1)$ we
+will show that a world omitting 1 leads to a contradiction.
+
+Write $D=2$ and $Q_i p=Q(i,p)$. A world is a complete consistent
+extension of $P$ closed under local modus ponens. Generalization applies
+only to theorems. Ordered A7 and the other propositional rules give the
+classical truth table for implication, with $D$ false. A maximal
+extension argument gives
+\[
+ P(p)\ \longleftrightarrow\ \forall w\;(p\in w).
+\]
+Put $wR_i v$ when $v$ contains every $p$ with $Q_i p$ in $w$.
+Distribution gives symmetry. Closing the boxed assumptions under local
+modus ponens and extending a consistent set gives the converse box
+law: a box holds exactly when its body holds at every successor.
+
+Write $m(x,y)$ for the absence of $M(x,y)$ off the diagonal and set
+$m(x,x)$ false. Copy equality means that the labels coincide or that
+$E(x,y)$ is absent. A label is active at a world containing its code,
+and good if active everywhere. On an active step a positive incidence
+avoiding the moving label persists, together with activity. In the
+presence of such a mark the hull supplies a copy of any chosen value
+on a successor. Using a fresh label for a false formula first gives a
+mark without presupposing a copy. A second use of the hull gives a world
+with $m(j,k)$ and $\neg m(j,n)$ for the three reserved good labels.
+
+The protected-copy construction uses fresh labels equivalent to modal
+formulas. In particular one can record a path back to a counterexample.
+Moving the mark to two fresh copies and following this return path prevents
+loss of activity on the relevant steps. Applied to the hull this gives
+local box elimination at a marked world and bilateral transport of
+incidence at every third label. The comparison remains valid through
+another good step: incidences at unmoved test sites persist, and one
+fresh copy records the return path for the moving test site.
+
+\section*{Binding and restoration}
+Let $\tau(i)=I(Q(i,0),Q(i,0))$. Use the first three tags for $j,k,n$,
+the fourth for the comparison test, and $\tau(i+4)$ for variable $i$.
+Translate negative membership by reversing the incidence arguments,
+with a true diagonal. Translate inequality by negating a boxed
+comparison of both incidence positions. The copy rule supplies the
+equality witness. A change of test site gives the two required
+congruence implications.
+
+For substitution, a single numerical premise records agreement at all
+third sites. Under a binder, prefix the premise by the corresponding
+diamond. This makes the induction invariant expressible by quantifying
+over codes and applying the equivalence with $P$ above. A second induction
+on formula depth proves independence of unused coordinates. Its binder
+case uses a fresh proxy for the bound variable. If the proposed conclusion
+fails, the proxy records a path back to the boxed premise. Copy into the
+proxy at one end, then copy back at the other. Substitution and independence
+of the renamed body contradict the failure. The same path argument yields
+quantifier exchange. Both inductions are internal to PA.
+
+For a matrix $p$ and witness coordinate $x$, use the slice
+\[
+ s=p\land\bigl(m(j,x)\to Q_x(p\to m(j,x))\bigr).
+\]
+Copying $k$ and $n$ successively into $x$ gives opposite incidence signs.
+Independence of the bound coordinate in $Q_x s$ now gives an
+$x$-successor where $s$ fails. There a fresh label $c$ for $\neg s$
+is active. The emitted hull gives a common endpoint for coverage and
+closure. If a point satisfies $p$ but fails the slice, another
+$x$-successor satisfies $p$ with $m(j,x)$ false and hence satisfies
+the slice. This recovers coverage for $p$. For closure an active $c$
+permits a change of subset test by copying it into the ordinary binder.
+An inactive $c$ already gives the matrix. When the two witness coordinates
+coincide, coverage persists directly along that coordinate. Copying the
+proxy back into the ordinary binder restores the translated hull.
+
+Write $J$ for the joint marker and $\widehat p$ for the translation
+of a line $p$. Marked validity of this line is equivalent to
+$P(I(J,\widehat p))$. The latter predicate is definable in the model.
+This lets us induct on internal line numbers without quantifying over
+canonical worlds inside arithmetic. Induction over the
+certificate gives marked validity of the translation of 1, which is
+$D$. If $P(1)$ failed, there would be a world, hence a jointly marked
+world, contradicting falsity of $D$. Thus $P(1)$ holds. The winning word
+and the trial argument give a halting history in the same model.
+
+\section*{Unprovability of nonhalting}
+The library's consistency transfer uses the implication from the compact
+checker to $H_{155}$ in every ZF model. A ZF proof of $\neg H_{155}$
+would yield a proof of internal consistency in the calibrated arithmetic
+theory. The second incompleteness theorem rules this out under consistency
+of ZF. Lean discharges that premise by soundness using the standard
+cumulative hierarchy. The resulting theorem has no extra assumption
+about proof transfer or standardness of internal time.
+\end{document}

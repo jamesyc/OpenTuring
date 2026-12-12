@@ -98,7 +98,9 @@ theorem encode_equality (P : Extension V) (a b : V) :
     ((logic P).iff (cMtA (label u) (label a)) (cMtA (label u) (label b)))
     ((logic P).iff (cMtA (label a) (label u)) (cMtA (label b) (label u)))
   apply Ctx.empty
-  exact Ctx.iffTrans (Ctx.iffTrans (.thm (by simpa only [encode_all,ceqv,u,logic] using split)) renamed)
+  exact Ctx.iffTrans
+    (Ctx.iffTrans (.thm (by simpa only [encode_all, ceqv, u, logic, CommutingLogic.toLogic] using split))
+      renamed)
     (Ctx.thm joined).iffSymm
 
 
