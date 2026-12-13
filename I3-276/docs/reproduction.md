@@ -42,7 +42,7 @@ Lake runs two concurrent build jobs by default in the check script. Set
 `LEAN_NUM_THREADS=1` for a serial build or raise it if memory permits. Each Lean
 process uses one worker and has a 2,048 MiB memory cap.
 
-To build outside the checkout, export the machine with its Turing and Foundation
+To build outside the checkout, export the machine with its OpenTuring and Foundation
 sources and the root Lake files. From `I3-276/`, choose a new directory.
 
 ```sh

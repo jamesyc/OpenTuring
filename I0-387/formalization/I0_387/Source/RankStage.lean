@@ -1,13 +1,13 @@
 module
 public import I0_387.Source.Sentences
-public import Turing.SetTheory.Rank.FoundationStageFamilies
+public import OpenTuring.SetTheory.Rank.FoundationStageFamilies
 
 @[expose] public section
 
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Rank
+open OpenTuring.SetTheory.Rank
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

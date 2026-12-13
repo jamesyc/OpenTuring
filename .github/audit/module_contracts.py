@@ -1,6 +1,6 @@
 """Audit all component signatures/axioms and optionally compare an explicit baseline.
 
-The report describes every exported Turing declaration, not a selected facade.
+The report describes every exported OpenTuring declaration, not a selected facade.
 Type hashes use SHA-256 of a canonical table of Lean expression nodes. They are
 change detectors, not proof certificates; the Lean kernel checks the source.
 """
@@ -18,12 +18,12 @@ ROOT = Path(__file__).resolve().parents[2]
 def modules(root):
     """Inventory source files independently of the publication import graph."""
     return {".".join(path.relative_to(root).with_suffix("").parts)
-            for path in (root / "Turing").rglob("*.lean")}
+            for path in (root / "OpenTuring").rglob("*.lean")}
 
 
 def audit(names, batch_size, memory_mb, coverage="selected"):
     if not names:
-        raise ValueError("No Turing components selected for auditing")
+        raise ValueError("No OpenTuring components selected for auditing")
     result = {}
     for start in range(0, len(names), batch_size):
         batch = names[start:start + batch_size]
@@ -60,6 +60,8 @@ def audit(names, batch_size, memory_mb, coverage="selected"):
         if received != set(batch):
             raise RuntimeError(f"Missing module reports: {sorted(set(batch) - received)}")
         print(f"Audited {start + len(batch)}/{len(names)} components.", flush=True)
+    if coverage == "complete" and not any(module["declarations"] for module in result.values()):
+        raise RuntimeError("Complete OpenTuring audit found no public declarations; check namespace coverage")
     return {"format": FORMAT, "coverage": coverage,
             "lean_toolchain": (ROOT / "lean-toolchain").read_text().strip(),
             "modules": dict(sorted(result.items()))}
@@ -172,7 +174,7 @@ def summary(diff):
 
 def catalog(report):
     """A readable inventory of every audited component, without a facade."""
-    lines = ["# Turing component contracts", "", f"Coverage: {report['coverage']}.", "",
+    lines = ["# OpenTuring component contracts", "", f"Coverage: {report['coverage']}.", "",
              f"Lean toolchain: `{report['lean_toolchain']}`.", "",
              "This audit reads compiled artifacts; the documented prior Lake build establishes source freshness.", "",
              "Types show caller obligations; axiom lists describe Lean's metatheory, not object-theoretic Choice.", ""]
@@ -208,7 +210,7 @@ def main(argv=None):
         parser.error("--memory-mb must be positive")
     available = modules(ROOT)
     if not available or not (ROOT / "lakefile.toml").is_file() or not (ROOT / "Vendor/Foundation").is_dir():
-        parser.error("Expected the Turing package and vendored Foundation source roots")
+        parser.error("Expected the OpenTuring package and vendored Foundation source roots")
     names = sorted(args.modules or available)
     missing = set(names) - available
     if missing:

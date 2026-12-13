@@ -4,10 +4,10 @@ public import ZF159.Search.Compiler
 
 @[expose] public section
 namespace ZF159.Model
-open Turing.Encoding.Pairing.Cursor
+open OpenTuring.Encoding.Pairing.Cursor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 noncomputable section
@@ -24,11 +24,11 @@ private theorem iterateEnd_lt (i : Nat) {p q : V} (lt : p < q) : iterateEnd i p 
 private theorem drain {k i : V} (hk : 2 ≤ k) (hi : 0 < i) :
     ∀ p n, Avoids k n p → p < i+n → ∃ r, Avoids k 0 r ∧ r ≤ p ∧ r < i := by
   let : ℒₒᵣ-relation₃ (Avoids (V := V)) := avoids_defined
-  apply Turing.ArithmeticModel.order_induction (P := fun p =>
+  apply OpenTuring.ArithmeticModel.order_induction (P := fun p =>
     ∀ n, Avoids k n p → p < i+n → ∃ r, Avoids k 0 r ∧ r ≤ p ∧ r < i)
   · definability
   intro p outer
-  apply Turing.ArithmeticModel.order_induction (P := fun n =>
+  apply OpenTuring.ArithmeticModel.order_induction (P := fun n =>
     Avoids k n p → p < i+n → ∃ r, Avoids k 0 r ∧ r ≤ p ∧ r < i)
   · definability
   intro n inner run small
@@ -166,10 +166,10 @@ private theorem shifted {u : V} (wins : Wins u) : Wins (Pad (diagonalEnd u)) := 
   have hh : h+3 ≠ 1 := ne_of_gt (lt_of_lt_of_le (by norm_num : (1:V) < 3) (by simp))
   simp only [axWord, one_two_three, Frame.axiomNext, cantorLeft_pair, cantorRight_pair,
     ite_eq_right (show ¬(h+3 = 1 ∨ d+3 = 1) from fun eq => eq.elim hh dh)] at progress
-  let lower := cantor (Turing.Calculus.GuardedHull.distribution 1 (d+3) (h+3))
-    (cantor (Turing.Calculus.GuardedHull.cAxA7 1 (d+3) (h+3) d)
-      (cantor (Turing.Calculus.GuardedHull.cQ d h) (cantor t w)))
-  let bundle := Turing.Calculus.GuardedHull.bundled 1 (d+3) (h+3)
+  let lower := cantor (OpenTuring.Calculus.GuardedHull.distribution 1 (d+3) (h+3))
+    (cantor (OpenTuring.Calculus.GuardedHull.cAxA7 1 (d+3) (h+3) d)
+      (cantor (OpenTuring.Calculus.GuardedHull.cQ d h) (cantor t w)))
+  let bundle := OpenTuring.Calculus.GuardedHull.bundled 1 (d+3) (h+3)
   have pos : lower ≠ 0 := pushed (pushed (pushed (pushed nz _) _) _) _
   have choose := skip (cantor bundle lower) 0 u 0 0 (pushed pos bundle)
   rw [cantorRight_pair, cantorLeft_pair] at choose
@@ -193,7 +193,7 @@ private theorem barrier_of_wins {l y : V} (hl : (3:V) ≤ l) (big : y ≤ l) (wi
     subst p
     obtain ⟨w,t,d,h,shape,no⟩ := run
     exact False.elim (no (win w t d h
-      (Turing.Search.StackTrials.nonempty shape hk (lt_of_lt_of_le (by simp : (0:V) < 3) (hl.trans hn)))))
+      (OpenTuring.Search.StackTrials.nonempty shape hk (lt_of_lt_of_le (by simp : (0:V) < 3) (hl.trans hn)))))
   · have small : p ≤ n := (le_iff_exists_add.mpr ⟨_,eq.symm⟩).trans (big.trans hn)
     exact drain hk (by simp) p n run (small.trans_lt (lt_add_of_pos_left _ (by simp)))
 
@@ -216,7 +216,7 @@ private theorem cover {u : V} (hu : (4:V) ≤ u) (wins : Wins u) : ∃ y, Covere
     rw [cantorRight_pair]
     exact padded (shiftless wins)
   have build : ∀ d : V, ∀ l, 3 ≤ l → base ≤ l+d → ∃ y, Covered l y := by
-    apply Turing.ArithmeticModel.induction (P := fun d => ∀ l, 3 ≤ l → base ≤ l+d → ∃ y, Covered l y)
+    apply OpenTuring.ArithmeticModel.induction (P := fun d => ∀ l, 3 ≤ l → base ≤ l+d → ∃ y, Covered l y)
     · let : ℒₒᵣ-relation₃ (Avoids (V := V)) := avoids_defined
       unfold Covered Barrier
       definability
@@ -306,7 +306,7 @@ theorem renewal_halts {u : V} (hu : (4:V) ≤ u) (win : Wins u) :
       ((le_cantor_right 3 _).trans ((le_cantor_right 3 _).trans (le_cantor_right 3 _))))
     exact (Nat.cast_le.mpr (by decide : 2 ≤ 4)).trans depth
   have found : ∀ t : V, ∃ m, Renewal (2+t) m ∧ m+(2+t) ≤ N := by
-    apply Turing.ArithmeticModel.induction (P := fun t => ∃ m, Renewal (2+t) m ∧ m+(2+t) ≤ N)
+    apply OpenTuring.ArithmeticModel.induction (P := fun t => ∃ m, Renewal (2+t) m ∧ m+(2+t) ≤ N)
     · let : ℒₒᵣ-relation₃ (Avoids (V := V)) := avoids_defined
       unfold Renewal
       definability

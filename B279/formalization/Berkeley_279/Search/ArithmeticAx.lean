@@ -2,24 +2,24 @@
 Copyright (c) 2026 Google LLC. Released under Apache 2.0; see the vendor licenses.
 -/
 module
-public import Turing.Calculus.CGB2.AxiomProgram.Arithmetic
+public import OpenTuring.Calculus.CGB2.AxiomProgram.Arithmetic
 public import Berkeley_279.Search.ArithmeticMacros
 public import Berkeley_279.Search.AxiomTokens
 
 @[expose] public section
-open Turing.Calculus.CGB2
+open OpenTuring.Calculus.CGB2
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Berkeley_279.Search.ArithmeticTree
-open Turing.Calculus.CGB2
+open OpenTuring.Calculus.CGB2
 open FirstOrder FirstOrder.Language
-open Turing.RegisterMachine (ProgramTree DAGPrim)
-open Turing.RegisterMachine.ModelTree
-open Turing.Arithmetic.Model
+open OpenTuring.RegisterMachine (ProgramTree DAGPrim)
+open OpenTuring.RegisterMachine.ModelTree
+open OpenTuring.Arithmetic.Model
 open Berkeley_279.Search.TreeData
 
-open Turing.Calculus.CGB2.AxiomProgram Berkeley_279.Search.AxiomTokens
+open OpenTuring.Calculus.CGB2.AxiomProgram Berkeley_279.Search.AxiomTokens
 
 section AxSymArith
 abbrev AxSymA (A : Type) := AxState A
@@ -50,7 +50,7 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     dsimp only [Berkeley_279.Search.registers]
     rw [show addA A s.t (ofNatA A 1) = succA A s.t from by
           rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero],
-        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨s.np, s.t, ((List.foldr (pairC A)) s.w0 s.stk), s.a, s.d, s.h, s.s1, s.s2, s.pl⟩ (succA A s.t))]
+        ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨s.np, s.t, ((List.foldr (pairC A)) s.w0 s.stk), s.a, s.d, s.h, s.s1, s.s2, s.pl⟩ (succA A s.t))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [axSymStepNormA, stepNormal, modelAxOps] at h
@@ -109,7 +109,7 @@ theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     · exact absurd (Eq.trans (ite_eq_right hss).symm h) (by simp)
   · cases h
 
-private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.ProgramTree registerCount) :
+private theorem parseAxAtoms_soundA (t : OpenTuring.RegisterMachine.ProgramTree registerCount) :
     ∀ (xs : List AxAtom) (s s' : AxSymA A) (ex : ProgramTree.Exit),
       parseAxAtoms t = some xs →
       axSymExecA xs s = some (ex, s') →

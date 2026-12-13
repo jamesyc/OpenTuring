@@ -8,14 +8,14 @@ public import ZF155.Execution.ModelRead
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 
 open scoped Classical
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 local instance : PAModel V := model
 
 /-- A full stack, including the entry cached in H. -/
@@ -51,9 +51,9 @@ theorem axioms (w t p a d h : V) :
   let y := cantor (cQ d h) (cantor t w)
   let z := cantor (cAxA7 a b c d) y
   obtain ⟨x,last⟩ := GuardChecks.both_guards
-    (Turing.RegisterMachine.Blocks.Eight.Arithmetic.execution program) z q a b c
+    (OpenTuring.RegisterMachine.Blocks.Eight.Arithmetic.execution program) z q a b c
   have run : Walk 43 (clean w t p a d h) 2141 _ :=
-    Emitter.emit (Turing.RegisterMachine.Blocks.Eight.Arithmetic.execution program) w t p a d h
+    Emitter.emit (OpenTuring.RegisterMachine.Blocks.Eight.Arithmetic.execution program) w t p a d h
   refine run.trans ?_
   exact fun stop => last (failed _ x q a stop)
 

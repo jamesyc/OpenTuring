@@ -23,7 +23,7 @@ Comparator runs separately from `--full`. Its [configuration](../formalization/c
 selects two declarations in [Solution](../formalization/Solution.lean).
 The standalone [Challenge](../formalization/Challenge.lean) imports only
 Std and includes the membership calculus, ZF axioms and history definitions
-from Turing.
+from OpenTuring.
 
 - `ZF155.blank_tape_nonhalting` rules out a halt at every standard time.
 - `ZF155.independent` exhibits a closed sentence that represents the

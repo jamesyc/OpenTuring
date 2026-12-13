@@ -1,16 +1,16 @@
 module
 public import I3_276.Search.PrimitiveReplay
 public import I3_276.Proof.PackedCalculus
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Search
 
-open Turing.Calculus.RelationEquations
-open Turing.Equational.SearchProgram (Scratch scanLoopEffect run_dictionaryPart run_copy)
+open OpenTuring.Calculus.RelationEquations
+open OpenTuring.Equational.SearchProgram (Scratch scanLoopEffect run_dictionaryPart run_copy)
 
 def prepared (slot : Fin 4) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   if slot = 2 then s else
@@ -25,22 +25,22 @@ theorem run_capture (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch s
   let zeroTmp := zeroGoal.set (reg tmp) 0
   let loaded := zeroGoal.set (reg tmp) (s (reg dc))
   let selected (n : Nat) := zeroGoal.set (reg tmp) n
-  have first := (clear_replay goal (Turing.Compiler.Source.run_clear _ s)).2
-  have second := (clear_replay tmp (Turing.Compiler.Source.run_clear _ zeroGoal)).2
+  have first := (clear_replay goal (OpenTuring.Compiler.Source.run_clear _ s)).2
+  have second := (clear_replay tmp (OpenTuring.Compiler.Source.run_clear _ zeroGoal)).2
   have copyRun := run_copy (a := reg dc) (b := reg tmp) (by decide) (by decide) (by decide) zeroTmp
-    (by simpa [zeroTmp,zeroGoal,Store.set,reg,dc,tmp,goal,Turing.Equational.SearchProgram.u] using clean.auxiliaryEmpty)
+    (by simpa [zeroTmp,zeroGoal,Store.set,reg,dc,tmp,goal,OpenTuring.Equational.SearchProgram.u] using clean.auxiliaryEmpty)
   have third : Runs (copy dc tmp) zeroTmp .normal loaded := by
     have h := (replayRules.copy dc tmp copyRun).2
     simpa [zeroTmp,zeroGoal,loaded,Store.set_set,Store.get_set_other,reg,goal,dc,tmp] using h
   have good (n : Nat) : Scratch (selected n) := ⟨
-    by simpa [selected,zeroGoal,Store.set,reg,goal,tmp,Turing.Equational.SearchProgram.expected] using clean.expectedEmpty,
-    by simpa [selected,zeroGoal,Store.set,reg,goal,tmp,Turing.Equational.SearchProgram.tok] using clean.tokenEmpty,
-    by simpa [selected,zeroGoal,Store.set,reg,goal,tmp,Turing.Equational.SearchProgram.u] using clean.auxiliaryEmpty⟩
+    by simpa [selected,zeroGoal,Store.set,reg,goal,tmp,OpenTuring.Equational.SearchProgram.expected] using clean.expectedEmpty,
+    by simpa [selected,zeroGoal,Store.set,reg,goal,tmp,OpenTuring.Equational.SearchProgram.tok] using clean.tokenEmpty,
+    by simpa [selected,zeroGoal,Store.set,reg,goal,tmp,OpenTuring.Equational.SearchProgram.u] using clean.auxiliaryEmpty⟩
   have part (b : Bool) (n : Nat) : Runs (dictionaryPart b) (selected n) .normal
-      (selected (if b then (Turing.Encoding.Pairing.Cantor.unpair n).1 else (Turing.Encoding.Pairing.Cantor.unpair n).2)) := by
+      (selected (if b then (OpenTuring.Encoding.Pairing.Cantor.unpair n).1 else (OpenTuring.Encoding.Pairing.Cantor.unpair n).2)) := by
     have h := (replayRules.dictionaryPart b (run_dictionaryPart b (selected n)
       (good n).expectedEmpty (good n).auxiliaryEmpty)).2
-    simpa [selected,reg,tmp,Turing.Equational.SearchProgram.tmp,Store.set_set] using h
+    simpa [selected,reg,tmp,OpenTuring.Equational.SearchProgram.tmp,Store.set_set] using h
   have split : slot = 0 ∨ slot = 1 ∨ slot = 2 ∨ slot = 3 := by omega
   rcases split with rfl | rfl | rfl | rfl
   · exact .cons first (.cons second (.cons third (.cons (part false _) (.cons (run_post_scan 0 _ (good _)) (.nil _)))))
@@ -49,9 +49,9 @@ theorem run_capture (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch s
   · exact run_post_scan _ s clean
   · exact .cons first (.cons second (.cons third (.cons (run_post_scan 3 _ (good _)) (.nil _))))
 
-open Turing.Equational (scanRaw)
-open Turing.Equational.SearchProgram (scanMatch markedIf bias)
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
+open OpenTuring.Equational (scanRaw)
+open OpenTuring.Equational.SearchProgram (scanMatch markedIf bias)
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Instruction)
 
 /-- The two extra live values needed when the source reaches slot c.
 Other slots begin by clearing their goal and restoring their dictionary. -/
@@ -82,23 +82,23 @@ theorem capture_effect (slot : Fin 4) (s : (Store Nat (Fin 12))) (ready : ReadyF
   have guEq : p (reg guess) = s (reg guess) := by
     by_cases hc : slot = 2 <;> simp [p,prepared,hc,Store.set,reg,guess,goal,tmp]
   have tokens := d.capture_tokens slot
-  rw [← Turing.Equational.SearchProgram.bias_eq_offset] at tokens
+  rw [← OpenTuring.Equational.SearchProgram.bias_eq_offset] at tokens
   let started := p.set (reg goal) 1
-  have pg : started Turing.Equational.SearchProgram.goal = 1 := Store.get_set _ _ _
-  have pt : started Turing.Equational.SearchProgram.tmp = d.coordinate slot := by
-    simpa [started,Store.set,reg,goal,tmp,Turing.Equational.SearchProgram.tmp] using dt
-  have pf : started Turing.Equational.SearchProgram.fr = s (reg fr) := by
-    simpa [started,Store.set,reg,goal,fr,Turing.Equational.SearchProgram.fr] using frEq
-  have pm : started Turing.Equational.SearchProgram.gues = s (reg guess) := by
-    simpa [started,Store.set,reg,goal,guess,Turing.Equational.SearchProgram.gues] using guEq
+  have pg : started OpenTuring.Equational.SearchProgram.goal = 1 := Store.get_set _ _ _
+  have pt : started OpenTuring.Equational.SearchProgram.tmp = d.coordinate slot := by
+    simpa [started,Store.set,reg,goal,tmp,OpenTuring.Equational.SearchProgram.tmp] using dt
+  have pf : started OpenTuring.Equational.SearchProgram.fr = s (reg fr) := by
+    simpa [started,Store.set,reg,goal,fr,OpenTuring.Equational.SearchProgram.fr] using frEq
+  have pm : started OpenTuring.Equational.SearchProgram.gues = s (reg guess) := by
+    simpa [started,Store.set,reg,goal,guess,OpenTuring.Equational.SearchProgram.gues] using guEq
   change scanLoopEffect slot (p.set (reg goal) (p (reg goal)+1)) = _
   rw [gt]
   change scanLoopEffect slot started = _
   simp only [scanLoopEffect,captureEffect,pg,pt,pf,pm,show PackedCaptures.coordinates (s (reg dc)) = d from rfl,tokens]
   funext i
   by_cases hc : slot = 2 <;> by_cases a : i = reg goal <;> by_cases b : i = reg tmp <;>
-    simp_all [started,p,prepared,Store.set,reg,goal,tmp,fr,guess,Turing.Equational.SearchProgram.tmp,
-      Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues]
+    simp_all [started,p,prepared,Store.set,reg,goal,tmp,fr,guess,OpenTuring.Equational.SearchProgram.tmp,
+      OpenTuring.Equational.SearchProgram.goal,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues]
 
 theorem run_capture_fields (slot : Fin 4) (s : (Store Nat (Fin 12))) (h : Scratch s) (r : ReadyFor slot s) :
     Runs (capture slot) s .normal (captureEffect slot s) :=

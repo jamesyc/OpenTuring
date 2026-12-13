@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.SevenHead.Books.Arithmetic
+public import OpenTuring.Calculus.SevenHead.Books.Arithmetic
 public import I0_387.Source.NativeRules
 public import I0_387.Source.ArithmeticPredicate
 public import I0_387.Source.CodedAX
@@ -9,14 +9,14 @@ public import I0_387.Source.CodedAX
 /-! The concrete arithmetic proof books for either AX order and any two
 distinguished axioms. All indices and all formula parameters belong to the
 arithmetic model. Substitution therefore covers internally nonstandard books. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.ArithmeticCalculus
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open I0_387 I0_387.Source Turing.Calculus.SevenHead.Books
-open Turing.Calculus.TaggedExpressions (modelCodes)
-open Turing.Search.CounterExpressions (modelTag)
-open Turing.Calculus.SevenHead.Books.Arithmetic (sequences)
+open I0_387 I0_387.Source OpenTuring.Calculus.SevenHead.Books
+open OpenTuring.Calculus.TaggedExpressions (modelCodes)
+open OpenTuring.Search.CounterExpressions (modelTag)
+open OpenTuring.Calculus.SevenHead.Books.Arithmetic (sequences)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
@@ -44,7 +44,7 @@ noncomputable def rules (order : Bool) (choice rank : V) : NativeHilbert.Rules (
 
 private theorem lineInduction (order : Bool) (choice rank : V) :
     LineInduction sequences (Prov order choice rank) :=
-  Turing.Calculus.SevenHead.Books.Arithmetic.lineInduction ((ArithmeticPredicate.prov_defined order choice rank).of_lt (by decide))
+  OpenTuring.Calculus.SevenHead.Books.Arithmetic.lineInduction ((ArithmeticPredicate.prov_defined order choice rank).of_lt (by decide))
 
 theorem order_iff (choice rank f : V) :
     Prov false choice rank f ↔ Prov true choice rank f :=

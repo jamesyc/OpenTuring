@@ -6,26 +6,26 @@ module
 
 public import Berkeley_279.Search.Arithmetic
 public import Berkeley_279.Search.AxiomTokens
-public import Turing.Calculus.CGB2.AxiomProgram.Nat
-public import Turing.Calculus.CGB2.BeforeAX.Execution
+public import OpenTuring.Calculus.CGB2.AxiomProgram.Nat
+public import OpenTuring.Calculus.CGB2.BeforeAX.Execution
 
 /-! Constructive AX and command simulation. Primitive tree execution and
 arithmetic macros are imported through separate proof interfaces. -/
 
-open Turing.Encoding.Pairing
+open OpenTuring.Encoding.Pairing
 
 @[expose] public section
 set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000
 
 namespace Berkeley_279.Search
-open TreeData Turing
-open Turing.RegisterMachine (ProgramTree DAGPrim)
-open Turing.Calculus.CGB2
+open TreeData OpenTuring
+open OpenTuring.RegisterMachine (ProgramTree DAGPrim)
+open OpenTuring.Calculus.CGB2
 
 /-! ## Physical realization of the symbolic AX interpreter -/
 
-open Berkeley_279.Search Berkeley_279.Search.AxiomTokens Turing.Calculus.CGB2.AxiomProgram
+open Berkeley_279.Search Berkeley_279.Search.AxiomTokens OpenTuring.Calculus.CGB2.AxiomProgram
 
 def axiomRegisters (s : (AxState Nat)) : Fin registerCount → ℕ :=
   Berkeley_279.Search.registers s.np s.t ((List.foldr Cantor.pair) s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
@@ -48,7 +48,7 @@ theorem axiomStep_runs (a : AxAtom) (s s' : (AxState Nat))
     simp only [stepNormal, Option.some.injEq] at h
     subst s'
     dsimp only [axiomRegisters]
-    exact subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    exact subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   case gate => cases h
   case aToT =>
     rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩

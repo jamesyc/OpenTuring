@@ -1,10 +1,10 @@
 module
-import Turing.Arithmetic.OmegaZF
+import OpenTuring.Arithmetic.OmegaZF
 
-assert_not_imported Turing.Arithmetic.OmegaZFC Turing.SetTheory.ExpandedZFCContext
-  Turing.SetTheory.Membership.ZFC
+assert_not_imported OpenTuring.Arithmetic.OmegaZFC OpenTuring.SetTheory.ExpandedZFCContext
+  OpenTuring.SetTheory.Membership.ZFC
 
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
+open OpenTuring.Logic.FirstOrder OpenTuring.Logic.FirstOrder.Expanded
 
 example {V : Type} {E : V → V → Prop} (model : ZFModel E) :
     GuardedArithmeticModel E (fun _ _ => False) (ZFModel E) :=

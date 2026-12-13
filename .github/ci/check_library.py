@@ -17,7 +17,7 @@ LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)(?:\s+\"[^\"]*\")?\)")
 
 def check_document_links(root):
     root = Path(root)
-    documents = sorted((root / "Turing").rglob("*.md"))
+    documents = sorted((root / "OpenTuring").rglob("*.md"))
     documents += [root / name for name in ("Vendor/README.md", ".github/benchmarks/README.md")
                   if (root / name).is_file()]
     missing = []
@@ -89,7 +89,7 @@ def caller_import_errors(root, available):
     for directory, children, names in os.walk(root):
         children[:] = [name for name in children
                        if name not in {".git", ".lake", "__pycache__"}
-                       and Path(directory) / name != root / "Turing"]
+                       and Path(directory) / name != root / "OpenTuring"]
         for name in names:
             if not name.endswith(".lean"):
                 continue
@@ -97,11 +97,15 @@ def caller_import_errors(root, available):
             text = path.read_text()
             if "Turing" not in text:
                 continue
-            dependencies = [dep for dep in imports(text)
-                            if dep == "Turing" or dep.startswith("Turing.")]
+            imported = imports(text)
+            relative = path.relative_to(root)
+            for dep in imported:
+                if dep == "Turing" or dep.startswith("Turing."):
+                    errors.append(f"{relative}: removed project import {dep}; use OpenTuring")
+            dependencies = [dep for dep in imported
+                            if dep == "OpenTuring" or dep.startswith("OpenTuring.")]
             if not dependencies:
                 continue
-            relative = path.relative_to(root)
             manifest = caller_manifest(root, path)
             if manifest is not None:
                 if manifest not in requirements:
@@ -112,8 +116,8 @@ def caller_import_errors(root, available):
                 declared = requirements[manifest]
                 if declared is None:
                     errors.append(f"{relative}: missing or malformed Lake manifest {manifest.relative_to(root)}")
-                elif "Turing" not in declared:
-                    errors.append(f"{relative}: Turing is absent from {manifest.relative_to(root)}")
+                elif "OpenTuring" not in declared:
+                    errors.append(f"{relative}: OpenTuring is absent from {manifest.relative_to(root)}")
             for dep in dependencies:
                 if dep not in available:
                     errors.append(f"{relative}: missing component {dep}")
@@ -124,12 +128,12 @@ def check(root):
     check_document_links(root)
     paths = modules(root)
     if not paths:
-        raise SystemExit(f"No maintained Turing component sources under {root / 'Turing'}")
+        raise SystemExit(f"No maintained OpenTuring component sources under {root / 'OpenTuring'}")
     entries = {name: import_entries(path.read_text()) for name, path in paths.items()}
     edges = {name: {dep for dep, _ in imported} for name, imported in entries.items()}
     policy = json.loads(Path(__file__).with_name("import_layers.json").read_text())
     errors = []
-    for source in sorted((root / "Turing").rglob("*")):
+    for source in sorted((root / "OpenTuring").rglob("*")):
         relative = source.relative_to(root)
         if MACHINE_NAME.search(str(relative)):
             errors.append(f"Machine-specific library path: {relative}")
@@ -141,7 +145,7 @@ def check(root):
         if any(private for _, private in entries[name]):
             errors.append(f"{name}: cross-module private imports are not a component contract")
         for dep in sorted(deps):
-            if dep == "Turing" or dep.startswith("Turing."):
+            if dep == "OpenTuring" or dep.startswith("OpenTuring."):
                 if dep not in paths:
                     errors.append(f"{name}: missing component {dep}")
             elif dep.split(".")[0] not in policy["external_roots"]:
@@ -173,7 +177,7 @@ def check(root):
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Checked import contracts for all {len(paths)} components.")
-    print("Verified caller imports of Turing against maintained sources and containing Lake manifests.")
+    print("Verified caller imports of OpenTuring against maintained sources and containing Lake manifests.")
     print("External dependencies checked by root allowlist; Lean builds resolve their modules.")
     return edges
 
@@ -191,10 +195,10 @@ if __name__ == "__main__":
             with args.build_log.open() as log:
                 times = build_times(log)
         roots = args.component or [
-            "Turing.Machine.Packed.BinaryTable", "Turing.Logic.PackedHaltingFormula",
-            "Turing.Arithmetic.Model.BinaryHistory.Syntax", "Turing.Arithmetic.Model.BinaryHistory",
-            "Turing.SetTheory.Classes.MembershipClosed", "Turing.ClassicalProof.Named.Tautology",
-            "Turing.Compiler.Program", "Turing.RegisterMachine.Tape.UnarySimulation"]
+            "OpenTuring.Machine.Packed.BinaryTable", "OpenTuring.Logic.PackedHaltingFormula",
+            "OpenTuring.Arithmetic.Model.BinaryHistory.Syntax", "OpenTuring.Arithmetic.Model.BinaryHistory",
+            "OpenTuring.SetTheory.Classes.MembershipClosed", "OpenTuring.ClassicalProof.Named.Tautology",
+            "OpenTuring.Compiler.Program", "OpenTuring.RegisterMachine.Tape.UnarySimulation"]
         report = component_report(edges, times, roots)
         print(report)
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):

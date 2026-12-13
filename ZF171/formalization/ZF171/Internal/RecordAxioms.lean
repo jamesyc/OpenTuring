@@ -1,27 +1,27 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.RecordDAGArithmetic
 public import ZF171.Enumeration.AxiomTokens
-public import Turing.Calculus.CGB2.AxiomProgram.Arithmetic
+public import OpenTuring.Calculus.CGB2.AxiomProgram.Arithmetic
 
 /-! Symbolic replay of the enumerator axiom table. -/
 
 @[expose] public section
 
 namespace ZF171.Internal
-open Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
-open Turing.Calculus.CGB2
+open OpenTuring.Arithmetic.Model OpenTuring.RegisterMachine.ModelReachability OpenTuring.FirstOrder
+open OpenTuring.Calculus.CGB2
 
-open Turing.RegisterMachine (ProgramTree)
+open OpenTuring.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
 open FirstOrder FirstOrder.Language
 
-open ZF171.Enumeration ZF171.Enumeration.AxiomTokens Turing.Calculus.CGB2.AxiomProgram
+open ZF171.Enumeration ZF171.Enumeration.AxiomTokens OpenTuring.Calculus.CGB2.AxiomProgram
 
 section AxSymArith
 
@@ -53,7 +53,7 @@ private theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     dsimp only [ZF171.VM.registers]
     rw [show addA A s.t (ofNatA A 1) = succA A s.t from by
           rw [show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero],
-        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨s.np, s.t, ((List.foldr (pairC A)) s.w0 s.stk), s.a, s.d, s.h, s.s1, s.s2, s.pl⟩ (succA A s.t))]
+        ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨s.np, s.t, ((List.foldr (pairC A)) s.w0 s.stk), s.a, s.d, s.h, s.s1, s.s2, s.pl⟩ (succA A s.t))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [stepNormal] at h
@@ -112,7 +112,7 @@ private theorem axSymStepNormA_runs (a : AxAtom) (s s' : AxSymA A)
     · exact absurd (Eq.trans (ite_eq_right hss).symm h) (by simp)
   · cases h
 
-private theorem parseAxAtoms_soundA (t : Turing.RegisterMachine.ProgramTree registerCount) :
+private theorem parseAxAtoms_soundA (t : OpenTuring.RegisterMachine.ProgramTree registerCount) :
     ∀ (xs : List AxAtom) (s s' : AxSymA A) (ex : ProgramTree.Exit),
       parseAxAtoms t = some xs →
       axSymExecA xs s = some (ex, s') →

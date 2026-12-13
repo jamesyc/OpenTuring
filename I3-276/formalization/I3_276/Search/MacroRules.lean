@@ -1,12 +1,12 @@
 module
 public import I3_276.Search.Semantics
 public import Mathlib.Data.List.Forall2
-public import Turing.Calculus.GuardedEquations.Search.SearchProgram
+public import OpenTuring.Calculus.GuardedEquations.Search.SearchProgram
 @[expose] public section
 
 namespace I3_276.Search
 
-open Turing.Compiler Turing.Equational Turing.Encoding.Words
+open OpenTuring.Compiler OpenTuring.Equational OpenTuring.Encoding.Words
 
 /-- Rules common to execution and placement of the scheduler's ordinary macros. -/
 structure MacroRules (Matches : Stmt → (Program (Fin 12)) → Prop) : Prop where
@@ -71,7 +71,7 @@ theorem exchange : Matches Search.exchange SearchProgram.exchange :=
 theorem dictionaryPart (b : Bool) : Matches (Search.dictionaryPart b) (SearchProgram.dictionaryPart b) := by
   cases b <;> exact rules.cons (rules.unpair Search.expct Search.u Search.tmp) (rules.pair (rules.move _ Search.tmp) (rules.clear _))
 
-theorem literal (t : Turing.Encoding.Words.Token) :
+theorem literal (t : OpenTuring.Encoding.Words.Token) :
     Matches (Search.emit (.literal t)) (SearchProgram.literalToken t) := by
   apply rules.block
   exact List.rel_append (List.rel_append (List.rel_append (copies _ (rules.inc Search.expct)) (.cons rules.eat .nil))

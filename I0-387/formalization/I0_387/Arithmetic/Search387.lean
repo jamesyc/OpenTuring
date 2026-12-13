@@ -9,10 +9,10 @@ public import I0_387.Arithmetic.SearchRuntime
 relation, and the literal startup. -/
 namespace I0_387Native.Program
 open I0_387.SourceControl (sourceStep)
-open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
-open Turing.ArithmeticSequence Turing.Calculus.ProofCommands
-open Turing.Calculus.SevenHead.Books (Proves)
-open Turing.Search.ModelScheduler (pendingInput nextIndex)
+open I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
+open OpenTuring.ArithmeticSequence OpenTuring.Calculus.ProofCommands
+open OpenTuring.Calculus.SevenHead.Books (Proves)
+open OpenTuring.Search.ModelScheduler (pendingInput nextIndex)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]

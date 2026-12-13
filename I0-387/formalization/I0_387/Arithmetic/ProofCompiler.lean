@@ -4,18 +4,18 @@ public import I0_387.Arithmetic.ProofWordRuns
 
 @[expose] public section
 
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal
-open Turing.ArithmeticSequence
-open Turing.Calculus.ProofCommands
-open Turing.Calculus.ProofCommands (Command ProofStore executeCommands)
-open Turing.Calculus.TaggedExpressions
-open Turing.Calculus.TaggedExpressions (modelCodes)
-open Turing.Search.CounterExpressions (modelTag)
+open OpenTuring.Internal
+open OpenTuring.ArithmeticSequence
+open OpenTuring.Calculus.ProofCommands
+open OpenTuring.Calculus.ProofCommands (Command ProofStore executeCommands)
+open OpenTuring.Calculus.TaggedExpressions
+open OpenTuring.Calculus.TaggedExpressions (modelCodes)
+open OpenTuring.Search.CounterExpressions (modelTag)
 
 variable {C : CalculusConfig}
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -166,7 +166,7 @@ private theorem extra_candidate_bound (tail : V) : (7 : V) ≤ packModelCommand 
     simpa only [add_comm] using add_lt_add_left positive 3
   have lower := cantor_diagonal_lt (3 : V) 0 3 (cantor 1 tail) small
   have degree : cantor (3 : V) 0 = 6 := by
-    simpa only [show Turing.Encoding.Pairing.Cantor.pair 3 0 = 6 from rfl, Nat.cast_ofNat, Nat.cast_zero] using
+    simpa only [show OpenTuring.Encoding.Pairing.Cantor.pair 3 0 = 6 from rfl, Nat.cast_ofNat, Nat.cast_zero] using
       (cantor_cast (V := V) 3 0).symm
   rw [degree] at lower
   exact succ_le_iff_lt.mpr lower

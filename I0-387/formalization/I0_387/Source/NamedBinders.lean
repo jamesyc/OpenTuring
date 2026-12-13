@@ -6,13 +6,13 @@ public import I0_387.Source.NamedSyntax
 
 namespace I0_387Native.NamedTransport
 
-open Turing.Calculus.SevenHead.Generic
+open OpenTuring.Calculus.SevenHead.Generic
 open NamedFormula (labels binders changeFree standardize standardized_binders standardized_labels changeFree_removes)
 
 variable {C : CalculusConfig}
 
 local notation "N" => namedLogic C
-local notation "K" => Turing.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
+local notation "K" => OpenTuring.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
 
 theorem vacuous (p : NamedFormula) {x : Nat} (absent : x ∉ p.labels) :
     (K).Prov ((K).imp p.code ((K).all x p.code)) := by

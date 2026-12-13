@@ -9,299 +9,299 @@
   "rules": [
     {
       "name": "Checking binary rows does not require an execution model",
-      "from": ["Turing.Machine.Binary.Transition", "Turing.Machine.Binary.Terminal.Transition",
-               "Turing.Machine.Packed.BinaryTable"],
-      "forbid": ["Mathlib*", "Foundation*", "Turing.Machine.Binary", "Turing.Machine.Tape.*"],
+      "from": ["OpenTuring.Machine.Binary.Transition", "OpenTuring.Machine.Binary.Terminal.Transition",
+               "OpenTuring.Machine.Packed.BinaryTable"],
+      "forbid": ["Mathlib*", "Foundation*", "OpenTuring.Machine.Binary", "OpenTuring.Machine.Tape.*"],
       "transitive": true
     },
     {
       "name": "Compiling table sentences does not require tape execution or a history interpretation",
-      "from": ["Turing.Machine.Packed.SymbolicTable", "Turing.Logic.BinaryHaltingFormula.Syntax",
-               "Turing.Logic.PackedHaltingFormula", "Turing.Logic.BinaryEndpoints.Syntax",
-               "Turing.Logic.GroupedBinaryStep.Syntax"],
-      "forbid": ["Mathlib*", "Foundation*", "Turing.Machine.Binary",
-                 "Turing.SetTheory.BinaryHistory*", "Turing.Theory.*"],
+      "from": ["OpenTuring.Machine.Packed.SymbolicTable", "OpenTuring.Logic.BinaryHaltingFormula.Syntax",
+               "OpenTuring.Logic.PackedHaltingFormula", "OpenTuring.Logic.BinaryEndpoints.Syntax",
+               "OpenTuring.Logic.GroupedBinaryStep.Syntax"],
+      "forbid": ["Mathlib*", "Foundation*", "OpenTuring.Machine.Binary",
+                 "OpenTuring.SetTheory.BinaryHistory*", "OpenTuring.Theory.*"],
       "transitive": true
     },
     {
       "name": "The native unary simulation is independent of model arithmetic",
-      "from": ["Turing.RegisterMachine.Tape.UnarySimulation"],
-      "forbid": ["Mathlib*", "Foundation*", "Turing.Arithmetic.*", "Turing.Theory.*"],
+      "from": ["OpenTuring.RegisterMachine.Tape.UnarySimulation"],
+      "forbid": ["Mathlib*", "Foundation*", "OpenTuring.Arithmetic.*", "OpenTuring.Theory.*"],
       "transitive": true
     },
     {
       "name": "Arithmetic formula builders are independent of machines and PA models",
-      "from": ["Turing.Arithmetic.Model.FormulaBuilders", "Turing.Arithmetic.Model.SigmaOne"],
-      "forbid": ["Turing.Machine.*", "Turing.Arithmetic.Model.PA*", "Foundation*", "Turing.Theory.*"],
+      "from": ["OpenTuring.Arithmetic.Model.FormulaBuilders", "OpenTuring.Arithmetic.Model.SigmaOne"],
+      "forbid": ["OpenTuring.Machine.*", "OpenTuring.Arithmetic.Model.PA*", "Foundation*", "OpenTuring.Theory.*"],
       "transitive": true
     },
     {
       "name": "Guarded arithmetic assumptions are independent of square recovery",
-      "from": ["Turing.Arithmetic.OmegaContext", "Turing.Arithmetic.OmegaDomain"],
-      "forbid": ["Turing.Calculus.*", "Turing.SetTheory.Square.*", "Turing.Theory.*", "Foundation*", "Mathlib*"],
+      "from": ["OpenTuring.Arithmetic.OmegaContext", "OpenTuring.Arithmetic.OmegaDomain"],
+      "forbid": ["OpenTuring.Calculus.*", "OpenTuring.SetTheory.Square.*", "OpenTuring.Theory.*", "Foundation*", "Mathlib*"],
       "transitive": true
     },
     {
       "name": "History syntax and complexity do not need a PA model",
-      "from": ["Turing.Arithmetic.Model.BinaryHistory.Syntax", "Turing.Arithmetic.Model.BinaryHistory.Complexity"],
-      "forbid": ["Turing.Arithmetic.Model.PA*", "Turing.Arithmetic.BetaTraces", "Turing.Theory.*", "Foundation*",
-                 "Turing.Machine.Binary.Terminal.Execution", "Turing.Machine.Tape.*"],
+      "from": ["OpenTuring.Arithmetic.Model.BinaryHistory.Syntax", "OpenTuring.Arithmetic.Model.BinaryHistory.Complexity"],
+      "forbid": ["OpenTuring.Arithmetic.Model.PA*", "OpenTuring.Arithmetic.BetaTraces", "OpenTuring.Theory.*", "Foundation*",
+                 "OpenTuring.Machine.Binary.Terminal.Execution", "OpenTuring.Machine.Tape.*"],
       "transitive": true
     },
     {
       "name": "Membership bounds and arithmetic translation syntax need no PA execution or named theory",
-      "from": ["Turing.SetTheory.BinaryBounds", "Turing.SetTheory.Arithmetic.OmegaPresentation.Syntax"],
-      "forbid": ["Turing.Arithmetic.Model.PA*", "Turing.Arithmetic.BetaTraces",
-                 "Turing.Arithmetic.Model.BinaryHistory", "Turing.Theory.*", "Foundation*"],
+      "from": ["OpenTuring.SetTheory.BinaryBounds", "OpenTuring.SetTheory.Arithmetic.OmegaPresentation.Syntax"],
+      "forbid": ["OpenTuring.Arithmetic.Model.PA*", "OpenTuring.Arithmetic.BetaTraces",
+                 "OpenTuring.Arithmetic.Model.BinaryHistory", "OpenTuring.Theory.*", "Foundation*"],
       "transitive": true
     },
     {
       "name": "Classical proofs do not import named set theories",
-      "from": ["Turing.ClassicalProof.*"],
-      "forbid": ["Turing.Theory.*"],
+      "from": ["OpenTuring.ClassicalProof.*"],
+      "forbid": ["OpenTuring.Theory.*"],
       "transitive": true
     },
     {
       "name": "Membership closure does not require a model or definability",
-      "from": ["Turing.SetTheory.Classes.MembershipClosed"],
-      "forbid": ["Turing.SetTheory.*", "Turing.Logic.*", "Turing.Theory.*"],
+      "from": ["OpenTuring.SetTheory.Classes.MembershipClosed"],
+      "forbid": ["OpenTuring.SetTheory.*", "OpenTuring.Logic.*", "OpenTuring.Theory.*"],
       "transitive": true
     },
     {
       "name": "Shared arithmetic operation laws stay backend independent",
-      "from": ["Turing.Arithmetic.OperationLaws"],
-      "forbid": ["Foundation*", "Mathlib*", "Turing.ClassicalProof.*", "Turing.Theory.*"],
+      "from": ["OpenTuring.Arithmetic.OperationLaws"],
+      "forbid": ["Foundation*", "Mathlib*", "OpenTuring.ClassicalProof.*", "OpenTuring.Theory.*"],
       "transitive": true
     },
     {
       "name": "Generic interpretation and local-algebra owners do not acquire named model adapters",
       "from": [
-        "Turing.Calculus.RelationEquations.LocalRelationAlgebra",
-        "Turing.SetTheory.Classes.ClassFormulaInterpretation",
-        "Turing.SetTheory.Forcing.ForcingTranslation",
-        "Turing.SetTheory.Forcing.Language",
-        "Turing.FirstOrder.MembershipInterpretation"
+        "OpenTuring.Calculus.RelationEquations.LocalRelationAlgebra",
+        "OpenTuring.SetTheory.Classes.ClassFormulaInterpretation",
+        "OpenTuring.SetTheory.Forcing.ForcingTranslation",
+        "OpenTuring.SetTheory.Forcing.Language",
+        "OpenTuring.FirstOrder.MembershipInterpretation"
       ],
       "forbid": [
-        "Turing.Theory.*",
-        "Turing.Arithmetic.OmegaZFC",
-        "Turing.SetTheory.ExpandedZFC*",
-        "Turing.SetTheory.Forcing.ZFC",
-        "Turing.SetTheory.Classes.ZFCFormulaInterpretation"
+        "OpenTuring.Theory.*",
+        "OpenTuring.Arithmetic.OmegaZFC",
+        "OpenTuring.SetTheory.ExpandedZFC*",
+        "OpenTuring.SetTheory.Forcing.ZFC",
+        "OpenTuring.SetTheory.Classes.ZFCFormulaInterpretation"
       ],
       "transitive": true
     },
     {
       "name": "Forcing descriptors and translation do not require a Choice context",
       "from": [
-        "Turing.Logic.ExpandedFragment",
-        "Turing.SetTheory.Forcing.Language",
-        "Turing.SetTheory.Forcing.ForcingTranslation"
+        "OpenTuring.Logic.ExpandedFragment",
+        "OpenTuring.SetTheory.Forcing.Language",
+        "OpenTuring.SetTheory.Forcing.ForcingTranslation"
       ],
       "forbid": [
-        "Turing.SetTheory.Forcing.ClassForcing",
-        "Turing.SetTheory.Forcing.ForcingTruth",
-        "Turing.SetTheory.Choice.*",
-        "Turing.SetTheory.Square.ContextWithChoice",
-        "Turing.Theory.*"
+        "OpenTuring.SetTheory.Forcing.ClassForcing",
+        "OpenTuring.SetTheory.Forcing.ForcingTruth",
+        "OpenTuring.SetTheory.Choice.*",
+        "OpenTuring.SetTheory.Square.ContextWithChoice",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Class formula interpretation is independent of forcing",
-      "from": ["Turing.SetTheory.Classes.ClassFormulaInterpretation"],
-      "forbid": ["Turing.SetTheory.Forcing.*"],
+      "from": ["OpenTuring.SetTheory.Classes.ClassFormulaInterpretation"],
+      "forbid": ["OpenTuring.SetTheory.Forcing.*"],
       "transitive": true
     },
     {
       "name": "Weak model assembly does not acquire full PA coding",
-      "from": ["Turing.ClassicalProof.Arithmetic.ModelTheory"],
+      "from": ["OpenTuring.ClassicalProof.Arithmetic.ModelTheory"],
       "forbid": [
-        "Turing.ClassicalProof.Arithmetic.Models",
-        "Turing.ClassicalProof.Arithmetic.Internal*",
-        "Turing.Arithmetic.Model.PA.*",
-        "Turing.Theory.*"
+        "OpenTuring.ClassicalProof.Arithmetic.Models",
+        "OpenTuring.ClassicalProof.Arithmetic.Internal*",
+        "OpenTuring.Arithmetic.Model.PA.*",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Generic execution, syntax, encoding and compiler components do not depend on named theories",
       "from": [
-        "Turing.Machine*",
-        "Turing.RegisterMachine*",
-        "Turing.Verification*",
-        "Turing.Encoding*",
-        "Turing.Rewriting*",
-        "Turing.Compiler*",
-        "Turing.FirstOrder*",
-        "Turing.Logic*"
+        "OpenTuring.Machine*",
+        "OpenTuring.RegisterMachine*",
+        "OpenTuring.Verification*",
+        "OpenTuring.Encoding*",
+        "OpenTuring.Rewriting*",
+        "OpenTuring.Compiler*",
+        "OpenTuring.FirstOrder*",
+        "OpenTuring.Logic*"
       ],
       "forbid": [
-        "Turing.Theory.*"
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Named set-theory adapters are explicit",
       "from": [
-        "Turing.SetTheory.*"
+        "OpenTuring.SetTheory.*"
       ],
       "except": [
-        "Turing.SetTheory.Membership.ZF",
-        "Turing.SetTheory.Omega.FoundationCoherence",
-        "Turing.SetTheory.ZFContext"
+        "OpenTuring.SetTheory.Membership.ZF",
+        "OpenTuring.SetTheory.Omega.FoundationCoherence",
+        "OpenTuring.SetTheory.ZFContext"
       ],
       "forbid": [
-        "Turing.Theory.*"
+        "OpenTuring.Theory.*"
       ],
       "transitive": false
     },
     {
       "name": "Arithmetic language and weak laws stay independent of PA coding",
       "from": [
-        "Turing.Arithmetic.Model.Language",
-        "Turing.Arithmetic.Model.BasicLaws",
-        "Turing.Arithmetic.Model.Induction"
+        "OpenTuring.Arithmetic.Model.Language",
+        "OpenTuring.Arithmetic.Model.BasicLaws",
+        "OpenTuring.Arithmetic.Model.Induction"
       ],
       "forbid": [
-        "Turing.Arithmetic.Model.PA.*",
-        "Turing.Theory.*"
+        "OpenTuring.Arithmetic.Model.PA.*",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Weak arithmetic transport does not acquire full PA algebra",
       "from": [
-        "Turing.ClassicalProof.Arithmetic.Transport"
+        "OpenTuring.ClassicalProof.Arithmetic.Transport"
       ],
       "forbid": [
-        "Turing.ClassicalProof.Arithmetic.Models",
-        "Turing.Arithmetic.Model.PA.*",
-        "Turing.Theory.*"
+        "OpenTuring.ClassicalProof.Arithmetic.Models",
+        "OpenTuring.Arithmetic.Model.PA.*",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Finite symbol data is independent of arithmetic recognition",
       "from": [
-        "Turing.FirstOrder.FiniteSymbolTable"
+        "OpenTuring.FirstOrder.FiniteSymbolTable"
       ],
       "forbid": [
         "Foundation.*",
-        "Turing.Arithmetic.*",
-        "Turing.FirstOrder.FiniteSymbolTable.Arithmetic"
+        "OpenTuring.Arithmetic.*",
+        "OpenTuring.FirstOrder.FiniteSymbolTable.Arithmetic"
       ],
       "transitive": true
     },
     {
       "name": "Generic gate validity does not acquire a named set model",
       "from": [
-        "Turing.Calculus.CGB2.Semantics.GateValidity"
+        "OpenTuring.Calculus.CGB2.Semantics.GateValidity"
       ],
       "forbid": [
-        "Turing.SetTheory.GateModel.OfZF",
-        "Turing.SetTheory.GateModel.ScottHull",
-        "Turing.Theory.*"
+        "OpenTuring.SetTheory.GateModel.OfZF",
+        "OpenTuring.SetTheory.GateModel.ScottHull",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Generic membership and arithmetic syntax stays independent of semantic model adapters",
       "from": [
-        "Turing.Logic.Membership",
-        "Turing.Arithmetic.SigmaSyntax"
+        "OpenTuring.Logic.Membership",
+        "OpenTuring.Arithmetic.SigmaSyntax"
       ],
       "forbid": [
-        "Turing.SetTheory.*",
-        "Turing.Theory.*",
-        "Turing.Arithmetic.Model.PA.*"
+        "OpenTuring.SetTheory.*",
+        "OpenTuring.Theory.*",
+        "OpenTuring.Arithmetic.Model.PA.*"
       ],
       "transitive": true
     },
     {
       "name": "Native counter expressions stay independent of arithmetic model coding",
       "from": [
-        "Turing.Search.CounterExpressions"
+        "OpenTuring.Search.CounterExpressions"
       ],
       "forbid": [
         "Foundation.*",
         "Mathlib.*",
-        "Turing.Arithmetic.*",
-        "Turing.Search.Arithmetic.*",
-        "Turing.Calculus.*"
+        "OpenTuring.Arithmetic.*",
+        "OpenTuring.Search.Arithmetic.*",
+        "OpenTuring.Calculus.*"
       ],
       "transitive": true
     },
     {
       "name": "Checked expanded syntax and native tagged expressions stay within Lean and Std",
       "from": [
-        "Turing.Logic.ExpandedTemplates",
-        "Turing.Logic.NameMap",
-        "Turing.Calculus.TaggedExpressions",
-        "Turing.Calculus.SevenHead.Generic.Codes",
-        "Turing.Calculus.CGB2.AxiomProgram.Interpreter"
+        "OpenTuring.Logic.ExpandedTemplates",
+        "OpenTuring.Logic.NameMap",
+        "OpenTuring.Calculus.TaggedExpressions",
+        "OpenTuring.Calculus.SevenHead.Generic.Codes",
+        "OpenTuring.Calculus.CGB2.AxiomProgram.Interpreter"
       ],
       "forbid": [
         "Foundation*",
         "Mathlib*",
-        "Turing.Theory.*",
-        "Turing.Arithmetic.*",
-        "Turing.Search.Arithmetic.*"
+        "OpenTuring.Theory.*",
+        "OpenTuring.Arithmetic.*",
+        "OpenTuring.Search.Arithmetic.*"
       ],
       "transitive": true
     },
     {
       "name": "Finite-parameter definability is independent of an arithmetic theory",
       "from": [
-        "Turing.FirstOrder.FiniteParameters",
-        "Turing.FirstOrder.Definability*"
+        "OpenTuring.FirstOrder.FiniteParameters",
+        "OpenTuring.FirstOrder.Definability*"
       ],
       "forbid": [
         "Foundation*",
-        "Turing.Arithmetic.*",
-        "Turing.Theory.*",
-        "Turing.ClassicalProof.*"
+        "OpenTuring.Arithmetic.*",
+        "OpenTuring.Theory.*",
+        "OpenTuring.ClassicalProof.*"
       ],
       "transitive": true
     },
     {
       "name": "Ordinary arithmetic translation does not acquire full PA coding",
       "from": [
-        "Turing.ClassicalProof.Arithmetic.Translation",
-        "Turing.Arithmetic.NativePA.Definability"
+        "OpenTuring.ClassicalProof.Arithmetic.Translation",
+        "OpenTuring.Arithmetic.NativePA.Definability"
       ],
       "forbid": [
-        "Turing.ClassicalProof.Arithmetic.Internal*",
-        "Turing.ClassicalProof.Arithmetic.Models",
-        "Turing.Arithmetic.Model.PA.*",
-        "Turing.Theory.*"
+        "OpenTuring.ClassicalProof.Arithmetic.Internal*",
+        "OpenTuring.ClassicalProof.Arithmetic.Models",
+        "OpenTuring.Arithmetic.Model.PA.*",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     },
     {
       "name": "Tape word and definability components do not depend on replay",
       "from": [
-        "Turing.Machine.Tape.ModelWords",
-        "Turing.Machine.Tape.ModelDefinability"
+        "OpenTuring.Machine.Tape.ModelWords",
+        "OpenTuring.Machine.Tape.ModelDefinability"
       ],
       "forbid": [
-        "Turing.Machine.Tape.ModelReplay",
-        "Turing.RegisterMachine.Tape.Words"
+        "OpenTuring.Machine.Tape.ModelReplay",
+        "OpenTuring.RegisterMachine.Tape.Words"
       ],
       "transitive": true
     },
     {
       "name": "Definability and membership graph laws stay below rank and choice constructions",
       "from": [
-        "Turing.SetTheory.Definable",
-        "Turing.SetTheory.Membership.GraphRestriction",
-        "Turing.SetTheory.Membership.Ordinal"
+        "OpenTuring.SetTheory.Definable",
+        "OpenTuring.SetTheory.Membership.GraphRestriction",
+        "OpenTuring.SetTheory.Membership.Ordinal"
       ],
       "forbid": [
-        "Turing.SetTheory.Classes.ActiveDomain",
-        "Turing.SetTheory.Rank.*",
-        "Turing.SetTheory.Choice.*",
-        "Turing.Theory.*"
+        "OpenTuring.SetTheory.Classes.ActiveDomain",
+        "OpenTuring.SetTheory.Rank.*",
+        "OpenTuring.SetTheory.Choice.*",
+        "OpenTuring.Theory.*"
       ],
       "transitive": true
     }

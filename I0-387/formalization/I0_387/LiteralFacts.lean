@@ -3,7 +3,7 @@ public import I0_387.Machine
 
 public section
 namespace I0_387
-open Turing.Machine.Offset
+open OpenTuring.Machine.Offset
 
 private theorem workingRows : ∀ q : Fin 387, ∀ b : Bool,
     row offsetMachine q b ≠ 0 ∧ (row offsetMachine q b - 1) / 4 ≤ 387 ∧

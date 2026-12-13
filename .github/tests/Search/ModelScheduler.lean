@@ -1,15 +1,15 @@
 module
-import Turing.Search.ModelScheduler
+import OpenTuring.Search.ModelScheduler
 
-open Turing.Arithmetic.InternalTrace (Chain)
+open OpenTuring.Arithmetic.InternalTrace (Chain)
 
 set_option warningAsError true in
-assert_not_imported Turing.Calculus.RelationEquations.Guarded.Signature Turing.Theory.I3.NamedModels
+assert_not_imported OpenTuring.Calculus.RelationEquations.Guarded.Signature OpenTuring.Theory.I3.NamedModels
 
 namespace ModelSchedulerConsumer
 
-open Turing.Search.ModelScheduler
-open Turing.Arithmetic.InternalTrace (Chain)
+open OpenTuring.Search.ModelScheduler
+open OpenTuring.Arithmetic.InternalTrace (Chain)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

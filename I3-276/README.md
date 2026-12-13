@@ -22,5 +22,5 @@ ZFC + I3, including models with nonstandard natural numbers.
 - [Calibration](formalization/I3_276/Calibration) reuses the same layouts inside models of arithmetic, including models with nonstandard natural numbers.
 - [Calculus](formalization/I3_276/Calculus) and [Proof](formalization/I3_276/Proof) connect the scheduler's search to refutations of ZFC + I3 and identify the literal halting sentence.
 
-The proof uses [Turing](../Turing/) and [Foundation](../Vendor/Foundation/).
+The proof uses [OpenTuring](../OpenTuring/) and [Foundation](../Vendor/Foundation/).
 The [Lake manifest](formalization/lake-manifest.json) pins Mathlib and its dependencies.

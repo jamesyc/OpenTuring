@@ -1,21 +1,21 @@
 module
-import Turing.Arithmetic.OmegaSquare
+import OpenTuring.Arithmetic.OmegaSquare
 
 set_option warningAsError true
 
-assert_not_imported Turing.Theory.ZF.Axioms Turing.SetTheory.ExpandedZFCContext
-  Turing.Arithmetic.OmegaZF Turing.SetTheory.Square.SquareChoice
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.SetTheory.ExpandedZFCContext
+  OpenTuring.Arithmetic.OmegaZF OpenTuring.SetTheory.Square.SquareChoice
 
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
-open Turing.SetTheory.Membership
+open OpenTuring.Logic.FirstOrder OpenTuring.Logic.FirstOrder.Expanded
+open OpenTuring.SetTheory.Membership
 
 noncomputable example {V : Type} {E G : V → V → Prop}
-    (ops : Operations E) (omega : ∃ w, Turing.SetTheory.Arithmetic.Omega E w)
+    (ops : Operations E) (omega : ∃ w, OpenTuring.SetTheory.Arithmetic.Omega E w)
     (schemas : Schemas E (Binary E G)) (inhabited : Nonempty V) :
-    Turing.SquareRepresentation.SquareContext (ClassRelation.algebra E G) V :=
+    OpenTuring.SquareRepresentation.SquareContext (ClassRelation.algebra E G) V :=
   GuardedArithmeticModel.squareContext
     (⟨⟨ops, omega⟩, schemas⟩ : GuardedArithmeticModel E G
-      (Operations E ∧ ∃ w, Turing.SetTheory.Arithmetic.Omega E w)) inhabited
+      (Operations E ∧ ∃ w, OpenTuring.SetTheory.Arithmetic.Omega E w)) inhabited
 
 /- The schema families may differ; neither is silently enlarged. -/
 example {V : Type u} {E G : V → V → Prop} {base : Prop}
@@ -31,5 +31,5 @@ noncomputable example {V : Type u} {E G : V → V → Prop} {base : Prop}
     (separationIncluded : ∀ r, Binary E G r → separationLanguage r)
     (replacementIncluded : ∀ r, Binary E G r → replacementLanguage r)
     (inhabited : Nonempty V) :
-    Turing.SquareRepresentation.SquareContext (ClassRelation.algebra E G) V :=
+    OpenTuring.SquareRepresentation.SquareContext (ClassRelation.algebra E G) V :=
   (model.fullSchemas separationIncluded replacementIncluded).squareContext inhabited

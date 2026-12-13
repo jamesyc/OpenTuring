@@ -1,4 +1,4 @@
-/- Adapted from I3-276 at Turing commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
+/- Adapted from I3-276 at OpenTuring commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
    Original project license and notices are preserved in the package. -/
 module
 public import Berkeley_279.Machine.FastHeader
@@ -17,8 +17,8 @@ theorem entry_frame (pc : List Char) (rs : Registers) (n : Nat) (length : pc.len
     frameNames pc (55+n) rs := by
   have len : 55+n-pc.length = (55-pc.length)+n := by omega
   simp [entry,State.window,extend,bits_pack,layout,len,file,frameNames,
-    Turing.RegisterMachine.DecoderFrame.UnaryLayout.frameAtLeast, Turing.RegisterMachine.DecoderFrame.UnaryLayout.schema, Turing.RegisterMachine.DecoderFrame.Schema.assemble, controlBits,
-    Turing.RegisterMachine.DecoderFrame.UnaryLayout.registers,
+    OpenTuring.RegisterMachine.DecoderFrame.UnaryLayout.frameAtLeast, OpenTuring.RegisterMachine.DecoderFrame.UnaryLayout.schema, OpenTuring.RegisterMachine.DecoderFrame.Schema.assemble, controlBits,
+    OpenTuring.RegisterMachine.DecoderFrame.UnaryLayout.registers,
     List.append_assoc,List.map_map,Function.comp_def]
   rw [← List.append_assoc,List.replicate_append_replicate]
 

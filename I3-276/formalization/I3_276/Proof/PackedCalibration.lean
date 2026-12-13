@@ -3,16 +3,16 @@ public import I3_276.Proof.PackedCalculus
 public import I3_276.Calculus.Relabel
 @[expose] public section
 
-open Turing.Theory.I3
+open OpenTuring.Theory.I3
 
-open Turing
+open OpenTuring
 
-open Turing.Rewriting
+open OpenTuring.Rewriting
 
 namespace I3_276.PackedCaptures
 
-open Turing.Calculus.RelationEquations.Guarded
-open Turing.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Calculus.RelationEquations.Guarded
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
 open Calculus (term pattern term_twice)
 
 /-- Ground closure under the relabeled templates. Every use of every equation
@@ -26,7 +26,7 @@ theorem PackedDerives.row {e : Equation} (he : e ∈ equations) (w : Nat) :
 
 /-- Relabeling the physical dictionary recovers the reference ground calculus. -/
 theorem packed_derives_iff (s t : RawTerm) :
-    PackedDerives s t ↔ Turing.Equational.Derives (term s) (term t) := by
+    PackedDerives s t ↔ OpenTuring.Equational.Derives (term s) (term t) := by
   let translated := fun w => term ∘ fields w
   have cover := fields_coverage.map_involutive term term_twice (fun t => (Calculus.guarded_iff t).mpr)
   have relabel := Dictionary.relabel_iff Calculus.permutation equations translated (term s) (term t)
@@ -39,8 +39,8 @@ theorem packed_derives_iff (s t : RawTerm) :
 
 /-- External consistency calibration for the optimized mathematical calculus. -/
 theorem packed_underivability_iff_consistency :
-    (¬ PackedDerives (.app 1 []) (.app 0 [])) ↔ Turing.Theory.I3.ZFCI3Consistent := by
+    (¬ PackedDerives (.app 1 []) (.app 0 [])) ↔ OpenTuring.Theory.I3.ZFCI3Consistent := by
   rw [packed_derives_iff]
-  simpa [Calculus.tag] using Turing.Equational.guarded_underivability_iff_consistency
+  simpa [Calculus.tag] using OpenTuring.Equational.guarded_underivability_iff_consistency
 
 end I3_276.PackedCaptures

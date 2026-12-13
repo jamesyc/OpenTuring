@@ -1,8 +1,8 @@
 module
-import Turing.RegisterMachine.Decoder.Tagged
-import Turing.RegisterMachine.Blocks.Patterns
+import OpenTuring.RegisterMachine.Decoder.Tagged
+import OpenTuring.RegisterMachine.Blocks.Patterns
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 -- Zero and positive destinations are distinct, and both must fit.
 example : Tagged.instruction? 3 5 4 0 4 = some (.decNZ 1 0 4) := by decide

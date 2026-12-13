@@ -22,6 +22,6 @@ for message in \
   'declares FirstOrder.foreignDeclaration' \
   'declares FFL.Fabricated.eq_1' \
   'declares FFL.FirstOrder.Semiterm.fn.extraLaw' \
-  'exports FFL.localApi as an alias of Turing.OwnershipFixtures.localApi'; do
+  'exports FFL.localApi as an alias of OpenTuring.OwnershipFixtures.localApi'; do
   grep -Fx "OwnershipFixtures.Foreign $message" "$work/report"
 done > /dev/null

@@ -1,12 +1,12 @@
 module
-import Turing.Logic.Membership.SecondIncompleteness
+import OpenTuring.Logic.Membership.SecondIncompleteness
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Theory.ZF.Axioms
 
-open Turing.Logic
+open OpenTuring.Logic
 
 example (T : Membership.Theory) (B : DerivabilityData T.deduction)
     (consistent : T.Consistent) :

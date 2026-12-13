@@ -1,15 +1,15 @@
 module
 public import ZF155.Execution.Blocks
-public import Turing.Calculus.GuardedHull.Emitter.Verification
+public import OpenTuring.Calculus.GuardedHull.Emitter.Verification
 
 @[expose] public section
 namespace ZF155.Emitter
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticModel Turing.Internal
+open OpenTuring.ArithmeticModel OpenTuring.Internal
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-open Turing.RegisterMachine.Blocks Turing.Calculus.GuardedHull
-open Turing.Calculus.GuardedHull.Emitter
+open OpenTuring.RegisterMachine.Blocks OpenTuring.Calculus.GuardedHull
+open OpenTuring.Calculus.GuardedHull.Emitter
 variable (E : Eight.Execution program V)
 noncomputable section
 

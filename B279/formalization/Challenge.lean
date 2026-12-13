@@ -9,9 +9,9 @@ public import Mathlib.Data.Fin.Embedding
 `python3 scripts/generate_challenge.py --write`. Preservation of the original
 published predicates is checked in `Berkeley_279.PublishedStatementEquivalence`. -/
 
--- Turing/Logic/AxiomSet.lean
+-- OpenTuring/Logic/AxiomSet.lean
 section
-namespace Turing.Logic
+namespace OpenTuring.Logic
 abbrev AxiomSet (Sentence : Sort u) := Sentence → Prop
 namespace AxiomSet
 variable {S : Sort u} {T : Sort v}
@@ -19,12 +19,12 @@ def extend (base extra : AxiomSet S) : AxiomSet S := fun p => base p ∨ extra p
 def adjoin (base : AxiomSet S) (sentence : S) : AxiomSet S :=
   extend base (· = sentence)
 end AxiomSet
-end Turing.Logic
+end OpenTuring.Logic
 end
 
--- Turing/Logic/Membership.lean
+-- OpenTuring/Logic/Membership.lean
 section
-namespace Turing.Logic.Membership
+namespace OpenTuring.Logic.Membership
 inductive Formula where
  | bot : Formula
  | mem : Nat → Nat → Formula
@@ -111,24 +111,24 @@ def Consistent (T : Theory) : Prop := ¬T.Derives .bot
 def AssignmentValid {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
   ∀ p, T p → ∀ s : Nat → V, eval E p s
 end Theory
-end Turing.Logic.Membership
+end OpenTuring.Logic.Membership
 end
 
--- Turing/Logic/Membership/Equality.lean
+-- OpenTuring/Logic/Membership/Equality.lean
 section
-namespace Turing.Logic.Membership
+namespace OpenTuring.Logic.Membership
 def fixedRefl : Formula := (.all (.eq 0 0))
 def fixedSym : Formula := (.all (.all (.imp (.eq 1 0) (.eq 0 1))))
 def fixedTrans : Formula := (.all (.all (.all (.imp (.eq 2 1) (.imp (.eq 1 0) (.eq 2 0))))))
 def fixedEqElem : Formula := (.all (.all (.all (.all (.imp (.eq 3 1) (.imp (.eq 2 0) (.imp (.mem 3 2) (.mem 1 0))))))))
 variable {V : Type u} (mem : V → V → Prop)
-end Turing.Logic.Membership
+end OpenTuring.Logic.Membership
 end
 
--- Turing/SetTheory/Axioms.lean
+-- OpenTuring/SetTheory/Axioms.lean
 section
-namespace Turing.SetTheory.Axioms
-open Turing.Logic.Membership
+namespace OpenTuring.SetTheory.Axioms
+open OpenTuring.Logic.Membership
 def fixedExt : Formula := (.all (.all (.imp (.all (.imp (.mem 0 2) (.mem 0 1))) (.imp (.all (.imp (.mem 0 1) (.mem 0 2))) (.eq 1 0)))))
 def fixedEmpty : Formula := (.ex (.all (.imp (.mem 0 1) (.bot))))
 def fixedPair : Formula := (.all (.all (.ex (.all (.and (.imp (.mem 0 1) (.or (.eq 0 3) (.eq 0 2))) (.imp (.or (.eq 0 3) (.eq 0 2)) (.mem 0 1)))))))
@@ -149,29 +149,29 @@ def repCIndex (i : Nat) := if i=0 then 0 else if i=1 then 1 else i+2
 def separationSchema (n : Nat) (phi : Formula) := allPrefix n (separationFormula (rename sepIndex phi))
 def replacementSchema (n : Nat) (phi : Formula) := allPrefix n
  (replacementFormula (rename repAIndex phi) (rename repBIndex phi) (rename repCIndex phi))
-end Turing.SetTheory.Axioms
+end OpenTuring.SetTheory.Axioms
 end
 
--- Turing/Theory/ZF/Axioms.lean
+-- OpenTuring/Theory/ZF/Axioms.lean
 section
-open Turing.SetTheory.Axioms
-open Turing.Logic.Membership
+open OpenTuring.SetTheory.Axioms
+open OpenTuring.Logic.Membership
 universe u
-namespace Turing.Theory.ZF
-open Turing.Logic.Membership
+namespace OpenTuring.Theory.ZF
+open OpenTuring.Logic.Membership
 def FixedAxiom (p:Formula):Prop:=
  p=fixedRefl ∨ p=fixedSym ∨ p=fixedTrans ∨ p=fixedEqElem ∨ p=fixedExt ∨
  p=fixedEmpty ∨ p=fixedPair ∨ p=fixedUnion ∨ p=fixedPower ∨ p=fixedOmega ∨ p=fixedFoundation
 def Axiom (p:Formula):Prop:= FixedAxiom p ∨
  (∃ n body,Bound body (n+1) ∧ p=separationSchema n body) ∨
  (∃ n body,Bound body (n+2) ∧ p=replacementSchema n body)
-end Turing.Theory.ZF
+end OpenTuring.Theory.ZF
 end
 
--- Turing/Logic/Membership/UncheckedSetFormula.lean
+-- OpenTuring/Logic/Membership/UncheckedSetFormula.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership
 abbrev UncheckedSetFormula := Nat → Formula
 namespace UncheckedSetFormula
 def falsity : UncheckedSetFormula := fun _ => .bot
@@ -236,13 +236,13 @@ def rank (height stage : Nat) : UncheckedSetFormula :=
     (someSet fun domain => someSet fun graph =>
       allOf [successor height domain, hierarchy graph domain, graphValue graph height stage])
 end UncheckedSetFormula
-end Turing.Logic.Membership
+end OpenTuring.Logic.Membership
 end
 
--- Turing/SetTheory/Classes/CodedSatisfaction.lean
+-- OpenTuring/SetTheory/Classes/CodedSatisfaction.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
 def syntaxRow (rows i : Nat) (body : Nat → Nat → Nat → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun row => someSet fun tag => someSet fun operands =>
     someSet fun first => someSet fun second =>
@@ -293,12 +293,12 @@ def internallyElementaryOn (w stage embedding : Nat) : UncheckedSetFormula :=
             implies (allOf [functionInto source arity stage, functionInto target arity stage,
                 mappedAssignment arity embedding source target])
               (iff (graphValue sat i source) (graphValue sat i target))))
-end Turing.Logic.Membership.UncheckedSetFormula
+end OpenTuring.Logic.Membership.UncheckedSetFormula
 end
 
--- Turing/SetTheory/Arithmetic/Internal.lean
+-- OpenTuring/SetTheory/Arithmetic/Internal.lean
 section
-namespace Turing.SetTheory.Arithmetic
+namespace OpenTuring.SetTheory.Arithmetic
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
 def Empty (a : V) : Prop := ∀ x, ¬ E x a
@@ -334,26 +334,26 @@ def BitCons (bit : Bool) (x y : V) : Prop :=
  ∃ b two twice, Numeral E (if bit then 1 else 0) b ∧ Numeral E 2 two ∧
  Mul E two x twice ∧ Add E b twice y
 end InternalSets
-end Turing.SetTheory.Arithmetic
+end OpenTuring.SetTheory.Arithmetic
 end
 
--- Turing/Logic/History.lean
+-- OpenTuring/Logic/History.lean
 section
-namespace Turing.Logic.FirstOrder.Internal
+namespace OpenTuring.Logic.FirstOrder.Internal
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
-open Turing.SetTheory.Arithmetic
+open OpenTuring.SetTheory.Arithmetic
 structure Configuration (V : Type u) where
   state : V
   left : V
   right : V
 end InternalSets
-end Turing.Logic.FirstOrder.Internal
+end OpenTuring.Logic.FirstOrder.Internal
 end
 
--- Turing/Arithmetic/SigmaSyntax.lean
+-- OpenTuring/Arithmetic/SigmaSyntax.lean
 section
-namespace Turing.Logic.FirstOrder
+namespace OpenTuring.Logic.FirstOrder
 inductive ArithTerm where
  | zero | one
  | var (index:Nat)
@@ -390,14 +390,14 @@ def SigmaFormula.value {V : Type u} [Zero V] [One V] [Add V] [Mul V] [LT V] :
  | .forallLt b p,s=>∀x,x<b.value s→p.value (fun | 0 => x | n + 1 => s n)
 abbrev ArithTerm.natValue (t : ArithTerm) (s : Nat → Nat) : Nat := t.value s
 abbrev SigmaFormula.natEval (φ : SigmaFormula) (s : Nat → Nat) : Prop := φ.value s
-end Turing.Logic.FirstOrder
+end OpenTuring.Logic.FirstOrder
 end
 
--- Turing/SetTheory/Arithmetic/SigmaEvaluation.lean
+-- OpenTuring/SetTheory/Arithmetic/SigmaEvaluation.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.FirstOrder
-open Turing.SetTheory.Arithmetic
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.FirstOrder
+open OpenTuring.SetTheory.Arithmetic
 def ArithTerm.graph {V:Type u} (E:V→V→Prop):ArithTerm→(Nat→V)→V→Prop
  | .zero,_,z=>Numeral E 0 z
  | .one,_,z=>Numeral E 1 z
@@ -409,17 +409,17 @@ def SigmaFormula.internalEval {V:Type u} (E:V→V→Prop):SigmaFormula→(Nat→
    (if pos then (if eq then a=b else E a b) else ¬(if eq then a=b else E a b))
  | .conj p q,s=>p.internalEval E s ∧ q.internalEval E s
  | .disj p q,s=>p.internalEval E s ∨ q.internalEval E s
- | .exists_ p,s=>∃x:V,NatObject E x ∧ p.internalEval E (Turing.Logic.Membership.pushValue s x)
+ | .exists_ p,s=>∃x:V,NatObject E x ∧ p.internalEval E (OpenTuring.Logic.Membership.pushValue s x)
  | .forallLt b p,s=>∃bound,b.graph E s bound ∧
-   ∀x:V,NatObject E x→E x bound→p.internalEval E (Turing.Logic.Membership.pushValue s x)
-end Turing.Logic.FirstOrder
+   ∀x:V,NatObject E x→E x bound→p.internalEval E (OpenTuring.Logic.Membership.pushValue s x)
+end OpenTuring.Logic.FirstOrder
 end
 
--- Turing/Theory/Berkeley/Sentence.lean
+-- OpenTuring/Theory/Berkeley/Sentence.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Theory.Berkeley
-open Turing.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Theory.Berkeley
+open OpenTuring.Logic.Membership.UncheckedSetFormula
 def bijection (graph domain range : Nat) : UncheckedSetFormula :=
   allOf [functionInto graph domain range,
     eachIn range fun y => someIn domain fun x => graphValue graph x y,
@@ -438,40 +438,40 @@ def berkeleyAt (omega delta : Nat) : UncheckedSetFormula :=
         allOf [mem eta kappa, functionInto embedding domain domain,
           internallyElementaryOn omega domain embedding, criticalPoint embedding kappa])]
 def berkeleyAxiom : Formula := (someSet fun omega => someSet fun delta => berkeleyAt omega delta) 0
-end Turing.Theory.Berkeley
+end OpenTuring.Theory.Berkeley
 end
 
--- Turing/Theory/Berkeley/Extension.lean
+-- OpenTuring/Theory/Berkeley/Extension.lean
 section
-namespace Turing.Theory.Berkeley.Membership
-def withBerkeley (base : Turing.Logic.Membership.Theory) : Turing.Logic.Membership.Theory :=
-  Turing.Logic.AxiomSet.adjoin base berkeleyAxiom
-end Turing.Theory.Berkeley.Membership
+namespace OpenTuring.Theory.Berkeley.Membership
+def withBerkeley (base : OpenTuring.Logic.Membership.Theory) : OpenTuring.Logic.Membership.Theory :=
+  OpenTuring.Logic.AxiomSet.adjoin base berkeleyAxiom
+end OpenTuring.Theory.Berkeley.Membership
 end
 
--- Turing/Theory/Berkeley/ZF.lean
+-- OpenTuring/Theory/Berkeley/ZF.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Theory.Berkeley
-def zfBerkeley : Turing.Logic.Membership.Theory := Turing.Theory.Berkeley.Membership.withBerkeley Turing.Theory.ZF.Axiom
-end Turing.Theory.Berkeley
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Theory.Berkeley
+def zfBerkeley : OpenTuring.Logic.Membership.Theory := OpenTuring.Theory.Berkeley.Membership.withBerkeley OpenTuring.Theory.ZF.Axiom
+end OpenTuring.Theory.Berkeley
 end
 
--- Turing/Machine/PartialRun.lean
+-- OpenTuring/Machine/PartialRun.lean
 section
-namespace Turing.PartialRun
+namespace OpenTuring.PartialRun
 variable {α : Type u} {β : Type v}
 def advance (next : α → Option α) : α → Nat → Option α
   | start, 0 => some start
   | start, n + 1 => (next start).bind (fun state => advance next state n)
 def Halts (next : α → Option α) (start : α) : Prop :=
   ∃ n finish, advance next start n = some finish ∧ next finish = none
-end Turing.PartialRun
+end OpenTuring.PartialRun
 end
 
--- Turing/Machine/Packed/Format.lean
+-- OpenTuring/Machine/Packed/Format.lean
 section
-namespace Turing.Machine.Packed
+namespace OpenTuring.Machine.Packed
 structure Row where
   next : Nat
   write : Bool
@@ -495,13 +495,13 @@ namespace RowFormat
 def decode (code : Nat) : Row :=
   ⟨code / 4, decide (code / 2 % 2 = 1), decide (code % 2 = 1)⟩
 end RowFormat
-end Turing.Machine.Packed
+end OpenTuring.Machine.Packed
 end
 
--- Turing/Machine/Packed.lean
+-- OpenTuring/Machine/Packed.lean
 section
-open Turing
-namespace Turing.Machine.Packed
+open OpenTuring
+namespace OpenTuring.Machine.Packed
 structure Configuration where
   state : Nat
   left : Nat
@@ -531,34 +531,34 @@ def step (m : Machine format) (c : Configuration) : Option Configuration :=
       some ⟨next, 2 * c.left + written, tail⟩
     else
       some ⟨next, c.left / 2, 4 * tail + 2 * written + c.left % 2⟩
-end Turing.Machine.Packed
+end OpenTuring.Machine.Packed
 end
 
--- Turing/Machine/Binary.lean
+-- OpenTuring/Machine/Binary.lean
 section
-namespace Turing.Machine.Binary
+namespace OpenTuring.Machine.Binary
 structure Action (Q : Type u) where
   write : Bool
   direction : Turing.Dir
   next : Q
   deriving DecidableEq
 abbrev Transition (Q : Type u) := Q → Bool → Option (Action Q)
-end Turing.Machine.Binary
+end OpenTuring.Machine.Binary
 end
 
--- Turing/Machine/Binary/StateEncoding.lean
+-- OpenTuring/Machine/Binary/StateEncoding.lean
 section
-namespace Turing.Machine.Binary
+namespace OpenTuring.Machine.Binary
 structure StateEncoding (Q : Type) where
   states : List Q
   covers : ∀ q, q ∈ states
   code : Q ↪ Nat
-end Turing.Machine.Binary
+end OpenTuring.Machine.Binary
 end
 
--- Turing/Machine/Packed/SymbolicTable.lean
+-- OpenTuring/Machine/Packed/SymbolicTable.lean
 section
-namespace Turing.Machine.Packed
+namespace OpenTuring.Machine.Packed
 variable {format : RowFormat}
 def rowTargetCodes (m : Machine format) : List Nat :=
   (List.finRange m.workingStates).flatMap fun q =>
@@ -591,23 +591,23 @@ def symbolicTable (m : Machine format) (start : Nat) : Binary.Transition (StateL
     | some row =>
       some ⟨row.write, if row.right then .right else .left,
         ⟨row.next, row_target_mem_stateCodes m found⟩⟩
-end Turing.Machine.Packed
+end OpenTuring.Machine.Packed
 end
 
--- Turing/Logic/SetGraphs.lean
+-- OpenTuring/Logic/SetGraphs.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 def natObject (a : Nat) : UncheckedSetFormula :=
   someSet fun w => both (omegaSet w) (mem a w)
-end Turing.Logic.Membership.UncheckedSetFormula
+end OpenTuring.Logic.Membership.UncheckedSetFormula
 end
 
--- Turing/Logic/Arithmetic.lean
+-- OpenTuring/Logic/Arithmetic.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
 def addition (a b c : Nat) : UncheckedSetFormula :=
   allOf [natObject a, natObject b, natObject c,
     someSet fun origin => someSet fun domain => someSet fun history =>
@@ -629,15 +629,15 @@ def bitCons (b : Bool) (x y : Nat) : UncheckedSetFormula :=
     allOf [numeral (if b then 1 else 0) bit, numeral 2 two,
       multiplication two x twice, addition bit twice y]
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
-end Turing.Logic.Membership.UncheckedSetFormula
+end OpenTuring.Logic.Membership.UncheckedSetFormula
 end
 
--- Turing/Logic/TapeFormulas.lean
+-- OpenTuring/Logic/TapeFormulas.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership
 namespace UncheckedSetFormula
-abbrev Levels := Turing.Logic.FirstOrder.Internal.Configuration Nat
+abbrev Levels := OpenTuring.Logic.FirstOrder.Internal.Configuration Nat
 def someConfig (body : Levels → UncheckedSetFormula) : UncheckedSetFormula :=
   someSet fun q => someSet fun l => someSet fun r => body ⟨q, l, r⟩
 def leftMove (write head : Bool) (s t : Levels) (tail : Nat) : UncheckedSetFormula :=
@@ -651,15 +651,15 @@ def move (read write right : Bool) (next : Nat) (s t : Levels) : UncheckedSetFor
       else either (leftMove write false s t tail) (leftMove write true s t tail)]
 variable {V : Type u} {E : V → V → Prop} {d : Nat} {env : Nat → V} {default : V}
 end UncheckedSetFormula
-end Turing.Logic.Membership
+end OpenTuring.Logic.Membership
 end
 
--- Turing/Logic/BinaryHistoryFormula.lean
+-- OpenTuring/Logic/BinaryHistoryFormula.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership.UncheckedSetFormula
-open Turing.SetTheory.Arithmetic
-open Turing.Machine.Binary (Transition)
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.SetTheory.Arithmetic
+open OpenTuring.Machine.Binary (Transition)
 def successfulRow (source : Nat) (read write right : Bool) (next : Nat)
     (s t : Levels) : UncheckedSetFormula :=
   both (numeral source s.state) (move read write right next s t)
@@ -683,20 +683,20 @@ def binaryHistory (initial : Nat → Levels → UncheckedSetFormula) (terminal :
         (atConfiguration graphs i fun s =>
           atConfiguration graphs j fun t => binaryStep states code table s t),
       atConfiguration graphs k terminal]
-end Turing.Logic.Membership.UncheckedSetFormula
+end OpenTuring.Logic.Membership.UncheckedSetFormula
 end
 
--- Turing/Logic/BinaryHaltingFormula.lean
+-- OpenTuring/Logic/BinaryHaltingFormula.lean
 section
-open Turing.Logic.Membership
-namespace Turing.SetTheory.Arithmetic
-open Turing.Logic.FirstOrder
-open Turing.Machine.Binary (Transition)
+open OpenTuring.Logic.Membership
+namespace OpenTuring.SetTheory.Arithmetic
+open OpenTuring.Logic.FirstOrder
+open OpenTuring.Machine.Binary (Transition)
 variable {V : Type u} (E : V → V → Prop)
-end Turing.SetTheory.Arithmetic
-namespace Turing.Logic.Membership.UncheckedSetFormula
-open Turing.SetTheory.Arithmetic
-open Turing.Machine.Binary (Transition StateEncoding)
+end OpenTuring.SetTheory.Arithmetic
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.SetTheory.Arithmetic
+open OpenTuring.Machine.Binary (Transition StateEncoding)
 variable {Q : Type} (states : List Q) (code : Q ↪ Nat) (table : Transition Q)
 def blankStart (start z : Nat) (c : Levels) : UncheckedSetFormula :=
   allOf [if start = 0 then eq c.state z else numeral start c.state,
@@ -711,35 +711,35 @@ def missingRowFormula (c : Levels) : UncheckedSetFormula :=
 def binaryHalting (labels : StateEncoding Q) (table : Transition Q) (start : Q) : Formula :=
   binaryHistory labels.states labels.code table (blankStart (labels.code start))
     (missingRowFormula labels.states labels.code table) 0
-end Turing.Logic.Membership.UncheckedSetFormula
+end OpenTuring.Logic.Membership.UncheckedSetFormula
 end
 
--- Turing/Logic/PackedHaltingFormula.lean
+-- OpenTuring/Logic/PackedHaltingFormula.lean
 section
-open Turing.Logic.Membership
-namespace Turing.Logic.Membership.UncheckedSetFormula
-open Turing.Machine.Packed
+open OpenTuring.Logic.Membership
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Machine.Packed
 variable {format : RowFormat}
 def packedHalting (m : Machine format) (start : Nat) : Formula :=
   binaryHalting (stateEncoding m start) (symbolicTable m start) (startLabel m start)
 def packedBlankHalting (m : Machine format) : Formula := packedHalting m 0
-end Turing.Logic.Membership.UncheckedSetFormula
+end OpenTuring.Logic.Membership.UncheckedSetFormula
 end
 
 -- Berkeley_279/Machine/Literal.lean
 section
 namespace Berkeley_279.Machine
 def packedLiteral : Nat := 0x9d3c07cd161cb4548451419b44c63d121f944466cd12174406f50f17d43867d0d20743085d0a19f0cc61d0921141c71c331b74186050506741081d021e94046dd001db33c274e419b38c6f4ff18518767c531813e46eced1df3dc67cfe1bb3f47e4fb0a70cc7d4f21f33e072c761853bc6dc611ef3d877cf51e93cc794531953c466cf01df3b861c611db3b064ceb18b3a819ce91873a070ce709d39864c531cb390604761c738819c61dc3380274d417b300274c019b3245e4df1bd30c6ecdc1b7368148d9165360604610a735c66cd619f3546143317f330604d416d34c29cd21a33402746119f1875c4ce09d18766cc219932c654c918732063cc618b31061cc21812e419cc11812fc5f4bd1792ec594ba09d2e45c4b716d2d45a4b31652c4584af15d2b42a4491592ac258aa0eb21c01c081532a0464a714d05b07ca5096290104a31451cc4f699113284015174f328019c1c00d85731e7b0c51b436c9f0952784ec3a1390ad29c9b1340ac050781332604bc960050d04ac941270dc494289230581067c12123c2fc8e0e523419c8c4d822c06c5f11503044e8810321c434294fd1013ee7050b0702565303d11d4248204f17f41c1a8c31844141e0c5204406180ff0a538c090df0953f27d4f99ec23e7a0f38a83883700f154122780e21dc3b414cad1b818c750611d035c380e70e038861cc112c0a05a8c006121e434e50a519e040b50b02cc710b11c01e06fc6f187374330db1b02746b0259a82ae530011041540208316c34c040d119c25c0a03d19832c640c70713146108d1801325fcbd0342ee5c0850fc2de5a8af0a71fc590868941ec5807915e294560ab95129c520210cc23e330a30c82844f09d11026c4c09611401e1e09591d24e4808f0bc16c460590a00d2450898b214e4345110806c410818fd12e3ec490f411c3c0418ec1d4390710dc1b4350690cc1940c0638c017c2e0350b400e2c4570a814e2844f89b12815c2909009c230450841041f03d8740e41b03482c0d019c3185f0b415c1505004c130250440840f41d0370640b0148270460700d01402603005006
-def machine : Turing.Machine.Packed.StandardMachine :=
-  Turing.Machine.Packed.Machine.ofLiteral .standard 279 packedLiteral
+def machine : OpenTuring.Machine.Packed.StandardMachine :=
+  OpenTuring.Machine.Packed.Machine.ofLiteral .standard 279 packedLiteral
 end Berkeley_279.Machine
 end
 
 -- Berkeley_279/Theory/Axiom.lean
 section
 namespace Berkeley_279.Theory
-open Turing.Logic.Membership
-def Axiom : Turing.Logic.Membership.Theory := Turing.Theory.Berkeley.zfBerkeley
+open OpenTuring.Logic.Membership
+def Axiom : OpenTuring.Logic.Membership.Theory := OpenTuring.Theory.Berkeley.zfBerkeley
 def Provable (p : Formula) : Prop := Axiom.Derives p
 def Consistent : Prop := Axiom.Consistent
 def Model {V : Type} (mem : V → V → Prop) : Prop := Axiom.AssignmentValid mem
@@ -749,10 +749,10 @@ end
 -- Berkeley_279/Theory/Soundness.lean
 section
 namespace Berkeley_279.Theory
-open Turing.Logic.Membership Turing.Logic.FirstOrder
+open OpenTuring.Logic.Membership OpenTuring.Logic.FirstOrder
 def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
   Closed sentence ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → Model E →
-    ∀ s env, (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
+    ∀ s env, (∀ i, OpenTuring.SetTheory.Arithmetic.NatObject E (env i)) →
       (eval E sentence s ↔ phi.internalEval E env)
 def ArithmeticSigma1Sound : Prop :=
   ∀ phi, phi.bound 0 → ∀ sentence, RepresentsArithmetic phi sentence →
@@ -762,15 +762,15 @@ end
 
 -- Berkeley_279/Statement.lean
 section
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 namespace Berkeley_279
-open Turing.Logic.FirstOrder
-open Turing.Machine.Packed
+open OpenTuring.Logic.FirstOrder
+open OpenTuring.Machine.Packed
 def haltingSentence : Formula := UncheckedSetFormula.packedBlankHalting Machine.machine
 def MachineConsistencyGoal : Prop :=
-  (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent
+  (¬OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent
 def IndependenceChallenge : Prop :=
-  (Theory.Consistent → ¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank ∧
+  (Theory.Consistent → ¬OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step Machine.machine) blank ∧
     ¬Theory.Provable (Neg haltingSentence)) ∧
   (Theory.ArithmeticSigma1Sound → ¬Theory.Provable haltingSentence ∧
     ¬Theory.Provable (Neg haltingSentence))
@@ -779,10 +779,10 @@ end
 
 namespace Berkeley_279
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 theorem nonhalting_iff_consistency :
-    (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent := by
+    (¬OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent := by
   sorry
 
 theorem exactClaim : IndependenceChallenge := by

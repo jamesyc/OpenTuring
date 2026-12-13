@@ -1,7 +1,7 @@
 module
-import Turing.Store.FiniteList
+import OpenTuring.Store.FiniteList
 
-open Turing.Store
+open OpenTuring.Store
 
 example : ofList (count := 12) 0 ([] : List Nat) 0 = 0 := by decide
 example : ofList (count := 12) 0 [5] 0 = 5 ∧ ofList (count := 12) 0 [5] 1 = 0 ∧ ofList (count := 12) 0 [5] 11 = 0 := by decide

@@ -1,13 +1,13 @@
 module
-import Turing.Logic.Membership.ArithmeticSoundness
+import OpenTuring.Logic.Membership.ArithmeticSoundness
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Basic Turing.Theory.I3.NamedModels
-  Turing.SetTheory.Arithmetic.Internal
+assert_not_imported OpenTuring.Theory.ZF.Basic OpenTuring.Theory.I3.NamedModels
+  OpenTuring.SetTheory.Arithmetic.Internal
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 example {S : Type v} (reading : ArithmeticReading S) {base extension : Theory}
     (included : ∀ p, base p → extension p) {φ : S} {ψ : Formula}

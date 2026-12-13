@@ -1,16 +1,16 @@
 module
 public import ZF159.Machine.Program
-public import Turing.Calculus.GuardedHull.Emitter.Verification
+public import OpenTuring.Calculus.GuardedHull.Emitter.Verification
 public meta import Lean
 
 @[expose] public section
 namespace ZF159
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticModel Turing.Internal
-open Turing.Calculus.GuardedHull
-open Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull.Emitter
+open OpenTuring.ArithmeticModel OpenTuring.Internal
+open OpenTuring.Calculus.GuardedHull
+open OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull.Emitter
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 variable (E : Execution program V)

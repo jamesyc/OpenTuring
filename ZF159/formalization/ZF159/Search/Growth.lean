@@ -1,13 +1,13 @@
 module
 public import ZF159.Search.Dispatch
-public import Turing.Encoding.Pairing.Cursor
+public import OpenTuring.Encoding.Pairing.Cursor
 
 @[expose] public section
 namespace ZF159
-open Turing.Encoding.Pairing.Cursor
+open OpenTuring.Encoding.Pairing.Cursor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 noncomputable section

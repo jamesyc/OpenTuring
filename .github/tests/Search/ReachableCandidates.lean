@@ -1,7 +1,7 @@
 module
-import Turing.Search.ReachableCandidates
+import OpenTuring.Search.ReachableCandidates
 
-open Turing.Search.ModelScheduler
+open OpenTuring.Search.ModelScheduler
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -25,5 +25,5 @@ example (candidate : M) (later : 7 ≤ candidate) :
     · simpa [invariant,nextIndex,empty] using good
   exact reaches_candidate atDef invDef advance (initial := 7) rfl le_rfl later
 
-#print axioms Turing.Search.ModelScheduler.reaches_candidate
-#print axioms Turing.Search.ModelScheduler.not_halting_of_advances
+#print axioms OpenTuring.Search.ModelScheduler.reaches_candidate
+#print axioms OpenTuring.Search.ModelScheduler.not_halting_of_advances

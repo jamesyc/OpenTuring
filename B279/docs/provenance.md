@@ -11,7 +11,7 @@ adapts Mohammd’s rigidity argument. [Large Cardinals Beyond Choice](https://do
 The source outliner derives from [Andrew Wade’s generator](https://github.com/jeff87654/busy-beaver/tree/cde3649e0f1f3ae57454be7a5bed8bf19f8115d7/ZF/generator).
 The proof adapts the ZF171 register simulation and relation compiler, the I0-451
 parameter-envelope and least-ordinal arguments, and Google’s Cryptids CGB2 decoder.
-[ZF171 interpretation source](https://github.com/jamesyc/Turing/tree/ef71a41a8fa406b5a0379bd6edfa68f98d7cc468/ZF171/formalization/ZF171/Interpretation) · [Dependency provenance](../../Vendor/README.md) · [MIT and MIT-0 notices](../licenses/) · [Apache notice and license](../../Turing/NOTICE.md)
+[ZF171 interpretation source](https://github.com/jamesyc/OpenTuring/tree/ef71a41a8fa406b5a0379bd6edfa68f98d7cc468/ZF171/formalization/ZF171/Interpretation) · [Dependency provenance](../../Vendor/README.md) · [MIT and MIT-0 notices](../licenses/) · [Apache notice and license](../../OpenTuring/NOTICE.md)
 
 The shared packed header scanner and its trace proofs come from the
-[I3-276 decoder at Turing commit `ef71a41a`](https://github.com/jamesyc/Turing/tree/ef71a41a8fa406b5a0379bd6edfa68f98d7cc468/I3-276/formalization/I3_276/Machine).
+[I3-276 decoder at OpenTuring commit `ef71a41a`](https://github.com/jamesyc/OpenTuring/tree/ef71a41a8fa406b5a0379bd6edfa68f98d7cc468/I3-276/formalization/I3_276/Machine).

@@ -1,9 +1,9 @@
 module
 public import I0_387.Source.RankLayers
 public import I0_387.Source.RankHeight
-public import Turing.SetTheory.Classes.FoundationElementarity
-public import Turing.SetTheory.Coding.FoundationFormulaEncoding
-public import Turing.SetTheory.Omega.NaturalBounds
+public import OpenTuring.SetTheory.Classes.FoundationElementarity
+public import OpenTuring.SetTheory.Coding.FoundationFormulaEncoding
+public import OpenTuring.SetTheory.Omega.NaturalBounds
 
 @[expose] public section
 
@@ -12,10 +12,10 @@ set_option maxHeartbeats 1200000
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Classes.InternalGame
-open Turing.SetTheory.Coding.FormulaWords (IsFormulaWord nodeArity Tuple Satisfies
+open OpenTuring.SetTheory.Classes OpenTuring.SetTheory.Classes.InternalGame
+open OpenTuring.SetTheory.Coding.FormulaWords (IsFormulaWord nodeArity Tuple Satisfies
   encode_foundation_formula matching_arguments_exist StagePoint)
-open Turing.OmegaInterpretation (mem_ofNat_iff ofNat_mem_of_lt)
+open OpenTuring.OmegaInterpretation (mem_ofNat_iff ofNat_mem_of_lt)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)
@@ -74,9 +74,9 @@ theorem preservesLargest_of_binary {d g : V} (preserves : BinaryPreservation d g
 
 /-- The native rank sentence produces a set-coded map preserving all
 internally coded formulas with at most two free variables. -/
-theorem rankSpec_binaryPreservation (dc : Turing.SetTheory.Choice.PointedDC V)
+theorem rankSpec_binaryPreservation (dc : OpenTuring.SetTheory.Choice.PointedDC V)
     (h : rankSpec E true) :
-    ∃ d g : V, Turing.SetTheory.Rank.IsLevel d ∧ g ∈ d ^ d ∧
+    ∃ d g : V, OpenTuring.SetTheory.Rank.IsLevel d ∧ g ∈ d ^ d ∧
       BinaryPreservation d g ∧
       ∃ p ∈ d, ⟨p, p⟩ₖ ∉ g ∧ high E d p := by
   obtain ⟨d, j, k, t, st, atom, pred, initial, totalG, directed, movedG⟩ := h
@@ -93,9 +93,9 @@ theorem rankSpec_binaryPreservation (dc : Turing.SetTheory.Choice.PointedDC V)
 
 /-- The emitted rank has a double-successor carrier even before the
 remaining higher-arity preservation obligations are discharged. -/
-theorem rankSpec_doubleSuccessor (dc : Turing.SetTheory.Choice.PointedDC V)
+theorem rankSpec_doubleSuccessor (dc : OpenTuring.SetTheory.Choice.PointedDC V)
     (h : rankSpec E true) :
-    ∃ γ : Ordinal V, let d := Turing.SetTheory.Rank.cumulativeLevel (γ.succ.succ : V)
+    ∃ γ : Ordinal V, let d := OpenTuring.SetTheory.Rank.cumulativeLevel (γ.succ.succ : V)
       ∃ g ∈ d ^ d, BinaryPreservation d g ∧ ∃ p ∈ d, ⟨p, p⟩ₖ ∉ g := by
   obtain ⟨d, g, level, fn, binary, p, pd, moves, highPoint⟩ := rankSpec_binaryPreservation dc h
   obtain ⟨γ, rfl⟩ := rank_height_of_preservesLargest level fn

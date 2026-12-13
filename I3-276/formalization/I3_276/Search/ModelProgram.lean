@@ -1,13 +1,13 @@
 module
 public import I3_276.Search.RowPaths
-public import Turing.Calculus.GuardedEquations.Search.Model.TrialExit
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.TrialExit
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.ModelSearch
-open Turing.Compiler
-open Turing.Equational.SearchProgram
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
+open OpenTuring.Compiler
+open OpenTuring.Equational.SearchProgram
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Instruction)
 open I3_276.Search.RowPaths (Tree tree Event)
 
 def prepare (i : Fin 4) : List (Program (Fin 12)) :=

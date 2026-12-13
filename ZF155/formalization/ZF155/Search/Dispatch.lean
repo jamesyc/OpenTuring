@@ -1,20 +1,20 @@
 module
 public import ZF155.Execution.ModelWalk
-public import Turing.Search.Coverage.Stack
+public import OpenTuring.Search.Coverage.Stack
 
 @[expose] public section
 namespace ZF155.Dispatch
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.NativePA Turing.Arithmetic.Model Turing.RegisterMachine.ModelTransfer
-open Turing.Internal
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.NativePA OpenTuring.Arithmetic.Model OpenTuring.RegisterMachine.ModelTransfer
+open OpenTuring.Internal
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel V := model
 
-open Turing.Search Turing.Search.StackTrials
-open scoped Turing.RegisterMachine.Blocks.Eight
+open OpenTuring.Search OpenTuring.Search.StackTrials
+open scoped OpenTuring.RegisterMachine.Blocks.Eight
 
 def frame (w t p d h : V) := ZF155.Model.state 20 (clean w t p 0 d h)
 def stops (w t p d h : V) := ZF155.Model.Stops 20 (clean w t p 0 d h)

@@ -1,9 +1,9 @@
 module
-public import Turing.Calculus.GuardedEquations.Search.RegisterLayout
+public import OpenTuring.Calculus.GuardedEquations.Search.RegisterLayout
 @[expose] public section
 
 namespace I3_276.Search
-open Turing.Equational.SearchProgram
+open OpenTuring.Equational.SearchProgram
 
 /-- The concrete I3 machine assigns the generic search roles to its first eleven
 registers. Its twelfth register is outside the search algorithm's footprint. -/
@@ -52,7 +52,7 @@ instance searchRegisterLayout : RegisterLayout (Fin 12) where
     intro role
     cases role <;> decide
 
-theorem clearedFrame_iff {V : Type} [OfNat V 0] (s : Turing.Store V (Fin 12)) :
+theorem clearedFrame_iff {V : Type} [OfNat V 0] (s : OpenTuring.Store V (Fin 12)) :
     ClearedFrame s ↔ s 11 = 0 := by
   constructor
   · intro frame

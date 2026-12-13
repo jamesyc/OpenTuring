@@ -1,13 +1,13 @@
 module
-import Turing.Logic.ArithmeticCalibration
+import OpenTuring.Logic.ArithmeticCalibration
 
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms
-  Turing.SetTheory.Omega.Translation
+assert_not_imported OpenTuring.Theory.ZF.Axioms
+  OpenTuring.SetTheory.Omega.Translation
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
-open Turing.Logic
+open OpenTuring.Logic
 
 example {T : ArithmeticTheory} [T.Δ₁] {claim : ArithmeticSentence}
     (calibrated : ArithmeticCalibration 𝗣𝗔 id T claim)

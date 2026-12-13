@@ -5,7 +5,7 @@ import all Init.Data.Nat.Control
 import all Init.Data.Char.Basic
 import all Init.Prelude
 public import I0_387.Comparison.Rows
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.Verification.VerifyInterval
 
 public section
 namespace I0_387.Comparison
@@ -19,7 +19,7 @@ verify_interval second 4096 8192 8 using ok
 verify_interval third 8192 12288 8 using ok
 verify_interval fourth 12288 15103 8 using ok
 
-theorem allRows : Turing.Verification.Interval ok 0 sourceCount :=
+theorem allRows : OpenTuring.Verification.Interval ok 0 sourceCount :=
   .join (.join first second) (.join third fourth)
 
 end I0_387.Comparison

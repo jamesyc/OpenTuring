@@ -1,8 +1,8 @@
 module
-import Turing.Store.Placement
+import OpenTuring.Store.Placement
 
 -- Extra physical locations retain their caller-provided frame.
-def optionalPlacement {Role : Type u} : Turing.Store.Placement Role (Option Role) where
+def optionalPlacement {Role : Type u} : OpenTuring.Store.Placement Role (Option Role) where
   encode := some
   decode := id
   decode_encode _ := rfl
@@ -13,6 +13,6 @@ example {Role : Type u} (values : Role → Type v) (frame : Option Role → Type
 
 example {Role : Type u} [DecidableEq Role] (values : Role → Type v)
     (frame : Option Role → Type v) (next : Type v) :
-    Turing.Store.set (optionalPlacement.assemble values frame) none next =
-      optionalPlacement.assemble values (Turing.Store.set frame none next) :=
+    OpenTuring.Store.set (optionalPlacement.assemble values frame) none next =
+      optionalPlacement.assemble values (OpenTuring.Store.set frame none next) :=
   optionalPlacement.assemble_set_unassigned values frame rfl next

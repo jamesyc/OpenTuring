@@ -6,8 +6,8 @@ module
 
 public import Berkeley_279.Search.TreeResolution
 public import Berkeley_279.Search.RegisterPlacement
-public import Turing.RegisterMachine.Tree.Execution
-public import Turing.Machine.Simulation
+public import OpenTuring.RegisterMachine.Tree.Execution
+public import OpenTuring.Machine.Simulation
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Tactic.SplitIfs
 
@@ -18,16 +18,16 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000
 
 namespace Berkeley_279.Search
-open Turing.Calculus.CGB2
-open TreeData Turing
-open Turing.RegisterMachine (ProgramTree DAGPrim)
+open OpenTuring.Calculus.CGB2
+open TreeData OpenTuring
+open OpenTuring.RegisterMachine (ProgramTree DAGPrim)
 
 attribute [-simp] Nat.add_eq_left Nat.left_eq_add Nat.add_eq_right Nat.right_eq_add
 
 /-! ## Register states and positive reachability -/
 
 def RMReachesPos (s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ Turing.PartialRun.advance (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ k = some s₂
+  ∃ k : ℕ, 0 < k ∧ OpenTuring.PartialRun.advance (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ k = some s₂
 
 theorem rmReachesPos_step {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
     (h : RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt)) s₁ = some s₂) : RMReachesPos s₁ s₂ :=
@@ -40,8 +40,8 @@ theorem rmReachesPos_trans {s₁ s₂ s₃ : RegisterMachine.State (Fin register
   exact ⟨k₁ + k₂, by omega, PartialRun.advance_join hr1 hr2⟩
 
 theorem rmHalts_of_reachesPos {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
-    (h1 : RMReachesPos s₁ s₂) (h2 : Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₂) :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ := by
+    (h1 : RMReachesPos s₁ s₂) (h2 : OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₂) :
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ := by
   rcases h1 with ⟨k, _, hr⟩
   obtain ⟨m, finish, ran, stop⟩ := h2
   exact ⟨k + m, finish, PartialRun.advance_join hr ran, stop⟩
@@ -54,13 +54,13 @@ def SubExecNat (u : ProgramTree registerCount) (regs₀ : Fin registerCount → 
     ProgramTree.subtree registerDAG pref = some u →
     registerDAG.locate pref 0 = some k₀.val →
     match ex with
-    | .halt => Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨k₀, regs₀⟩
+    | .halt => OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨k₀, regs₀⟩
     | _ => ∀ tgt : Fin registerDAG.size,
         ProgramTree.exitTarget registerDAG pref ex = some tgt →
         RMReachesPos ⟨k₀, regs₀⟩ ⟨tgt, regs₁⟩
 
 theorem subExecNat_inc (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
-    SubExecNat (.leaf (.inc r)) regs .norm (Turing.Store.set regs r (regs r + 1)) := by
+    SubExecNat (.leaf (.inc r)) regs .norm (OpenTuring.Store.set regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
     ProgramTree.program_inc_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
@@ -77,7 +77,7 @@ theorem subExecNat_decZero (r : Fin registerCount) {regs : Fin registerCount →
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hz])
 
 theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerCount → ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (Turing.Store.set regs r v) := by
+    (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (OpenTuring.Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_dec_of_leaf (mapReg := id) (fallback := fun _ => .halt)
@@ -87,25 +87,25 @@ theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerCount →
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hsucc])
 
 theorem subExecNat_clrDec (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
-    SubExecNat (.leaf (.clrDec r)) regs .norm (Turing.Store.set regs r 0) := by
+    SubExecNat (.leaf (.clrDec r)) regs .norm (OpenTuring.Store.set regs r 0) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .decNZ r tgt k₀ :=
     ProgramTree.program_clrDec_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   have hloop : ∀ v : ℕ, ∀ rs : Fin registerCount → ℕ, rs r = v →
-      RMReachesPos ⟨k₀, rs⟩ ⟨tgt, Turing.Store.set rs r 0⟩ := by
+      RMReachesPos ⟨k₀, rs⟩ ⟨tgt, OpenTuring.Store.set rs r 0⟩ := by
     intro v
     induction v with
     | zero =>
       intro rs hrz
-      have hupd : Turing.Store.set rs r 0 = rs := hrz ▸ Turing.Store.set_same rs r
+      have hupd : OpenTuring.Store.set rs r 0 = rs := hrz ▸ OpenTuring.Store.set_same rs r
       rw [hupd]
       exact rmReachesPos_step (by simp [RegisterMachine.step, hprog, hrz])
     | succ m ih =>
       intro rs hrsucc
-      have h1 : RMReachesPos ⟨k₀, rs⟩ ⟨k₀, Turing.Store.set rs r m⟩ :=
+      have h1 : RMReachesPos ⟨k₀, rs⟩ ⟨k₀, OpenTuring.Store.set rs r m⟩ :=
         rmReachesPos_step (by simp [RegisterMachine.step, hprog, hrsucc])
-      have h2 := ih (Turing.Store.set rs r m) (by simp [Turing.Store.set])
-      rw [Turing.Store.set_set] at h2
+      have h2 := ih (OpenTuring.Store.set rs r m) (by simp [OpenTuring.Store.set])
+      rw [OpenTuring.Store.set_set] at h2
       exact rmReachesPos_trans h1 h2
   exact hloop (regs r) regs rfl
 
@@ -125,7 +125,7 @@ theorem subExecNat_continueTo (d : ℕ) (regs : Fin registerCount → ℕ) :
 
 theorem subExecNat_incContinue (r : Fin registerCount) (d : ℕ) (regs : Fin registerCount →
     ℕ) :
-    SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (Turing.Store.set regs r (regs r + 1)) := by
+    SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (OpenTuring.Store.set regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
     ProgramTree.program_incContinue_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
@@ -139,24 +139,24 @@ theorem subExecNat_halt (regs : Fin registerCount → ℕ) :
   exact ⟨0, _, rfl, by simp [RegisterMachine.step, hprog]⟩
 
 theorem subExecNat_inc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : Turing.Store.set regs r (regs r + 1) = regs₁) :
+    (hupd : OpenTuring.Store.set regs r (regs r + 1) = regs₁) :
     SubExecNat (.leaf (.inc r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_inc r regs
 
 theorem subExecNat_decSucc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount →
     ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) (hupd : Turing.Store.set regs r v = regs₁) :
+    (hsucc : regs r = v + 1) (hupd : OpenTuring.Store.set regs r v = regs₁) :
     SubExecNat (.leaf (.dec r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_decSucc hsucc
 
 theorem subExecNat_incContinue_eq {r : Fin registerCount} {d : ℕ}
     {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : Turing.Store.set regs r (regs r + 1) = regs₁) :
+    (hupd : OpenTuring.Store.set regs r (regs r + 1) = regs₁) :
     SubExecNat (.leaf (.incContinue r d)) regs (.cont d) regs₁ :=
   hupd ▸ subExecNat_incContinue r d regs
 
 theorem subExecNat_clrDec_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : Turing.Store.set regs r 0 = regs₁) :
+    (hupd : OpenTuring.Store.set regs r 0 = regs₁) :
     SubExecNat (.leaf (.clrDec r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_clrDec r regs
 
@@ -165,7 +165,7 @@ abbrev natSubtreeReach (a : Fin registerDAG.size) (x : Fin registerCount → Nat
   RMReachesPos ⟨a, x⟩ ⟨b, y⟩
 
 abbrev natSubtreeHalt (pc : Fin registerDAG.size) (regs : Fin registerCount → Nat) : Prop :=
-  Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨pc, regs⟩
+  OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨pc, regs⟩
 
 theorem subExecNat_nodeLeftHalt {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ : Fin registerCount → ℕ} (hl : SubExecNat l regs₀ .halt regs₁) :
@@ -243,7 +243,7 @@ theorem subExecNat_decCont1_zero (r : Fin registerCount) {regs : Fin registerCou
 theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin registerCount →
     ℕ} {v : ℕ}
     (hsucc : regs r = v + 1) :
-      SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (Turing.Store.set regs r v) := by
+      SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (OpenTuring.Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
@@ -253,7 +253,7 @@ theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin registerCou
 
 theorem subExecNat_decCont1_succ_eq {r : Fin registerCount}
     {regs regs₁ : Fin registerCount → ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) (hupd : Turing.Store.set regs r v = regs₁) :
+    (hsucc : regs r = v + 1) (hupd : OpenTuring.Store.set regs r v = regs₁) :
     SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) regs₁ :=
   hupd ▸ subExecNat_decCont1_succ hsucc
 

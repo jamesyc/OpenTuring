@@ -1,12 +1,12 @@
 module
-import Turing.Compiler.Forward
-import Turing.Compiler.Commands
-import Turing.Compiler.Factorization
+import OpenTuring.Compiler.Forward
+import OpenTuring.Compiler.Commands
+import OpenTuring.Compiler.Factorization
 
 set_option warningAsError true in
-assert_not_imported Turing.Machine.Tape.Encoding Turing.Search.Arithmetic.ModelTree
+assert_not_imported OpenTuring.Machine.Tape.Encoding OpenTuring.Search.Arithmetic.ModelTree
 
-open Turing Turing.Compiler
+open OpenTuring OpenTuring.Compiler
 
 universe u v
 variable {Value : Type v} {Register : Type u} [DecidableEq Register]
@@ -31,5 +31,5 @@ example {p q : Program Register} (same : normalize p = normalize q) :
 -- A terminating compiled execution retains its final store in the contract.
 example {p : Program Register} {s t : Store Value Register}
     (execution : Executes p s .halt t) :
-    Turing.PartialRun.HaltsWith (step p) (atPath [] s) (fun terminal => terminal.registers = t) :=
+    OpenTuring.PartialRun.HaltsWith (step p) (atPath [] s) (fun terminal => terminal.registers = t) :=
   execution.realizes [] rfl

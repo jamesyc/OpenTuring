@@ -1,22 +1,22 @@
 module
-public import Turing.Calculus.RelationEquations.Guarded.Dictionary
+public import OpenTuring.Calculus.RelationEquations.Guarded.Dictionary
 public import I3_276.Proof.DictionaryCoverage
-public import Turing.Calculus.GuardedEquations.Search.TrialChecker
+public import OpenTuring.Calculus.GuardedEquations.Search.TrialChecker
 @[expose] public section
 
-open Turing
+open OpenTuring
 
-open Turing.Rewriting
+open OpenTuring.Rewriting
 
 namespace I3_276.PackedCaptures
 
-open Turing.Calculus.RelationEquations Turing.Equational
+open OpenTuring.Calculus.RelationEquations OpenTuring.Equational
 
 /-- Adapt the packed reader to the four fields expected by the original
 term parser. The third field starts immediately after the first term of b. -/
 def coordinates (word : Nat) : Dictionary :=
-  let a := (Turing.Encoding.Pairing.Cantor.unpair word).2
-  let b := (Turing.Encoding.Pairing.Cantor.unpair (Turing.Encoding.Pairing.Cantor.unpair word).1).2
+  let a := (OpenTuring.Encoding.Pairing.Cantor.unpair word).2
+  let b := (OpenTuring.Encoding.Pairing.Cantor.unpair (OpenTuring.Encoding.Pairing.Cantor.unpair word).1).2
   let c := (scanRaw 0 b 1).2
   ⟨a, b, c, word⟩
 
@@ -25,7 +25,7 @@ def fields (word : Nat) (i : Fin 4) : RawTerm := (coordinates word).capture i
 private theorem terms_eq {x y : RawTerm} (h : x.tokens = y.tokens) : x = y :=
   (RawTerm.prefix_unique (xs := []) (ys := []) (by simpa only [List.append_nil] using h)).1
 
-theorem fields_coverage : Turing.Calculus.RelationEquations.Guarded.Dictionary.Coverage fields := by
+theorem fields_coverage : OpenTuring.Calculus.RelationEquations.Guarded.Dictionary.Coverage fields := by
   constructor
   · intro a b c
     obtain ⟨w,decoded,_⟩ := ordinary_coverage a b c 0
@@ -43,7 +43,7 @@ theorem fields_coverage : Turing.Calculus.RelationEquations.Guarded.Dictionary.C
 /-- In the reference signature the optimized dictionary induces the exact
 original congruence. -/
 theorem packed_proves_iff_derives (s t : RawTerm) :
-    Turing.Calculus.RelationEquations.Guarded.Dictionary.Proves fields s t ↔ Derives s t :=
-  Turing.Calculus.RelationEquations.Guarded.Dictionary.proves_iff_derives fields_coverage s t
+    OpenTuring.Calculus.RelationEquations.Guarded.Dictionary.Proves fields s t ↔ Derives s t :=
+  OpenTuring.Calculus.RelationEquations.Guarded.Dictionary.proves_iff_derives fields_coverage s t
 
 end I3_276.PackedCaptures

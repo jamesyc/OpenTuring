@@ -25,7 +25,7 @@ private theorem published_positive_unprovable : ¬ Provable (ToPublished.formula
 private theorem published_negative_unprovable (h : Consistent) :
     ¬ Provable (Neg (ToPublished.formula Logic.H171)) :=
   fun hp => Logic.negative_of_consistent (consistent h)
-    ((provable_iff (Turing.Logic.Membership.Neg Logic.H171)).mp hp)
+    ((provable_iff (OpenTuring.Logic.Membership.Neg Logic.H171)).mp hp)
 
 /-- ZF has no proof of the explicit closed halting sentence constructed from the table. -/
 theorem unprovable_halting_sentence :

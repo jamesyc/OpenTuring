@@ -1,19 +1,19 @@
 module
 public import I3_276.Literal
-public import Turing.Machine.Tape.UnaryScan
-public import Turing.Machine.DecoderWindow
+public import OpenTuring.Machine.Tape.UnaryScan
+public import OpenTuring.Machine.DecoderWindow
 @[expose] public section
 
 open I3_276.Shared
 
-open Turing
+open OpenTuring
 
 namespace I3_276.VM
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
-export Turing.Machine.Tape (facing ones ones_push slide_many)
+export OpenTuring.Machine.Tape (facing ones ones_push slide_many)
 
-abbrev Slides := Turing.Machine.Tape.Slides machine
+abbrev Slides := OpenTuring.Machine.Tape.Slides machine
 
 def straightRows : List (Nat × Bool) :=
   [(10,true),(14,true),(18,true),(19,true),(22,true),(23,true),(25,true),
@@ -29,7 +29,7 @@ theorem straight_slide {q : Nat} {d : Bool} (listed : (q,d) ∈ straightRows) :
   have hr := List.all_eq_true.mp checkedStraight _ listed
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hr
   obtain ⟨lt, row⟩ := hr
-  exact Turing.Machine.Tape.straight_slide lt row
+  exact OpenTuring.Machine.Tape.straight_slide lt row
 
 theorem carry_slide : Slides 76 false (fun rear => 2*rear) 5 := by
   let src (b : Nat) : DecoderWindow := ⟨⟨76, b, 1⟩, 1, 2⟩

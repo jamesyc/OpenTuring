@@ -1,16 +1,16 @@
 module
 public import I3_276.Search.OuterOutput
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
-open Turing.Rewriting.Encoded
-open Turing.Encoding.Words Turing.Encoding.Words.Cantor
+open OpenTuring
+open OpenTuring.Rewriting.Encoded
+open OpenTuring.Encoding.Words OpenTuring.Encoding.Words.Cantor
 
 namespace I3_276.SchedulerProof
-open Turing.Equational Turing.Equational.SearchProgram
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
+open OpenTuring.Equational OpenTuring.Equational.SearchProgram
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Compiler
 open I3_276.TokenTrial (accepted orient)
 
 def scanFronts (xs ys : List Token) (f b : Nat) : Bool :=

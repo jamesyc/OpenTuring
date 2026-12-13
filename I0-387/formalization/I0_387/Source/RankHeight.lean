@@ -1,18 +1,18 @@
 module
-public import Turing.SetTheory.Rank.OrdinalCases
+public import OpenTuring.SetTheory.Rank.OrdinalCases
 public import I0_387.Source.RankGraph
-public import Turing.SetTheory.Rank.FoundationEmbedding
-public import Turing.SetTheory.Coding.FormulaArguments
+public import OpenTuring.SetTheory.Rank.FoundationEmbedding
+public import OpenTuring.SetTheory.Coding.FormulaArguments
 
 @[expose] public section
 
-open Turing.SetTheory.Rank (SuccClosed cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel succ_or_closed)
+open OpenTuring.SetTheory.Rank (SuccClosed cumulativeLevel cumulativeLevel_mono mem_cumulativeLevel succ_or_closed)
 
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Rank Turing.SetTheory.Classes
-open Turing.SetTheory.Coding.FormulaWords (StagePoint)
+open OpenTuring.SetTheory.Rank OpenTuring.SetTheory.Classes
+open OpenTuring.SetTheory.Coding.FormulaWords (StagePoint)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)

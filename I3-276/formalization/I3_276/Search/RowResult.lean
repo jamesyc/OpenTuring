@@ -1,14 +1,14 @@
 module
 public import I3_276.Search.RowRun
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search.RowPaths
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
-open Turing.Equational.SearchProgram (Scratch FrontBounds scanMatch markedIf wordEffect wordEffect_append markedIf_and)
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Instruction)
+open OpenTuring.Equational.SearchProgram (Scratch FrontBounds scanMatch markedIf wordEffect wordEffect_append markedIf_and)
 open Enumeration (Choice)
 
 theorem replay_filter (dict : Nat) (es : List Event) (s : (Store Nat (Fin 12))) :
@@ -20,7 +20,7 @@ theorem replay_filter (dict : Nat) (es : List Event) (s : (Store Nat (Fin 12))) 
 
 theorem side_effect (dict : Nat) (is : List Instruction) (s : (Store Nat (Fin 12))) (side : .reverse ∉ is) :
     is.foldl (fun t i => effect dict i t) s =
-      wordEffect (is.flatMap (Turing.Rewriting.PatternInstruction.substitute (PackedCaptures.fields dict))) s := by
+      wordEffect (is.flatMap (OpenTuring.Rewriting.PatternInstruction.substitute (PackedCaptures.fields dict))) s := by
   induction is generalizing s with
   | nil =>
     simp only [List.foldl_nil,List.flatMap_nil,wordEffect,scanMatch,markedIf,↓reduceIte]
@@ -74,11 +74,11 @@ theorem run_rows (s : (Store Nat (Fin 12))) (clean : Scratch s) (counter : s (re
       _ = tail := picked.2
   refine ⟨t,tree_source ▸ tree_runs (walks c) steps,ct,queue,?_,?_,?_,?_,?_,?_⟩
   all_goals first
-    | exact (obs.frame 11 ((unassigned_iff 11).mpr rfl)).trans (by simp [output,wordEffect,Store.set,reg,fr,lv,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues])
-    | exact obs.word.trans (by simp [output,wordEffect,Store.set,reg,fr,lv,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.np])
-    | exact obs.dictionary.trans (by simp [output,wordEffect,Store.set,reg,fr,lv,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.dc,w,dc])
-    | exact obs.left.trans (by change output c w s 3 = (scanMatch (TokenTrial.words c.branch w).2 (s 5)).rest; simp [output,wordEffect,Store.set,reg,fr,lv,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues])
-    | exact obs.right.trans (by change output c w s 5 = (scanMatch (TokenTrial.words c.branch w).1 (s 3)).rest; simp [output,wordEffect,Store.set,reg,fr,lv,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues])
-    | exact obs.marker.trans (by change output c w s 4 = markedIf (s 4) ((scanMatch (TokenTrial.words c.branch w).1 (s 3)).valid = true ∧ (scanMatch (TokenTrial.words c.branch w).2 (s 5)).valid = true); simp [output,wordEffect,Store.set,reg,fr,lv,Turing.Equational.SearchProgram.fr,Turing.Equational.SearchProgram.gues]; exact markedIf_and _ _ _)
+    | exact (obs.frame 11 ((unassigned_iff 11).mpr rfl)).trans (by simp [output,wordEffect,Store.set,reg,fr,lv,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues])
+    | exact obs.word.trans (by simp [output,wordEffect,Store.set,reg,fr,lv,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues,OpenTuring.Equational.SearchProgram.np])
+    | exact obs.dictionary.trans (by simp [output,wordEffect,Store.set,reg,fr,lv,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues,OpenTuring.Equational.SearchProgram.dc,w,dc])
+    | exact obs.left.trans (by change output c w s 3 = (scanMatch (TokenTrial.words c.branch w).2 (s 5)).rest; simp [output,wordEffect,Store.set,reg,fr,lv,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues])
+    | exact obs.right.trans (by change output c w s 5 = (scanMatch (TokenTrial.words c.branch w).1 (s 3)).rest; simp [output,wordEffect,Store.set,reg,fr,lv,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues])
+    | exact obs.marker.trans (by change output c w s 4 = markedIf (s 4) ((scanMatch (TokenTrial.words c.branch w).1 (s 3)).valid = true ∧ (scanMatch (TokenTrial.words c.branch w).2 (s 5)).valid = true); simp [output,wordEffect,Store.set,reg,fr,lv,OpenTuring.Equational.SearchProgram.fr,OpenTuring.Equational.SearchProgram.gues]; exact markedIf_and _ _ _)
 
 end I3_276.Search.RowPaths

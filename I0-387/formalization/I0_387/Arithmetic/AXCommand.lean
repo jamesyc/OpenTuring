@@ -15,19 +15,19 @@ import all Init.Prelude
 
 /-! The complete AX handler: generalization header, two argument reads,
 the exact reordered constructor word, and both freshness guards. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.Program
 open I0_387 I0_387.Source
-open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
+open I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
 open I0_387.SourceControl (sourceStep)
 open CounterMacros (Glyph glyph alphabet)
-open Turing.Search.CounterExpressions (modelTag)
+open OpenTuring.Search.CounterExpressions (modelTag)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 private theorem axConstructors_eq : axConstructors (V := V) =
-    NativeRules.constructors (Turing.Calculus.TaggedExpressions.modelCodes (V := V) 4) := by
-  simp only [axConstructors,NativeRules.constructors,Turing.Calculus.TaggedExpressions.modelCodes,Nat.cast_one]
+    NativeRules.constructors (OpenTuring.Calculus.TaggedExpressions.modelCodes (V := V) 4) := by
+  simp only [axConstructors,NativeRules.constructors,OpenTuring.Calculus.TaggedExpressions.modelCodes,Nat.cast_one]
 
 attribute [local irreducible] Seen At sourceStep modelTag
 
@@ -60,13 +60,13 @@ private theorem Seen.ax_header {nodes : List (Nat × Nat)} {begin : V}
 private theorem Seen.ax_prepare {nodes : List (Nat × Nat)} {begin : V}
     (base : Store V) (top stack a b c y x rest : V)
     (here : Seen sourceStep nodes begin 11309568
-      (bank (Turing.Store.set base 8 (cantor y (cantor x rest))) top stack a b c))
+      (bank (OpenTuring.Store.set base 8 (cantor y (cantor x rest))) top stack a b c))
     (closed : StepClosed sourceStep physicalStep (fun n => n ∈ nodes)) :
     Seen sourceStep nodes begin Source.AXSites.entry
-      (bank (Turing.Store.set base 8 rest) x (cantor c (cantor (modelTag 4 2 a b) (cantor top stack))) a (b+y) c) := by
-  let initial := Turing.Store.set base 8 (cantor y (cantor x rest))
-  let middle := Turing.Store.set base 8 (cantor x rest)
-  let final := Turing.Store.set base 8 rest
+      (bank (OpenTuring.Store.set base 8 rest) x (cantor c (cantor (modelTag 4 2 a b) (cantor top stack))) a (b+y) c) := by
+  let initial := OpenTuring.Store.set base 8 (cantor y (cantor x rest))
+  let middle := OpenTuring.Store.set base 8 (cantor x rest)
+  let final := OpenTuring.Store.set base 8 rest
   let general := modelTag 4 2 a b
   let saved := cantor top stack
   have header := here.ax_header initial top stack a b c closed
@@ -74,7 +74,7 @@ private theorem Seen.ax_prepare {nodes : List (Nat × Nat)} {begin : V}
   have readEq : readFields 8 5 (bank initial general saved a b c) = bank middle general saved a (b+y) c := by
     funext i
     rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-      simp [readFields,initial,middle,bank,Turing.Store.set,cantorLeft_pair,cantorRight_pair]
+      simp [readFields,initial,middle,bank,OpenTuring.Store.set,cantorLeft_pair,cantorRight_pair]
   have loaded : Seen sourceStep nodes begin 11309632 (bank middle general saved a (b+y) c) :=
     readEq ▸ reader
   have mode := loaded.source_letter closed (c := 'c') (g := .param 3)
@@ -89,7 +89,7 @@ private theorem Seen.ax_prepare {nodes : List (Nat × Nat)} {begin : V}
       bank final x (cantor c (cantor general saved)) a (b+y) c := by
     funext i
     rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-      simp [readFields,middle,final,bank,Turing.Store.set,cantorLeft_pair,cantorRight_pair]
+      simp [readFields,middle,final,bank,OpenTuring.Store.set,cantorLeft_pair,cantorRight_pair]
   exact argumentEq ▸ argument
 
 /-- Exact command-level register result for arbitrary internally coded
@@ -97,27 +97,27 @@ arguments and an arbitrary remaining candidate stream. -/
 theorem Seen.ax_command {nodes : List (Nat × Nat)} {begin : V}
     (base : Store V) (top stack a b c y x rest : V)
     (here : Seen sourceStep nodes begin 11309568
-      (bank (Turing.Store.set base 8 (cantor y (cantor x rest))) top stack a b c))
+      (bank (OpenTuring.Store.set base 8 (cantor y (cantor x rest))) top stack a b c))
     (closed : StepClosed sourceStep physicalStep (fun n => n ∈ nodes)) :
     Seen sourceStep nodes begin 16
-      (bank (Turing.Store.set base 8 rest)
+      (bank (OpenTuring.Store.set base 8 rest)
         (if c = a ∨ c = b+y then 0 else AX.newBundle axConstructors (AX.factors axConstructors a (b+y) c))
         ((AX.reorder (AX.heads axConstructors a (b+y) c x)).foldr cantor
           (cantor (modelTag 4 2 a b) (cantor top stack))) 0 0 0) := by
   have prepared := here.ax_prepare base top stack a b c y x rest closed
-  have built := prepared.ax_bank closed (Turing.Store.set base 8 rest) a (b+y) c x
+  have built := prepared.ax_bank closed (OpenTuring.Store.set base 8 rest) a (b+y) c x
     (cantor (modelTag 4 2 a b) (cantor top stack))
-  exact built.ax_finish (Turing.Store.set base 8 rest) _ _ a (b+y) c closed
+  exact built.ax_finish (OpenTuring.Store.set base 8 rest) _ _ a (b+y) c closed
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 theorem Seen.ax_result {nodes : List (Nat × Nat)} {begin : V}
     (base : Store V) (top stack a b c y x rest : V)
     (here : Seen sourceStep nodes begin 11309568
-      (bank (Turing.Store.set base 8 (cantor y (cantor x rest))) top stack a b c))
+      (bank (OpenTuring.Store.set base 8 (cantor y (cantor x rest))) top stack a b c))
     (closed : StepClosed sourceStep physicalStep (fun n => n ∈ nodes)) :
     let result := ProofCommands.axioms CalculusConfig.revised c y x ⟨top,stack,a,b⟩
-    Seen sourceStep nodes begin 16 (bank (Turing.Store.set base 8 rest) result.top result.stack 0 0 0) := by
+    Seen sourceStep nodes begin 16 (bank (OpenTuring.Store.set base 8 rest) result.top result.stack 0 0 0) := by
   dsimp only [ProofCommands.axioms,ProofCommands.axiomEncoding,CodedAX.presentation,axHeads,axGuard]
   simp only [ite_eq_left (show CalculusConfig.revised.order = true from rfl)]
   simpa only [axConstructors_eq] using here.ax_command base top stack a b c y x rest closed

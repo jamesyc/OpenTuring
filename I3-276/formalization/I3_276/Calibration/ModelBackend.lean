@@ -1,17 +1,17 @@
 module
 public import I3_276.Calibration.ModelSourceStep
 public import I3_276.Proof.ModelAssembly
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
 open I3_276.Shared
 
-open Turing
+open OpenTuring
 
 namespace I3_276
-open Turing.Compiler
-open Turing.Equational.SearchProgram
+open OpenTuring.Compiler
+open OpenTuring.Equational.SearchProgram
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

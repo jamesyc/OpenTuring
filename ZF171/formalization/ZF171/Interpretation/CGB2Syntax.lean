@@ -1,14 +1,14 @@
 module
 
 public import ZF171.Interpretation.NamedSemantics
-public import Turing.Theory.ZF.ORear.ToZF.Decode
+public import OpenTuring.Theory.ZF.ORear.ToZF.Decode
 
 /-! Correctness of the formula compiler on extensional membership structures. -/
 
 @[expose] public section
 namespace ZF171.HullInterpretation
 
-open Turing.ClassicalProof.Named Turing.Theory.ZF.ORear
+open OpenTuring.ClassicalProof.Named OpenTuring.Theory.ZF.ORear
 
 variable {V : Type u} (E : V → V → Prop)
 

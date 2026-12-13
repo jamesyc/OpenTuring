@@ -9,7 +9,7 @@ public import I0_387.SourceBoot
 arithmetic model. Subsequent register execution remains model-internal. -/
 namespace I0_387Native.Program
 open I0_387
-open Turing.RegisterMachine.Observable (Program)
+open OpenTuring.RegisterMachine.Observable (Program)
 open I0_387Native.Physical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -19,12 +19,12 @@ noncomputable def readStandard (v : List Nat) : Store V :=
   fun i => (SourceBoot.read v i : V)
 
 private theorem readStandard_set {v : List Nat} {r : Nat} (h : r < v.length) (k : Nat) :
-    readStandard (V := V) (v.set r k) = Turing.Store.set (readStandard v) r (k : V) := by
+    readStandard (V := V) (v.set r k) = OpenTuring.Store.set (readStandard v) r (k : V) := by
   funext j
   by_cases same : r = j
   · subst j
-    simp [readStandard,SourceBoot.read,Turing.Store.set,List.getD_eq_getElem?_getD,h]
-  · simp [readStandard,SourceBoot.read,Turing.Store.set,List.getD_eq_getElem?_getD,same,Ne.symm same]
+    simp [readStandard,SourceBoot.read,OpenTuring.Store.set,List.getD_eq_getElem?_getD,h]
+  · simp [readStandard,SourceBoot.read,OpenTuring.Store.set,List.getD_eq_getElem?_getD,same,Ne.symm same]
 
 attribute [local irreducible] At AtPhysical Physical.fullFrame
 

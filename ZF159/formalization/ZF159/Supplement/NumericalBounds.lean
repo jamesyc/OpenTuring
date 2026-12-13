@@ -1,14 +1,14 @@
 module
 public import ZF159
-public import Turing.Theory.ZF.Independence.NumericalBounds
+public import OpenTuring.Theory.ZF.Independence.NumericalBounds
 
 @[expose] public section
 namespace ZF159
-open Turing.Theory.ZF
+open OpenTuring.Theory.ZF
 
 /-- The raw membership formula of the closed finite conjunction. -/
 noncomputable abbrev upperBound (n : Nat) [NeZero n] (b : Nat) :=
-  (Turing.SetTheory.Arithmetic.upperBound n b).formula
+  (OpenTuring.SetTheory.Arithmetic.upperBound n b).formula
 
 theorem numerical_bound_of_consistent {n : Nat} [NeZero n] (size : 159 ≤ n)
     (consistent : Consistent) (b : Nat) : ¬ Provable (upperBound n b) :=

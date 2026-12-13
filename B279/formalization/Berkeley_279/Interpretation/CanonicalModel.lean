@@ -1,13 +1,13 @@
 module
-public import Turing.Calculus.CGB2.Semantics.Logic
+public import OpenTuring.Calculus.CGB2.Semantics.Logic
 public import Berkeley_279.Source.Verified
 public import Berkeley_279.SetTheory.DirectHullSource
 @[expose] public section
 
 namespace Berkeley_279.Interpretation
-open Turing.Calculus.CGB2.Semantics
+open OpenTuring.Calculus.CGB2.Semantics
 open Berkeley_279.Source
-open Turing.Calculus.CGB2
+open OpenTuring.Calculus.CGB2
 
 /-- A membership structure satisfying the exact decoded gate schema and
 all four literal emitted numerical axioms. Existence of this model is an
@@ -39,7 +39,7 @@ theorem Model.fourth {V : Type u} {mem : V → V → Prop} (model : Model mem) (
     Source.axiom4.eval mem (fun x y => x ≠ y) s := model.literals _ (.inr (.inr (.inr rfl))) s
 
 theorem derivation_sound {V : Type u} {mem : V → V → Prop} (model : Model mem)
-    {p : Nat} (proof : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p) (s : Nat → V) :
+    {p : Nat} (proof : OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p) (s : Nat → V) :
     Holds mem s p := by
   induction proof generalizing s with
   | base proof => exact base_sound model.gate proof s
@@ -55,10 +55,10 @@ theorem derivation_sound {V : Type u} {mem : V → V → Prop} (model : Model me
   | gen x proof ih =>
     apply (holds_quantifier mem s x _).mpr
     intro v
-    exact ih (Turing.Store.set s x v)
+    exact ih (OpenTuring.Store.set s x v)
 
 theorem consistent_of_model {V : Type u} [Nonempty V] {mem : V → V → Prop} (model : Model mem) :
-    Turing.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms := by
+    OpenTuring.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms := by
   intro refutation
   let s : Nat → V := fun _ => Classical.choice ‹Nonempty V›
   exact not_holds_one mem s (derivation_sound model refutation s)
@@ -69,7 +69,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 validity. There is no separate native-inequality detection assumption:
 its exact interpretation has been established by the decoder lemmas.
 The definable GateHull premise is still explicit. -/
-theorem model_is_ZF {V : Type} [SetStructure V] [Nonempty V] [Turing.GateModel.GateHull V]
+theorem model_is_ZF {V : Type} [SetStructure V] [Nonempty V] [OpenTuring.GateModel.GateHull V]
     (model : Model (fun x y : V => x ∈ y)) : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := by
   apply SetTheory.DirectHull.models_ZF_of_three_emitted (fun x y : V => x ≠ y)
     (fun _ _ h => h)
@@ -80,7 +80,7 @@ theorem model_is_ZF {V : Type} [SetStructure V] [Nonempty V] [Turing.GateModel.G
 /-- The same original membership relation satisfies the exact displayed
 self-coded graph sentence. This does not identify it with Berkeley existence. -/
 theorem model_has_graphSentence {V : Type u} [Nonempty V] {mem : V → V → Prop}
-    (model : Model mem) : Turing.SetTheory.Graph.GraphSentenceMeaning mem := by
+    (model : Model mem) : OpenTuring.SetTheory.Graph.GraphSentenceMeaning mem := by
   let s : Nat → V := fun _ => Classical.choice ‹Nonempty V›
   have h := model.fourth s
   exact (SetTheory.eval_axiom4 mem (fun x y : V => x ≠ y) s).mp h

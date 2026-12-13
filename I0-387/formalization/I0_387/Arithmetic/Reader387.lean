@@ -6,8 +6,8 @@ public import I0_387.SourceControl
 /-! The four actual source readers use one shared split/restore/add proof. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program)
-open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
+open OpenTuring.RegisterMachine.Observable (Program)
+open I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
 open I0_387.SourceControl (sourceStep)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -31,7 +31,7 @@ instance {p site src dst} : Decidable (ReaderRows p site src dst) :=
     ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun ⟨a,b,c⟩ => ⟨a,b,c⟩⟩
 
 noncomputable def readFields (src dst : Nat) (s : Store V) : Store V :=
-  Turing.Store.set (Turing.Store.set s src (cantorRight (s src))) dst (s dst+cantorLeft (s src))
+  OpenTuring.Store.set (OpenTuring.Store.set s src (cantorRight (s src))) dst (s dst+cantorLeft (s src))
 
 theorem Seen.read_layout {p nodes site src dst start s}
     (here : Seen p nodes start (site 0) (s : Store V))
@@ -40,18 +40,18 @@ theorem Seen.read_layout {p nodes site src dst start s}
     (src6 : src ≠ 6) (src7 : src ≠ 7) (dst6 : dst ≠ 6) (dst7 : dst ≠ 7)
     (distinct : src ≠ dst) (clear6 : s 6 = 0) (clear7 : s 7 = 0) :
     Seen p nodes start (site 9) (readFields src dst s) := by
-  let unpacked := unpaired 6 7 (Turing.Store.set s src 0) (s src)
+  let unpacked := unpaired 6 7 (OpenTuring.Store.set s src 0) (s src)
   have split : Seen p nodes start (site 5) unpacked := by
     simpa only [unpacked,clear6,clear7,cantor_zero,zero_add] using
       here.splitting closed rows.split src6 src7 (by decide)
-  let restored := Turing.Store.set (Turing.Store.set unpacked 7 0) src (unpacked src+unpacked 7)
+  let restored := OpenTuring.Store.set (OpenTuring.Store.set unpacked 7 0) src (unpacked src+unpacked 7)
   have restore : Seen p nodes start (site 7) restored :=
     split.move closed rows.restore src7.symm
   have emitted := restore.move closed rows.emit dst6.symm
-  have output : Turing.Store.set (Turing.Store.set restored 6 0) dst (restored dst+restored 6) = readFields src dst s := by
+  have output : OpenTuring.Store.set (OpenTuring.Store.set restored 6 0) dst (restored dst+restored 6) = readFields src dst s := by
     funext i
     by_cases hs : i = src <;> by_cases hd : i = dst <;> by_cases h6 : i = 6 <;> by_cases h7 : i = 7 <;>
-      simp_all [readFields,restored,unpacked,unpaired,Turing.Store.set,src6.symm,src7.symm,dst6.symm,dst7.symm,distinct.symm]
+      simp_all [readFields,restored,unpacked,unpaired,OpenTuring.Store.set,src6.symm,src7.symm,dst6.symm,dst7.symm,distinct.symm]
   exact output ▸ emitted
 
 inductive Reader where

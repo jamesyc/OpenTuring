@@ -3,13 +3,13 @@ public import Foundation.FirstOrder.Syntax.Classical.Operator
 
 public section
 
-namespace Turing.OwnershipFixtures
+namespace OpenTuring.OwnershipFixtures
 def localApi := 1
-end Turing.OwnershipFixtures
+end OpenTuring.OwnershipFixtures
 
 namespace FFL
 def foreignDeclaration := 0
-export Turing.OwnershipFixtures (localApi)
+export OpenTuring.OwnershipFixtures (localApi)
 -- A generated-looking suffix also needs a genuine dependency-owned parent.
 theorem Fabricated.eq_1 : True := True.intro
 -- Using a genuine dependency parent also does not grant ownership.

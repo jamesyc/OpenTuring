@@ -1,11 +1,11 @@
 module
-import Turing.FirstOrder.FiniteSymbolTable
+import OpenTuring.FirstOrder.FiniteSymbolTable
 
 set_option warningAsError true in
-assert_not_imported Turing.FirstOrder.FiniteSymbolTable.Arithmetic
+assert_not_imported OpenTuring.FirstOrder.FiniteSymbolTable.Arithmetic
   Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 
-open Turing.FirstOrder
+open OpenTuring.FirstOrder
 universe u
 
 example {Symbol : Nat → Type u} [∀ n, DecidableEq (Symbol n)]

@@ -1,12 +1,12 @@
 module
-import Turing.Logic.ProofTransfer.Search
-meta import Turing.Logic.ProofTransfer.Search
+import OpenTuring.Logic.ProofTransfer.Search
+meta import OpenTuring.Logic.ProofTransfer.Search
 
 set_option warningAsError true in
-assert_not_imported Turing.Arithmetic.Presentation.Effective
+assert_not_imported OpenTuring.Arithmetic.Presentation.Effective
   Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 
-open Turing.Logic.ProofTransfer
+open OpenTuring.Logic.ProofTransfer
 
 namespace ProofCompilerSearchConsumer
 

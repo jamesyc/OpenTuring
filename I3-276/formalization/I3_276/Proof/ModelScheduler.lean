@@ -1,24 +1,24 @@
 module
 public import I3_276.Proof.ModelTrialInput
 public import I3_276.Search.Registers
-public import Turing.Calculus.GuardedEquations.Search.Model.SchedulerCode
-public import Turing.Calculus.GuardedEquations.Search.TrialOutput
-public import Turing.Search.ModelScheduler
-public import Turing.Calibration.Ground.GroundNames
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.SchedulerCode
+public import OpenTuring.Calculus.GuardedEquations.Search.TrialOutput
+public import OpenTuring.Search.ModelScheduler
+public import OpenTuring.Calibration.Ground.GroundNames
 
-open Turing.Arithmetic.InternalTrace (Chain)
-open Turing.Machine.Simulation (Terminates)
+open OpenTuring.Arithmetic.InternalTrace (Chain)
+open OpenTuring.Machine.Simulation (Terminates)
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.ModelScheduler
 
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational Turing.Compiler
-open Turing.Equational.SearchProgram (Scheduler schedulerCode schedulerCode_definable trialFlow selectorConst)
-open Turing.Search.ModelScheduler (nextIndex pendingInput trialIncumbent)
-open Turing.Calibration.TermWords
-open Turing.Arithmetic.Machine.SourceWords
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Equational OpenTuring.Compiler
+open OpenTuring.Equational.SearchProgram (Scheduler schedulerCode schedulerCode_definable trialFlow selectorConst)
+open OpenTuring.Search.ModelScheduler (nextIndex pendingInput trialIncumbent)
+open OpenTuring.Calibration.TermWords
+open OpenTuring.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -38,17 +38,17 @@ def Exact (program : (Program (Fin 12))) : Prop :=
       s.store.code (s.finish residual proposal scratchWord).store.code
 
 abbrev Terminates (program : (Program (Fin 12))) (s : M) : Prop :=
-  Turing.Search.ModelScheduler.Terminates (program.Runs .normal) (program.Runs .halt) s
+  OpenTuring.Search.ModelScheduler.Terminates (program.Runs .normal) (program.Runs .halt) s
 
 private theorem total_rounds {program : (Program (Fin 12))} (total : Total (M := M) program) :
-    Turing.Search.ModelScheduler.Total (schedulerCode (M := M)) (program.Runs .normal) (program.Runs .halt) := by
+    OpenTuring.Search.ModelScheduler.Total (schedulerCode (M := M)) (program.Runs .normal) (program.Runs .halt) := by
   intro n p g t
   let s : Scheduler M := ⟨n,p,g,t⟩
   by_cases empty : p = 0 <;>
     simpa [s,Scheduler.begin,schedulerCode,nextIndex,pendingInput,empty] using total s
 
 private theorem exact_rounds {program : (Program (Fin 12))} (exactTrial : Exact (M := M) program) :
-    Turing.Search.ModelScheduler.Exact schedulerCode (program.Runs .normal) (program.Runs .halt)
+    OpenTuring.Search.ModelScheduler.Exact schedulerCode (program.Runs .normal) (program.Runs .halt)
       (4 : M) 1 Physical.InputMatches := by
   intro n p g t input old proposal residual matched ready incumbent
   let s : Scheduler M := ⟨n,p,g,t⟩
@@ -76,18 +76,18 @@ theorem terminates_of_trial_chain {program : (Program (Fin 12))} (total : Total 
     (start : emitVector a 0 = 4) (last : emitVector b 0 = 1) (chain : Chain Physical.Trial n a b) :
     Terminates program (schedulerCode (0 : M) 0 0 0) := by
   have encoding : 𝚺ᴬ₁-Function₁ (fun x : M => emitVector x 0) := by definability
-  exact Turing.Search.ModelScheduler.terminates_of_trial_chain schedulerCode_definable
+  exact OpenTuring.Search.ModelScheduler.terminates_of_trial_chain schedulerCode_definable
     (program.runs_definable .normal) (program.runs_definable .halt)
     encoding (total_rounds total) (exact_rounds exactTrial) (fun edge tail => Physical.encode_trial edge tail)
     (by exact_mod_cast (show (4 : Nat) ≠ 1 by decide)) start last chain
 
 private theorem constant_tokens (c : Constant) (tag : Nat)
-    (encoding : Encodable.encode (show Turing.Calibration.FilterLanguage.Func 0 from .constant c) = tag) :
+    (encoding : Encodable.encode (show OpenTuring.Calibration.FilterLanguage.Func 0 from .constant c) = tag) :
     termTokens ((groundAlgebra (M := M)).constant c).val = selectorConst tag := by
   change termTokens (application (.constant c) ![]).val = _
   rw [application_tokens,matrixToVec_nil,flattenTokens_zero]
   change (⟪((0 : Nat) : M),((Encodable.encode
-    (show Turing.Calibration.FilterLanguage.Func 0 from .constant c)) : M)⟫ : M) ∷ 0 = _
+    (show OpenTuring.Calibration.FilterLanguage.Func 0 from .constant c)) : M)⟫ : M) ∷ 0 = _
   rw [encoding]
   rfl
 

@@ -1,15 +1,15 @@
 module
 public import I0_387.Source.RankHighPoint
-public import Turing.SetTheory.Choice.DirectedFamilies
+public import OpenTuring.SetTheory.Choice.DirectedFamilies
 public import I0_387.Source.NativeSoundness
 public import I0_387.Source.ProofTranslation
-public import Turing.SetTheory.Rank.FoundationRankChoice
+public import OpenTuring.SetTheory.Rank.FoundationRankChoice
 
 /-! Standard soundness of the searched calculus in rank-choice models. -/
 public section
 namespace I0_387.Source
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
-open I0_387Native Turing.SetTheory.Rank Turing.SetTheory.Choice
+open I0_387Native OpenTuring.SetTheory.Rank OpenTuring.SetTheory.Choice
 
 theorem no_refutation_of_rank_consistency (h : Consistent rankChoiceTheory) :
     ¬ CalculusConfig.revised.Prov (1 : Nat) := by

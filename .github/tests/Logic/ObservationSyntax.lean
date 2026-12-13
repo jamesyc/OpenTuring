@@ -1,7 +1,7 @@
 module
-import Turing.Logic.BinaryEndpoints.Syntax
+import OpenTuring.Logic.BinaryEndpoints.Syntax
 
-open Turing.Machine.Binary Turing.Logic.Membership
+open OpenTuring.Machine.Binary OpenTuring.Logic.Membership
 
 example {Q : Type v} (labels : StateEncoding Q) (q : Q) {d : Nat}
     (c : UncheckedSetFormula.Levels) (hc : UncheckedSetFormula.inScope d c) :

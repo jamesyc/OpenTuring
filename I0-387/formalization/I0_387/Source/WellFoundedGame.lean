@@ -6,8 +6,8 @@ public import I0_387.Source.NativeRankForward
 edges on its domain and both responses to every challenge. -/
 @[expose] public section
 namespace I0_387.Source.WellFoundedPositions
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel
-open Turing.SetTheory.Classes Turing.SetTheory.Classes.InternalGame Turing.SetTheory.Choice Turing.SetTheory.Rank
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.GateModel
+open OpenTuring.SetTheory.Classes OpenTuring.SetTheory.Classes.InternalGame OpenTuring.SetTheory.Choice OpenTuring.SetTheory.Rank
 open I0_387Native.NativeTokens (Point)
 variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 local notation "W" => WFPart V

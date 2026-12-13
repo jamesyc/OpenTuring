@@ -7,16 +7,16 @@ elab "ownershipSourceFile" : term => return mkStrLit (← getFileName)
 
 private def libraryModules : IO (Array Name) := do
   let mut modules := #[]
-  for path in ← System.FilePath.walkDir "Turing" do
+  for path in ← System.FilePath.walkDir "OpenTuring" do
     if path.extension == some "lean" then
       modules := modules.push (← moduleNameOfFileName path none)
-  if modules.isEmpty then throw <| IO.userError "No Turing modules found"
+  if modules.isEmpty then throw <| IO.userError "No OpenTuring modules found"
   return modules.qsort (fun a b => a.toString < b.toString)
 
 private def dependencyParent? (env : Environment) (name : Name) : Option Name := do
   let idx ← env.getModuleIdxFor? name.getPrefix
   let owner := env.header.moduleNames[idx.toNat]!
-  guard (!(`Turing).isPrefixOf owner)
+  guard (!(`OpenTuring).isPrefixOf owner)
   return owner
 
 private structure Candidate where
@@ -51,11 +51,11 @@ private unsafe def scanBatch (path : System.FilePath) (modules : Array Name) : I
   for mod in modules do
     let some idx := env.getModuleIdx? mod | throw <| IO.userError s!"Missing module {mod}"
     for (alias, target) in aliasExtension.getModuleEntries env idx do
-      if !(`Turing).isPrefixOf alias then
+      if !(`OpenTuring).isPrefixOf alias then
         errors := errors.push s!"{mod} exports {alias} as an alias of {target}"
     for decl in env.header.moduleData[idx.toNat]!.constants do
       let ownPrivate := decl.name.toString.startsWith s!"_private.{mod}."
-      if !(`Turing).isPrefixOf decl.name && !ownPrivate then
+      if !(`OpenTuring).isPrefixOf decl.name && !ownPrivate then
         if let some owner := dependencyParent? env decl.name then
           if !owners.contains owner then owners := owners.push owner
           candidates := candidates.push ⟨mod, decl.name, decl.levelParams, decl.type⟩
@@ -98,7 +98,7 @@ private def auditBatch (lean : System.FilePath) (modules : Array Name) : IO Bool
       return false
     return true
 
-/-- With no arguments, audit every Turing module. Each scan process releases its
+/-- With no arguments, audit every OpenTuring module. Each scan process releases its
 exported environment before the corresponding reference check starts. -/
 public unsafe def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)

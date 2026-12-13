@@ -8,7 +8,7 @@ observable command. Matching observations leaves the finite arithmetic
 invariant unchanged and preserves the exact register targets. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program Instr successors)
+open OpenTuring.RegisterMachine.Observable (Program Instr successors)
 open I0_387Native.Physical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -56,7 +56,7 @@ theorem Seen.repeat_at {p nodes} {start limit : V} {a : Nat}
 theorem Seen.increment {p nodes start a b i s}
     (here : Seen p nodes start a (s : Store V))
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
-    (row : p a = some (.inc i b)) : Seen p nodes start b (Turing.Store.set s i (s i+1)) := by
+    (row : p a = some (.inc i b)) : Seen p nodes start b (OpenTuring.Store.set s i (s i+1)) := by
   obtain ⟨c,eq,run⟩ := here
   exact (run.increment closed (eq.trans row)).seen
 
@@ -71,18 +71,18 @@ theorem Seen.decrement_positive {p nodes start a b c i s} {value : V}
     (here : Seen p nodes start a s)
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
     (row : p a = some (.dec i c b)) (positive : s i = value+1) :
-    Seen p nodes start b (Turing.Store.set s i value) := by
+    Seen p nodes start b (OpenTuring.Store.set s i value) := by
   obtain ⟨d,eq,run⟩ := here
   exact (run.decrement_positive closed (eq.trans row) positive).seen
 
 theorem Seen.stop {p nodes start a s} (here : Seen p nodes start a (s : Store V))
-    (closed : Turing.RegisterMachine.Observable.Closed p I0_387.physicalStep (fun n => n ∈ nodes))
+    (closed : OpenTuring.RegisterMachine.Observable.Closed p I0_387.physicalStep (fun n => n ∈ nodes))
     (row : p a = some .halt) : Stops start := by
   obtain ⟨b,eq,run⟩ := here
   exact run.stop closed (eq.trans row)
 
 theorem Seen.register_bound {p nodes a s bound} (here : Seen p nodes (0 : V) a s)
-    (bounded : ∀ t, Turing.Arithmetic.Machine.Offset.trace I0_387.offsetMachine t (0 : V) ≤ bound)
+    (bounded : ∀ t, OpenTuring.Arithmetic.Machine.Offset.trace I0_387.offsetMachine t (0 : V) ≤ bound)
     {i : Nat} (active : i ∈ I0_387.Physical.logicalSlot) : s i ≤ bound := by
   obtain ⟨_,_,run⟩ := here
   exact run.register_bound bounded active

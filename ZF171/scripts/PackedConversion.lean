@@ -1,9 +1,9 @@
 module
 
-import Turing.Machine.Packed.BinaryTable
+import OpenTuring.Machine.Packed.BinaryTable
 import ZF171.Machine
 
-open Turing.Machine Packed
+open OpenTuring.Machine Packed
 
 private abbrev table : Binary.Transition (Fin 171) := ZF171.Transition.toBinary ZF171.table
 

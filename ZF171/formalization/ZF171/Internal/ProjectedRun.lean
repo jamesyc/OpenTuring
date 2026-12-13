@@ -1,6 +1,6 @@
 module
 
-public import Turing.Arithmetic.Model.BinaryHistory.Projection
+public import OpenTuring.Arithmetic.Model.BinaryHistory.Projection
 public import ZF171.Bridge
 
 /-! Convert the packed arithmetic configuration to the three numeric fields
@@ -9,10 +9,10 @@ used by the set-language halting sentence. -/
 @[expose] public section
 
 namespace ZF171.Internal
-open _root_.FirstOrder _root_.FirstOrder.Language Turing.Machine.Binary.Terminal Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
+open _root_.FirstOrder _root_.FirstOrder.Language OpenTuring.Machine.Binary.Terminal OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.Model.BinaryHistory
 open ZF171.Verification
 
-open Turing.Arithmetic.Model.BinaryHistory.Projection
+open OpenTuring.Arithmetic.Model.BinaryHistory.Projection
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA

@@ -1,12 +1,12 @@
 module
-import Turing.Logic.Membership.SecondIncompleteness
-import Turing.Theory.ZF.Basic
+import OpenTuring.Logic.Membership.SecondIncompleteness
+import OpenTuring.Theory.ZF.Basic
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
-example (h : Turing.Theory.ZF.Consistent) (D : Turing.Logic.DerivabilityData (Theory.deduction Turing.Theory.ZF.Axiom)) :
-    ¬ Turing.Theory.ZF.Provable (.imp (D.box .bot) .bot) :=
+example (h : OpenTuring.Theory.ZF.Consistent) (D : OpenTuring.Logic.DerivabilityData (Theory.deduction OpenTuring.Theory.ZF.Axiom)) :
+    ¬ OpenTuring.Theory.ZF.Provable (.imp (D.box .bot) .bot) :=
   D.no_proof_of_internal_consistency h
 
-example : Turing.Arithmetic.Syntax.SigmaFormula = Turing.Arithmetic.Syntax.SigmaFormula := rfl
-example : Turing.Logic.FirstOrder.sigmaReading = Turing.Logic.FirstOrder.sigmaReading := rfl
+example : OpenTuring.Arithmetic.Syntax.SigmaFormula = OpenTuring.Arithmetic.Syntax.SigmaFormula := rfl
+example : OpenTuring.Logic.FirstOrder.sigmaReading = OpenTuring.Logic.FirstOrder.sigmaReading := rfl

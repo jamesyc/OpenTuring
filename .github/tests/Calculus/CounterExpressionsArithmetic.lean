@@ -1,9 +1,9 @@
 module
-import Turing.Calculus.TaggedExpressions
-import Turing.Calculus.TaggedExpressions.Arithmetic
+import OpenTuring.Calculus.TaggedExpressions
+import OpenTuring.Calculus.TaggedExpressions.Arithmetic
 
-open Turing.Search.CounterExpressions
-open Turing.Calculus.TaggedExpressions
+open OpenTuring.Search.CounterExpressions
+open OpenTuring.Calculus.TaggedExpressions
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

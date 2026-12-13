@@ -1,11 +1,11 @@
 module
-import Turing.RegisterMachine.Tree.Execution
-import Turing.RegisterMachine.Tree.Tokens
+import OpenTuring.RegisterMachine.Tree.Execution
+import OpenTuring.RegisterMachine.Tree.Tokens
 
 set_option warningAsError true in
-assert_not_imported Turing.RegisterMachine.ModelArithmetic
+assert_not_imported OpenTuring.RegisterMachine.ModelArithmetic
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 -- The right leaf of the left subtree jumps back to the decrement.
 private def tree : ProgramTree 1 :=
@@ -18,7 +18,7 @@ example : tree.programWithFallback id (fun _ => .halt) ⟨1, by decide⟩ = .jmp
 example : tree.inlineWithFallback id (fun _ => .halt) ⟨1, by decide⟩ = .decNZ 0 ⟨2, by decide⟩ ⟨1, by decide⟩ := rfl
 
 example (start : State (Fin 1) (Fin tree.size)) :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step (tree.programWithFallback id (fun _ => .halt))) start ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step (tree.inlineWithFallback id (fun _ => .halt))) start :=
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (tree.programWithFallback id (fun _ => .halt))) start ↔ OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (tree.inlineWithFallback id (fun _ => .halt))) start :=
   halts_bypass_iff _ _ (tree.inline_bypasses id (fun _ => .halt) (by intros pc target impossible; cases impossible)) start
 
 private def rootHalt : ProgramTree 1 := .leaf .halt

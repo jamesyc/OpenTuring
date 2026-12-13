@@ -1,7 +1,7 @@
 module
 public import I0_387.Arithmetic.ProofCompiler
 public import I0_387.Arithmetic.ProofStoreInvariant
-public import Turing.Search.ReachableCandidates
+public import OpenTuring.Search.ReachableCandidates
 
 @[expose] public section
 
@@ -9,11 +9,11 @@ public import Turing.Search.ReachableCandidates
 command boundaries and their literal executions. No external standardness
 assumption is imposed on candidates, packet queues, or proof books. -/
 namespace I0_387Native.Search
-open Turing.Search.ModelScheduler (pendingInput nextIndex)
+open OpenTuring.Search.ModelScheduler (pendingInput nextIndex)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal
-open Turing.Calculus.ProofCommands
+open OpenTuring.Internal
+open OpenTuring.Calculus.ProofCommands
 open ProofCommands
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
@@ -70,9 +70,9 @@ theorem preserves {I : ProofStore V → Prop}
   exact ⟨tail,t,packed ▸ tail_le cmd tail,by simpa only [step,outcome] using ran,valid⟩
 
 private theorem advances_code {I : ProofStore V → Prop} (progress : Progress R I) :
-    Turing.Search.ModelScheduler.Advances
+    OpenTuring.Search.ModelScheduler.Advances
       (fun n q code => R.At n q (storeDecode code)) (fun code => I (storeDecode code)) :=
-  Turing.Search.ModelScheduler.advances_of_decode storeCode storeDecode storeDecode_code progress
+  OpenTuring.Search.ModelScheduler.advances_of_decode storeCode storeDecode storeDecode_code progress
 
 theorem visits {I : ProofStore V → Prop} {candidate : V} (later : R.first ≤ candidate)
     (progress : Progress R I)
@@ -80,7 +80,7 @@ theorem visits {I : ProofStore V → Prop} {candidate : V} (later : R.first ≤ 
     (valid : I R.initial) : ∃ s, R.At candidate 0 s ∧ I s := by
   have here : R.At R.first 0 (storeDecode (storeCode R.initial)) := by
     simpa only [storeDecode_code] using R.initial_at
-  obtain ⟨state, arrived, carried⟩ := Turing.Search.ModelScheduler.reaches_candidate
+  obtain ⟨state, arrived, carried⟩ := OpenTuring.Search.ModelScheduler.reaches_candidate
     R.at_defined defined (advances_code R progress) here
     (by simpa only [storeDecode_code] using valid) later
   exact ⟨storeDecode state, arrived, carried⟩
@@ -90,7 +90,7 @@ theorem not_halting_of_consistent (consistent : ¬C.Prov (1 : V)) : ¬H := by
   have progress : Progress R (Carried C) := preserves R (fun cmd _ known => safe_command consistent cmd known)
   have here : R.At R.first 0 (storeDecode (storeCode R.initial)) := by
     simpa only [storeDecode_code] using R.initial_at
-  exact Turing.Search.ModelScheduler.not_halting_of_advances R.at_defined
+  exact OpenTuring.Search.ModelScheduler.not_halting_of_advances R.at_defined
     (carried_decode_definable (C := C)) (advances_code R progress) here
     (by simpa only [storeDecode_code] using R.initial_valid)
     (fun halted => by

@@ -1,8 +1,8 @@
 module
-import Turing.Arithmetic.SigmaTranslation
-import Turing.Logic.Completeness
-import Turing.Logic.TapeFormulas
+import OpenTuring.Arithmetic.SigmaTranslation
+import OpenTuring.Logic.Completeness
+import OpenTuring.Logic.TapeFormulas
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.NamedModels Turing.Calculus.RelationEquations
-  Turing.Calculus.RelationEquations.Guarded.Signature
+assert_not_imported OpenTuring.Theory.I3.NamedModels OpenTuring.Calculus.RelationEquations
+  OpenTuring.Calculus.RelationEquations.Guarded.Signature

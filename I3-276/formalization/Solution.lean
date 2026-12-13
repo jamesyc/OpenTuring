@@ -6,7 +6,7 @@ public import I3_276.Calibration.ModelBackend
 public import I3_276.Search.ModelExact
 public import I3_276.Proof.Standard
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 @[expose] public section
 
 namespace I3_276
@@ -52,7 +52,7 @@ theorem exactClaim : IndependenceChallenge := by
     have sound := Compatibility.toStatement.arithmeticSound h
     exact ⟨fun hp => halting_unprovable sound (proved.mp hp),
       fun hp => nonhalting_unprovable
-        (Turing.Logic.FirstOrder.sigmaReading.consistent_of_soundness
-          Turing.Theory.I3.ZFCI3Axiom sound) (refuted.mp hp)⟩
+        (OpenTuring.Logic.FirstOrder.sigmaReading.consistent_of_soundness
+          OpenTuring.Theory.I3.ZFCI3Axiom sound) (refuted.mp hp)⟩
 
 end I3_276

@@ -1,23 +1,23 @@
 module
 public import I3_276.Proof.Selector
 public import I3_276.Proof.TokenTrial
-public import Turing.Calculus.GuardedEquations.Search.TrialInput
-public import Turing.Search.NatSentinelScheduler
-public import Turing.Machine.Packed
-public import Turing.Machine.Simulation
+public import OpenTuring.Calculus.GuardedEquations.Search.TrialInput
+public import OpenTuring.Search.NatSentinelScheduler
+public import OpenTuring.Machine.Packed
+public import OpenTuring.Machine.Simulation
 
-open Turing.Machine.Simulation (Terminates)
+open OpenTuring.Machine.Simulation (Terminates)
 @[expose] public section
 
-open Turing.Theory.I3
+open OpenTuring.Theory.I3
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Enumeration
 
-open Turing.Encoding.Pairing.Cantor (pair unpair)
-open Turing.Calculus.RelationEquations.Guarded.Templates
-open Turing.Equational.SearchProgram (TrialHeader)
+open OpenTuring.Encoding.Pairing.Cantor (pair unpair)
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Equational.SearchProgram (TrialHeader)
 open TokenTrial (Branch NumericStep Allowed afterA orient words accepted)
 
 def Choice.branch : Choice → Branch
@@ -26,7 +26,7 @@ def Choice.branch : Choice → Branch
   | .assoc => .assoc
   | .stage => .full stage_equation (by simp [TokenTrial.extraRows])
   | .bundle => .full guarded_bundle (by simp [TokenTrial.extraRows])
-  | .domain => .full Turing.Calculus.RelationEquations.Guarded.Templates.domain (by simp [TokenTrial.extraRows])
+  | .domain => .full OpenTuring.Calculus.RelationEquations.Guarded.Templates.domain (by simp [TokenTrial.extraRows])
   | .closure => .full domain_closure (by simp [TokenTrial.extraRows])
   | .boolR => .full boolean_right (by simp [TokenTrial.extraRows])
   | .boolL => .full boolean_left (by simp [TokenTrial.extraRows])
@@ -57,8 +57,8 @@ private theorem choice_exists (b : Branch) : ∃ c : Choice, c.branch = b := by
 theorem choose_prefix (c : Choice) (dict tail : Nat) (ok : Allowed c.branch dict) :
     choose dict (prefixCode c tail) = (c,tail) := by
   cases c <;> simp [prefixCode,Choice.prefixPath,Choice.route,RouteStep.digit,choose,
-    selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,
-    Turing.Encoding.Pairing.Cantor.unpair_pair,Choice.branch,Allowed] at ok ⊢ <;>
+    selectReference,Except.toOption,referenceTree,selectorDepth,OpenTuring.Compiler.Source.selectArm,
+    OpenTuring.Encoding.Pairing.Cantor.unpair_pair,Choice.branch,Allowed] at ok ⊢ <;>
     simp [ok,List.filterMap,RouteStep.digit]
 
 private theorem choose_allowed (dict codes : Nat) : Allowed (choose dict codes).1.branch dict := by
@@ -70,23 +70,23 @@ private theorem choose_allowed (dict codes : Nat) : Allowed (choose dict codes).
   obtain ⟨c,t⟩ := p
   rcases a with _|_|_|_|a <;> rcases b with _|_|b <;> cases c <;>
     by_cases af : afterA dict = 0 <;>
-    simp [choose,selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,Choice.branch,Allowed]
+    simp [choose,selectReference,Except.toOption,referenceTree,selectorDepth,OpenTuring.Compiler.Source.selectArm,h,j,k,af,Choice.branch,Allowed]
 
 private theorem remainder_le (n : Nat) : (unpair n).2 ≤ n := by
-  simpa only [Turing.Encoding.Pairing.Cantor.pair_unpair] using
-    Turing.Encoding.Pairing.Cantor.right_le (unpair n).1 (unpair n).2
+  simpa only [OpenTuring.Encoding.Pairing.Cantor.pair_unpair] using
+    OpenTuring.Encoding.Pairing.Cantor.right_le (unpair n).1 (unpair n).2
 
 private theorem choose_tail (dict codes : Nat) : (choose dict codes).2 ≤ codes := by
   have picked :
       referenceTree.run unpair (fun value index => decide (value = index))
         (fun () => afterA dict) selectorDepth codes = .ok (choose dict codes) :=
     referenceTree_run _ _ _ _
-  exact Turing.Compiler.Source.SelectorTree.run_tail_le unpair _ _ remainder_le
+  exact OpenTuring.Compiler.Source.SelectorTree.run_tail_le unpair _ _ remainder_le
     (choice := (choose dict codes).1) (tail := (choose dict codes).2) picked
 
-abbrev State := Turing.Search.NatSentinelScheduler.State
+abbrev State := OpenTuring.Search.NatSentinelScheduler.State
 
-abbrev State.begin (s : State) : State := Turing.Search.NatSentinelScheduler.State.begin s 4
+abbrev State.begin (s : State) : State := OpenTuring.Search.NatSentinelScheduler.State.begin s 4
 
 def trial (input old : Nat) : Nat × Nat :=
   let h := TrialHeader.decode input
@@ -95,7 +95,7 @@ def trial (input old : Nat) : Nat × Nat :=
   let marker := if accepted h.position old h.proposal wordPair.1 wordPair.2 then h.proposal else 0
   (marker,tail)
 
-abbrev next := Turing.Search.NatSentinelScheduler.next 4 1 trial
+abbrev next := OpenTuring.Search.NatSentinelScheduler.next 4 1 trial
 
 theorem trial_properties (old input : Nat) :
     (trial input old).2 ≤ input ∧
@@ -133,13 +133,13 @@ open Relation (ReflTransGen)
 /-- Blank-initialized search halts precisely on a finite chain of compressed
 template trials from D to J. -/
 theorem terminates_iff : Terminates next ⟨0,0,0⟩ ↔ ReflTransGen NumericStep 4 1 :=
-  Turing.Search.NatSentinelScheduler.terminates_iff (by decide) (by decide)
+  OpenTuring.Search.NatSentinelScheduler.terminates_iff (by decide) (by decide)
     (fun old input => (trial_properties old input).1)
     (fun old input => (trial_properties old input).2)
     TokenTrial.no_step_zero encode_trial
 
 theorem nontermination_iff_consistency :
-    (¬ Terminates next ⟨0,0,0⟩) ↔ Turing.Theory.I3.ZFCI3Consistent :=
+    (¬ Terminates next ⟨0,0,0⟩) ↔ OpenTuring.Theory.I3.ZFCI3Consistent :=
   (not_congr terminates_iff).trans TokenTrial.no_acceptance_iff_consistency
 
 end I3_276.Enumeration

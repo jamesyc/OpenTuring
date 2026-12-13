@@ -1,15 +1,15 @@
 module
 
 public import ZF155.Machine.Table
-public import Turing.Machine.Binary.Terminal.Projection
-public import Turing.SetTheory.BinaryHalting
-public import Turing.Theory.ZF.CumulativeHierarchy
-public import Turing.Logic.Membership.TheorySemantics
+public import OpenTuring.Machine.Binary.Terminal.Projection
+public import OpenTuring.SetTheory.BinaryHalting
+public import OpenTuring.Theory.ZF.CumulativeHierarchy
+public import OpenTuring.Logic.Membership.TheorySemantics
 
 @[expose] public section
 namespace ZF155
-open Turing.Logic.Membership Turing.Logic.Membership.UncheckedSetFormula
-open Turing.SetTheory.Arithmetic Turing.SetTheory.Standard Turing.Theory.ZF
+open OpenTuring.Logic.Membership OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.SetTheory.Arithmetic OpenTuring.SetTheory.Standard OpenTuring.Theory.ZF
 
 /-- The blank-tape halting sentence in the language of membership. -/
 def H155 : Formula := finBinaryHalting machine.partialTable 0

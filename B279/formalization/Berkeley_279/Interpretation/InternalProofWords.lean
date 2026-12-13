@@ -1,20 +1,20 @@
 module
 public import Berkeley_279.Interpretation.NamedTheory
 public import Berkeley_279.Source.ArithmeticQuotation
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Quotation
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Completeness
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Quotation
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Completeness
 @[expose] public section
 
 namespace Berkeley_279.Interpretation
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-open Turing.Calculus.CGB2.BeforeAX.Internal
-open Turing.ClassicalProof.Named
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.Calculus.CGB2.BeforeAX.Internal
+open OpenTuring.ClassicalProof.Named
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 /-- The exact emitter quotations interpret every standard derivation in the
 native four-axiom calculus as a proof-word compiler inside an arbitrary PA model. -/
-theorem native_compiles {p : Nat} (proof : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p) :
+theorem native_compiles {p : Nat} (proof : OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p) :
     Compiles (Source.extraAxiomsA (A := A)) (ofNatA A p) := by
   apply compiles_native_quote hPA (Source.resetA hPA) Source.extraAxioms
     (proof := proof)

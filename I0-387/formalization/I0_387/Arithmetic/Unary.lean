@@ -7,7 +7,7 @@ of an arithmetic model. Only the number of register blocks is externally finite.
 Their contents and the scan/copy clocks can be internally nonstandard. -/
 @[expose] public section
 namespace I0_387Native.Unary
-open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset
+open OpenTuring.Machine.Offset OpenTuring.Arithmetic.Machine.Offset
 open I0_387.Unary (Goes Selector incChain decChain inc_rows dec_rows)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -87,7 +87,7 @@ private theorem selectRegister {c : List Nat} (hc : Selector c) (pre : List V)
 
 private theorem markerOne (a p : V) :
     Runs (back 126 (z a) (o p)) (back 126 (z (o a)) p) := by
-  have run (b : Bool) : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 126 [b] [true,false]) 5 =
+  have run (b : Bool) : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 126 [b] [true,false]) 5 =
       some ⟨126,[],[b,false,true]⟩ := by cases b <;> decide +kernel
   obtain ⟨b,h⟩ := modelPush_split p
   rw [←h]
@@ -96,7 +96,7 @@ private theorem markerOne (a p : V) :
 
 private theorem separator (a p : V) :
     Runs (back 126 (z a) (z (o p))) (back 126 (z (o (z a))) p) := by
-  have run (b : Bool) : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 126 [true,b] [false,false]) 4 =
+  have run (b : Bool) : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 126 [true,b] [false,false]) 4 =
       some ⟨126,[],[b,false,true,false]⟩ := by cases b <;> decide +kernel
   obtain ⟨b,h⟩ := modelPush_split p
   rw [←h]
@@ -105,7 +105,7 @@ private theorem separator (a p : V) :
 
 private theorem gate (a p : V) :
     Runs (back 126 (z a) (z (z (o p)))) (back 147 (o (z (z a))) (o p)) := by
-  have run : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 126 [false,true] [false,false]) 2 =
+  have run : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 126 [false,true] [false,false]) 2 =
       some ⟨147,[],[true,true,false,false]⟩ := by decide +kernel
   simpa only [back,modelFromLeft_push,modelWindow,List.foldr_cons,List.foldr_nil] using
     (ModelReaches.window run p a)
@@ -148,7 +148,7 @@ private theorem copySuffix (vs : List V) (p : V) :
     Runs (away 108 (file vs 0) (o p)) (back 126 (z (o (z (file vs 0)))) p) := by
   induction vs generalizing p with
   | nil =>
-    have run (b : Bool) : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 108 [true,b] [false,false]) 2 =
+    have run (b : Bool) : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 108 [true,b] [false,false]) 2 =
         some ⟨126,[],[b,false,true,false]⟩ := by cases b <;> decide +kernel
     obtain ⟨b,h⟩ := modelPush_split p
     rw [←h]
@@ -170,7 +170,7 @@ private theorem copySuffix (vs : List V) (p : V) :
 
 private theorem zeroGate (a p : V) :
     Runs (back 125 a (z (z p))) (back 109 (z (z a)) p) := by
-  have run (b : Bool) : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 125 [false,b] [false]) 2 =
+  have run (b : Bool) : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 125 [false,b] [false]) 2 =
       some ⟨109,[],[b,false,false]⟩ := by cases b <;> decide +kernel
   obtain ⟨b,h⟩ := modelPush_split p
   rw [←h]
@@ -180,7 +180,7 @@ private theorem zeroGate (a p : V) :
 private theorem zeroBlock (v a p : V) :
     Runs (back 125 a (crossed v p)) (back 125 (block v a) p) := by
   have sep (t : V) : Runs (back 125 a (z (o t))) (back 125 (z a) (o t)) := by
-    have run : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 125 [true] [false]) 3 =
+    have run : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 125 [true] [false]) 3 =
         some ⟨125,[],[true,false]⟩ := by decide +kernel
     simpa only [back,modelFromLeft_push,modelWindow,List.foldr_cons,List.foldr_nil] using
       (ModelReaches.window run t a)
@@ -212,7 +212,7 @@ theorem decrementZero (pre post : List V) (bound : pre.length + 2 ≤ 10) (p : V
   rw [file_append]
   let a := file post 0
   have start (y : V) : Runs (away 96 (o (z a)) y) (back 125 (o (z a)) y) := by
-    have run (b : Bool) : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 96 [b] [true,false]) 3 =
+    have run (b : Bool) : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 96 [b] [true,false]) 3 =
         some ⟨125,[],[b,true,false]⟩ := by cases b <;> decide +kernel
     obtain ⟨b,h⟩ := modelPush_split y
     rw [←h]
@@ -229,7 +229,7 @@ theorem decrementPositive (pre post : List V) (bound : pre.length + 2 ≤ 10) (v
   rw [file_append,file_append]
   let a := file post 0
   have start (t y : V) : Runs (away 96 (o (o t)) y) (back 126 (z (o t)) y) := by
-    have run (b : Bool) : Turing.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 96 [b] [true,true]) 7 =
+    have run (b : Bool) : OpenTuring.PartialRun.advance (Window.step I0_387.offsetMachine) (Window.mk 96 [b] [true,true]) 7 =
         some ⟨126,[],[b,false,true]⟩ := by cases b <;> decide +kernel
     obtain ⟨b,h⟩ := modelPush_split y
     rw [←h]

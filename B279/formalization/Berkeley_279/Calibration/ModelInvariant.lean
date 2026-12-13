@@ -1,19 +1,19 @@
 module
 public import Berkeley_279.Calibration.ModelFullDefinability
-public import Turing.RegisterMachine.ModelReachability
+public import OpenTuring.RegisterMachine.ModelReachability
 public import Berkeley_279.Calibration.ModelStep
 public import Berkeley_279.Machine.GraphProgram
-public import Turing.Arithmetic.NativePA.Reachability
-public import Turing.RegisterMachine.ArithmeticBypass
+public import OpenTuring.Arithmetic.NativePA.Reachability
+public import OpenTuring.RegisterMachine.ArithmeticBypass
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
-open Turing.FirstOrder
+open OpenTuring.FirstOrder
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.RegisterMachine.ModelReachability
-open Turing.Arithmetic.Model
-open Turing.Arithmetic.NativePA
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.RegisterMachine.ModelReachability
+open OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.NativePA
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V
@@ -26,7 +26,7 @@ def PhysicalAt (s : ArithRMState (PAM V) 9 Decoder.graph.size) : Prop :=
   AtSite s.pc (fun r => (s.regs r).raw)
 
 def PendingAt (s : ArithRMState (PAM V) 9 Decoder.graph.size) : Prop :=
-  Turing.RegisterMachine.ArithmeticBypass.Holds sourceProgram targetProgram PhysicalAt s
+  OpenTuring.RegisterMachine.ArithmeticBypass.Holds sourceProgram targetProgram PhysicalAt s
 
 abbrev logicalState (s : ArithRMState (PAM V) 9 Decoder.graph.size) :=
   permuteState Decoder.registerEquiv s

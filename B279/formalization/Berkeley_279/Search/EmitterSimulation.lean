@@ -3,15 +3,15 @@
 module
 public import Berkeley_279.Search.SubtreeSimulation
 public import Berkeley_279.Source.Verified
-open Turing.Encoding.Pairing
+open OpenTuring.Encoding.Pairing
 
 @[expose] public section
 set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000
 
 namespace Berkeley_279.Search
-open Turing.Calculus.CGB2
-open Turing Turing.RegisterMachine
+open OpenTuring.Calculus.CGB2
+open OpenTuring OpenTuring.RegisterMachine
 open TreeData
 
 /-- A left sibling jump skips the inserted guard and enters the right subtree. -/
@@ -36,7 +36,7 @@ theorem subExecNat_skipLeft {n : Nat} {right : ProgramTree 9}
   simpa only [ProgramTree.exitTarget, ProgramTree.afterPath_append_true] using exited
 
 namespace Emitter
-open Turing.Calculus.CGB2.Emitter
+open OpenTuring.Calculus.CGB2.Emitter
 
 inductive Atom where
   | push | imp | inc | impInc
@@ -65,27 +65,27 @@ theorem recognize_sound {tree : ProgramTree 9} {atom : Atom}
 
 def operations (atoms : List Atom) : List Op := atoms.flatMap Atom.operations
 
-def registers (np a d h pl : Nat) (r : Turing.Calculus.CGB2.Emitter.Registers Nat) : Fin 9 → Nat :=
+def registers (np a d h pl : Nat) (r : OpenTuring.Calculus.CGB2.Emitter.Registers Nat) : Fin 9 → Nat :=
   Berkeley_279.Search.registers np r.top r.stack a d h 0 0 pl
 
-theorem atom_runs (atom : Atom) (np a d h pl : Nat) (r : Turing.Calculus.CGB2.Emitter.Registers Nat) :
+theorem atom_runs (atom : Atom) (np a d h pl : Nat) (r : OpenTuring.Calculus.CGB2.Emitter.Registers Nat) :
     SubExecNat atom.tree (registers np a d h pl r) .norm
       (registers np a d h pl (execute atom.operations r)) := by
   cases atom with
   | push => exact registerNode_59_runs np r.top r.stack a d h pl
   | imp => exact registerNode_75_runs np r.top r.stack a d h pl
-  | inc => exact subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+  | inc => exact subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   | impInc =>
     apply subExecNat_skipLeft
     exact subExecNat_nodeSeqNorm (registerNode_75_runs np r.top r.stack a d h pl)
-      (subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _)))
+      (subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _)))
 
 theorem parsed_runs {tree : ProgramTree 9} {atoms : List Atom}
     (parsed : ProgramTree.tokenize recognize tree = some atoms)
-    (np a d h pl : Nat) (r : Turing.Calculus.CGB2.Emitter.Registers Nat) :
+    (np a d h pl : Nat) (r : OpenTuring.Calculus.CGB2.Emitter.Registers Nat) :
     SubExecNat tree (registers np a d h pl r) .norm
       (registers np a d h pl (execute (operations atoms) r)) := by
-  apply ProgramTree.tokenize_induction (P := fun tree atoms => ∀ r : Turing.Calculus.CGB2.Emitter.Registers Nat,
+  apply ProgramTree.tokenize_induction (P := fun tree atoms => ∀ r : OpenTuring.Calculus.CGB2.Emitter.Registers Nat,
     SubExecNat tree (registers np a d h pl r) .norm
       (registers np a d h pl (execute (operations atoms) r))) recognize
       (fun {tree atom} found r => ?_) (fun {n left right xs ys} _ _ _ hl hr r => ?_) parsed r
@@ -109,10 +109,10 @@ theorem tokens_binding : operations tokens = Source.operations := by
 theorem prefix_runs (np t w a d h pl : Nat) :
     SubExecNat tree (Berkeley_279.Search.registers np t w a d h 0 0 pl) .norm
       (Berkeley_279.Search.registers np Source.axiom4.code
-        (Turing.Encoding.Pairing.Cantor.pair Source.axiom3.code
-          (Turing.Encoding.Pairing.Cantor.pair Source.axiom2.code
-            (Turing.Encoding.Pairing.Cantor.pair Source.axiom1.code
-              (Turing.Encoding.Pairing.Cantor.pair t w)))) a d h 0 0 pl) := by
+        (OpenTuring.Encoding.Pairing.Cantor.pair Source.axiom3.code
+          (OpenTuring.Encoding.Pairing.Cantor.pair Source.axiom2.code
+            (OpenTuring.Encoding.Pairing.Cantor.pair Source.axiom1.code
+              (OpenTuring.Encoding.Pairing.Cantor.pair t w)))) a d h 0 0 pl) := by
   have ran := parsed_runs tokens_parsed np a d h pl ⟨t,w⟩
   rw [tokens_binding, Source.emitter_output] at ran
   exact ran

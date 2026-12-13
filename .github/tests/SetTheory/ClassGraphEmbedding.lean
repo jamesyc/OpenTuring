@@ -1,10 +1,10 @@
 module
-import Turing.SetTheory.Embeddings.ClassGraph
+import OpenTuring.SetTheory.Embeddings.ClassGraph
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Embeddings.SetGraph
+assert_not_imported OpenTuring.SetTheory.Embeddings.SetGraph
 
-open Turing.SetTheory.Embeddings
+open OpenTuring.SetTheory.Embeddings
 
 example {V : Type u} {E G : V → V → Prop} {source target : V → Prop}
     (j : ClassGraphEmbedding E E source target G) {a b : V} (edge : G a b) : target b :=
@@ -15,7 +15,7 @@ example {V : Type u} [Nonempty V] (E : V → V → Prop) :
     ¬Nonempty (ClassGraphEmbedding E E (fun _ => False) (fun _ => True) (fun _ _ => False)) := by
   rintro ⟨j⟩
   obtain ⟨point⟩ := (inferInstance : Nonempty V)
-  let p : Turing.Logic.Membership.Sentence := ⟨.ex (.eq 0 0), Nat.zero_lt_succ 0, Nat.zero_lt_succ 0⟩
+  let p : OpenTuring.Logic.Membership.Sentence := ⟨.ex (.eq 0 0), Nat.zero_lt_succ 0, Nat.zero_lt_succ 0⟩
   have preserved := j.elementary p Fin.elim0
   have target : ∃ x : {x : V // True}, x = x := ⟨⟨point, trivial⟩, rfl⟩
   have source : ∃ x : {x : V // False}, x = x := preserved.mpr target

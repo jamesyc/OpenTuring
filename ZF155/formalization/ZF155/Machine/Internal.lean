@@ -1,14 +1,14 @@
 module
 
 public import ZF155.Machine.Simulation
-public import Turing.RegisterMachine.Tape.UnaryBoot
+public import OpenTuring.RegisterMachine.Tape.UnaryBoot
 
 @[expose] public section
 namespace ZF155
 
 open FirstOrder FirstOrder.Language
-open Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
-open Turing.RegisterMachine.ModelTransfer
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.Model.BinaryHistory
+open OpenTuring.RegisterMachine.ModelTransfer
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA

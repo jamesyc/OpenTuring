@@ -8,8 +8,8 @@ arithmetic-model register values. All counter loops use internal induction;
 the letter alphabet and its finite instruction layouts are shared. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program Closed)
-open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
+open OpenTuring.RegisterMachine.Observable (Program Closed)
+open I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
 open I0_387.Source.CounterMacros (Atom Glyph incrementsTo loopEnd code pairRows splitRows resolve route start checks glyph)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -21,12 +21,12 @@ noncomputable def consume (s : Store V) (r : Nat) (js : List Nat) : Store V :=
   fun i => if i = r then 0 else s i + (js.count i : V) * s r
 
 private theorem add_cons (s : Store V) (j : Nat) (js : List Nat) :
-    addList (Turing.Store.set s j (s j+1)) js = addList s (j::js) := by
+    addList (OpenTuring.Store.set s j (s j+1)) js = addList s (j::js) := by
   funext i
   by_cases h : i = j
-  · subst i; simp [addList,Turing.Store.set,add_assoc,add_comm (1 : V)]
+  · subst i; simp [addList,OpenTuring.Store.set,add_assoc,add_comm (1 : V)]
   · have hh : j ≠ i := Ne.symm h
-    simp [addList,Turing.Store.set,h,hh]
+    simp [addList,OpenTuring.Store.set,h,hh]
 
 theorem At.runIncrements {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
@@ -67,17 +67,17 @@ theorem At.runLoop {nodes : List (Nat × Nat)} {p : Program Nat Nat}
         have same : addList t js = scaled t delta 1 := by funext i; simp [addList,scaled,delta]
         exact same ▸ ready.runIncrements closed back
       have moved := here.accumulate closed row noDebit cycle
-      have output : Turing.Store.set (scaled s delta (s k)) k 0 = consume s k js := by
+      have output : OpenTuring.Store.set (scaled s delta (s k)) k 0 = consume s k js := by
         funext i
-        by_cases h : i = k <;> simp [Turing.Store.set,scaled,delta,consume,h,mul_comm]
+        by_cases h : i = k <;> simp [OpenTuring.Store.set,scaled,delta,consume,h,mul_comm]
       exact output ▸ moved
     | _ => simp [loopEnd,row] at ok
 
 noncomputable def effect (s : Store V) : Atom → Store V
-  | .add r => Turing.Store.set s r (s r+1)
+  | .add r => OpenTuring.Store.set s r (s r+1)
   | .loop r credits => consume s r credits
   | .pair => paired 1 6 7 s
-  | .split => unpaired 6 7 (Turing.Store.set s 2 0) (cantor (s 6) (s 7)+s 2)
+  | .split => unpaired 6 7 (OpenTuring.Store.set s 2 0) (cantor (s 6) (s 7)+s 2)
 
 theorem At.runAtom {nodes : List (Nat × Nat)} {c : Char}
     (closed : StepClosed (code c) I0_387.physicalStep (fun n => n ∈ nodes))
@@ -86,11 +86,11 @@ theorem At.runAtom {nodes : List (Nat × Nat)} {c : Char}
   cases op with
   | add r =>
     have moved := here.runIncrements closed ok
-    have same : addList s [r] = Turing.Store.set s r (s r+1) := by
+    have same : addList s [r] = OpenTuring.Store.set s r (s r+1) := by
       funext i
       by_cases h : i = r
-      · subst i; simp [addList,Turing.Store.set]
-      · have hh := Ne.symm h; simp [addList,Turing.Store.set,h,hh]
+      · subst i; simp [addList,OpenTuring.Store.set]
+      · have hh := Ne.symm h; simp [addList,OpenTuring.Store.set,h,hh]
     simpa only [effect,same] using moved
   | loop r js => exact here.runLoop closed ok
   | pair =>

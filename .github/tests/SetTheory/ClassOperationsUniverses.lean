@@ -1,10 +1,10 @@
 module
-import Turing.SetTheory.Rank.LocalElementarity
-import Turing.SetTheory.Forcing.GenericOrder
-import Turing.SetTheory.Classes.TruthRecursion
+import OpenTuring.SetTheory.Rank.LocalElementarity
+import OpenTuring.SetTheory.Forcing.GenericOrder
+import OpenTuring.SetTheory.Classes.TruthRecursion
 
-open Turing
-open Turing.Calculus.RelationEquations Turing.SquareRepresentation
+open OpenTuring
+open OpenTuring.Calculus.RelationEquations OpenTuring.SquareRepresentation
 universe u v
 
 -- A local relation algebra can become the label algebra of another square,
@@ -16,7 +16,7 @@ example {A : Type u} {V : Type v} {M : Algebra A} (S : SquareRepresentation M V)
 
 -- Countability is carried by a listing, independently of the carrier universe.
 example {A : Type u} {V : Type v} {M : Algebra A} (N : SetContextWithChoice M V)
-    (listing : Turing.Logic.FirstOrder.Expanded.Listing V) :
+    (listing : OpenTuring.Logic.FirstOrder.Expanded.Listing V) :
     Nonempty (SetContextWithChoice.GenericOrder N) :=
   N.generic_exists listing
 

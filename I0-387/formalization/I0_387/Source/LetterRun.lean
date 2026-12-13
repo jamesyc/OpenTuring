@@ -9,9 +9,9 @@ import all Init.Data.Char.Basic
 the debited counter proves all clear, transfer, duplicate, and scale loops. -/
 @[expose] public section
 namespace I0_387.Source.CounterMacros
-open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
+open OpenTuring.RegisterMachine.Observable OpenTuring.Encoding.Pairing.Cantor
 
-def bump (s : (Store Nat)) (r : Nat) := Turing.Store.set s r (s r + 1)
+def bump (s : (Store Nat)) (r : Nat) := OpenTuring.Store.set s r (s r + 1)
 def addList (s : (Store Nat)) (js : List Nat) : (Store Nat) := fun i => s i + js.count i
 
 def consume (s : (Store Nat)) (r : Nat) (js : List Nat) : (Store Nat) := fun i =>
@@ -27,9 +27,9 @@ private theorem add_cons (s : (Store Nat)) (j : Nat) (js : List Nat) :
     addList (bump s j) js = addList s (j :: js) := by
   funext i
   by_cases h : i = j
-  · subst i; simp [addList,bump,Turing.Store.set]; omega
+  · subst i; simp [addList,bump,OpenTuring.Store.set]; omega
   · have hh : j ≠ i := Ne.symm h
-    simp [addList,bump,Turing.Store.set,h,hh]
+    simp [addList,bump,OpenTuring.Store.set,h,hh]
 
 theorem incrementsTo_sound {p pc endPC js} (ok : incrementsTo p js pc = some endPC) (s : (Store Nat)) :
     Runs p pc s endPC (addList s js) := by
@@ -69,7 +69,7 @@ private theorem loop_run {p pc yes no r js} (row : p pc = some (.dec r no yes))
       apply Runs.step row
       have head : frame s r js (n+1) k r = n+1 := by simp [frame]
       simp only [nextState,head,Nat.add_one_ne_zero,ite_false,Nat.add_sub_cancel]
-      congr 2; funext i; by_cases h : i = r <;> simp [spent,frame,Turing.Store.set,h]
+      congr 2; funext i; by_cases h : i = r <;> simp [spent,frame,OpenTuring.Store.set,h]
     have filled : addList spent js = frame s r js n (k+1) := by
       funext i; by_cases h : i = r
       · subst i; simp [spent,frame,addList,List.count_eq_zero_of_not_mem disjoint]
@@ -104,8 +104,8 @@ inductive Atom where
 def Atom.effect (s : (Store Nat)) : Atom → (Store Nat)
   | .add r => bump s r
   | .loop r credits => consume s r credits
-  | .pair => embed pairSlots s ⟨0,0,s 7 + Turing.Encoding.Pairing.Cantor.pair (s 1) (s 6)⟩
-  | .split => let q := Turing.Encoding.Pairing.Cantor.unpair (Turing.Encoding.Pairing.Cantor.pair (s 6) (s 7) + s 2)
+  | .pair => embed pairSlots s ⟨0,0,s 7 + OpenTuring.Encoding.Pairing.Cantor.pair (s 1) (s 6)⟩
+  | .split => let q := OpenTuring.Encoding.Pairing.Cantor.unpair (OpenTuring.Encoding.Pairing.Cantor.pair (s 6) (s 7) + s 2)
               embed splitSlots s ⟨0,q.1,q.2⟩
 
 def resolve (c : Char) (pc : Nat) : Atom → Option Nat
@@ -131,8 +131,8 @@ theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : (Store Na
     have move := incrementsTo_sound ok s
     have same : addList s [r] = bump s r := by
       funext i; by_cases h : i = r
-      · subst i; simp [addList,bump,Turing.Store.set]
-      · have hh := Ne.symm h; simp [addList,bump,Turing.Store.set,h,hh]
+      · subst i; simp [addList,bump,OpenTuring.Store.set]
+      · have hh := Ne.symm h; simp [addList,bump,OpenTuring.Store.set,h,hh]
     simpa only [same,Atom.effect] using move
   | loop r js => exact loopEnd_sound ok s
   | pair =>

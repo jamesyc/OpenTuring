@@ -1,12 +1,12 @@
 module
 public import I0_387.SourceControl
-public import Turing.RegisterMachine.Observable
+public import OpenTuring.RegisterMachine.Observable
 
 /-! The finite register prefix entering the physical initializer's frame.
 The executable register bank is interpreted in the arithmetic prefix proof. -/
 @[expose] public section
 namespace I0_387.SourceBoot
-open Turing.RegisterMachine.Observable SourceControl
+open OpenTuring.RegisterMachine.Observable SourceControl
 
 abbrev State := Nat × List Nat
 def read (v : List Nat) : (Store Nat) := fun i => v.getD i 0

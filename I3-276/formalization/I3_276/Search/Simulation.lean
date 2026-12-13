@@ -7,9 +7,9 @@ open I3_276.Shared
 
 namespace I3_276.Search
 
-open Turing Turing.Machine.Packed I3_276.VM
-open Turing.Machine.Simulation (SegmentSimulation)
-open Turing.PartialRun (advance advance_succ_left)
+open OpenTuring OpenTuring.Machine.Packed I3_276.VM
+open OpenTuring.Machine.Simulation (SegmentSimulation)
+open OpenTuring.PartialRun (advance advance_succ_left)
 
 def physical (s : State) (pc : String) (slack : Nat) : Configuration :=
   (frame pc 64 «variables»).decode (layout.values (fun i => s.regs (role i)) slack)
@@ -41,11 +41,11 @@ private def RawFrame (s : State) (raw : Decoder.State) : Prop :=
 
 private theorem raw_write (s : State) (pc r value : Nat) (small : r < 11) :
     rawState (s.write pc (role r) value) =
-      ⟨pc, Turing.Store.set (rawState s).regs r value⟩ := by
+      ⟨pc, OpenTuring.Store.set (rawState s).regs r value⟩ := by
   unfold rawState State.write
   congr 1
   funext i
-  simp only [Turing.Store.set, role_inj small i]
+  simp only [OpenTuring.Store.set, role_inj small i]
 
 private theorem rowRegistersValid (pc : Nat) :
     match Decoder.cmd pc with
@@ -80,11 +80,11 @@ private theorem foldedSimulation : SegmentSimulation (sourceStep sourceCode) Dec
     cases row : Decoder.cmd s.pc with
     | halt =>
       exact ⟨0, rawState s, rfl,
-        by simp [Decoder.step, Turing.RegisterMachine.step, Decoder.program, rawState, row]⟩
-    | inc | jmp => simp [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map] at stopped
+        by simp [Decoder.step, OpenTuring.RegisterMachine.step, Decoder.program, rawState, row]⟩
+    | inc | jmp => simp [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map] at stopped
     | decNZ r zeroDst positive =>
       by_cases empty : s.regs (role r) = 0 <;>
-        simp [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map, empty] at stopped
+        simp [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map, empty] at stopped
   advance := by
     rintro s t raw ⟨rfl, _⟩ moved
     have targets := Decoder.targets_valid s.pc
@@ -92,37 +92,37 @@ private theorem foldedSimulation : SegmentSimulation (sourceStep sourceCode) Dec
     cases row : Decoder.cmd s.pc with
     | inc r dst =>
       have eq : s.write (nextPC dst) (role r) (s.regs (role r) + 1) = t := by
-        simpa [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map] using moved
+        simpa [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map] using moved
       subst t
       have small : r < 11 := by simpa only [row] using regs
-      apply finish_edge (i := dst) (by simpa only [row, Turing.RegisterMachine.SuccessorsSatisfy] using targets) rfl
+      apply finish_edge (i := dst) (by simpa only [row, OpenTuring.RegisterMachine.SuccessorsSatisfy] using targets) rfl
       rw [raw_write s (nextPC dst) r _ small]
-      simp [Decoder.step, Turing.RegisterMachine.step, Decoder.program, rawState, row]
+      simp [Decoder.step, OpenTuring.RegisterMachine.step, Decoder.program, rawState, row]
     | decNZ r zeroDst positive =>
       have bounds : zeroDst < Decoder.count ∧ positive < Decoder.count := by
-        simpa only [row, Turing.RegisterMachine.SuccessorsSatisfy] using targets
+        simpa only [row, OpenTuring.RegisterMachine.SuccessorsSatisfy] using targets
       have small : r < 11 := by simpa only [row] using regs
       cases value : s.regs (role r) with
       | zero =>
         have eq : ({s with pc := nextPC zeroDst} : State) = t := by
-          simpa [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map, value] using moved
+          simpa [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map, value] using moved
         subst t
         apply finish_edge bounds.1 rfl
-        simp [Decoder.step, Turing.RegisterMachine.step, Decoder.program, rawState, row, value]
+        simp [Decoder.step, OpenTuring.RegisterMachine.step, Decoder.program, rawState, row, value]
       | succ n =>
         have eq : s.write (nextPC positive) (role r) n = t := by
-          simpa [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map, value] using moved
+          simpa [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map, value] using moved
         subst t
         apply finish_edge bounds.2 rfl
         rw [raw_write s (nextPC positive) r _ small]
-        simp [Decoder.step, Turing.RegisterMachine.step, Decoder.program, rawState, row, value]
+        simp [Decoder.step, OpenTuring.RegisterMachine.step, Decoder.program, rawState, row, value]
     | jmp dst =>
       have eq : ({s with pc := nextPC dst} : State) = t := by
-        simpa [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map] using moved
+        simpa [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map] using moved
       subst t
-      apply finish_edge (i := dst) (by simpa only [row, Turing.RegisterMachine.SuccessorsSatisfy] using targets) rfl
-      simp [Decoder.step, Turing.RegisterMachine.step, Decoder.program, rawState, row]
-    | halt => simp [sourceStep_eq, sourceCode, row, encoded, Turing.RegisterMachine.Instruction.map] at moved
+      apply finish_edge (i := dst) (by simpa only [row, OpenTuring.RegisterMachine.SuccessorsSatisfy] using targets) rfl
+      simp [Decoder.step, OpenTuring.RegisterMachine.step, Decoder.program, rawState, row]
+    | halt => simp [sourceStep_eq, sourceCode, row, encoded, OpenTuring.RegisterMachine.Instruction.map] at moved
 
 def SourceFrame (s : State) (cfg : Configuration) : Prop :=
   s.pc < Decoder.count ∧ ∃ slack, cfg = physical s (Decoder.addr s.pc) slack
@@ -137,8 +137,8 @@ private theorem sourceFrame_iff {s : State} {c : Configuration} :
 
 /-- Compose the folded-to-raw simulation with the checked raw-to-tape one. -/
 theorem source_simulation (sound : DecoderCorrect) :
-    Turing.Machine.Simulation.SegmentSimulation (sourceStep sourceCode)
-      (Turing.Machine.Packed.step machine) SourceFrame := by
+    OpenTuring.Machine.Simulation.SegmentSimulation (sourceStep sourceCode)
+      (OpenTuring.Machine.Packed.step machine) SourceFrame := by
   have sim := foldedSimulation.comp (Decoder.simulation sound)
   constructor
   · intro s c represented stopped

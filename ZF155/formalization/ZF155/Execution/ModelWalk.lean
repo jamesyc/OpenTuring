@@ -1,17 +1,17 @@
 module
 public import ZF155.Execution.Blocks
-public import Turing.RegisterMachine.Blocks.Arithmetic
-public import Turing.Calculus.GuardedHull
+public import OpenTuring.RegisterMachine.Blocks.Arithmetic
+public import OpenTuring.Calculus.GuardedHull
 
 @[expose] public section
 namespace ZF155.Model
-open Turing.RegisterMachine.Blocks
+open OpenTuring.RegisterMachine.Blocks
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.NativePA Turing.Arithmetic.Model Turing.RegisterMachine.ModelTransfer
-open Turing.Internal
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.NativePA OpenTuring.Arithmetic.Model OpenTuring.RegisterMachine.ModelTransfer
+open OpenTuring.Internal
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel V := model
 
@@ -53,13 +53,13 @@ theorem defined (i : Nat) (f : (Fin l → V) → Bank V)
     Language.Definable ℒₒᵣ (fun v => Stops i (f v)) :=
   Eight.Arithmetic.defined program i f df
 
-open scoped Turing.RegisterMachine.Blocks.Eight
+open scoped OpenTuring.RegisterMachine.Blocks.Eight
 macro "model_loop" : tactic => `(tactic| (
   unfold Walk
   repeat' apply Language.Definable.all
   apply Language.Definable.imp <;> apply defined <;> defined_frame))
 
-export Turing.Calculus.GuardedHull (cI cQ cM cE cAxA7 distribution congruence vacuity cover gate)
+export OpenTuring.Calculus.GuardedHull (cI cQ cM cE cAxA7 distribution congruence vacuity cover gate)
 open scoped Classical
 theorem move_block {i : Nat} {r s : Reg} (code : MoveBlock i r s)
     (f : V → V → Bank V)

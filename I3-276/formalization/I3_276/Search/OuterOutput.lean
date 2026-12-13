@@ -1,29 +1,29 @@
 module
 public import I3_276.Search.OuterInput
 public import I3_276.Proof.Enumeration
-public import Turing.Calculus.GuardedEquations.Search.TrialFronts
-open Turing (Store)
+public import OpenTuring.Calculus.GuardedEquations.Search.TrialFronts
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search
 
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
 
 def gateFragment := Stmt.branch guess
     (.branch guess (.seq [.inc fr,.inc fr,move guess fr,.go .entry]) .halt) (.go .entry)
 
-theorem output_replay (s : (Store Nat (Fin 12))) (ready : Turing.Equational.SearchProgram.Scratch s) (unused : s 11 = 0) :
-    Runs outputFragment s .normal (Turing.Equational.SearchProgram.gateStore (s (reg np)) (s (reg pl))
-      (Turing.Equational.SearchProgram.finalMark s) (s (reg tmp))) := by
-  have h := (Turing.Equational.SearchProgram.run_output s ready ((clearedFrame_iff s).mpr unused)).block
+theorem output_replay (s : (Store Nat (Fin 12))) (ready : OpenTuring.Equational.SearchProgram.Scratch s) (unused : s 11 = 0) :
+    Runs outputFragment s .normal (OpenTuring.Equational.SearchProgram.gateStore (s (reg np)) (s (reg pl))
+      (OpenTuring.Equational.SearchProgram.finalMark s) (s (reg tmp))) := by
+  have h := (OpenTuring.Equational.SearchProgram.run_output s ready ((clearedFrame_iff s).mpr unused)).block
   exact (replayRules.block replayRules.output_list h).2
 
 end I3_276.Search
 namespace I3_276.SchedulerProof
-open Turing.Equational Turing.Equational.SearchProgram
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
+open OpenTuring.Equational OpenTuring.Equational.SearchProgram
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Compiler
 theorem literal_gate (idx tail marker tmpWord : Nat) :
     I3_276.Search.Runs I3_276.Search.gateFragment (gateStore idx tail marker tmpWord)
       (if marker = 1 then .halt else .go .entry)

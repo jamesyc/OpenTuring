@@ -5,16 +5,16 @@ public import ZF155.Search.Rules
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 local instance : PAModel V := model
 
-open Turing.Calculus
+open OpenTuring.Calculus
 
 /-- The bundled calculus uses the same codes. Rebuild its protected axiom
 from the three separate entries using ordered A7 and modus ponens. -/
@@ -55,7 +55,7 @@ theorem winning (proof : Produces (1 : V)) : ∃ x : V, Dispatch.Wins x := by
   obtain ⟨p,word⟩ := proof (skipWord 0)
   refine ⟨axWord 0 0 0 0 (moveWord p),?_⟩
   intro k n w t d h hk hn shape
-  have nz := Turing.Search.StackTrials.nonempty shape hk (lt_of_lt_of_le (by simp) hn)
+  have nz := OpenTuring.Search.StackTrials.nonempty shape hk (lt_of_lt_of_le (by simp) hn)
   obtain ⟨z,pos,r⟩ := reset w t p d h nz
   exact r (word z pos (finish z pos))
 

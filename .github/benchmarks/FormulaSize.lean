@@ -1,12 +1,12 @@
 module
-import Turing.Logic.FormulaSize
-import Turing.Logic.GroupedBinaryStep
-meta import Turing.Logic.FormulaSize
-meta import Turing.Logic.GroupedBinaryStep
+import OpenTuring.Logic.FormulaSize
+import OpenTuring.Logic.GroupedBinaryStep
+meta import OpenTuring.Logic.FormulaSize
+meta import OpenTuring.Logic.GroupedBinaryStep
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
-open Turing.Logic.Membership Turing.Logic.Membership.UncheckedSetFormula Turing.Machine.Binary
+open OpenTuring.Logic.Membership OpenTuring.Logic.Membership.UncheckedSetFormula OpenTuring.Machine.Binary
 
 -- Intern a constructor after its children. Equal subformulas receive the same ID.
 private abbrev Key := Nat × Nat × Nat

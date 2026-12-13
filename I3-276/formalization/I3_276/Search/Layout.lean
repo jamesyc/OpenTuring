@@ -1,15 +1,15 @@
 module
 public import I3_276.Search.Compile
 public import I3_276.Search.Semantics
-public import Turing.Machine.Packed
-public import Turing.Machine.Simulation
+public import OpenTuring.Machine.Packed
+public import OpenTuring.Machine.Simulation
 
-open Turing (Store)
+open OpenTuring (Store)
 
-open Turing.Machine.Simulation (Terminates)
+open OpenTuring.Machine.Simulation (Terminates)
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Search
 
@@ -34,7 +34,7 @@ def stateOf (i : Nat) (s : (Store Nat (Fin 12))) : State :=
 
 private theorem state_write (i k r v : Nat) (s : (Store Nat (Fin 12))) (valid : r < 12) :
     (stateOf i s).write k r v = stateOf k (s.set (reg r) v) := by
-  unfold stateOf State.write Turing.Store.set
+  unfold stateOf State.write OpenTuring.Store.set
   congr 1
   funext t
   by_cases same : t = r

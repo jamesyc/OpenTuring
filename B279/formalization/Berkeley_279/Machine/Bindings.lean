@@ -4,7 +4,7 @@ public import Berkeley_279.Machine.Literal
 
 namespace Berkeley_279.Machine
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 8000000 in

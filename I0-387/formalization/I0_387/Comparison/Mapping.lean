@@ -8,7 +8,7 @@ operator, starting at the physical entry of that operator. -/
 
 @[expose] public section
 namespace I0_387.Comparison
-open Turing.RegisterMachine.Observable
+open OpenTuring.RegisterMachine.Observable
 
 /-- Follow silent moves to the address of the next observable instruction. -/
 def normalize : Nat → Nat → Option Nat

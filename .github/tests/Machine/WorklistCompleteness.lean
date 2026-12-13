@@ -1,11 +1,11 @@
 module
-import Turing.Verification.Worklist.Completeness
+import OpenTuring.Verification.Worklist.Completeness
 
 set_option warningAsError true
 
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Theory.ZF.Axioms Turing.Machine.Packed
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic OpenTuring.Theory.ZF.Axioms OpenTuring.Machine.Packed
 
-open Turing.Verification.Worklist
+open OpenTuring.Verification.Worklist
 
 -- Cycles and duplicate edges consume seven removals for three distinct nodes.
 private def graph : Nat → Option (List Nat)

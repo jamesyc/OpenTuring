@@ -1,8 +1,8 @@
 module
-import Turing.SetTheory.Forcing.Extension
+import OpenTuring.SetTheory.Forcing.Extension
 
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Forcing
-open Turing.OmegaInterpretation
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.SetTheory.Forcing
+open OpenTuring.OmegaInterpretation
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] {Q order one : V}
 variable (trans : ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, Refines order a b → Refines order b c → Refines order a c)

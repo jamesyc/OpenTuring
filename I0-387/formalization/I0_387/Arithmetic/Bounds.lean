@@ -6,13 +6,13 @@ observed at a checked source boundary. This supplies the numerical
 contradiction used by a proof-search scheduler with unbounded candidates. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387.Physical
+open OpenTuring.Machine.Offset OpenTuring.Arithmetic.Machine.Offset I0_387.Physical
 open I0_387Native.Physical I0_387Native.Unary
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private theorem finite_trace_bound {format : Turing.Machine.Packed.RowFormat} (table : Table format) (last : V) :
+private theorem finite_trace_bound {format : OpenTuring.Machine.Packed.RowFormat} (table : Table format) (last : V) :
     ∃ bound : V, ∀ t ≤ last, trace table t (0 : V) ≤ bound := by
   induction last using ISigma1.sigma1_succ_induction with
   | zero =>

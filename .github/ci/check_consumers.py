@@ -73,7 +73,7 @@ PACKAGE_PATHS = """
 script packagePaths do
   let workspace ← getWorkspace
   let mut paths := #[]
-  for name in [`Consumer, `Turing, `Foundation, `mathlib] do
+  for name in [`Consumer, `OpenTuring, `Foundation, `mathlib] do
     if let some pkg := workspace.findPackageByName? name then
       paths := paths.push #[name.toString, pkg.dir.toString, pkg.leanLibDir.toString]
   IO.println (Lean.toJson paths).compress
@@ -88,7 +88,7 @@ def expected_modules(edges, source, minimal):
                       m.split(".")[0] not in {"Init", "Std", "Lean"}}
         if unexpected:
             raise ValueError(f"{source}: unexpected minimal dependencies: {sorted(unexpected)}")
-    return {m for m in reachable if m.startswith("Turing.")}
+    return {m for m in reachable if m.startswith("OpenTuring.")}
 
 
 def check_artifacts(consumer, source, group, name, env, edges=None):
@@ -96,7 +96,7 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
         ["lake", "script", "run", "packagePaths"], cwd=consumer, env=env, text=True)
     packages = {package: (Path(directory), Path(build))
                 for package, directory, build in json.loads(result)}
-    required = {"Consumer", "Turing"}
+    required = {"Consumer", "OpenTuring"}
     if missing := required - packages.keys():
         raise RuntimeError(f"{group}/{name}: Lake workspace missing packages {sorted(missing)}")
     for package in required:
@@ -106,7 +106,7 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
                                f"{directory}, {build}")
     if not (packages["Consumer"][1] / "Consumer.olean").is_file():
         raise RuntimeError(f"{group}/{name}: missing compiled consumer")
-    library, build = packages["Turing"]
+    library, build = packages["OpenTuring"]
     if group == "host":
         if not {"Foundation", "mathlib"} <= packages.keys():
             raise RuntimeError(f"{group}/{name}: missing host-declared providers")
@@ -115,37 +115,37 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
     if edges is None:
         edges = graph(library)
         if not edges:
-            raise RuntimeError(f"{group}/{name}: no Turing source modules under {library}")
+            raise RuntimeError(f"{group}/{name}: no OpenTuring source modules under {library}")
     core_modules = expected_modules(edges, source, group == "minimal")
     for module in closure(edges, imports(source.read_text())):
         package = module.split(".")[0]
-        if package == "Turing" and (
+        if package == "OpenTuring" and (
             module not in edges or package not in packages or
             not packages[package][1].joinpath(*module.split(".")).with_suffix(".olean").is_file()
         ):
             raise RuntimeError(f"{group}/{name}: missing source or compiled module {module}")
     actual = {".".join(p.relative_to(build).with_suffix("").parts)
-              for p in (build / "Turing").rglob("*.olean")}
+              for p in (build / "OpenTuring").rglob("*.olean")}
     if not core_modules or not actual:
-        raise RuntimeError(f"{group}/{name}: expected a nonempty compiled Turing closure")
+        raise RuntimeError(f"{group}/{name}: expected a nonempty compiled OpenTuring closure")
     if actual != core_modules:
         raise RuntimeError(f"{group}/{name}: unexpected {sorted(actual - core_modules)}, "
                            f"missing {sorted(core_modules - actual)}")
-    print(f"Verified {group}/{name}: {len(actual)} compiled Turing components.", flush=True)
+    print(f"Verified {group}/{name}: {len(actual)} compiled OpenTuring components.", flush=True)
     return edges
 
 
 def lake_jobs(lines):
     """Separate scheduled work (including cached jobs) from observed builds."""
     scheduled = None
-    built = turing = 0
+    built = openturing = 0
     for line in lines:
         if match := re.search(r"Build completed successfully \((\d+) jobs?\)", line):
             scheduled = int(match[1])
         if match := re.search(r"\[\d+/\d+\] Built (\S+)", line):
             built += 1
-            turing += match[1].startswith("Turing.")
-    return scheduled, built, turing
+            openturing += match[1].startswith("OpenTuring.")
+    return scheduled, built, openturing
 
 
 def measure_build(consumer, env, label):
@@ -159,27 +159,27 @@ def measure_build(consumer, env, label):
             for line in process.stdout:
                 print(line, end="")
                 yield line
-        scheduled, built, turing = lake_jobs(stream())
+        scheduled, built, openturing = lake_jobs(stream())
         if process.wait():
             raise subprocess.CalledProcessError(process.returncode, command)
     print(f"{label}: {monotonic() - start:.2f}s elapsed, {scheduled or 'unknown'} Lake jobs, "
-          f"{built} observed builds ({turing} Turing)", flush=True)
+          f"{built} observed builds ({openturing} OpenTuring)", flush=True)
 
 
 def check_group(work, cases, dependency_cache, git_ref, git_url):
     library = work / "library"
     edges = None
     if not git_ref:
-        subprocess.run(["bash", str(ROOT / "Turing/export.sh"), "--library", str(library)], check=True)
+        subprocess.run(["bash", str(ROOT / "OpenTuring/export.sh"), "--library", str(library)], check=True)
     for kind, name, fixture in cases:
         consumer = work / name
         consumer.mkdir()
         shutil.copyfile(ROOT / "lean-toolchain", consumer / "lean-toolchain")
         if git_ref:
-            url = git_url or "https://github.com/jamesyc/Turing.git"
-            requirement = f'require Turing from git {json.dumps(url)} @ "{git_ref}"'
+            url = git_url or "https://github.com/jamesyc/OpenTuring.git"
+            requirement = f'require OpenTuring from git {json.dumps(url)} @ "{git_ref}"'
         else:
-            requirement = 'require Turing from "../library"'
+            requirement = 'require OpenTuring from "../library"'
         if kind == "host":
             if git_ref:
                 raise ValueError("Host-provider integration uses the local exported snapshot; omit --git-ref")
@@ -202,13 +202,13 @@ def check_group(work, cases, dependency_cache, git_ref, git_url):
                     (packages / cached.name).symlink_to(cached.resolve(), target_is_directory=True)
         if not git_ref:
             # Dependencies may retain builds from this exported source, but each
-            # case starts without any compiled Turing component.
+            # case starts without any compiled OpenTuring component.
             shutil.rmtree(library / ".lake/build", ignore_errors=True)
         env = os.environ.copy()
         env.pop("LEAN_PATH", None)
         env.pop("LEAN_SRC_PATH", None)
         env["MATHLIB_NO_CACHE_ON_UPDATE"] = "1"
-        measure_build(consumer, env, f"{kind}/{name} clean Turing")
+        measure_build(consumer, env, f"{kind}/{name} clean OpenTuring")
         edges = check_artifacts(consumer, source, kind, name, env, edges)
         measure_build(consumer, env, f"{kind}/{name} warm")
 
@@ -241,5 +241,5 @@ if __name__ == "__main__":
     temp_root = Path(tempfile.gettempdir()).resolve()
     if temp_root.is_relative_to(ROOT):
         temp_root = ROOT.parent
-    with tempfile.TemporaryDirectory(prefix="turing-consumers-", dir=temp_root) as tmp:
+    with tempfile.TemporaryDirectory(prefix="openturing-consumers-", dir=temp_root) as tmp:
         check_group(Path(tmp), cases, args.dependency_cache, args.git_ref, args.git_url)

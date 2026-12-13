@@ -1,7 +1,7 @@
 module
-import Turing.Arithmetic.Interpretation.DirectReading
+import OpenTuring.Arithmetic.Interpretation.DirectReading
 
-open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic Turing.FirstOrder Turing.Arithmetic.Interpretation
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic OpenTuring.FirstOrder OpenTuring.Arithmetic.Interpretation
 
 example {H : Language} {P : DirectTemplates H ℒₒᵣ} {W A : Type*}
     [Tarski.Structure H W] [ORingStructure A] (R : P.ModelReading W A) (marker : W) :

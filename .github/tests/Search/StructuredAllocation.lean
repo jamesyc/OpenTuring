@@ -1,11 +1,11 @@
 module
-import Turing.Compiler.Allocation
+import OpenTuring.Compiler.Allocation
 
-open Turing (Store)
+open OpenTuring (Store)
 
 namespace StructuredAllocation
 
-open Turing.Compiler
+open OpenTuring.Compiler
 
 def source : Program (Fin 1) := .seq (.op (.inc 0)) (.op (.inc 0))
 

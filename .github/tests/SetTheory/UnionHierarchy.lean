@@ -1,13 +1,13 @@
 module
-import Turing.SetTheory.Recursion.UnionHierarchy
+import OpenTuring.SetTheory.Recursion.UnionHierarchy
 
 set_option warningAsError true
 
-assert_not_imported Turing.SetTheory.Classes.RelativeConstructibleSemantics
-  Turing.SetTheory.Classes.RelativeConstructibleSemantics Turing.Theory.I0.Axiom
+assert_not_imported OpenTuring.SetTheory.Classes.RelativeConstructibleSemantics
+  OpenTuring.SetTheory.Classes.RelativeConstructibleSemantics OpenTuring.Theory.I0.Axiom
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Recursion
+open OpenTuring.SetTheory.Recursion
 
 
 section OrdinalRecursion

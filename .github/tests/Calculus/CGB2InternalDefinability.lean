@@ -1,13 +1,13 @@
 module
-import Turing.Calculus.CGB2.BeforeAX.Internal.Definability
+import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Definability
 
 set_option warningAsError true in
-assert_not_imported Turing.Calculus.CGB2.BeforeAX.Internal.Compiler
-  Turing.Calculus.CGB2.BeforeAX.Internal.Scheduler
+assert_not_imported OpenTuring.Calculus.CGB2.BeforeAX.Internal.Compiler
+  OpenTuring.Calculus.CGB2.BeforeAX.Internal.Scheduler
 
-open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
-open Turing.FirstOrder
-open Turing.Calculus.CGB2 Turing.Calculus.CGB2.BeforeAX Turing.Calculus.CGB2.BeforeAX.Internal
+open _root_.FirstOrder _root_.FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.FirstOrder
+open OpenTuring.Calculus.CGB2 OpenTuring.Calculus.CGB2.BeforeAX OpenTuring.Calculus.CGB2.BeforeAX.Internal
 
 universe u
 example {A : Type u} [L_arith.Structure A] (hPA : A ⊨ PA)

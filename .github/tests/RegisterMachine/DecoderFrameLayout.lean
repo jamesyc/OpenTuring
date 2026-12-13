@@ -1,7 +1,7 @@
 module
-import Turing.RegisterMachine.Tape.DecoderFrame
+import OpenTuring.RegisterMachine.Tape.DecoderFrame
 
-open Turing.RegisterMachine.DecoderFrame
+open OpenTuring.RegisterMachine.DecoderFrame
 
 private def forward : UnaryLayout := ⟨3, [false, true], 2, false⟩
 private def backward : UnaryLayout := { forward with descending := true }
@@ -11,7 +11,7 @@ example : backward.registers = [1, 0] := rfl
 example (rs : Nat → Nat) : forward.values rs 7 2 = 7 := rfl
 example (rs : Nat → Nat) : backward.values rs 7 0 = rs 0 := rfl
 
-open Turing.Machine.Tape
+open OpenTuring.Machine.Tape
 
 -- Noncontiguous and nonnumeric register names, custom order and delimiters.
 private def named : Schema String where

@@ -1,6 +1,6 @@
 module
 
-public import Turing.Machine.Binary.Terminal.Projection
+public import OpenTuring.Machine.Binary.Terminal.Projection
 public import ZF171.Zipper
 public import ZF171.Verification.Model
 
@@ -17,7 +17,7 @@ projection forgets the terminal write and move.
 
 namespace ZF171
 
-def portAction (a : Turing.Machine.Binary.Terminal.Transition 171) : Option (Action (Fin 171)) :=
+def portAction (a : OpenTuring.Machine.Binary.Terminal.Transition 171) : Option (Action (Fin 171)) :=
   a.next.map fun q =>
     ⟨a.write, a.dir.toTape, q⟩
 
@@ -29,18 +29,18 @@ theorem table_eq_port : ∀ (q : Fin 171) (b : Bool),
 
 theorem candidate_table : Verification.candidate.partialTable = Transition.toBinary table := by
   funext q b
-  simp only [Turing.Machine.Binary.Terminal.TM.partialTable, Transition.toBinary, table_eq_port,
-    portAction, Turing.Machine.Binary.Terminal.Transition.toAction, Option.map_map, Function.comp_def,
-    Turing.Machine.Binary.Direction.ofTape_toTape]
+  simp only [OpenTuring.Machine.Binary.Terminal.TM.partialTable, Transition.toBinary, table_eq_port,
+    portAction, OpenTuring.Machine.Binary.Terminal.Transition.toAction, Option.map_map, Function.comp_def,
+    OpenTuring.Machine.Binary.Direction.ofTape_toTape]
 
 theorem port_run (n : Nat) :
-    (Verification.candidate.zsteps n Turing.Machine.Binary.Terminal.ZConfig.init).project =
+    (Verification.candidate.zsteps n OpenTuring.Machine.Binary.Terminal.ZConfig.init).project =
       zrun blankZipper n := by
-  rw [Turing.Machine.Binary.Terminal.TM.project_blank, candidate_table]
+  rw [OpenTuring.Machine.Binary.Terminal.TM.project_blank, candidate_table]
   rfl
 
 theorem halts_iff_port : Halts ↔ Verification.candidate.Halts := by
-  rw [Turing.Machine.Binary.Terminal.TM.halts_iff_partialTable, candidate_table]
+  rw [OpenTuring.Machine.Binary.Terminal.TM.halts_iff_partialTable, candidate_table]
   apply exists_congr
   intro k
   have bridge := (zrun_projects blankZipper k).symm

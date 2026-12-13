@@ -1,19 +1,19 @@
 module
 public import I3_276.Search.RowControl
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search.RowPaths
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
-open Turing.Equational.SearchProgram (Scratch FrontBounds bias scanMatch markedIf wordEffect run_read run_exchange run_literalToken)
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Instruction)
+open OpenTuring.Equational.SearchProgram (Scratch FrontBounds bias scanMatch markedIf wordEffect run_read run_exchange run_literalToken)
 
 def effect (dict : Nat) (i : Instruction) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   match i with
   | .reverse => (s.set (reg fr) (s (reg lv))).set (reg lv) (s (reg fr))
-  | i => wordEffect (Turing.Rewriting.PatternInstruction.substitute (PackedCaptures.fields dict) i) s
+  | i => wordEffect (OpenTuring.Rewriting.PatternInstruction.substitute (PackedCaptures.fields dict) i) s
 
 def eventEffect (dict : Nat) (e : Event) (s : (Store Nat (Fin 12))) : (Store Nat (Fin 12)) :=
   match e with
@@ -27,11 +27,11 @@ structure Align (dict stream initial : Nat) (a : Registers) (s : (Store Nat (Fin
   scratch : s (reg tmp) = a.t.eval dict stream initial
 
 local macro "simpleregs" : tactic => `(tactic|
-  simp_all [Store.set,reg,np,pl,goal,fr,guess,lv,dc,u,tmp,tok,expct,Turing.Equational.SearchProgram.np,
-    Turing.Equational.SearchProgram.pl,Turing.Equational.SearchProgram.goal,Turing.Equational.SearchProgram.fr,
-    Turing.Equational.SearchProgram.gues,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.dc,
-    Turing.Equational.SearchProgram.u,Turing.Equational.SearchProgram.tmp,Turing.Equational.SearchProgram.tok,
-    Turing.Equational.SearchProgram.expected])
+  simp_all [Store.set,reg,np,pl,goal,fr,guess,lv,dc,u,tmp,tok,expct,OpenTuring.Equational.SearchProgram.np,
+    OpenTuring.Equational.SearchProgram.pl,OpenTuring.Equational.SearchProgram.goal,OpenTuring.Equational.SearchProgram.fr,
+    OpenTuring.Equational.SearchProgram.gues,OpenTuring.Equational.SearchProgram.lv,OpenTuring.Equational.SearchProgram.dc,
+    OpenTuring.Equational.SearchProgram.u,OpenTuring.Equational.SearchProgram.tmp,OpenTuring.Equational.SearchProgram.tok,
+    OpenTuring.Equational.SearchProgram.expected])
 
 private theorem updated {dict stream init a s e pre b}
     (aligned : Align dict stream init a s) (clean : Scratch s) (checked : update e a = some (pre,b))
@@ -74,8 +74,8 @@ private theorem updated {dict stream init a s e pre b}
       obtain ⟨rfl,rfl⟩ := checked
       have run := (replayRules.literal token (run_literalToken token s clean)).2
       refine ⟨_,.emit run,?_,?_,?_⟩
-      all_goals constructor <;> (try simp only [Turing.Equational.SearchProgram.literalEffect,wordEffect,
-        eventEffect,effect,Turing.Rewriting.PatternInstruction.substitute]) <;> (try simpleregs) <;> rfl
+      all_goals constructor <;> (try simp only [OpenTuring.Equational.SearchProgram.literalEffect,wordEffect,
+        eventEffect,effect,OpenTuring.Rewriting.PatternInstruction.substitute]) <;> (try simpleregs) <;> rfl
     | reverse =>
       simp [update] at checked
       obtain ⟨rfl,rfl⟩ := checked
@@ -99,7 +99,7 @@ private theorem updated {dict stream init a s e pre b}
       have run := run_capture_fields i s clean ready
       refine ⟨_,.emit run,?_,?_,?_⟩
       all_goals constructor <;> (try simp only [captureEffect,eventEffect,effect,wordEffect,
-        Value.eval,Turing.Rewriting.PatternInstruction.substitute,PackedCaptures.fields]) <;> (try simpleregs) <;> rfl
+        Value.eval,OpenTuring.Rewriting.PatternInstruction.substitute,PackedCaptures.fields]) <;> (try simpleregs) <;> rfl
 
 theorem respects (dict : Nat) (e : Event) {s t : (Store Nat (Fin 12))} (h : FrontBounds s t) :
     FrontBounds (eventEffect dict e s) (eventEffect dict e t) := by

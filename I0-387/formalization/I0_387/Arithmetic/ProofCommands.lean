@@ -1,23 +1,23 @@
 module
 public import I0_387.Source.CalculusConfig
-public import Turing.Calculus.ProofCommands
+public import OpenTuring.Calculus.ProofCommands
 
 @[expose] public section
 
 /-! Generic command-word proofs adapted from I0469.ArithmeticProofWords.
 Both literal AX orders and both closed EXTRA words are parameters. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Calculus.ProofCommands (Command ProofStore executeCommands executeCommands_append)
-open Turing.Internal (cantor cantorDecode cantor_decode_iff cantor_zero)
-open Turing.Calculus.TaggedExpressions
-open Turing.Calculus.TaggedExpressions (modelCodes)
-open Turing.Search.CounterExpressions (modelTag)
+open OpenTuring.Calculus.ProofCommands (Command ProofStore executeCommands executeCommands_append)
+open OpenTuring.Internal (cantor cantorDecode cantor_decode_iff cantor_zero)
+open OpenTuring.Calculus.TaggedExpressions
+open OpenTuring.Calculus.TaggedExpressions (modelCodes)
+open OpenTuring.Search.CounterExpressions (modelTag)
 open I0_387.Source
-open Turing.Calculus.SevenHead.Books
+open OpenTuring.Calculus.SevenHead.Books
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 

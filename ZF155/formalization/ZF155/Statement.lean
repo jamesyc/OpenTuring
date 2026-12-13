@@ -1,14 +1,14 @@
 module
 public import ZF155.Literal
-public import Turing.Theory.ZF.Axioms
-public import Turing.SetTheory.BinaryHistory.Basic
+public import OpenTuring.Theory.ZF.Axioms
+public import OpenTuring.SetTheory.BinaryHistory.Basic
 
 @[expose] public section
 namespace ZF155
-open Turing.Logic.Membership Turing.SetTheory.Arithmetic
+open OpenTuring.Logic.Membership OpenTuring.SetTheory.Arithmetic
 
 /-- The partial transition table read directly from the challenge rows. -/
-def literalTable : Turing.Machine.Binary.Transition (Fin 155) := fun q b =>
+def literalTable : OpenTuring.Machine.Binary.Transition (Fin 155) := fun q b =>
   let action := Literal.lookup q b
   action.2.2.map fun next => ⟨action.1, if action.2.1 = 1 then .right else .left, next⟩
 

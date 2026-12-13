@@ -1,11 +1,11 @@
 module
 public import ZF159.Machine.Image
-public import Turing.RegisterMachine.Decoder.Tagged
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.RegisterMachine.Decoder.Tagged
+public import OpenTuring.Verification.VerifyInterval
 
 @[expose] public section
 namespace ZF159
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 def entry (p : PC) : Nat := bank (p.val / 16) >>> (69 * (p.val % 16))
 

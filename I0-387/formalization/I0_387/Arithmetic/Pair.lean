@@ -1,6 +1,6 @@
 module
 public import I0_387.Arithmetic.Loops
-public import Turing.Encoding.Pairing.ModelDecode
+public import OpenTuring.Encoding.Pairing.ModelDecode
 
 
 /-! The seven-row Cantor pairing loop. The conservation argument is the
@@ -8,8 +8,8 @@ model-valued invariant used in upstream ArithmeticPair, with the literal
 387 trace interpreter and no dependence on the 469 register layout. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program Closed)
-open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
+open OpenTuring.RegisterMachine.Observable (Program Closed)
+open I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
@@ -30,7 +30,7 @@ structure PairRows (p : Program Nat Nat) (entry exit a b out : Nat) where
   bump : p finish = some (.inc out entry)
 
 noncomputable def paired (a b out : Nat) (s : Store V) : Store V :=
-  Turing.Store.set (Turing.Store.set (Turing.Store.set s a 0) b 0) out (s out + cantor (s a) (s b))
+  OpenTuring.Store.set (OpenTuring.Store.set (OpenTuring.Store.set s a 0) b 0) out (s out + cantor (s a) (s b))
 
 private theorem zero_case_defined (x : V) (f : V → V) (defined : 𝚺ᴬ₁-Function₁[V] f) :
     𝚺ᴬ₁-Function₁[V] (fun j => if j = 0 then x else f j) := by
@@ -56,7 +56,7 @@ theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     if j = 0 then s i else if i = a then 0 else if i = b then count - j
     else if i = out then total - cantor 0 (count - j) else s i
   let fill (r : Nat → V) :=
-    Turing.Store.set (Turing.Store.set (Turing.Store.set r b 0) a (r a + r b)) out (r out + r b)
+    OpenTuring.Store.set (OpenTuring.Store.set (OpenTuring.Store.set r b 0) a (r a + r b)) out (r out + r b)
   have initial : states 0 = s := by funext i; simp [states]
   have graphs (i : Nat) : 𝚺ᴬ₁-Function₁[V] (fun j => states j i) := by
     by_cases ia : i = a <;> by_cases ib : i = b <;> by_cases io : i = out <;>
@@ -78,11 +78,11 @@ theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
       At nodes start entry (states (j + 1)) := by
     let remaining := count - (j + 1)
     let before := states j
-    let debit := Turing.Store.set (fill before) a remaining
-    let shifted := Turing.Store.set (Turing.Store.set debit a 0) b (debit b + debit a)
+    let debit := OpenTuring.Store.set (fill before) a remaining
+    let shifted := OpenTuring.Store.set (OpenTuring.Store.set debit a 0) b (debit b + debit a)
     have value : count - j = remaining + 1 := by
       simpa only [remaining, add_zero, zero_add] using (sub_succ_add_succ more (0 : V)).symm
-    have positive : fill before a = remaining + 1 := by simpa [fill, before, Turing.Store.set, ab, ao, sum j] using value
+    have positive : fill before a = remaining + 1 := by simpa [fill, before, OpenTuring.Store.set, ab, ao, sum j] using value
     have fillRun : At nodes start rows.test (fill before) := here.duplicate closed rows.debit rows.incA rows.incOut ab.symm bo ao
     have spent : At nodes start rows.move debit := fillRun.decrement_positive closed rows.guard positive
     have moved : At nodes start rows.finish shifted := spent.transfer closed rows.transfer rows.back ab
@@ -97,24 +97,24 @@ theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
       rw [← oldTotal]
       ac_rfl
     have nonzero : j + 1 ≠ 0 := by simp
-    have shiftedA : shifted a = 0 := by simp [shifted, Turing.Store.set, ab]
+    have shiftedA : shifted a = 0 := by simp [shifted, OpenTuring.Store.set, ab]
     have shiftedB : shifted b = remaining := by
-      simp [shifted, debit, fill, Turing.Store.set, ab, ab.symm, ao, bo]
+      simp [shifted, debit, fill, OpenTuring.Store.set, ab, ab.symm, ao, bo]
     have shiftedOut : shifted out = before out + before b := by
-      simp [shifted, debit, fill, Turing.Store.set, ao.symm, bo.symm]
-    have exactRegisters : Turing.Store.set shifted out (shifted out + 1) = states (j + 1) := by
+      simp [shifted, debit, fill, OpenTuring.Store.set, ao.symm, bo.symm]
+    have exactRegisters : OpenTuring.Store.set shifted out (shifted out + 1) = states (j + 1) := by
       funext i
       by_cases ia : i = a
       · subst i
-        simp [Turing.Store.set, states, nonzero, ao, shiftedA]
+        simp [OpenTuring.Store.set, states, nonzero, ao, shiftedA]
       by_cases ib : i = b
       · subst i
-        simp [Turing.Store.set, states, nonzero, ab.symm, bo, shiftedB, remaining]
+        simp [OpenTuring.Store.set, states, nonzero, ab.symm, bo, shiftedB, remaining]
       by_cases io : i = out
       · subst i
-        simp [Turing.Store.set, states, nonzero, ao.symm, bo.symm, shiftedOut, residual, remaining]
+        simp [OpenTuring.Store.set, states, nonzero, ao.symm, bo.symm, shiftedOut, residual, remaining]
       have beforeSame : before i = s i := unchanged j i ia ib io
-      simp [Turing.Store.set, shifted, debit, fill, states, ia, ib, io, beforeSame, nonzero]
+      simp [OpenTuring.Store.set, shifted, debit, fill, states, ia, ib, io, beforeSame, nonzero]
     exact exactRegisters ▸ returned
   have arrived := At.repeat_at (limit := count) states graphs (initial.symm ▸ h) cycle _ (le_refl _)
   let final := states count
@@ -125,20 +125,20 @@ theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     have invariant : final out + cantor (final a) (final b) = total := conservation count (le_refl _)
     simpa only [aZero, bZero, cantor_zero, add_zero] using invariant
   have collected : At nodes start rows.test (fill final) := arrived.duplicate closed rows.debit rows.incA rows.incOut ab.symm bo ao
-  have atZero : fill final a = 0 := by simp [fill, Turing.Store.set, ab, ao, aZero, bZero]
+  have atZero : fill final a = 0 := by simp [fill, OpenTuring.Store.set, ab, ao, aZero, bZero]
   have output : fill final = paired a b out s := by
     funext i
     by_cases ia : i = a
     · subst i
-      simp [fill, paired, Turing.Store.set, ao, ab, aZero, bZero]
+      simp [fill, paired, OpenTuring.Store.set, ao, ab, aZero, bZero]
     by_cases ib : i = b
     · subst i
-      simp [fill, paired, Turing.Store.set, bo, ab.symm]
+      simp [fill, paired, OpenTuring.Store.set, bo, ab.symm]
     by_cases io : i = out
     · subst i
-      simp [fill, paired, Turing.Store.set, outTotal, bZero, total]
+      simp [fill, paired, OpenTuring.Store.set, outTotal, bZero, total]
     have finalSame : final i = s i := unchanged count i ia ib io
-    simp [fill, paired, Turing.Store.set, ia, ib, io, finalSame]
+    simp [fill, paired, OpenTuring.Store.set, ia, ib, io, finalSame]
   exact output ▸ collected.decrement_zero closed rows.guard atZero
 
 end I0_387Native.Program

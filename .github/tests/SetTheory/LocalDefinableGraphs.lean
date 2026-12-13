@@ -1,10 +1,10 @@
 module
-import Turing.SetTheory.Membership.DefinableGraphs
+import OpenTuring.SetTheory.Membership.DefinableGraphs
 
-assert_not_imported Foundation Turing.SetTheory.Square.Context Turing.Theory.ZF.Axioms
+assert_not_imported Foundation OpenTuring.SetTheory.Square.Context OpenTuring.Theory.ZF.Axioms
 
-open Turing.Logic.Membership Turing.Logic.FirstOrder
-open Turing.SetTheory.Membership Turing.SetTheory.Arithmetic
+open OpenTuring.Logic.Membership OpenTuring.Logic.FirstOrder
+open OpenTuring.SetTheory.Membership OpenTuring.SetTheory.Arithmetic
 universe u
 
 -- This input relation permits every output outside d. Local functionality is

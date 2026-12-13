@@ -9,12 +9,12 @@ public import I0_387.Source.StackRun
 /-! Register effects of stack letters in an arbitrary arithmetic model.
 The input stack and its bottom pair are model-valued; the fixed EXTRA
 word's three label counters remain small syntax-level natural numbers. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.Program
 open I0_387.Source
 open I0_387.Source.CounterMacros (Glyph Atom pushAtoms combineAtoms glyph alphabet checks start)
-open I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
-open Turing.Search.CounterExpressions (modelTag)
+open I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
+open OpenTuring.Search.CounterExpressions (modelTag)
 open SymbolicCodes (modelOps)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -33,7 +33,7 @@ noncomputable def store (base : Store V) (bottom : V × V) (s : Stack V) : Store
 
 local macro "by_register" : tactic =>
   `(tactic| (funext i; rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp [bank, effect, consume,  Turing.Store.set, paired,unpaired,
+    simp [bank, effect, consume,  OpenTuring.Store.set, paired,unpaired,
       List.foldl, cantorLeft_pair,cantorRight_pair,cantor_zero,
       List.count_cons,mul_comm]))
 

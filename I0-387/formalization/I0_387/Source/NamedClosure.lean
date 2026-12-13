@@ -1,6 +1,6 @@
 module
 public import I0_387.Source.NamedLowering
-public import Turing.Calculus.SevenHead.Internal.Tait.Alpha
+public import OpenTuring.Calculus.SevenHead.Internal.Tait.Alpha
 
 @[expose] public section
 
@@ -10,13 +10,13 @@ namespace I0_387Native.NamedTransport
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory FFL.FirstOrder.Arithmetic
 open FFL.FirstOrder.Arithmetic.Bootstrapping FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.Internal.Tait Turing.Calculus.TaggedExpressions.Transpose
+open OpenTuring.Internal OpenTuring.Internal.Tait OpenTuring.Calculus.TaggedExpressions.Transpose
 open I0_387.Source (put)
 open NamedFormula (toSet labels closeOver closedSentence closedSentence_emb relabel termLabel)
-open Turing.Calculus.SevenHead.Generic
+open OpenTuring.Calculus.SevenHead.Generic
 
 variable {C : CalculusConfig}
-local notation "K" => Turing.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
+local notation "K" => OpenTuring.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
 local notation "N" => namedLogic C
 
 private theorem close_proof (p : NamedFormula) (vars : List Nat) (proof : (K).Prov p.code) :

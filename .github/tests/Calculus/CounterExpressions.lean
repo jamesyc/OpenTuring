@@ -1,7 +1,7 @@
 module
-import Turing.Calculus.TaggedExpressions
+import OpenTuring.Calculus.TaggedExpressions
 
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 
 -- This consumer is built from the package with no external dependencies.
 private def closed : CounterExpr 0 := .tagged 7 5 (.number 2) (.number 3)
@@ -12,6 +12,6 @@ example : wide.eval (fun i => i.val) = 180 := rfl
 example : closed.eval Fin.elim0 = taggedNat 7 5 2 3 := rfl
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Calculus.SevenHead.Generic.Logic
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic OpenTuring.Calculus.SevenHead.Generic.Logic
 
-example : (Turing.Calculus.TaggedExpressions.expressionCodes (inputs := 17) 7).bot = .number 1 := rfl
+example : (OpenTuring.Calculus.TaggedExpressions.expressionCodes (inputs := 17) 7).bot = .number 1 := rfl

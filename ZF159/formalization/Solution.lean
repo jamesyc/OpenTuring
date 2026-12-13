@@ -4,7 +4,7 @@ public import ZF159.Statement
 
 @[expose] public section
 namespace ZF159
-open Turing.Machine.Binary.Terminal
+open OpenTuring.Machine.Binary.Terminal
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1000000 in
@@ -45,7 +45,7 @@ theorem table_agrees : literalTable = machine.partialTable := by
   simp only [TM.partialTable,e,Transition.toAction]
   cases t.dir <;> rfl
 
-open Turing.Logic.Membership Turing.Theory.ZF in
+open OpenTuring.Logic.Membership OpenTuring.Theory.ZF in
 theorem independent :
     ∃ H, RepresentsHalting H ∧ ¬ Provable H ∧ ¬ Provable (Neg H) := by
   refine ⟨H159,⟨closed,?_⟩,two_sided_independence⟩

@@ -1,12 +1,12 @@
 module
-import Turing.Compiler.SelectorTree
+import OpenTuring.Compiler.SelectorTree
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Calculus.RelationEquations.Guarded.Signature
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic OpenTuring.Calculus.RelationEquations.Guarded.Signature
 
 namespace SelectorTreeConsumer
 
-open Turing.Compiler.Source
+open OpenTuring.Compiler.Source
 
 private def readDigit (stream : List Nat) : List Nat × List Nat :=
   ([stream.headD 0], stream.tail)

@@ -1,6 +1,6 @@
 module
 
-public import Turing.Compiler.SelectorTree
+public import OpenTuring.Compiler.SelectorTree
 
 /-! The selector branching order and the paths tested by the physical decoder. -/
 
@@ -8,13 +8,13 @@ public import Turing.Compiler.SelectorTree
 
 namespace I3_276.Enumeration
 
-open Turing.Compiler.Source
+open OpenTuring.Compiler.Source
 
 inductive Choice where
   | converse | identity | assoc | stage | bundle | domain | closure | boolR | boolL | seed
   deriving DecidableEq, Inhabited
 
-abbrev SelectorTree := Turing.Compiler.Source.SelectorTree Choice
+abbrev SelectorTree := OpenTuring.Compiler.Source.SelectorTree Choice
 
 /-- The dictionary fork after stream indices [1, 0] branches without popping
 another selector. Every last arm accepts all remaining indices. -/

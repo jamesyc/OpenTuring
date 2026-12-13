@@ -1,21 +1,21 @@
 module
-import Turing.Theory.I3.Pointed
+import OpenTuring.Theory.I3.Pointed
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Choice.DependentChoice
+assert_not_imported OpenTuring.SetTheory.Choice.DependentChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.Theory.I3
-open Turing.SetTheory.Choice.Membership
+open OpenTuring.Theory.I3
+open OpenTuring.SetTheory.Choice.Membership
 
-example : Turing.Logic.Membership.Closed pointedDCAxiom :=
+example : OpenTuring.Logic.Membership.Closed pointedDCAxiom :=
   pointedDCAxiom_closed
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙] :
     zfPointedDCI3.AssignmentValid (fun x y : V => x ∈ y) ↔
-      Turing.Theory.ZF.Model (fun x y : V => x ∈ y) ∧
-        Turing.SetTheory.Choice.PointedDC V ∧
-        Turing.Logic.FirstOrder.Internal.HasI3 (fun x y : V => x ∈ y) :=
+      OpenTuring.Theory.ZF.Model (fun x y : V => x ∈ y) ∧
+        OpenTuring.SetTheory.Choice.PointedDC V ∧
+        OpenTuring.Logic.FirstOrder.Internal.HasI3 (fun x y : V => x ∈ y) :=
   models_zfPointedDCI3_iff_of_foundationZF

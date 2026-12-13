@@ -1,7 +1,7 @@
 module
 public import I0_387.Arithmetic.ProofCommands
-public import Turing.Calculus.CommandPackets
-public import Turing.Search.Arithmetic.CounterExpressions
+public import OpenTuring.Calculus.CommandPackets
+public import OpenTuring.Search.Arithmetic.CounterExpressions
 
 @[expose] public section
 
@@ -9,11 +9,11 @@ namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal
-open Turing.Calculus.ProofCommands
-open Turing.Search.CounterExpressions
-open Turing.Calculus.SevenHead.Generic (Codes)
-open Turing.Calculus.TaggedExpressions
+open OpenTuring.Internal
+open OpenTuring.Calculus.ProofCommands
+open OpenTuring.Search.CounterExpressions
+open OpenTuring.Calculus.SevenHead.Generic (Codes)
+open OpenTuring.Calculus.TaggedExpressions
 open I0_387.Source
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -100,7 +100,7 @@ theorem packetStep_pack (cmd : Command V) (tail : V) (s : ProofStore V) :
   cases cmd with
   | mp arg =>
     simp [packetExpression, tag, storeExpression, CounterExpr.modelEval, packModelCommand,
-      storeCode, resultCode, execute, Turing.Search.CounterExpressions.modelTag] <;> split <;> rfl
+      storeCode, resultCode, execute, OpenTuring.Search.CounterExpressions.modelTag] <;> split <;> rfl
   | drop arg =>
     simp [packetExpression, storeExpression, CounterExpr.modelEval, packModelCommand, storeCode, resultCode, execute]
   | nip arg =>
@@ -120,7 +120,7 @@ theorem packetStep_pack (cmd : Command V) (tail : V) (s : ProofStore V) :
     have modeThree : mode + 4 ≠ 3 := by simpa only [Nat.cast_ofNat] using wide 3 (by decide)
     cases order : C.order <;> simp [packetExpression, storeExpression, CounterExpr.modelEval, packModelCommand, storeCode, resultCode,
       execute, axioms, axiomEncoding, CodedAX.presentation, NativeRules.constructors, ArithmeticCalculus.constructors,
-      axHeads, axGuard, AX.heads, AX.reorder, AX.factors, AX.oldBundle, AX.newBundle, AX.subset, AX.ex, AX.conj, AX.neg, eval_fold, codes, tag, Turing.Calculus.TaggedExpressions.modelCodes, Turing.Search.CounterExpressions.modelTag,
+      axHeads, axGuard, AX.heads, AX.reorder, AX.factors, AX.oldBundle, AX.newBundle, AX.subset, AX.ex, AX.conj, AX.neg, eval_fold, codes, tag, OpenTuring.Calculus.TaggedExpressions.modelCodes, OpenTuring.Search.CounterExpressions.modelTag,
       order, modeZero, modeOne, modeTwo, modeThree,
       add_tsub_cancel_right, ite_or, ite_eq_left, ite_eq_right]
 

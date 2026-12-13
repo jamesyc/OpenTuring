@@ -4,12 +4,12 @@ public import I0_387.Arithmetic.SearchRuntime
 @[expose] public section
 
 namespace I0_387Native.Search
-open Turing.Search.ModelScheduler (pendingInput nextIndex)
+open OpenTuring.Search.ModelScheduler (pendingInput nextIndex)
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal
-open Turing.ArithmeticSequence Turing.Calculus.ProofCommands
-open Turing.Search.CounterExpressions (arithmeticCompare_defined)
+open OpenTuring.Internal
+open OpenTuring.ArithmeticSequence OpenTuring.Calculus.ProofCommands
+open OpenTuring.Search.CounterExpressions (arithmeticCompare_defined)
 open ProofCommands
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 variable {C : CalculusConfig} {H : Prop} (R : Runtime (V := V) C H)

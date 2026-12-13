@@ -8,7 +8,7 @@ public section
 namespace Berkeley_279.Native.Decoder
 
 /-- The partition is consecutive and covers every decoder site. -/
-theorem all_decoder_sites : Turing.Verification.Interval siteCheck 0 7332 :=
+theorem all_decoder_sites : OpenTuring.Verification.Interval siteCheck 0 7332 :=
   join_intervals [
     decoderBlock00, decoderBlock01, decoderBlock02, decoderBlock03,
     decoderBlock04, decoderBlock05, decoderBlock06, decoderBlock07,

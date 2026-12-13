@@ -1,12 +1,12 @@
 module
 public import I3_276.Calculus.Relabel
 public import I3_276.Search.Registers
-public import Turing.Compiler.SelectorPolicy
+public import OpenTuring.Compiler.SelectorPolicy
 @[expose] public section
 
 namespace I3_276.Search
 
-open Turing.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
 open I3_276.Calculus (pattern)
 
 /-- Continuation labels in the outer scheduler. -/
@@ -73,7 +73,7 @@ def emit : Instruction → Stmt
   | .literal t => seq (List.replicate (t.arity + 1) (inc expct) ++ [eat] ++
       List.replicate t.tag (inc expct) ++ [eat])
 
-open Turing.Compiler.Source (PrefixTree SelectorPolicy SelectorSource)
+open OpenTuring.Compiler.Source (PrefixTree SelectorPolicy SelectorSource)
 
 /-- This dictionary fork uses the saved suffix instead of reading a selector. -/
 def usesSuffix (keys : List Instruction) : Bool :=

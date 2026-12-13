@@ -2,9 +2,9 @@
 
 OpenTuring is a reusable Lean 4 library for proofs about Turing machines, for quickly formalizing such proofs in Lean. Starting with a binary transition table, you can check a run from a blank tape or write down the claim “this machine halts on a blank tape” as a sentence of first-order set theory. If you designed the machine to run a register program, you can import the library and use the library’s simulation lemmas to prove that it runs the program correctly.
 
-**[OpenTuring library README](Turing/README.md)** — find the modules to reuse for your proof and follow a worked two-state example.
+**[OpenTuring library README](OpenTuring/README.md)** — find the modules to reuse for your proof and follow a worked two-state example.
 
-Build the library from the repository root with `lake build Turing`.
+Build the library from the repository root with `lake build OpenTuring`.
 
 ## Reproduction and Machine Proofs
 

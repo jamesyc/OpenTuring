@@ -1,12 +1,12 @@
 module
 public import Berkeley_279.Machine.Quotient
 public import Berkeley_279.Machine.MirrorData
-public import Turing.Machine.Packed.Reflection
+public import OpenTuring.Machine.Packed.Reflection
 @[expose] public section
 
 namespace Berkeley_279.Machine
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 def mirrorRowCheck (i : Nat) : Bool :=
   decide (MirroredRow (prequotientMachine.table.lookup i) (mirrorMachine.table.lookup i))
@@ -29,7 +29,7 @@ theorem mirror_correct : Mirrors prequotientMachine mirrorMachine :=
   ⟨rfl, mirror_rows⟩
 
 theorem reflected_blank_halting_iff :
-    Turing.PartialRun.Halts (Turing.Machine.Packed.step mirrorMachine) blank ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
+    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step mirrorMachine) blank ↔ OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step machine) blank := by
   have blankEq : reflectConfiguration blank = blank := rfl
   simpa only [blankEq] using (mirror_correct.halts_iff blank).symm.trans blank_quotient_halting_iff
 

@@ -1,11 +1,11 @@
 module
 public import I3_276.Search.Program
-public import Turing.Compiler.Program
-open Turing (Store)
+public import OpenTuring.Compiler.Program
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Search
 

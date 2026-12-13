@@ -1,11 +1,11 @@
 module
-import Turing.Search.Scheduler
+import OpenTuring.Search.Scheduler
 
 set_option warningAsError true in
-assert_not_imported Turing.Rewriting Turing.Encoding.Words Turing.Calculus.RelationEquations
+assert_not_imported OpenTuring.Rewriting OpenTuring.Encoding.Words OpenTuring.Calculus.RelationEquations
 
-open Turing.Search.Scheduler
-open Turing.Machine.Simulation (Terminates)
+open OpenTuring.Search.Scheduler
+open OpenTuring.Machine.Simulation (Terminates)
 
 -- Candidate zero and a nonnumeric initial goal require no trial.
 example : next (0 : Nat) (· == 0) (fun _ _ => (none, 0)) (State.initial 0) = none := rfl
@@ -25,4 +25,4 @@ example {Candidate : Type u} {initial : Candidate} {goal : Candidate → Bool}
       ∃ target, Relation.ReflTransGen edge initial target ∧ goal target = true :=
   terminates_iff (step := edge) bounded sound complete
 
-#print axioms Turing.Search.Scheduler.terminates_iff
+#print axioms OpenTuring.Search.Scheduler.terminates_iff

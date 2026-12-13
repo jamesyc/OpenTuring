@@ -1,7 +1,7 @@
 module
-import Turing.Verification.Worklist
+import OpenTuring.Verification.Worklist
 
-open Turing.Verification.Worklist
+open OpenTuring.Verification.Worklist
 
 private def star : Nat → Option (List Nat)
   | 0 => some [1, 2, 3]

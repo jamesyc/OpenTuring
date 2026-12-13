@@ -6,7 +6,7 @@ public meta import I0_387.Comparison.Mapping
 separate kernel proof checks every observable edge and its raw physical target. -/
 open Lean Elab Command
 namespace I0_387.Comparison
-open Turing.RegisterMachine.Observable
+open OpenTuring.RegisterMachine.Observable
 private meta abbrev Index := Std.HashMap Nat Nat
 private meta abbrev Row := Nat × Nat × List Nat
 

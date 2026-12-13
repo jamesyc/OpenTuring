@@ -1,7 +1,7 @@
 module
-import Turing.Machine.Packed.Table
+import OpenTuring.Machine.Packed.Table
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 private def clean := Machine.ofLiteral .standard 1 0
 private def padded := Machine.ofLiteral .standard 1 (2 ^ 22)

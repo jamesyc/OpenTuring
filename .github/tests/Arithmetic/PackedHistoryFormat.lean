@@ -1,10 +1,10 @@
 module
-import Turing.Arithmetic.PackedHalting
+import OpenTuring.Arithmetic.PackedHalting
 
-open Turing.Arithmetic.Machine (haltsDef)
-open Turing.Arithmetic.Machine.InternalClock (PackedHistory history_iff_arithmetic)
-open Turing.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
-open Turing.Machine.Packed (Machine)
+open OpenTuring.Arithmetic.Machine (haltsDef)
+open OpenTuring.Arithmetic.Machine.InternalClock (PackedHistory history_iff_arithmetic)
+open OpenTuring.Logic.FirstOrder.Expanded (GuardedArithmeticBase GuardedArithmeticModel OmegaDomain)
+open OpenTuring.Machine.Packed (Machine)
 
 variable {V : Type} {E G : V → V → Prop} {base : Prop} [GuardedArithmeticBase E base]
 variable {model : GuardedArithmeticModel E G base} {inhabited : Nonempty V}

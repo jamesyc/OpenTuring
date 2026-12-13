@@ -39,7 +39,7 @@ public section
 namespace {NAMESPACE}
 
 /-- The partition is consecutive and covers every decoder site. -/
-theorem all_decoder_sites : Turing.Verification.Interval siteCheck 0 {SITES} :=
+theorem all_decoder_sites : OpenTuring.Verification.Interval siteCheck 0 {SITES} :=
   join_intervals [
 {proof_rows}]
 

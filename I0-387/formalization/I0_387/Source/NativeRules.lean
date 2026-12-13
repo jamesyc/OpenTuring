@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.TaggedExpressions
+public import OpenTuring.Calculus.TaggedExpressions
 public import I0_387.Source.ProofRules
 public import I0_387.Source.NumberWord
 
@@ -8,7 +8,7 @@ public import I0_387.Source.NumberWord
 /-! Bind the exact reordered AX calculus to the upstream generic Hilbert
 calculus. The two EXTRA codes remain parameters until the final instance. -/
 namespace I0_387Native.NativeRules
-open Turing.Calculus.SevenHead.Generic
+open OpenTuring.Calculus.SevenHead.Generic
 open I0_387.Source
 
 variable {X : Type}
@@ -19,7 +19,7 @@ def constructors (C : Codes X) : AX.Constructors X :=
 end I0_387Native.NativeRules
 
 namespace I0_387Native.NativeHilbert
-open Turing.Calculus.SevenHead.Generic I0_387.Source I0_387Native.NativeRules
+open OpenTuring.Calculus.SevenHead.Generic I0_387.Source I0_387Native.NativeRules
 variable {X : Type}
 structure Rules (C : Codes X) where
   Prov : X → Prop
@@ -31,7 +31,7 @@ structure Rules (C : Codes X) where
 end I0_387Native.NativeHilbert
 
 namespace I0_387Native.NativeRules
-open Turing.Calculus.SevenHead.Generic I0_387.Source
+open OpenTuring.Calculus.SevenHead.Generic I0_387.Source
 variable {X : Type}
 
 def rules (C : Codes X) (truth choice rank : X) (order : Bool) : NativeHilbert.Rules C where

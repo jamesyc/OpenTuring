@@ -4,7 +4,7 @@ public import ZF171.Interpretation.ORearPart
 public import ZF171.Interpretation.CGB2Syntax
 public import ZF171.Interpretation.FoundationGate
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-!
 # The ordinary ZF model obtained from any O'Rear model
@@ -18,9 +18,9 @@ schemas for formulas with arbitrary finite parameter lists.
 
 namespace ZF171.HullInterpretation.ORear
 
-open Turing.ClassicalProof.Named Turing.Calculus.ORear
+open OpenTuring.ClassicalProof.Named OpenTuring.Calculus.ORear
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.GateModel
+open OpenTuring.GateModel
 
 variable {V : Type u} (E : V → V → Prop) (M : Model E)
 
@@ -49,22 +49,22 @@ theorem marked_model [Nonempty V] :
 /-- Every ordinary ZF proof is valid on the particular definably
 interpreted carrier in each nonempty O'Rear structure. -/
 theorem provable_on_marked_model {U : Type} (membership : U → U → Prop) [Nonempty U]
-    (mod : Model membership) {p : Turing.Logic.Membership.Formula} (proof : Turing.Theory.ZF.Provable p) :
+    (mod : Model membership) {p : OpenTuring.Logic.Membership.Formula} (proof : OpenTuring.Theory.ZF.Provable p) :
     letI := part_nonempty membership mod
     letI := part_gate membership mod
     ∀ e : Part membership, ∀ he : SetTheory.IsEmpty e, ∀ s : Nat → WFPart (Q he),
-      Turing.Logic.Membership.eval (fun x y : WFPart (Q he) => x ∈ y) p s := by
+      OpenTuring.Logic.Membership.eval (fun x y : WFPart (Q he) => x ∈ y) p s := by
   let _ := part_nonempty membership mod
   let _ := part_gate membership mod
   intro e he s
   let _ : (WFPart (Q he))↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := marked_model membership mod e he
-  exact Turing.Logic.Membership.Theory.provable_valid _ (Turing.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid _) proof s
+  exact OpenTuring.Logic.Membership.Theory.provable_valid _ (OpenTuring.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid _) proof s
 
 /-- From any nonempty structure satisfying O'Rear's five structured axioms
 one obtains a model of the ordinary ZF specified by the challenge. -/
 theorem ordinary_model_of_orear {U : Type} (membership : U → U → Prop) [Nonempty U]
     (mod : Model membership) :
-    ∃ (W : Type) (mem : W → W → Prop), Nonempty W ∧ Turing.Theory.ZF.Model mem := by
+    ∃ (W : Type) (mem : W → W → Prop), Nonempty W ∧ OpenTuring.Theory.ZF.Model mem := by
   let _ := part_nonempty membership mod
   exact Foundation.challenge_model_of_cgb2 (part_models_cgb2 membership mod)
 
@@ -73,7 +73,7 @@ using the original Gödel-coded Hilbert derivations. -/
 theorem ordinary_model_of_hilbert {U : Type} (membership : U → U → Prop) [Nonempty U]
     (sound : ∀ c, ConjectureMachines.ZFProvable c →
       ∀ s : Nat → U, Holds membership s (decodeZF c)) :
-    ∃ (W : Type) (mem : W → W → Prop), Nonempty W ∧ Turing.Theory.ZF.Model mem :=
+    ∃ (W : Type) (mem : W → W → Prop), Nonempty W ∧ OpenTuring.Theory.ZF.Model mem :=
   ordinary_model_of_orear membership (model_of_hilbert membership sound)
 
 end ZF171.HullInterpretation.ORear

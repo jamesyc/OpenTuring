@@ -3,11 +3,11 @@ public import I3_276.Calibration.ProgramLayout
 public import I3_276.Search.ConcreteLayout
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Lexical
-open Turing.Compiler
-open Turing.Equational
+open OpenTuring.Compiler
+open OpenTuring.Equational
 open Search (Code Layout labelPC program)
 open Lowers (placementRules)
 

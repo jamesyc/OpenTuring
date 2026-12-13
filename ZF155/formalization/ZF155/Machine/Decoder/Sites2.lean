@@ -1,6 +1,6 @@
 module
 public import ZF155.Machine.Decoder.Checks
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.Verification.VerifyInterval
 
 @[expose] public section
 namespace ZF155.DecoderSites

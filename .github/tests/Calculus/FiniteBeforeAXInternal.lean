@@ -1,8 +1,8 @@
 module
-import Turing.Calculus.CGB2.BeforeAX.Internal.Compiler
+import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Compiler
 
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-open Turing.Calculus.CGB2 Turing.Calculus.CGB2.BeforeAX Turing.Calculus.CGB2.BeforeAX.Internal
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.Calculus.CGB2 OpenTuring.Calculus.CGB2.BeforeAX OpenTuring.Calculus.CGB2.BeforeAX.Internal
 
 noncomputable example {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) :
     Internal.Reset (⟨[zeroA A, zeroA A]⟩ : AxiomPrefix A) :=
@@ -23,9 +23,9 @@ example {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 universe u
 example {A : Type u} [L_arith.Structure A] (hPA : A ⊨ PA)
     {n : Nat} (E : AxiomPrefix A) {tail start finish : (Fin n → A) → A}
-    (ht : Turing.FirstOrder.FiniteDefinableFunction L_arith A tail)
-    (hs : Turing.FirstOrder.FiniteDefinableFunction L_arith A start)
-    (hf : Turing.FirstOrder.FiniteDefinableFunction L_arith A finish) :
-    Turing.FirstOrder.FiniteDefinable L_arith A (fun args =>
+    (ht : OpenTuring.FirstOrder.FiniteDefinableFunction L_arith A tail)
+    (hs : OpenTuring.FirstOrder.FiniteDefinableFunction L_arith A start)
+    (hf : OpenTuring.FirstOrder.FiniteDefinableFunction L_arith A finish) :
+    OpenTuring.FirstOrder.FiniteDefinable L_arith A (fun args =>
       TailExecSome E (tail args) (decodeMemory A (start args)) (decodeMemory A (finish args))) :=
   tailExecSome_defined hPA E ht hs hf

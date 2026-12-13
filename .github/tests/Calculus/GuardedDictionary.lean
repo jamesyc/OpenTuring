@@ -1,11 +1,11 @@
 module
-import Turing.Calculus.RelationEquations.Guarded.Dictionary
+import OpenTuring.Calculus.RelationEquations.Guarded.Dictionary
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.GuardedConsistency
+assert_not_imported OpenTuring.Theory.I3.GuardedConsistency
 
-open Turing.Rewriting Turing.Equational Turing.Calculus.RelationEquations.Guarded
-open Turing.Calculus.RelationEquations.Guarded.Templates (Guarded)
+open OpenTuring.Rewriting OpenTuring.Equational OpenTuring.Calculus.RelationEquations.Guarded
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Guarded)
 
 private structure Entry where
   left : RawTerm

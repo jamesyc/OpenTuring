@@ -1,17 +1,17 @@
 module
 public import I3_276.Calculus.Relabel
-public import Turing.Arithmetic.CodedVector
-public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
+public import OpenTuring.Arithmetic.CodedVector
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.CodedRewrite
 
-open Turing.Arithmetic.CodedVector (appendVector)
+open OpenTuring.Arithmetic.CodedVector (appendVector)
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.ModelRelabel
 
-open Turing.Calculus.RelationEquations Turing.Equational.SearchProgram
-open Turing.Arithmetic.Machine.SourceWords
+open OpenTuring.Calculus.RelationEquations OpenTuring.Equational.SearchProgram
+open OpenTuring.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -56,22 +56,22 @@ theorem token_defined : 𝚺ᴬ₁.DefinedFunction₁ (token (M := M)) tokenGrap
   · intro h
     exact ⟨π₁ (v 1),π₂ (v 1),(pair_unpair _).symm,h⟩
 
-noncomputable abbrev word := Turing.Arithmetic.CodedVector.map (token_defined (M := M))
+noncomputable abbrev word := OpenTuring.Arithmetic.CodedVector.map (token_defined (M := M))
 
-@[simp] theorem word_zero : word (0 : M) = 0 := Turing.Arithmetic.CodedVector.map_zero _
+@[simp] theorem word_zero : word (0 : M) = 0 := OpenTuring.Arithmetic.CodedVector.map_zero _
 @[simp] theorem word_cons (x xs : M) : word (x ∷ xs) = token x ∷ word xs :=
-  Turing.Arithmetic.CodedVector.map_cons _ x xs
+  OpenTuring.Arithmetic.CodedVector.map_cons _ x xs
 @[definability] instance word_definable : 𝚺ᴬ₁-Function₁ (word (M := M)) :=
-  Turing.Arithmetic.CodedVector.map_definable _
+  OpenTuring.Arithmetic.CodedVector.map_definable _
 
 theorem word_append (a b : M) : word (appendVector a b) = appendVector (word a) (word b) :=
-  Turing.Arithmetic.CodedVector.map_append _ a b
+  OpenTuring.Arithmetic.CodedVector.map_append _ a b
 
 theorem word_length (a : M) : len (word a) = len a :=
-  Turing.Arithmetic.CodedVector.map_length _ a
+  OpenTuring.Arithmetic.CodedVector.map_length _ a
 
 theorem word_involution (a : M) : word (word a) = a :=
-  Turing.Arithmetic.CodedVector.map_involutive _ (fun x => by simp [token,pair_unpair]) a
+  OpenTuring.Arithmetic.CodedVector.map_involutive _ (fun x => by simp [token,pair_unpair]) a
 
 private theorem tag_guard (a k : M) : (3 : M) ≤ tag a k ↔ (3 : M) ≤ k := by
   classical
@@ -96,7 +96,7 @@ theorem closed_map {d x : M} (allowed : d=0 ∨ d=3) (hx : ClosedVector d x) :
     ClosedVector d (word x) := by
   let change := fun v : M => ⟪word (π₁ v),π₂ v⟫
   have defn : 𝚺ᴬ₁-Function₁ change := by unfold change; definability
-  have h := Turing.Arithmetic.InternalTrace.Chain.map hx change defn (fun _ _ edge => guardedMap allowed edge)
+  have h := OpenTuring.Arithmetic.InternalTrace.Chain.map hx change defn (fun _ _ edge => guardedMap allowed edge)
   simpa only [ClosedVector,GuardedConsumes,word_length,change,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair,word_zero] using h
 
 private theorem word_join (xs : List M) :
@@ -118,12 +118,12 @@ theorem mapped_get (v : M) (i : Fin 4) :
   have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
   rcases cases with rfl | rfl | rfl | rfl <;> simp [mappedValues,three,nth_adjoin_succ]
 
-theorem word_template (v : M) (p : Turing.Calculus.RelationEquations.Guarded.Templates.Pattern) :
+theorem word_template (v : M) (p : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Pattern) :
     word (modelTemplate v p) = modelTemplate (mappedValues v) (Calculus.pattern p) := by
   induction p with
-  | capture i => simp [modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,mapped_get]
-  | constant k => simp [modelTemplate,Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,word_app]
-  | unary k p ih => simp [Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,modelTemplate,word_app,ih]
-  | binary k p q ihp ihq => simp [Calculus.pattern, Turing.Calculus.RelationEquations.Guarded.Relabel.pattern,modelTemplate,word_app,ihp,ihq]
+  | capture i => simp [modelTemplate,Calculus.pattern, OpenTuring.Calculus.RelationEquations.Guarded.Relabel.pattern,mapped_get]
+  | constant k => simp [modelTemplate,Calculus.pattern, OpenTuring.Calculus.RelationEquations.Guarded.Relabel.pattern,word_app]
+  | unary k p ih => simp [Calculus.pattern, OpenTuring.Calculus.RelationEquations.Guarded.Relabel.pattern,modelTemplate,word_app,ih]
+  | binary k p q ihp ihq => simp [Calculus.pattern, OpenTuring.Calculus.RelationEquations.Guarded.Relabel.pattern,modelTemplate,word_app,ihp,ihq]
 
 end I3_276.ModelRelabel

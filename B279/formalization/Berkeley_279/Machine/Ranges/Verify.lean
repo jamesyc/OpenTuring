@@ -1,6 +1,6 @@
 module
 public import Berkeley_279.Machine.Decoder
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.Verification.VerifyInterval
 
 open Lean Elab Command in
 /-- Certify one block of the physical decoder with bounded kernel reductions. -/

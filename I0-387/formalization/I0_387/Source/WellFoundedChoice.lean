@@ -1,12 +1,12 @@
 module
 public import I0_387.Source.Sentences
-public import Turing.SetTheory.Choice.DirectedFamilies
-public import Turing.SetTheory.GateModel.ZFModel
-public import Turing.SetTheory.Rank.WellFoundedStages
+public import OpenTuring.SetTheory.Choice.DirectedFamilies
+public import OpenTuring.SetTheory.GateModel.ZFModel
+public import OpenTuring.SetTheory.Rank.WellFoundedStages
 
 @[expose] public section
 namespace I0_387.Source
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel Turing.SetTheory.Rank
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.GateModel OpenTuring.SetTheory.Rank
 variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 local notation "W" => WFPart V
 local notation "E" => (fun x y : V => x ∈ y)

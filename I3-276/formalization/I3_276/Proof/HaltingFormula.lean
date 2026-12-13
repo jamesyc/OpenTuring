@@ -1,22 +1,22 @@
 module
 public import I3_276.Statement
-public import Turing.Logic.BinaryHistoryFormula
+public import OpenTuring.Logic.BinaryHistoryFormula
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 @[expose] public section
 
 open I3_276.Shared
 
-open Turing
+open OpenTuring
 
 namespace I3_276
 
-open Turing.Logic.FirstOrder
+open OpenTuring.Logic.FirstOrder
 
 namespace MachineFormula
 
-open Turing.Logic.Membership.UncheckedSetFormula
-open Turing.Machine.Packed (RowFormat)
+open OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Machine.Packed (RowFormat)
 
 def stepRow (s t : Levels) (q : Fin 276) (read : Bool) : UncheckedSetFormula :=
   let row := RowFormat.decode (literal[2 * q.val + (if read then 1 else 0)]?.getD 0)
@@ -55,12 +55,12 @@ set_option maxHeartbeats 3000000 in
 /-- The set formula interprets as an internal finite computation, even in
 a model with nonstandard natural numbers. -/
 theorem holds_halts : holds E halts d env default ↔ Internal.Halts E := by
-  simp (disch := first | omega | (simp only [inScope, Turing.Logic.FirstOrder.Internal.Configuration.state,
-      Turing.Logic.FirstOrder.Internal.Configuration.left, Turing.Logic.FirstOrder.Internal.Configuration.right]; omega)) only
+  simp (disch := first | omega | (simp only [inScope, OpenTuring.Logic.FirstOrder.Internal.Configuration.state,
+      OpenTuring.Logic.FirstOrder.Internal.Configuration.left, OpenTuring.Logic.FirstOrder.Internal.Configuration.right]; omega)) only
     [halts, someConfig, allOf, holds_someSet, holds_both, holds_natObject, holds_successor,
       holds_functionOn, holds_empty, holds_configCode, holds_graphValue, holds_numeral,
       holds_eachIn, holds_literalStep, holds_neg, holds_falsity, not_false_eq_true, and_true,
-      levelValue, Turing.Store.get_set, Turing.Store.get_set_other, Internal.Halts]
+      levelValue, OpenTuring.Store.get_set, OpenTuring.Store.get_set_other, Internal.Halts]
   constructor
   · rintro ⟨n, domain, history, zero, start, finish, hn, hd, hf, hz, hs, hstart, hfinish,
       ⟨q, l, r, hcode, hq⟩, steps⟩
@@ -76,8 +76,8 @@ theorem holds_halts : holds E halts d env default ↔ Internal.Halts E := by
     exact ⟨next, q, l, r, q', l', r', b, a, rest⟩
 
 theorem scope_halts (d : Nat) : Scoped d halts := by
-  simp (disch := first | omega | (simp only [inScope, Turing.Logic.FirstOrder.Internal.Configuration.state,
-      Turing.Logic.FirstOrder.Internal.Configuration.left, Turing.Logic.FirstOrder.Internal.Configuration.right]; omega)) only
+  simp (disch := first | omega | (simp only [inScope, OpenTuring.Logic.FirstOrder.Internal.Configuration.state,
+      OpenTuring.Logic.FirstOrder.Internal.Configuration.left, OpenTuring.Logic.FirstOrder.Internal.Configuration.right]; omega)) only
     [halts, someConfig, allOf, scope_someSet, scope_both, scope_natObject, scope_successor,
       scope_functionOn, scope_empty, scope_configCode, scope_graphValue, scope_numeral,
       scope_eachIn, scope_literalStep, scope_neg, scope_falsity, and_self]

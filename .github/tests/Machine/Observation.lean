@@ -1,13 +1,13 @@
 module
-import Turing.SetTheory.BinaryObservation
+import OpenTuring.SetTheory.BinaryObservation
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I3.NamedModels
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.Theory.I3.NamedModels
 
-open Turing.SetTheory.Arithmetic Turing.Machine.Binary Turing.SetTheory.Standard
-open Turing.Logic.FirstOrder
+open OpenTuring.SetTheory.Arithmetic OpenTuring.Machine.Binary OpenTuring.SetTheory.Standard
+open OpenTuring.Logic.FirstOrder
 
 namespace ObservationCheck
 
@@ -30,11 +30,11 @@ private def endpoint : Observation := fun c =>
 
 example (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryObservationSentence labels table start endpoint).formula valuation ↔
-      ∃ n c, Turing.PartialRun.advance (Turing.Machine.Binary.step table) start.project n = some c ∧
+      ∃ n c, OpenTuring.PartialRun.advance (OpenTuring.Machine.Binary.step table) start.project n = some c ∧
         c.state = true ∧ TapeEncoding.packHalf c.tape.left = 3 := by
   rw [eval_binaryObservationSentence_iff_execute labels table start endpoint valuation _
     ((Observation.reads_atState labels true).both (Observation.reads_left 3))]
-  have numeral (x : ZFSet.{0}) : Numeral memSet 3 x ↔ x = Turing.SetTheory.Standard.natSet 3 :=
+  have numeral (x : ZFSet.{0}) : Numeral memSet 3 x ↔ x = OpenTuring.SetTheory.Standard.natSet 3 :=
     ⟨numeral_eq, by rintro rfl; exact numeral_natSet _⟩
   simp only [stateObservation_iff, numeral]
   simp only [encodeConfiguration, natSet_injective.eq_iff]

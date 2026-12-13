@@ -1,11 +1,11 @@
 module
 public import ZF155.Execution.Guards
-public import Turing.Calculus.GuardedHull.Standard
+public import OpenTuring.Calculus.GuardedHull.Standard
 
 @[expose] public section
-open Turing.Calculus.GuardedHull.Native
+open OpenTuring.Calculus.GuardedHull.Native
 namespace ZF155
-open Turing.Encoding.Pairing.Cantor Turing.Calculus.CGB2
+open OpenTuring.Encoding.Pairing.Cantor OpenTuring.Calculus.CGB2
 
 abbrev tail (p : Nat) := (unpair p).2
 abbrev dropFour (p : Nat) := tail (tail (tail (tail p)))
@@ -113,12 +113,12 @@ theorem axioms (w t p a d h : Nat) (sw : Stack I k (n+1) (pair t w)) (vh : Valid
   let z := pair (cAxA7 a b c d) y
   have sz : Stack I k (n+1+2) z := .push (.a7 a b c d) (.push (vh.gen d) sw)
   obtain ⟨out,x,m,last,good⟩ := both_guards z q a b c sz
-  have run := Emitter.emit (Turing.RegisterMachine.Blocks.Eight.Native.execution program) w t p a d h
-  simp only [native_run, Turing.Internal.cantorLeft, Turing.Internal.cantorRight,
-    Turing.Internal.cantorDecode_nat, Turing.Internal.cantor_nat,
-    Turing.Calculus.GuardedHull.native_cQ, Turing.Calculus.GuardedHull.native_cAxA7,
-    Turing.Calculus.GuardedHull.native_distribution, Turing.Calculus.GuardedHull.native_congruence,
-    Turing.Calculus.GuardedHull.native_vacuity, Turing.Calculus.GuardedHull.native_gate] at run
+  have run := Emitter.emit (OpenTuring.RegisterMachine.Blocks.Eight.Native.execution program) w t p a d h
+  simp only [native_run, OpenTuring.Internal.cantorLeft, OpenTuring.Internal.cantorRight,
+    OpenTuring.Internal.cantorDecode_nat, OpenTuring.Internal.cantor_nat,
+    OpenTuring.Calculus.GuardedHull.native_cQ, OpenTuring.Calculus.GuardedHull.native_cAxA7,
+    OpenTuring.Calculus.GuardedHull.native_distribution, OpenTuring.Calculus.GuardedHull.native_congruence,
+    OpenTuring.Calculus.GuardedHull.native_vacuity, OpenTuring.Calculus.GuardedHull.native_gate] at run
   refine run.returns ?_
   rw [show m+(n+1+2) = m+n+2+1 by omega] at good
   exact last.returns (apply_rule out x q a 0 good (by intro u eq; unfold cI at eq; omega) (ok m))

@@ -1,11 +1,11 @@
 module
-import Turing.Calculus.CGB2.BeforeAX.Completeness
+import OpenTuring.Calculus.CGB2.BeforeAX.Completeness
 
 set_option warningAsError true in
-assert_not_imported Turing.ClassicalProof.Arithmetic.CertificateVerification
+assert_not_imported OpenTuring.ClassicalProof.Arithmetic.CertificateVerification
 
-open Turing.Calculus.CGB2
-open Turing.Encoding.Pairing
+open OpenTuring.Calculus.CGB2
+open OpenTuring.Encoding.Pairing
 
 -- The command's operands and its unconsumed tail retain their encoded order.
 example : (decodeStep nativeOperations) ((wrapCommand nativeOperations) (.ax 0 1 0) 0) = (.ax 0 1 0, 0) := by decide
@@ -18,10 +18,10 @@ example :
     (((stepWord nativeOperations) ⟨[]⟩) ((wrapCommand nativeOperations) (.ax 0 0 0) (Cantor.pair 1 0)) ⟨0, 0, 0, 0⟩).map
         (fun (tail, memory) => (tail, memory.d, memory.t)) = some (0, 1, 0) := rfl
 
-example : Turing.Machine.Simulation.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) (initialState nativeOperations) ↔ CGB2Proof 1 :=
+example : OpenTuring.Machine.Simulation.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) (initialState nativeOperations) ↔ CGB2Proof 1 :=
   ((BeforeAX.enumeratorHalts_iff_inconsistent BeforeAX.Reset.empty).trans BeforeAX.Derives.empty_iff)
 
-open Turing.Calculus.CGB2.BeforeAX
+open OpenTuring.Calculus.CGB2.BeforeAX
 
 private def emptyPrefix : AxiomPrefix Nat := ⟨[]⟩
 private def twoPrefix : AxiomPrefix Nat := ⟨[0, 0]⟩

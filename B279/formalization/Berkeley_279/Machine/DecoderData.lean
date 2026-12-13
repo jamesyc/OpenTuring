@@ -1,10 +1,10 @@
 module
-public import Turing.RegisterMachine.Tree
+public import OpenTuring.RegisterMachine.Tree
 @[expose] public section
 
 namespace Berkeley_279.Native.Decoder
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 def node0 : ProgramTree 9 := .leaf (.dec ⟨5, by decide⟩)
 def node1 : ProgramTree 9 := .leaf (.dec ⟨6, by decide⟩)

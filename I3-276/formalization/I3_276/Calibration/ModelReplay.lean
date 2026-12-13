@@ -7,24 +7,24 @@ namespace I3_276.VM.Model
 
 open I3_276.Shared
 
-open Turing.Machine.Packed Turing.Arithmetic.Machine
+open OpenTuring.Machine.Packed OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-abbrev RealizesIn := Turing.Machine.Tape.Model.RealizesIn (M := M) machine
+abbrev RealizesIn := OpenTuring.Machine.Tape.Model.RealizesIn (M := M) machine
 
 theorem symbolic_step {c t} (ok : symStep c = some t) : RealizesIn (M := M) c t :=
-  Turing.Machine.Tape.Model.symbolic_step straight (fun listed => by
+  OpenTuring.Machine.Tape.Model.symbolic_step straight (fun listed => by
     obtain rfl := List.mem_singleton.mp listed
     exact carry) ok
 
 theorem trace_model {a b} (path : Trace a b) : RealizesIn (M := M) a b :=
-  Turing.Machine.Tape.Model.trace_model symbolic_step path
+  OpenTuring.Machine.Tape.Model.trace_model symbolic_step path
 
 theorem replay_in_model {n c t} (h : replay n c = some t) : RealizesIn (M := M) c t :=
-  trace_model (Turing.Machine.Tape.searchAfterFirst_trace h)
+  trace_model (OpenTuring.Machine.Tape.searchAfterFirst_trace h)
 
 theorem verifyStop_model {src} (h : checkStop src = true) (v : Nat → M) :
     ∃ out : WordConfig, out.q = 276 ∧ Reaches machine (code src v) (code out v) := by
@@ -34,11 +34,11 @@ theorem verifyStop_model {src} (h : checkStop src = true) (v : Nat → M) :
 
 def ExecutesIn (pc : String) : Instruction → Prop
   | .inc r dst =>
-    RealizesIn (M := M) (frame pc 64 VM.variables) (frame dst 65 (Turing.Store.set VM.variables r [.bit true,.rep r]))
+    RealizesIn (M := M) (frame pc 64 VM.variables) (frame dst 65 (OpenTuring.Store.set VM.variables r [.bit true,.rep r]))
   | .decNZ r z nz =>
-    let empty := Turing.Store.set VM.variables r []
+    let empty := OpenTuring.Store.set VM.variables r []
     RealizesIn (M := M) (frame pc 64 empty) (frame z 64 empty) ∧
-    RealizesIn (M := M) (frame pc 64 (Turing.Store.set VM.variables r [.bit true,.rep r])) (frame nz 65 VM.variables)
+    RealizesIn (M := M) (frame pc 64 (OpenTuring.Store.set VM.variables r [.bit true,.rep r])) (frame nz 65 VM.variables)
   | .jmp dst => RealizesIn (M := M) (frame pc 64 VM.variables) (frame dst 64 VM.variables)
   | .halt => ∀ v : Nat → M, ∃ out : WordConfig, out.q = 276 ∧
       Reaches machine (code (frame pc 64 VM.variables) v) (code out v)

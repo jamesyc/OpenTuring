@@ -51,31 +51,31 @@ def blank : I0451.Config := I0451.blank 0
 
 def blankHalts : Prop := I0451.Halts machine blank
 
-private def toOffset (c : I0451.Config) : Turing.Machine.Offset.Config := ⟨c.state, c.left, c.right⟩
+private def toOffset (c : I0451.Config) : OpenTuring.Machine.Offset.Config := ⟨c.state, c.left, c.right⟩
 
 private theorem step_toOffset (m : Nat) (c : I0451.Config) :
-    (I0451.step m c).map toOffset = Turing.Machine.Offset.step (format := .standard) ⟨m⟩ (toOffset c) := by
-  unfold I0451.step Turing.Machine.Offset.step
+    (I0451.step m c).map toOffset = OpenTuring.Machine.Offset.step (format := .standard) ⟨m⟩ (toOffset c) := by
+  unfold I0451.step OpenTuring.Machine.Offset.step
   change _ = match I0451.row m c.state (I0451.bit c.right) with
     | 0 => none
-    | code+1 => some (Turing.Machine.Offset.move code c.left c.right)
+    | code+1 => some (OpenTuring.Machine.Offset.move code c.left c.right)
   cases I0451.row m c.state (I0451.bit c.right) with
   | zero => rfl
   | succ code =>
     by_cases h : I0451.bit (code / 2) = true
-    · simp [I0451.move, Turing.Machine.Offset.move, I0451.bit, Turing.Machine.Offset.bit] at h ⊢
-      simp [h, toOffset, I0451.push, Turing.Machine.Offset.push]
+    · simp [I0451.move, OpenTuring.Machine.Offset.move, I0451.bit, OpenTuring.Machine.Offset.bit] at h ⊢
+      simp [h, toOffset, I0451.push, OpenTuring.Machine.Offset.push]
     · simp [I0451.bit] at h
-      simp [I0451.move, Turing.Machine.Offset.move, I0451.bit, Turing.Machine.Offset.bit,
-        h, toOffset, I0451.push, Turing.Machine.Offset.push]
+      simp [I0451.move, OpenTuring.Machine.Offset.move, I0451.bit, OpenTuring.Machine.Offset.bit,
+        h, toOffset, I0451.push, OpenTuring.Machine.Offset.push]
 
 private theorem run_toOffset (m n : Nat) (c : I0451.Config) :
     (I0451.run m n c).map toOffset =
-      Turing.PartialRun.advance (Turing.Machine.Offset.step (format := .standard) ⟨m⟩) (toOffset c) n := by
+      OpenTuring.PartialRun.advance (OpenTuring.Machine.Offset.step (format := .standard) ⟨m⟩) (toOffset c) n := by
   induction n generalizing c with
   | zero => rfl
   | succ n ih =>
-    rw [I0451.run, Turing.PartialRun.advance, ← step_toOffset]
+    rw [I0451.run, OpenTuring.PartialRun.advance, ← step_toOffset]
     cases I0451.step m c with
     | none => rfl
     | some d => exact ih d

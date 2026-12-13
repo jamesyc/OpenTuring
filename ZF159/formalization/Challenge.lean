@@ -188,9 +188,9 @@ def run (n : Nat) : Configuration :=
 
 end ZF159.Literal
 
--- Turing/Logic/AxiomSet.lean
+-- OpenTuring/Logic/AxiomSet.lean
 section
-namespace Turing.Logic
+namespace OpenTuring.Logic
 
 abbrev AxiomSet (Sentence : Sort u) := Sentence → Prop
 
@@ -247,12 +247,12 @@ theorem map_adjoin (translate : S → T) (base : AxiomSet S) (sentence : S) :
     · exact ⟨sentence, .inr rfl, rfl⟩
 
 end AxiomSet
-end Turing.Logic
+end OpenTuring.Logic
 end
 
--- Turing/Logic/Membership.lean
+-- OpenTuring/Logic/Membership.lean
 section
-namespace Turing.Logic.Membership
+namespace OpenTuring.Logic.Membership
 
 /-- First-order set-language formulas with de Bruijn variable indices. -/
 inductive Formula where
@@ -419,12 +419,12 @@ def AssignmentValid {V : Type u} (T : Theory) (E : V → V → Prop) : Prop :=
 
 end Theory
 
-end Turing.Logic.Membership
+end OpenTuring.Logic.Membership
 end
 
--- Turing/Logic/Membership/Equality.lean
+-- OpenTuring/Logic/Membership/Equality.lean
 section
-namespace Turing.Logic.Membership
+namespace OpenTuring.Logic.Membership
 
 /-- Equality reflexivity. -/
 def fixedRefl : Formula := (.all (.eq 0 0))
@@ -456,13 +456,13 @@ variable {V : Type u} (mem : V → V → Prop)
   intro x y z w hx hy h
   simpa only [← hx, ← hy] using h
 
-end Turing.Logic.Membership
+end OpenTuring.Logic.Membership
 end
 
--- Turing/SetTheory/Axioms.lean
+-- OpenTuring/SetTheory/Axioms.lean
 section
-namespace Turing.SetTheory.Axioms
-open Turing.Logic.Membership
+namespace OpenTuring.SetTheory.Axioms
+open OpenTuring.Logic.Membership
 
 /-- Extensionality. -/
 def fixedExt : Formula := (.all (.all (.imp (.all (.imp (.mem 0 2) (.mem 0 1))) (.imp (.all (.imp (.mem 0 1) (.mem 0 2))) (.eq 1 0)))))
@@ -511,18 +511,18 @@ def replacementSchema (n : Nat) (phi : Formula) := allPrefix n
  (replacementFormula (rename repAIndex phi) (rename repBIndex phi) (rename repCIndex phi))
 
 
-end Turing.SetTheory.Axioms
+end OpenTuring.SetTheory.Axioms
 end
 
--- Turing/Theory/ZF/Axioms.lean
+-- OpenTuring/Theory/ZF/Axioms.lean
 section
-open Turing.SetTheory.Axioms
-open Turing.Logic.Membership
+open OpenTuring.SetTheory.Axioms
+open OpenTuring.Logic.Membership
 universe u
 
-namespace Turing.Theory.ZF
+namespace OpenTuring.Theory.ZF
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-- All fixed axioms, including logical equality, omega, and foundation. -/
 def FixedAxiom (p:Formula):Prop:=
@@ -533,19 +533,19 @@ def Axiom (p:Formula):Prop:= FixedAxiom p ∨
  (∃ n body,Bound body (n+1) ∧ p=separationSchema n body) ∨
  (∃ n body,Bound body (n+2) ∧ p=replacementSchema n body)
 /-- A finite list of ZF axioms derives the formula in classical first-order logic. -/
-def Provable (p : Formula) : Prop := Turing.Logic.Membership.Theory.Derives Axiom p
+def Provable (p : Formula) : Prop := OpenTuring.Logic.Membership.Theory.Derives Axiom p
 /-- The ZF axioms do not derive falsity. -/
-def Consistent : Prop := Turing.Logic.Membership.Theory.Consistent Axiom
+def Consistent : Prop := OpenTuring.Logic.Membership.Theory.Consistent Axiom
 /-- Nonemptiness is separately required at every quantified model use. -/
 def Model {V : Type u} (E : V → V → Prop) : Prop :=
-  Turing.Logic.Membership.Theory.AssignmentValid Axiom E
+  OpenTuring.Logic.Membership.Theory.AssignmentValid Axiom E
 
-end Turing.Theory.ZF
+end OpenTuring.Theory.ZF
 end
 
--- Turing/Machine/Binary/Transition.lean
+-- OpenTuring/Machine/Binary/Transition.lean
 section
-namespace Turing.Machine.Binary
+namespace OpenTuring.Machine.Binary
 
 inductive Direction | left | right
   deriving DecidableEq, Repr
@@ -563,12 +563,12 @@ def Action.checked {n : Nat} (write : Bool) (direction : Direction) (target : Na
 
 abbrev Transition (Q : Type u) := Q → Bool → Option (Action Q)
 
-end Turing.Machine.Binary
+end OpenTuring.Machine.Binary
 end
 
--- Turing/SetTheory/Arithmetic/Internal.lean
+-- OpenTuring/SetTheory/Arithmetic/Internal.lean
 section
-namespace Turing.SetTheory.Arithmetic
+namespace OpenTuring.SetTheory.Arithmetic
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
 /-- The empty set has no members. -/
@@ -618,18 +618,18 @@ def BitCons (bit : Bool) (x y : V) : Prop :=
  Mul E two x twice ∧ Add E b twice y
 
 end InternalSets
-end Turing.SetTheory.Arithmetic
+end OpenTuring.SetTheory.Arithmetic
 end
 
--- Turing/Logic/History.lean
+-- OpenTuring/Logic/History.lean
 section
-namespace Turing.Logic.FirstOrder.Internal
+namespace OpenTuring.Logic.FirstOrder.Internal
 
 /-! A run is a function graph indexed by the model's finite ordinals. -/
 
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
-open Turing.SetTheory.Arithmetic
+open OpenTuring.SetTheory.Arithmetic
 
 structure Configuration (V : Type u) where
   state : V
@@ -648,18 +648,18 @@ def Move (read write right : Bool) (next : Nat) (s t : Configuration V) : Prop :
       BitCons E write tail middle ∧ BitCons E head middle t.right
 
 end InternalSets
-end Turing.Logic.FirstOrder.Internal
+end OpenTuring.Logic.FirstOrder.Internal
 end
 
--- Turing/SetTheory/BinaryHistory/Basic.lean
+-- OpenTuring/SetTheory/BinaryHistory/Basic.lean
 section
-namespace Turing.SetTheory.Arithmetic
-open Turing.Logic.FirstOrder
-open Turing.Machine.Binary (Transition)
+namespace OpenTuring.SetTheory.Arithmetic
+open OpenTuring.Logic.FirstOrder
+open OpenTuring.Machine.Binary (Transition)
 
 variable {V : Type u} (E : V → V → Prop)
 
-def TapeMove (read write : Bool) (direction : Turing.Machine.Binary.Direction) (l r l' r' : V) : Prop :=
+def TapeMove (read write : Bool) (direction : OpenTuring.Machine.Binary.Direction) (l r l' r' : V) : Prop :=
   ∃ t, BitCons E read t r ∧
     match direction with
     | .right => BitCons E write l l' ∧ r' = t
@@ -689,25 +689,25 @@ def HaltingHistory (step : Internal.Configuration V → Internal.Configuration V
     (∀ i, E i k → ∃ j, Succ E i j ∧ EdgeAt E step qs ls rs i j) ∧
     ∃ q l r, At E qs k q ∧ At E ls k l ∧ At E rs k r ∧ terminal ⟨q, l, r⟩
 
-def BlankStart (start : Nat) (zero : V) (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
+def BlankStart (start : Nat) (zero : V) (c : OpenTuring.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   (if start = 0 then c.state = zero else Numeral E start c.state) ∧
     c.left = zero ∧ c.right = zero
 
 /-- The current state and scanned bit select an undefined entry. -/
 def MissingBinaryRow {Q : Type v} (code : Q → Nat) (table : Transition Q)
-    (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
+    (c : OpenTuring.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   ∃ q b tail, table q b = none ∧ Numeral E (code q) c.state ∧ BitCons E b tail c.right
 
-end Turing.SetTheory.Arithmetic
+end OpenTuring.SetTheory.Arithmetic
 end
 
 -- ZF159/formalization/ZF159/Statement.lean
 section
 namespace ZF159
-open Turing.Logic.Membership Turing.SetTheory.Arithmetic
+open OpenTuring.Logic.Membership OpenTuring.SetTheory.Arithmetic
 
 /-- The partial transition table read directly from the challenge rows. -/
-def literalTable : Turing.Machine.Binary.Transition (Fin 159) := fun q b =>
+def literalTable : OpenTuring.Machine.Binary.Transition (Fin 159) := fun q b =>
   let action := Literal.lookup q b
   action.2.2.map fun next => ⟨action.1, if action.2.1 = 1 then .right else .left, next⟩
 
@@ -728,7 +728,7 @@ theorem ZF159.startup_control : (run 42726).1 = some 88 ∧ (run 42726).2.1 = -8
 theorem ZF159.blank_tape_nonhalting (n : Nat) : (ZF159.Literal.run n).1 ≠ none := by
   sorry
 
-open Turing.Logic.Membership Turing.Theory.ZF in
+open OpenTuring.Logic.Membership OpenTuring.Theory.ZF in
 theorem ZF159.independent :
     ∃ H, ZF159.RepresentsHalting H ∧ ¬ Provable H ∧ ¬ Provable (Neg H) := by
   sorry

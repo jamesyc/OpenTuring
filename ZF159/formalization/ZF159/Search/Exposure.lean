@@ -3,11 +3,11 @@ public import ZF159.Search.Trial
 
 @[expose] public section
 namespace ZF159.Model
-open Turing.Encoding.Pairing.Cursor
+open OpenTuring.Encoding.Pairing.Cursor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel Turing.Search.StackTrials
-open Turing.RegisterMachine Turing.RegisterMachine.Blocks.Eight
+open OpenTuring.Internal OpenTuring.ArithmeticModel OpenTuring.Search.StackTrials
+open OpenTuring.RegisterMachine OpenTuring.RegisterMachine.Blocks.Eight
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
 noncomputable section

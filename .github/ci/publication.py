@@ -144,7 +144,7 @@ def route(paths):
             continue
         if top in projects:
             machines.add(top)
-        elif top == "Turing":
+        elif top == "OpenTuring":
             core = True
             if path.suffix == ".lean" and path.name != "lakefile.lean":
                 changed_components.add(path)
@@ -223,7 +223,7 @@ def layers(project):
     deps = dependencies(project) | {project}
     groups = {}
     if deps & {Path("."), VENDOR}:
-        groups["core"] = ([Path("Turing"), VENDOR / "Foundation", *map(Path, LAKE_FILES),
+        groups["core"] = ([Path("OpenTuring"), VENDOR / "Foundation", *map(Path, LAKE_FILES),
                            *(VENDOR / name for name in LAKE_FILES)], [Path("."), VENDOR])
     if project != Path("."):
         machine = Path(project.parts[0])
@@ -277,7 +277,7 @@ def fetch_mathlib(project):
     groups = layers(project)
     roots = []
     if "core" in groups:
-        roots += [Path("Turing"), VENDOR / "Foundation", TESTS, AUDIT, BENCHMARKS]
+        roots += [Path("OpenTuring"), VENDOR / "Foundation", TESTS, AUDIT, BENCHMARKS]
     if "machine" in groups:
         roots.append(Path(project.parts[0]))
     modules = {module for root in roots for path in lean_sources(ROOT / root)

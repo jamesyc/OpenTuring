@@ -1,21 +1,21 @@
 module
-import Turing.SetTheory.Membership.ZFRank
+import OpenTuring.SetTheory.Membership.ZFRank
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Square.SquareAxioms Turing.SetTheory.Square.FromClassModel
-  Turing.Calculus.RelationEquations.ClassAlgebra Turing.RelationAlgebra.Representation
-  Turing.Theory.I3.NamedModels Turing.Theory.I0.ZF Turing.Theory.I0.ZFC Turing.SetTheory.Membership.ZFC Turing.Logic.SatisfactionSemantics
+assert_not_imported OpenTuring.SetTheory.Square.SquareAxioms OpenTuring.SetTheory.Square.FromClassModel
+  OpenTuring.Calculus.RelationEquations.ClassAlgebra OpenTuring.RelationAlgebra.Representation
+  OpenTuring.Theory.I3.NamedModels OpenTuring.Theory.I0.ZF OpenTuring.Theory.I0.ZFC OpenTuring.SetTheory.Membership.ZFC OpenTuring.Logic.SatisfactionSemantics
 
-open Turing.Logic.FirstOrder Turing.SetTheory.Membership
+open OpenTuring.Logic.FirstOrder OpenTuring.SetTheory.Membership
 
 example {V : Type} {E : V → V → Prop} (model : ZFModel E)
     (env : Nat → V) (graph : V) : ∃ stage, AllPowers E graph stage :=
   allPowers_exists (model.operations env) model.pureSchemas.replacement graph
 
 example {V : Type} {E : V → V → Prop} (model : ZFModel E)
-    (env : Nat → V) (a b : V) : ∃ p, Turing.SetTheory.Arithmetic.Pair E a b p :=
+    (env : Nat → V) (a b : V) : ∃ p, OpenTuring.SetTheory.Arithmetic.Pair E a b p :=
   let ops := model.operations env
   ⟨ops.pairs.pair a b, ops.pairs.mem_pair a b⟩
 

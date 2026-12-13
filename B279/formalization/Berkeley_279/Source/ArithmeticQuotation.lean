@@ -1,13 +1,13 @@
 module
 public import Berkeley_279.Search.ArithmeticEmitter
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Words
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Words
 
 @[expose] public section
-open Turing.Calculus.CGB2
+open OpenTuring.Calculus.CGB2
 
 namespace Berkeley_279.Source
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-open Turing.Calculus.CGB2.Emitter
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.Calculus.CGB2.Emitter
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
@@ -31,8 +31,8 @@ noncomputable def pushWordA (tail : A) : A :=
   (consCommand (arithmeticOperations A)) (.ax (zeroA A) (ofNatA A 1) (zeroA A))
     ((shiftWord (arithmeticOperations A)) 9 ((consCommand (arithmeticOperations A)) (.mp (zeroA A)) tail))
 
-noncomputable def resetA : Turing.Calculus.CGB2.BeforeAX.Internal.Reset (extraAxiomsA (A := A)) :=
-  Turing.Calculus.CGB2.BeforeAX.Internal.Reset.ofSuffix hPA
+noncomputable def resetA : OpenTuring.Calculus.CGB2.BeforeAX.Internal.Reset (extraAxiomsA (A := A)) :=
+  OpenTuring.Calculus.CGB2.BeforeAX.Internal.Reset.ofSuffix hPA
     [(Formula.expr axiom4).evalA (fun _ => zeroA A), (Formula.expr axiom3).evalA (fun _ => zeroA A)]
     ((Formula.expr axiom2).evalA (fun _ => zeroA A))
     ((Formula.expr axiom1).evalA (fun _ => zeroA A)) rfl (first_noncollisionA hPA)

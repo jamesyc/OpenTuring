@@ -78,7 +78,7 @@ def imports(source: str) -> list[str]:
 
 def modules(root: Path):
     return {".".join(p.relative_to(root).with_suffix("").parts): p
-            for p in (root / "Turing").rglob("*.lean")}
+            for p in (root / "OpenTuring").rglob("*.lean")}
 
 
 def graph(root: Path):
@@ -100,7 +100,7 @@ def closure(edges, roots):
 def build_times(lines):
     """Lake's per-module wall times. A cache replay is not a timed build."""
     times = {}
-    pattern = re.compile(r"\] Built (Turing\.\S+) \(([\d.]+)(ms|s)\)")
+    pattern = re.compile(r"\] Built (OpenTuring\.\S+) \(([\d.]+)(ms|s)\)")
     for line in lines:
         if match := pattern.search(line):
             name, value, unit = match.groups()
@@ -114,7 +114,7 @@ def component_report(edges, times, roots):
     for name, deps in edges.items():
         for dep in deps & edges.keys():
             reverse[dep].add(name)
-    rows = ["### Turing component imports", "",
+    rows = ["### OpenTuring component imports", "",
             "Module | Components | Other dependents | External roots | Timed builds | Sum of times",
             "--- | ---: | ---: | --- | ---: | ---:"]
     for root in roots:

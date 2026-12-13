@@ -1,12 +1,12 @@
 module
-import Turing.ClassicalProof.Arithmetic.TreeAlgebra
+import OpenTuring.ClassicalProof.Arithmetic.TreeAlgebra
 
 set_option warningAsError true in
-assert_not_imported Turing.ClassicalProof.Arithmetic.Models
-  Turing.ClassicalProof.Arithmetic.Internal.TreeRecursion
-  Turing.Arithmetic.Model.PA.Algebra
+assert_not_imported OpenTuring.ClassicalProof.Arithmetic.Models
+  OpenTuring.ClassicalProof.Arithmetic.Internal.TreeRecursion
+  OpenTuring.Arithmetic.Model.PA.Algebra
 
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.PAM
 universe u
 variable {M : Type u} [PAStructure M]
 

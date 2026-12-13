@@ -1,15 +1,15 @@
 module
 public import I3_276.Search.ModelPost
 public import I3_276.Proof.ModelPackedDictionary
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.ModelSearch
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
-open Turing.Equational.SearchProgram
-open Turing.Arithmetic.Machine.SourceWords Turing.Arithmetic.Machine.SourceCantor
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Compiler
+open OpenTuring.Equational.SearchProgram
+open OpenTuring.Arithmetic.Machine.SourceWords OpenTuring.Arithmetic.Machine.SourceCantor
 open Source (CodedLines coded_clear coded_increment)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic

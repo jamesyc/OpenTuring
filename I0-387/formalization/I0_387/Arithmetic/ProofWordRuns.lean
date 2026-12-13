@@ -1,6 +1,6 @@
 module
 public import I0_387.Arithmetic.ProofPackets
-public import Turing.Calculus.CommandQueues
+public import OpenTuring.Calculus.CommandQueues
 
 @[expose] public section
 
@@ -8,11 +8,11 @@ namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal
-open Turing.Calculus.TaggedExpressions
-open Turing.ArithmeticSequence
-open Turing.Calculus.ProofCommands
-open Turing.Calculus.ProofCommands (Command ProofStore executeCommands executeCommands_append)
+open OpenTuring.Internal
+open OpenTuring.Calculus.TaggedExpressions
+open OpenTuring.ArithmeticSequence
+open OpenTuring.Calculus.ProofCommands
+open OpenTuring.Calculus.ProofCommands (Command ProofStore executeCommands executeCommands_append)
 
 variable {C : CalculusConfig}
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]

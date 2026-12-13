@@ -1,7 +1,7 @@
 module
-import Turing.Machine.Fuel
+import OpenTuring.Machine.Fuel
 
-open Turing.PartialRun
+open OpenTuring.PartialRun
 
 private def next (n : Nat) := some (n + 1)
 private def stop (n : Nat) : Bool := decide (n < 2)

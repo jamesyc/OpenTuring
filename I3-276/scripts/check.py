@@ -72,12 +72,12 @@ def render_literal(rows, *, frozen=False):
         machine = "def machine : PalomarI3380.Machine := ⟨276, packedLiteral⟩"
     else:
         machine = (
-            "def machine : Turing.Machine.Packed.StandardMachine :=\n"
-            "  Turing.Machine.Packed.Machine.ofLiteral "
+            "def machine : OpenTuring.Machine.Packed.StandardMachine :=\n"
+            "  OpenTuring.Machine.Packed.Machine.ofLiteral "
             "(format := .standard) (workingStates := 276) packedLiteral"
         )
     return f"""module
-public import Turing.Machine.Packed
+public import OpenTuring.Machine.Packed
 @[expose] public section
 
 namespace I3_276.Shared
@@ -102,21 +102,21 @@ def render_compatibility_statement(theory, literal, statement):
         # Keep the original statement predicate in the standalone snapshot.
         # Compatibility/Machine proves its equivalence to the generic live runner.
         source = source.replace(
-            "open Turing.Machine.Packed (blank)",
-            "open Turing.Machine.Packed (HaltsFrom blank)")
+            "open OpenTuring.Machine.Packed (blank)",
+            "open OpenTuring.Machine.Packed (HaltsFrom blank)")
         source = source.replace(
-            "Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank",
+            "OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step machine) blank",
             "HaltsFrom machine blank")
         return (source.split(namespace + ".Shared", 1)[1]
                 .replace("end I3_276.Shared", "end I3_276")
-                .replace("Turing.Machine.Packed", "PalomarI3380")
-                .replace("Turing.Theory.ZF.Axiom", "PalomarI3380.Logic.Axiom")
-                .replace("Turing.Logic.Membership.choiceAxiom", "PalomarI3380.Logic.choiceAxiom")
-                .replace("Turing.Theory.I3.ArithmeticSigma1Sound.{0}",
+                .replace("OpenTuring.Machine.Packed", "PalomarI3380")
+                .replace("OpenTuring.Theory.ZF.Axiom", "PalomarI3380.Logic.Axiom")
+                .replace("OpenTuring.Logic.Membership.choiceAxiom", "PalomarI3380.Logic.choiceAxiom")
+                .replace("OpenTuring.Theory.I3.ArithmeticSigma1Sound.{0}",
                          "PalomarI3380.Logic.ArithmeticSigma1Sound")
-                .replace("Turing.Theory.I3.", "PalomarI3380.Logic.")
-                .replace("\nopen Turing.SetTheory.Arithmetic\n", "\n")
-                .replace("Turing.Logic.FirstOrder", "PalomarI3380.Logic")
+                .replace("OpenTuring.Theory.I3.", "PalomarI3380.Logic.")
+                .replace("\nopen OpenTuring.SetTheory.Arithmetic\n", "\n")
+                .replace("OpenTuring.Logic.FirstOrder", "PalomarI3380.Logic")
                 .replace("python3 scripts/check.py", "python3 check.py"))
 
     return theory + namespace + frozen_chunk(literal) + "\n" + namespace + frozen_chunk(statement)

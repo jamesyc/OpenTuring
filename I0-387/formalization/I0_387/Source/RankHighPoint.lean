@@ -1,13 +1,13 @@
 module
 public import I0_387.Source.NativeRankReverse
-public import Turing.SetTheory.Rank.MovedSuperset
+public import OpenTuring.SetTheory.Rank.MovedSuperset
 
 @[expose] public section
 
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Rank
+open OpenTuring.SetTheory.Classes OpenTuring.SetTheory.Rank
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)

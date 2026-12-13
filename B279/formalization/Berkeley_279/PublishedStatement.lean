@@ -2,12 +2,11 @@ module
 public import Berkeley_279.Statement
 
 /-!
-# Original published B279 statement definitions
+# B279 statement definitions
 
-Generated from the original published Challenge by
-`scripts/check_published_statement.py --write --baseline PATH`. These definitions
-retain the original hypothesis predicates. Shared syntax and the literal table
-are checked against the original source projection by the same script.
+This maintained snapshot uses OpenTuring namespaces and retains the mathematical
+hypothesis predicates. `scripts/check_published_statement.py --check` checks its
+fingerprint and the shared declaration projections against the rename baseline.
 The corresponding equality and transport proofs are in
 `Berkeley_279.PublishedStatementEquivalence`.
 -/
@@ -15,9 +14,9 @@ The corresponding equality and transport proofs are in
 @[expose] public section
 namespace Berkeley_279.Published
 
-open Turing.Logic.Membership Turing.Logic.FirstOrder
+open OpenTuring.Logic.Membership OpenTuring.Logic.FirstOrder
 
--- Turing/Logic/Membership.lean
+-- OpenTuring/Logic/Membership.lean
 section
 namespace Membership
 universe u
@@ -30,7 +29,7 @@ end Theory
 end Membership
 end
 
--- Turing/Logic/Membership/TheorySemantics.lean
+-- OpenTuring/Logic/Membership/TheorySemantics.lean
 section
 namespace Membership
 variable {V : Type u} (mem : V → V → Prop)
@@ -39,19 +38,19 @@ def Theory.Models (T : Theory) (E : V → V → Prop) : Prop :=
 end Membership
 end
 
--- Turing/Logic/Membership/Extensions.lean
+-- OpenTuring/Logic/Membership/Extensions.lean
 section
 namespace Membership.Theory
 def extend (base extra : Theory) : Theory := fun p => base p ∨ extra p
 end Membership.Theory
 end
 
--- Turing/Theory/ZF/Axioms.lean
+-- OpenTuring/Theory/ZF/Axioms.lean
 section
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 universe u
 namespace ZF
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 def fixedExt : Formula := (.all (.all (.imp (.all (.imp (.mem 0 2) (.mem 0 1))) (.imp (.all (.imp (.mem 0 1) (.mem 0 2))) (.eq 1 0)))))
 def fixedEmpty : Formula := (.ex (.all (.imp (.mem 0 1) (.bot))))
 def fixedPair : Formula := (.all (.all (.ex (.all (.and (.imp (.mem 0 1) (.or (.eq 0 3) (.eq 0 2))) (.imp (.or (.eq 0 3) (.eq 0 2)) (.mem 0 1)))))))
@@ -81,7 +80,7 @@ def Axiom (p:Formula):Prop:= FixedAxiom p ∨
 end ZF
 end
 
--- Turing/Logic/Membership/ArithmeticSoundness.lean
+-- OpenTuring/Logic/Membership/ArithmeticSoundness.lean
 section
 namespace Membership
 structure ArithmeticReading (S : Type) where
@@ -92,7 +91,7 @@ namespace ArithmeticReading
 variable {S : Type} (R : ArithmeticReading S) (T : Theory)
 def Represents (φ : S) (ψ : Formula) : Prop :=
   Closed ψ ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → T.Models E →
-    ∀ s env, (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
+    ∀ s env, (∀ i, OpenTuring.SetTheory.Arithmetic.NatObject E (env i)) →
       (eval E ψ s ↔ R.internal φ E env)
 def Sound : Prop := ∀ φ, R.closed φ → ∀ ψ, R.Represents T φ ψ →
   T.Derives ψ → ∀ s, R.standard φ s
@@ -100,9 +99,9 @@ end ArithmeticReading
 end Membership
 end
 
--- Turing/Logic/Membership/SigmaReading.lean
+-- OpenTuring/Logic/Membership/SigmaReading.lean
 section
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 namespace FirstOrder
 def sigmaReading : Membership.ArithmeticReading SigmaFormula where
   closed p := p.bound 0
@@ -111,11 +110,11 @@ def sigmaReading : Membership.ArithmeticReading SigmaFormula where
 end FirstOrder
 end
 
--- Turing/Theory/Berkeley/Sentence.lean
+-- OpenTuring/Theory/Berkeley/Sentence.lean
 section
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 namespace Berkeley
-open Turing.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Logic.Membership.UncheckedSetFormula
 def bijection (graph domain range : Nat) : UncheckedSetFormula :=
   allOf [functionInto graph domain range,
     eachIn range fun y => someIn domain fun x => graphValue graph x y,
@@ -137,7 +136,7 @@ def berkeleyAxiom : Formula := (someSet fun omega => someSet fun delta => berkel
 end Berkeley
 end
 
--- Turing/Theory/Berkeley/Extension.lean
+-- OpenTuring/Theory/Berkeley/Extension.lean
 section
 namespace Berkeley
 def withBerkeley (base : Membership.Theory) : Membership.Theory :=
@@ -145,19 +144,19 @@ def withBerkeley (base : Membership.Theory) : Membership.Theory :=
 end Berkeley
 end
 
--- Turing/Theory/Berkeley/ZF.lean
+-- OpenTuring/Theory/Berkeley/ZF.lean
 section
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 namespace Berkeley
 def zfBerkeley : Membership.Theory := withBerkeley ZF.Axiom
 end Berkeley
 end
 
--- Turing/Machine/Packed.lean
+-- OpenTuring/Machine/Packed.lean
 section
-open Turing
+open OpenTuring
 namespace Packed
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 variable {format : RowFormat}
 def run (m : Machine format) : Nat → Configuration → Option Configuration
   | 0, c => some c
@@ -167,11 +166,11 @@ def run (m : Machine format) : Nat → Configuration → Option Configuration
 end Packed
 end
 
--- Turing/Machine/Packed/Simulation.lean
+-- OpenTuring/Machine/Packed/Simulation.lean
 section
-open Turing
+open OpenTuring
 namespace Packed
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 variable {format : RowFormat}
 def HaltsFrom (m : Machine format) (c : Configuration) : Prop :=
   ∃ n terminal, run m n c = some terminal ∧ step m terminal = none
@@ -185,15 +184,15 @@ end
 -- Berkeley_279/Machine/Literal.lean
 section
 namespace Machine
-def machine : Turing.Machine.Packed.StandardMachine :=
-  Turing.Machine.Packed.Machine.ofLiteral .standard 279 Berkeley_279.Machine.packedLiteral
+def machine : OpenTuring.Machine.Packed.StandardMachine :=
+  OpenTuring.Machine.Packed.Machine.ofLiteral .standard 279 Berkeley_279.Machine.packedLiteral
 end Machine
 end
 
 -- Berkeley_279/Theory/Axiom.lean
 section
 namespace Theory
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 def Axiom : Membership.Theory := Berkeley.zfBerkeley
 def Provable (p : Formula) : Prop := Axiom.Derives p
 def Consistent : Prop := Axiom.Consistent
@@ -204,7 +203,7 @@ end
 -- Berkeley_279/Theory/Soundness.lean
 section
 namespace Theory
-open Turing.Logic.Membership Turing.Logic.FirstOrder
+open OpenTuring.Logic.Membership OpenTuring.Logic.FirstOrder
 def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
   FirstOrder.sigmaReading.Represents Axiom phi sentence
 def ArithmeticSigma1Sound : Prop := FirstOrder.sigmaReading.Sound Axiom
@@ -213,10 +212,10 @@ end
 
 -- Berkeley_279/Statement.lean
 section
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 namespace Statement
-open Turing.Logic.FirstOrder
-open Turing.Machine.Packed Packed
+open OpenTuring.Logic.FirstOrder
+open OpenTuring.Machine.Packed Packed
 def haltingSentence : Formula := UncheckedSetFormula.packedBlankHalting Machine.machine
 def MachineConsistencyGoal : Prop :=
   (¬HaltsFrom Machine.machine blank) ↔ Theory.Consistent

@@ -2,10 +2,10 @@ module
 
 public import ZF171.Logic.InterpretedRun
 public import ZF171.Internal.PAImplication
-public import Turing.ClassicalProof.Arithmetic.Completeness
-public import Turing.Arithmetic.Model.Curried
+public import OpenTuring.ClassicalProof.Arithmetic.Completeness
+public import OpenTuring.Arithmetic.Model.Curried
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-! Translate O'Rear proof arithmetic with named variables into Mathlib's
 bounded arithmetic formulas and the ordinary membership-only set language. -/
@@ -13,10 +13,10 @@ bounded arithmetic formulas and the ordinary membership-only set language. -/
 @[expose] public section
 
 namespace ZF171.Logic.NamedPA
-open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
-open Turing.Arithmetic.Model.BinaryHistory
-open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
-open Turing.Theory.ZF.ORear.Internal
+open _root_.FirstOrder _root_.FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.Model.BinaryHistory
+open OpenTuring.ClassicalProof OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Translation
+open OpenTuring.Theory.ZF.ORear.Internal
 
 variable {A : Type} [L_arith.Structure A]
 local instance namedStructure : PAStructure A := ⟨zeroA A,succA A,addA A,mulA A⟩
@@ -163,11 +163,11 @@ theorem halts_of_refutation (hPA : A ⊨ PA) (h : A ⊨ refutationBF) :
 end ZF171.Logic.NamedPA
 
 namespace ZF171.Logic
-open _root_.FirstOrder _root_.FirstOrder.Language Turing.Arithmetic.Model
-open Turing.Arithmetic.Model.BinaryHistory
-open Turing.Theory.ZF Turing.SetTheory.Arithmetic
+open _root_.FirstOrder _root_.FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.Model.BinaryHistory
+open OpenTuring.Theory.ZF OpenTuring.SetTheory.Arithmetic
 
-def orearRefutation : Turing.Logic.Membership.Formula :=
+def orearRefutation : OpenTuring.Logic.Membership.Formula :=
   (OmegaPresentation.formulaGraph (n := 0) Fin.elim0 NamedPA.refutationBF).formula
 
 theorem orearRefutation_closed : Closed orearRefutation :=

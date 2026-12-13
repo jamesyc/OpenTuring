@@ -1,7 +1,7 @@
 module
 
 public import ZF171.Logic.FFLOmega
-public import Turing.Calculus.SevenHead.Internal.TraceRules
+public import OpenTuring.Calculus.SevenHead.Internal.TraceRules
 
 /-! The statement of the verifier comparison in ordinary PA and its
 interpretation in the natural numbers of every ZF model.
@@ -10,7 +10,7 @@ interpretation in the natural numbers of every ZF model.
 namespace ZF171.Logic.CraigCalibration
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Halting Turing.OmegaInterpretation
+open OpenTuring.Halting OpenTuring.OmegaInterpretation
 
 /-- Close ZF180's unary `D` predicate at its actual falsity code. -/
 def oldRefutation : ArithmeticSentence := “!(D.val) 1”

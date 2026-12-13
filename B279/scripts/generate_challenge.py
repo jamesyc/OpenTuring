@@ -12,32 +12,32 @@ PROJECT = MACHINE / "formalization"
 # Selections are in dependency order. Keep the proof-calibration modules out
 # of the Challenge, while preserving the exact source spelling of each definition.
 LIBRARY = {
-    "Turing/Logic/AxiomSet": "AxiomSet extend adjoin",
-    "Turing/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent AssignmentValid",
-    "Turing/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
-    "Turing/SetTheory/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema",
-    "Turing/Theory/ZF/Axioms": "FixedAxiom Axiom",
-    "Turing/Logic/Membership/UncheckedSetFormula": "UncheckedSetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
-    "Turing/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment internallyElementaryOn",
-    "Turing/SetTheory/Arithmetic/Internal": "Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons",
-    "Turing/Logic/History": "Configuration",
-    "Turing/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval",
-    "Turing/SetTheory/Arithmetic/SigmaEvaluation": "ArithTerm.graph SigmaFormula.internalEval",
-    "Turing/Theory/Berkeley/Sentence": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom",
-    "Turing/Theory/Berkeley/Extension": "withBerkeley",
-    "Turing/Theory/Berkeley/ZF": "zfBerkeley",
-    "Turing/Machine/PartialRun": "advance Halts",
-    "Turing/Machine/Packed/Format": "Row RowFormat Table standard width capacity radix Table.lookup decode",
-    "Turing/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step",
-    "Turing/Machine/Binary": "Action Transition",
-    "Turing/Machine/Binary/StateEncoding": "StateEncoding",
-    "Turing/Machine/Packed/SymbolicTable": "rowTargetCodes stateCodes StateLabel start_mem_stateCodes row_target_mem_stateCodes stateEncoding startLabel symbolicTable",
-    "Turing/Logic/SetGraphs": "natObject",
-    "Turing/Logic/Arithmetic": "addition multiplication bitCons",
-    "Turing/Logic/TapeFormulas": "Levels someConfig leftMove move",
-    "Turing/Logic/BinaryHistoryFormula": "successfulRow binaryStep atConfiguration binaryHistory",
-    "Turing/Logic/BinaryHaltingFormula": "blankStart missingRows missingRow missingRowFormula binaryHalting",
-    "Turing/Logic/PackedHaltingFormula": "packedHalting packedBlankHalting",
+    "OpenTuring/Logic/AxiomSet": "AxiomSet extend adjoin",
+    "OpenTuring/Logic/Membership": "Formula lift rename shift substMap subst Bound pushValue eval Context ContextSub Row shiftContext ND sourceIff allPrefix Closed Neg Theory Derives Consistent AssignmentValid",
+    "OpenTuring/Logic/Membership/Equality": "fixedRefl fixedSym fixedTrans fixedEqElem",
+    "OpenTuring/SetTheory/Axioms": "fixedExt fixedEmpty fixedPair fixedUnion fixedPower fixedOmega fixedFoundation separationFormula functionalityFormula replacementFormula sepIndex repAIndex repBIndex repCIndex separationSchema replacementSchema",
+    "OpenTuring/Theory/ZF/Axioms": "FixedAxiom Axiom",
+    "OpenTuring/Logic/Membership/UncheckedSetFormula": "UncheckedSetFormula falsity eq mem both either implies neg iff every someSet eachIn someIn allOf anyOf empty subset successor numeral unorderedPair orderedPair graphValue functionOn functionInto inductiveSet omegaSet transitive ordinal hierarchy rank",
+    "OpenTuring/SetTheory/Classes/CodedSatisfaction": "syntaxRow validRow syntaxCode agreesAway atomicTruth rowTruth truthSet mappedAssignment internallyElementaryOn",
+    "OpenTuring/SetTheory/Arithmetic/Internal": "Empty Succ Pair OrderedPair At FunctionOn Inductive Omega NatObject Numeral Add Mul BitCons",
+    "OpenTuring/Logic/History": "Configuration",
+    "OpenTuring/Arithmetic/SigmaSyntax": "ArithTerm SigmaFormula ArithTerm.bound SigmaFormula.bound ArithTerm.value SigmaFormula.value ArithTerm.natValue SigmaFormula.natEval",
+    "OpenTuring/SetTheory/Arithmetic/SigmaEvaluation": "ArithTerm.graph SigmaFormula.internalEval",
+    "OpenTuring/Theory/Berkeley/Sentence": "bijection initialOrdinal criticalPoint berkeleyAt berkeleyAxiom",
+    "OpenTuring/Theory/Berkeley/Extension": "withBerkeley",
+    "OpenTuring/Theory/Berkeley/ZF": "zfBerkeley",
+    "OpenTuring/Machine/PartialRun": "advance Halts",
+    "OpenTuring/Machine/Packed/Format": "Row RowFormat Table standard width capacity radix Table.lookup decode",
+    "OpenTuring/Machine/Packed": "Configuration blank Machine StandardMachine Machine.ofLiteral Machine.rowCode Machine.row? step",
+    "OpenTuring/Machine/Binary": "Action Transition",
+    "OpenTuring/Machine/Binary/StateEncoding": "StateEncoding",
+    "OpenTuring/Machine/Packed/SymbolicTable": "rowTargetCodes stateCodes StateLabel start_mem_stateCodes row_target_mem_stateCodes stateEncoding startLabel symbolicTable",
+    "OpenTuring/Logic/SetGraphs": "natObject",
+    "OpenTuring/Logic/Arithmetic": "addition multiplication bitCons",
+    "OpenTuring/Logic/TapeFormulas": "Levels someConfig leftMove move",
+    "OpenTuring/Logic/BinaryHistoryFormula": "successfulRow binaryStep atConfiguration binaryHistory",
+    "OpenTuring/Logic/BinaryHaltingFormula": "blankStart missingRows missingRow missingRowFormula binaryHalting",
+    "OpenTuring/Logic/PackedHaltingFormula": "packedHalting packedBlankHalting",
 }
 MACHINE_STATEMENTS = {
     "Berkeley_279/Machine/Literal": "packedLiteral machine",
@@ -63,9 +63,9 @@ WITHOUT_EXPORTS = {
 # These generic state-enumeration declarations are now universe-polymorphic.
 # The frozen Challenge instantiates their carrier in universe zero.
 FROZEN_STATE_UNIVERSE = {
-    "Turing/Machine/Binary/StateEncoding",
-    "Turing/Logic/BinaryHistoryFormula",
-    "Turing/Logic/BinaryHaltingFormula",
+    "OpenTuring/Machine/Binary/StateEncoding",
+    "OpenTuring/Logic/BinaryHistoryFormula",
+    "OpenTuring/Logic/BinaryHaltingFormula",
 }
 # These universe-zero spelling aliases only belong to the frozen numbered
 # statement. The live syntax has the polymorphic value operation.
@@ -86,10 +86,10 @@ published predicates is checked in `Berkeley_279.PublishedStatementEquivalence`.
 """
 TARGETS = """namespace Berkeley_279
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 theorem nonhalting_iff_consistency :
-    (¬Turing.PartialRun.Halts (Turing.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent := by
+    (¬OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step Machine.machine) blank) ↔ Theory.Consistent := by
   sorry
 
 theorem exactClaim : IndependenceChallenge := by
@@ -103,38 +103,38 @@ def project_section(source: Path, module: str, names: str) -> str:
     """Select named declarations and retain their scoping commands."""
     # Read the current definitions under their frozen section names. Keep
     # the original scoping commands even where the proofs now live separately.
-    if module == "Turing/Machine/Binary":
+    if module == "OpenTuring/Machine/Binary":
         text = (source / module / "Transition.lean").read_text()
         text = text.replace("direction : Direction", "direction : Turing.Dir")
     else:
         text = (source / f"{module}.lean").read_text()
-    if module == "Turing/Logic/BinaryHaltingFormula":
+    if module == "OpenTuring/Logic/BinaryHaltingFormula":
         # The frozen section includes the scope of the history predicates,
         # now defined separately from the sentence interpretation.
-        predicates = (source / "Turing/SetTheory/BinaryHistory/Basic.lean").read_text()
+        predicates = (source / "OpenTuring/SetTheory/BinaryHistory/Basic.lean").read_text()
         text = text.replace("@[expose] public section", predicates, 1)
-    if module in {"Turing/Logic/BinaryHistoryFormula", "Turing/Logic/BinaryHaltingFormula"}:
+    if module in {"OpenTuring/Logic/BinaryHistoryFormula", "OpenTuring/Logic/BinaryHaltingFormula"}:
         syntax = (source / module / "Syntax.lean").read_text()
-        anchor = "open Turing.Machine.Binary (Transition" + (" StateEncoding)" if "Halting" in module else ")")
+        anchor = "open OpenTuring.Machine.Binary (Transition" + (" StateEncoding)" if "Halting" in module else ")")
         text = text[:text.rindex(anchor)] + syntax[syntax.index(anchor):]
-    if module in {"Turing/Logic/BinaryHaltingFormula", "Turing/Logic/PackedHaltingFormula"}:
-        text = text.split("\nnamespace Turing.Logic.Membership\n", 1)[0]
-    if module == "Turing/Machine/Packed/Format":
+    if module in {"OpenTuring/Logic/BinaryHaltingFormula", "OpenTuring/Logic/PackedHaltingFormula"}:
+        text = text.split("\nnamespace OpenTuring.Logic.Membership\n", 1)[0]
+    if module == "OpenTuring/Machine/Packed/Format":
         # Table extensionality lies outside the frozen row definitions.
-        text = text.split("\nnamespace Table\n", 1)[0] + "\nend Turing.Machine.Packed\n"
+        text = text.split("\nnamespace Table\n", 1)[0] + "\nend OpenTuring.Machine.Packed\n"
     # Restore the bundled embedding used by the frozen statement.
-    if module == "Turing/Machine/Binary/StateEncoding":
+    if module == "OpenTuring/Machine/Binary/StateEncoding":
         text = text.replace("code : Q → Nat\n  injective : ∀ ⦃a b⦄, code a = code b → a = b", "code : Q ↪ Nat")
-    elif module == "Turing/Machine/Packed/SymbolicTable":
+    elif module == "OpenTuring/Machine/Packed/SymbolicTable":
         text = text.replace("Subtype.val, fun _ _ h => Subtype.ext h", "⟨Subtype.val, Subtype.val_injective⟩")
-    elif module in {"Turing/Logic/BinaryHistoryFormula", "Turing/Logic/BinaryHaltingFormula"}:
+    elif module in {"OpenTuring/Logic/BinaryHistoryFormula", "OpenTuring/Logic/BinaryHaltingFormula"}:
         text = text.replace("(code : Q → Nat)", "(code : Q ↪ Nat)")
     positions = [match.start() for match in COMMAND.finditer(text)] + [len(text)]
     selected = []
     remaining = set(names.split())
     aliases = []
     history_template = None
-    if module == "Turing/Arithmetic/SigmaSyntax":
+    if module == "OpenTuring/Arithmetic/SigmaSyntax":
         aliases = [declaration for name, declaration in FROZEN_SIGMA_ALIASES.items() if name in remaining]
         remaining.difference_update(FROZEN_SIGMA_ALIASES)
     for start, end in zip(positions, positions[1:]):
@@ -146,7 +146,7 @@ def project_section(source: Path, module: str, names: str) -> str:
                 "binaryHistory ",
             )
         if declaration is not None and declaration[1] in remaining:
-            if module == "Turing/Machine/Packed/Format" and declaration[1] in {"capacity", "radix"}:
+            if module == "OpenTuring/Machine/Packed/Format" and declaration[1] in {"capacity", "radix"}:
                 # Std's Nat power instance is the one used by the source module.
                 nat_pow = "@HPow.hPow Nat Nat Nat (@instHPow Nat Nat (@instPowNat Nat instNatPowNat))"
                 block = block.replace("2 ^ ", f"{nat_pow} 2 ")
@@ -163,16 +163,16 @@ def project_section(source: Path, module: str, names: str) -> str:
         elif SCOPING.match(block):
             # The published statement predates the arithmetic syntax namespace.
             if block.startswith(("namespace ", "end ")):
-                block = block.replace("Turing.Arithmetic.Syntax", "Turing.Logic.FirstOrder")
+                block = block.replace("OpenTuring.Arithmetic.Syntax", "OpenTuring.Logic.FirstOrder")
             elif block.startswith("open "):
-                block = block.removesuffix(" Turing.Arithmetic.Syntax")
+                block = block.removesuffix(" OpenTuring.Arithmetic.Syntax")
             if block.startswith("open ") and block.endswith(" in"):
                 continue
             if block.startswith("export"):
                 if module in WITHOUT_EXPORTS:
                     continue
                 block = block.replace(" checkBound_sound", "").replace(" checkBound", "")
-            if block == "end Turing.Logic.FirstOrder":
+            if block == "end OpenTuring.Logic.FirstOrder":
                 selected.extend(aliases)
             selected.append(block)
     if remaining:

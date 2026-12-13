@@ -3,9 +3,9 @@ public import ZF155.Search.Trial
 public import ZF155.Machine.Simulation
 
 @[expose] public section
-open Turing.Calculus.GuardedHull.Native
+open OpenTuring.Calculus.GuardedHull.Native
 namespace ZF155
-open Turing Turing.RegisterMachine Turing.Encoding.Pairing.Cantor
+open OpenTuring OpenTuring.RegisterMachine OpenTuring.Encoding.Pairing.Cantor
 
 variable {I : Interpretation}
 

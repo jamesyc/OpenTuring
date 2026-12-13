@@ -1,13 +1,13 @@
 module
-import Turing.ClassicalProof.Arithmetic.Internal.TreeRecursion.Algebra
+import OpenTuring.ClassicalProof.Arithmetic.Internal.TreeRecursion.Algebra
 
 set_option warningAsError true in
-assert_not_imported Turing.ClassicalProof.Arithmetic.Internal.Syntax
-  Turing.Calculus.CGB2.BeforeAX.Internal.Compiler
+assert_not_imported OpenTuring.ClassicalProof.Arithmetic.Internal.Syntax
+  OpenTuring.Calculus.CGB2.BeforeAX.Internal.Compiler
 
-open Turing.ClassicalProof.Arithmetic
-open Turing.ClassicalProof.Arithmetic.PAM
-open Turing.ClassicalProof.Arithmetic.Internal
+open OpenTuring.ClassicalProof.Arithmetic
+open OpenTuring.ClassicalProof.Arithmetic.PAM
+open OpenTuring.ClassicalProof.Arithmetic.Internal
 
 -- The recursion layer accepts arbitrary definable node shapes and operations.
 example {M : Type} [PAStructure M] [PAModel M] (S : TreeAlgebra M)

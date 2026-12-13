@@ -1,7 +1,7 @@
 module
-public import Turing.SetTheory.PairHull
-public import Turing.SetTheory.Graphs.FoundationSyntax
-public import Turing.SetTheory.Graphs.TokenCodes
+public import OpenTuring.SetTheory.PairHull
+public import OpenTuring.SetTheory.Graphs.FoundationSyntax
+public import OpenTuring.SetTheory.Graphs.TokenCodes
 public import I0_387.Source.Sentences
 
 @[expose] public section
@@ -10,7 +10,7 @@ public import I0_387.Source.Sentences
 internal pair hull; no externally finite tree enumeration is used. -/
 namespace I0_387Native.NativeTokens
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory Turing.SetTheory.Graphs I0_387.Source
+open OpenTuring.SetTheory OpenTuring.SetTheory.Graphs I0_387.Source
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x∈y)
 abbrev Point (d : V) := {x : V // x∈d}

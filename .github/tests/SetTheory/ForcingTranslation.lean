@@ -1,12 +1,12 @@
 module
-import Turing.SetTheory.Forcing.ForcingTranslation
+import OpenTuring.SetTheory.Forcing.ForcingTranslation
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Forcing.ClassForcing
+assert_not_imported OpenTuring.SetTheory.Forcing.ClassForcing
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Theory.ZF.Axioms
 
-open Turing.Logic.FirstOrder Turing.SetTheory.Forcing
+open OpenTuring.Logic.FirstOrder OpenTuring.SetTheory.Forcing
 
 example {V : Type u} {semantics : Semantics V} (language : Language semantics)
     (p : Expanded.Fragment V) {n : Nat} (scope : p.bound n) :
@@ -16,7 +16,7 @@ example {V : Type u} {semantics : Semantics V} (language : Language semantics)
 example {V : Type u} {semantics : Semantics V} (language : Language semantics)
     (p : Expanded.Fragment V) (condition : V) (env : Nat → V) :
     Expanded.eval semantics.mem (fun _ _ => False) id (language.translation p)
-      (Turing.Logic.Membership.pushValue env condition) ↔ semantics.Forces p condition env :=
+      (OpenTuring.Logic.Membership.pushValue env condition) ↔ semantics.Forces p condition env :=
   language.translation_eval p condition env
 
 -- Equality refines a condition only by itself. The edge reads membership.
@@ -37,5 +37,5 @@ example {V : Type u} (E : V → V → Prop) (p : Expanded.Fragment V)
     {n : Nat} (scope : p.bound n) (condition : V) (env : Nat → V) :
     Expanded.Bound ((language E).translation p) (n + 1) ∧
     (Expanded.eval E (fun _ _ => False) id ((language E).translation p)
-      (Turing.Logic.Membership.pushValue env condition) ↔ (semantics E).Forces p condition env) :=
+      (OpenTuring.Logic.Membership.pushValue env condition) ↔ (semantics E).Forces p condition env) :=
   ⟨(language E).translation_scope p scope, (language E).translation_eval p condition env⟩

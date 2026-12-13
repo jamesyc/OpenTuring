@@ -1,10 +1,10 @@
 module
-import Turing.Compiler.SelectorPolicy
+import OpenTuring.Compiler.SelectorPolicy
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Calculus.RelationEquations.Guarded.Signature
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic OpenTuring.Calculus.RelationEquations.Guarded.Signature
 
-open Turing.Compiler.Source
+open OpenTuring.Compiler.Source
 
 private def words : List (List Nat × Nat) := [([7], 17), ([3], 13)]
 private def trie := PrefixTree.build (PrefixTree.sufficientFuel words) words

@@ -1,22 +1,22 @@
 module
-public import Turing.Theory.ZF.ORear.SevenHead.Compiler
+public import OpenTuring.Theory.ZF.ORear.SevenHead.Compiler
 public import ZF171.Internal.FFLArithmetic
 
 /-! Specialize the shared internal proof translation to the published checker. -/
 @[expose] public section
 namespace ZF171.Calibration.Decoding
-alias gate := Turing.Theory.ZF.ORear.SevenHead.Calibration.Decoding.gate
+alias gate := OpenTuring.Theory.ZF.ORear.SevenHead.Calibration.Decoding.gate
 end ZF171.Calibration.Decoding
 
 namespace ZF171.CompactProof
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding ZF171.FFLArithmetic
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.PAM
-open Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Theory.ZF.ORear.Internal
-open Turing.Halting
-open Turing.Theory.ZF.ORear.SevenHead Turing.Theory.ZF.ORear.SevenHead.FFLCompactCodes
-open Turing.Theory.ZF.ORear.SevenHead.CompactProof
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.PAM
+open OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Theory.ZF.ORear.Internal
+open OpenTuring.Halting
+open OpenTuring.Theory.ZF.ORear.SevenHead OpenTuring.Theory.ZF.ORear.SevenHead.FFLCompactCodes
+open OpenTuring.Theory.ZF.ORear.SevenHead.CompactProof
 variable {A : Type} [ORingStructure A] [A↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel A := FFLArithmetic.namedModel
 

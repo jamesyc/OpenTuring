@@ -1,6 +1,6 @@
 module
 public import I3_276.Machine.SymbolicTape
-public import Turing.Machine.Tape.ModelReplay
+public import OpenTuring.Machine.Tape.ModelReplay
 @[expose] public section
 
 namespace I3_276.VM.Model
@@ -8,13 +8,13 @@ namespace I3_276.VM.Model
 open I3_276.Shared
 
 
-open Turing.Machine.Packed Turing.Arithmetic.Machine
+open OpenTuring.Machine.Packed OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-export Turing.Machine.Tape.Model (pose word code)
+export OpenTuring.Machine.Tape.Model (pose word code)
 
 theorem straight {q : Nat} {dir : Bool} (listed : (q,dir) ∈ straightRows)
     (n rear front : M) :
@@ -22,7 +22,7 @@ theorem straight {q : Nat} {dir : Bool} (listed : (q,dir) ∈ straightRows)
       (pose q dir (repeatBit true n rear) front) := by
   have h := List.all_eq_true.mp checkedStraight _ listed
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  exact Turing.Machine.Tape.Model.straight h.1 h.2 n rear front
+  exact OpenTuring.Machine.Tape.Model.straight h.1 h.2 n rear front
 
 private theorem carry_one (x y : M) :
     Reaches machine (fromLeft 76 (pushBit true y) (pushBit false x))
@@ -44,6 +44,6 @@ private theorem carry_one (x y : M) :
 theorem carry (n x y : M) :
     Reaches machine (fromLeft 76 (repeatBit true n y) (pushBit false x))
       (fromLeft 76 y (pushBit false (repeatBit true n x))) :=
-  Turing.Machine.Tape.Model.carry carry_one n x y
+  OpenTuring.Machine.Tape.Model.carry carry_one n x y
 
 end I3_276.VM.Model

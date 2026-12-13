@@ -1,43 +1,43 @@
 module
 public import I3_276.Literal
-public import Turing.Logic.History
-public import Turing.Theory.I3.ArithmeticSoundness
-public import Turing.Machine.Packed
-public import Turing.Machine.Simulation
+public import OpenTuring.Logic.History
+public import OpenTuring.Theory.I3.ArithmeticSoundness
+public import OpenTuring.Machine.Packed
+public import OpenTuring.Machine.Simulation
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 @[expose] public section
 
-open Turing.Theory.I3
+open OpenTuring.Theory.I3
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Shared
 
 namespace Theory
 
-open Turing.Logic.FirstOrder
+open OpenTuring.Logic.FirstOrder
 
-abbrev ZFAxiom := Turing.Theory.ZF.Axiom
-abbrev choiceAxiom := Turing.Logic.Membership.choiceAxiom
-abbrev i3Axiom := Turing.Theory.I3.i3Axiom
+abbrev ZFAxiom := OpenTuring.Theory.ZF.Axiom
+abbrev choiceAxiom := OpenTuring.Logic.Membership.choiceAxiom
+abbrev i3Axiom := OpenTuring.Theory.I3.i3Axiom
 
 /-- The axioms of ZF together with Choice and I3. -/
 abbrev Axiom := ZFCI3Axiom
 abbrev Provable := ZFCI3Provable
 abbrev Consistent := ZFCI3Consistent
 abbrev Model {V : Type} (E : V → V → Prop) := ZFCI3Model E
-abbrev ArithmeticSigma1Sound := Turing.Theory.I3.ArithmeticSigma1Sound.{0}
+abbrev ArithmeticSigma1Sound := OpenTuring.Theory.I3.ArithmeticSigma1Sound.{0}
 
 end Theory
 
-open Turing.Machine.Packed (blank)
-open Turing.Logic.FirstOrder
+open OpenTuring.Machine.Packed (blank)
+open OpenTuring.Logic.FirstOrder
 
 namespace Internal
 
-open Turing.Logic.FirstOrder.Internal
-open Turing.SetTheory.Arithmetic
+open OpenTuring.Logic.FirstOrder.Internal
+open OpenTuring.SetTheory.Arithmetic
 
 variable {V : Type} (E : V → V → Prop)
 
@@ -68,7 +68,7 @@ def RepresentsHalting (H : Formula) : Prop :=
 /-- Conditional independence for the literal 276-state machine on a blank tape. -/
 def ExactClaim : Prop :=
   ∃ H : Formula, RepresentsHalting H ∧
-    (Theory.Consistent → ¬ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ∧ ¬ Theory.Provable (Neg H)) ∧
+    (Theory.Consistent → ¬ OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step machine) blank ∧ ¬ Theory.Provable (Neg H)) ∧
     (Theory.ArithmeticSigma1Sound → ¬ Theory.Provable H ∧ ¬ Theory.Provable (Neg H))
 
 /-- The conditional independence proposition for the literal I3-276 machine. -/

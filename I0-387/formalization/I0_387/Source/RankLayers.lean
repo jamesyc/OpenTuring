@@ -1,11 +1,11 @@
 module
 public import I0_387.Source.RankGraph
-public import Turing.SetTheory.Classes.InternalGame
+public import OpenTuring.SetTheory.Classes.InternalGame
 
 @[expose] public section
 namespace I0_387.Source
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes.InternalGame Turing.SetTheory.Choice
+open OpenTuring.SetTheory.Classes.InternalGame OpenTuring.SetTheory.Choice
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)

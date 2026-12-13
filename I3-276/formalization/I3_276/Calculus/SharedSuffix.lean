@@ -1,14 +1,14 @@
 module
-public import Turing.Rewriting.Encoded.ForestPrefix
+public import OpenTuring.Rewriting.Encoded.ForestPrefix
 @[expose] public section
 
-open Turing
+open OpenTuring
 
-open Turing.Rewriting
+open OpenTuring.Rewriting
 
 namespace I3_276.Calculus.SharedSuffix
 
-open Turing.Rewriting.Encoded.ForestPrefix
+open OpenTuring.Rewriting.Encoded.ForestPrefix
 
 def conv (a : RawTerm) : RawTerm := .app 4 [a]
 def nand (a b : RawTerm) : RawTerm := .app 3 [a,b]

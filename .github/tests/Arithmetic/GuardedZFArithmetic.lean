@@ -1,22 +1,22 @@
 module
-public import Turing.Arithmetic.OmegaZF
-import Turing.Arithmetic.GuardedArithmetic
-import Turing.SetTheory.Arithmetic.OmegaAgreement
+public import OpenTuring.Arithmetic.OmegaZF
+import OpenTuring.Arithmetic.GuardedArithmetic
+import OpenTuring.SetTheory.Arithmetic.OmegaAgreement
 
-open Turing.Arithmetic.Syntax
-open Turing.Logic.Membership
+open OpenTuring.Arithmetic.Syntax
+open OpenTuring.Logic.Membership
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded Turing.OmegaInterpretation
+open OpenTuring.Logic.FirstOrder OpenTuring.Logic.FirstOrder.Expanded OpenTuring.OmegaInterpretation
 
 example {V : Type} {E : V → V → Prop} (model : ZFModel E) (inh : Nonempty V)
     (φ : ArithmeticSentence) (env : Nat → V) :
     let domain := OmegaDomain.ofModel (GuardedArithmeticModel.ofZF model) inh
-    Turing.Logic.Membership.eval E (readArithmetic φ) env ↔ φ.Evalb (![] : Fin 0 → domain.Points) :=
+    OpenTuring.Logic.Membership.eval E (readArithmetic φ) env ↔ φ.Evalb (![] : Fin 0 → domain.Points) :=
   readArithmetic_eval (OmegaDomain.ofModel (GuardedArithmeticModel.ofZF model) inh) φ env
 
 example {V : Type} {E G : V → V → Prop} (model : ZFModel E)
-    (schemas : Turing.SetTheory.Membership.Schemas E (Binary E G)) {inh : Nonempty V}
+    (schemas : OpenTuring.SetTheory.Membership.Schemas E (Binary E G)) {inh : Nonempty V}
     (domain : OmegaDomain (⟨model, schemas⟩ : GuardedArithmeticModel E G (ZFModel E)) inh)
     {ξ : Type} (φ : Semiformula ℒₒᵣ ξ 1) (params : ξ → domain.Points) :
     ∃ subset : V, ∀ x, E x subset ↔ ∃ n : domain.Points, n.val = x ∧ φ.Eval ![n] params :=

@@ -1,17 +1,17 @@
 module
 public import I0_387.Source.Hilbert
 public import I0_387.Source.CalculusConfig
-public import Turing.Calculus.TaggedExpressions.Transpose
-public import Turing.Calculus.SevenHead.Generic.Equality
-public import Turing.Calculus.SevenHead.Internal.Tait.EffectiveTheory
+public import OpenTuring.Calculus.TaggedExpressions.Transpose
+public import OpenTuring.Calculus.SevenHead.Generic.Equality
+public import OpenTuring.Calculus.SevenHead.Internal.Tait.EffectiveTheory
 
 /-! Read the shared sequent compiler's formula codes in the native proof books. -/
 @[expose] public section
 namespace I0_387Native.CalculusConfig
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Calculus.SevenHead.Generic Turing.Internal Turing.Internal.Tait
-open Turing.Calculus.TaggedExpressions Turing.Calculus.TaggedExpressions.Transpose
+open OpenTuring.Calculus.SevenHead.Generic OpenTuring.Internal OpenTuring.Internal.Tait
+open OpenTuring.Calculus.TaggedExpressions OpenTuring.Calculus.TaggedExpressions.Transpose
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (C : CalculusConfig)
 
 def recodedDef (C : CalculusConfig) : 𝚺ᴬ₁.Semisentence 1 :=

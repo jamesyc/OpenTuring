@@ -17,13 +17,13 @@ Install [elan](https://github.com/leanprover/elan) and put its executables on `P
 bash scripts/check.sh --full
 ```
 
-The Mathlib cache is optional. Lake uses the local [Turing library](../../Turing/README.md) and [Foundation sources](../../Vendor/README.md). The Challenge generator reads the published O’Rear definitions from [StatementORear.lean](../formalization/ZF171/StatementORear.lean).
+The Mathlib cache is optional. Lake uses the local [OpenTuring library](../../OpenTuring/README.md) and [Foundation sources](../../Vendor/README.md). The Challenge generator reads the published O’Rear definitions from [StatementORear.lean](../formalization/ZF171/StatementORear.lean).
 
 The full check audits 29 declarations, including all four Comparator roots, against [the recorded axiom output](axioms.txt). It also compares the decoder graph extracted from Lean with the graph independently obtained from the exact table. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. [Verification record](verification.md)
 
 ## Standalone supplement
 
-From `ZF171/`, export the machine, Turing, vendored sources, and notices to a new directory. Run the same checks inside the bundle.
+From `ZF171/`, export the machine, OpenTuring, vendored sources, and notices to a new directory. Run the same checks inside the bundle.
 
 ```sh
 bash scripts/export.sh /path/to/zf171-supplement

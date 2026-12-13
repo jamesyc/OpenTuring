@@ -1,15 +1,15 @@
 module
 
 public import ZF171.Interpretation.WitnessHulls
-public import Turing.Logic.Membership.TheorySemantics
-public import Turing.Theory.ZF.Basic
+public import OpenTuring.Logic.Membership.TheorySemantics
+public import OpenTuring.Theory.ZF.Basic
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-! Every ordinary definable relation in a structured CGB2 model has a
 pointed hull. The preferred-target argument follows the ZF180 version of
 James Chang’s GateHull.ofWitnessHulls in
-Turing/SetTheory/GateModel/Hull.lean. This is a theorem about
+OpenTuring/SetTheory/GateModel/Hull.lean. This is a theorem about
 external structures and a finite formula for the relation.
 
 The distinguished matrix slots are 0 for target, 1 for source, and 2 for
@@ -18,10 +18,10 @@ are reserved for binders so the compiler avoids variable capture. -/
 
 @[expose] public section
 namespace ZF171.HullInterpretation
-open Turing.ClassicalProof.Named
+open OpenTuring.ClassicalProof.Named
 variable {V : Type u} {E : V → V → Prop} {R : V → V → Prop}
 
-open Turing.Theory.ZF
+open OpenTuring.Theory.ZF
 
 private def named (n : Nat) (ρ : Nat → Nat) : Formula → FOFormula
   | .bot => .bot
@@ -136,7 +136,7 @@ private theorem definable_preferred (h : DefRel E R) (v : V) : DefRel E (preferr
   have ht : w ∘ atTarget = pushValue (pushValue s v) x := by
     funext i; rcases i with _ | ⟨_ | i⟩ <;> rfl
   change (eval E (rename skip p) w ∧ (y=v ∨ ¬eval E (rename atTarget p) w)) ↔ _
-  rw [Turing.Logic.Membership.eval_rename, Turing.Logic.Membership.eval_rename,hs,ht,h,h]
+  rw [OpenTuring.Logic.Membership.eval_rename, OpenTuring.Logic.Membership.eval_rename,hs,ht,h,h]
   rfl
 
 /-- The point can be chosen in advance wherever it is a witness.

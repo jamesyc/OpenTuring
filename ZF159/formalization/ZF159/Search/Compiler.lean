@@ -1,25 +1,25 @@
 module
 public import ZF159.Search.Words
-public import Turing.Calculus.GuardedHull.Transfer
-public import Turing.Encoding.Pairing.Cursor
+public import OpenTuring.Calculus.GuardedHull.Transfer
+public import OpenTuring.Encoding.Pairing.Cursor
 
 @[expose] public section
 namespace ZF159.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
-open Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull
+open OpenTuring.Internal OpenTuring.ArithmeticModel
+open OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 open scoped Classical
 
 def result (w t p : V) := stops ⟨w,t,p,0,0⟩
-abbrev Produces := Turing.Search.StackWords.Produces (result (V := V))
+abbrev Produces := OpenTuring.Search.StackWords.Produces (result (V := V))
 
 theorem produces_defined : ℒₒᵣ-predicate (Produces (V := V)) := by
-  unfold Produces Turing.Search.StackWords.Produces
+  unfold Produces OpenTuring.Search.StackWords.Produces
   apply Language.Definable.all
   apply Language.Definable.exs
   apply Language.Definable.all
@@ -144,7 +144,7 @@ private theorem pick_collision {a d h u x : V} (le : u ≤ d) (hit : h = a ∨ d
     exact prep (emit (first (second (clear [] w _ p depth q nz halt))))
 
 theorem produces_rules : Rules (Produces (V := V)) where
-  zero := Turing.Search.StackWords.Produces.zero
+  zero := OpenTuring.Search.StackWords.Produces.zero
   ordered a d h u le := by
     by_cases hit : h = a ∨ d = a
     · exact pick_collision le hit (by simp)
@@ -168,7 +168,7 @@ theorem winning (proof : Produces (1:V)) : ∃ u : V, 4 ≤ u ∧ Wins u := by
   · have ge : (4:V) ≤ cantor 2 (cantor 1 (cantor 1 p)) := by
       have eq : cantor (0:V) 2 = 5 := (cantor_cast (V := V) 0 2).symm
       have inner : (2:V) ≤ cantor 1 (cantor 1 p) := by
-        have bound := Turing.Encoding.Pairing.Cursor.twice_tail (cantor (1:V) (cantor 1 p))
+        have bound := OpenTuring.Encoding.Pairing.Cursor.twice_tail (cantor (1:V) (cantor 1 p))
         change cantorRight (cantor (1:V) (cantor 1 p)) + cantorRight (cantor (1:V) (cantor 1 p)) ≤ _ at bound
         rw [cantorRight_pair] at bound
         rw [←one_add_one_eq_two]

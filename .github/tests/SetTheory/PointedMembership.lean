@@ -1,12 +1,12 @@
 module
-import Turing.SetTheory.Choice.Membership
+import OpenTuring.SetTheory.Choice.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.Model Turing.Theory.ZF.Axioms Turing.SetTheory.Choice.DependentChoice
+assert_not_imported OpenTuring.Theory.I3.Model OpenTuring.Theory.ZF.Axioms OpenTuring.SetTheory.Choice.DependentChoice
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 example (base : Theory) {V : Type u} (E : V → V → Prop) :
-    (Turing.SetTheory.Choice.Membership.withPointedDC base).AssignmentValid E ↔
-      base.AssignmentValid E ∧ ∀ env, eval E Turing.SetTheory.Choice.Membership.pointedDCAxiom env :=
-  Theory.assignmentValid_adjoin_iff base Turing.SetTheory.Choice.Membership.pointedDCAxiom E
+    (OpenTuring.SetTheory.Choice.Membership.withPointedDC base).AssignmentValid E ↔
+      base.AssignmentValid E ∧ ∀ env, eval E OpenTuring.SetTheory.Choice.Membership.pointedDCAxiom env :=
+  Theory.assignmentValid_adjoin_iff base OpenTuring.SetTheory.Choice.Membership.pointedDCAxiom E

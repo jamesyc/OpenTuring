@@ -1,6 +1,6 @@
 module
 
-public import Turing.Machine.Binary
+public import OpenTuring.Machine.Binary
 
 @[expose] public section
 
@@ -33,35 +33,35 @@ theorem execute_succ {Q : Type} (δ : Transition Q) (start : Configuration Q) (n
 
 /-- The published recursion and the shared partial runner describe the same execution. -/
 theorem execute_eq_advance {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
-    execute δ start n = Turing.PartialRun.advance (step δ) start n := by
+    execute δ start n = OpenTuring.PartialRun.advance (step δ) start n := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [execute_succ, Turing.PartialRun.advance_succ, ih]
+  | succ n ih => rw [execute_succ, OpenTuring.PartialRun.advance_succ, ih]
 
 /-- Interpret the published transition table in the reusable binary semantics. -/
-def Transition.toBinary {Q : Type} (δ : Transition Q) : Turing.Machine.Binary.Transition Q :=
+def Transition.toBinary {Q : Type} (δ : Transition Q) : OpenTuring.Machine.Binary.Transition Q :=
   fun q read => (δ q read).map fun a => ⟨a.write, .ofTape a.direction, a.next⟩
 
-def Configuration.toBinary {Q : Type} (c : Configuration Q) : Turing.Machine.Binary.Configuration Q :=
+def Configuration.toBinary {Q : Type} (c : Configuration Q) : OpenTuring.Machine.Binary.Configuration Q :=
   ⟨c.state, c.tape⟩
 
 theorem step_toBinary {Q : Type} (δ : Transition Q) (c : Configuration Q) :
-    (step δ c).map Configuration.toBinary = Turing.Machine.Binary.step δ.toBinary c.toBinary := by
+    (step δ c).map Configuration.toBinary = OpenTuring.Machine.Binary.step δ.toBinary c.toBinary := by
   cases h : δ c.state c.tape.head <;>
-    simp [step, Turing.Machine.Binary.step, Transition.toBinary, Configuration.toBinary, h]
+    simp [step, OpenTuring.Machine.Binary.step, Transition.toBinary, Configuration.toBinary, h]
 
 theorem execute_toBinary {Q : Type} (δ : Transition Q) (c : Configuration Q) (n : Nat) :
     (execute δ c n).map Configuration.toBinary =
-      Turing.PartialRun.advance (Turing.Machine.Binary.step δ.toBinary) c.toBinary n := by
+      OpenTuring.PartialRun.advance (OpenTuring.Machine.Binary.step δ.toBinary) c.toBinary n := by
   rw [execute_eq_advance]
-  exact Turing.PartialRun.advance_map Configuration.toBinary (step_toBinary δ) c n
+  exact OpenTuring.PartialRun.advance_map Configuration.toBinary (step_toBinary δ) c n
 
 theorem execute_none_iff {Q : Type} (δ : Transition Q) (start : Configuration Q) (n : Nat) :
     execute δ start n = none ↔ ∃ m < n, ∃ c, execute δ start m = some c ∧
       δ c.state c.tape.head = none := by
   have mapped (k : Nat) := execute_toBinary δ start k
   rw [← Option.map_eq_none_iff (f := Configuration.toBinary), mapped,
-    Turing.Machine.Binary.advance_none_iff]
+    OpenTuring.Machine.Binary.advance_none_iff]
   constructor
   · rintro ⟨m, hm, b, hb, stopped⟩
     rw [← mapped] at hb

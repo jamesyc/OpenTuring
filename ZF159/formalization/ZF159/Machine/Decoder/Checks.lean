@@ -1,12 +1,12 @@
 module
 public import ZF159.Machine.Program
 public import ZF159.Machine.Table
-public import Turing.RegisterMachine.Decoder.Image
-public import Turing.RegisterMachine.Tape.UnaryDecoder
+public import OpenTuring.RegisterMachine.Decoder.Image
+public import OpenTuring.RegisterMachine.Tape.UnaryDecoder
 
 @[expose] public section
 namespace ZF159
-open Turing.RegisterMachine.UnaryDecoder Turing.Machine.Binary.Terminal
+open OpenTuring.RegisterMachine.UnaryDecoder OpenTuring.Machine.Binary.Terminal
 
 /-- Left-moving chains index the eight physical registers. -/
 def hardware : LeftShiftArithHW 159 8 where

@@ -1,9 +1,9 @@
 module
-public import Turing.Theory.ZF.Independence.Interpretation.MarkedQuotient
+public import OpenTuring.Theory.ZF.Independence.Interpretation.MarkedQuotient
 public import ZF171.Interpretation.ORearZF
-public import Turing.Theory.ZF.Foundation.Models.ProofEquivalence
+public import OpenTuring.Theory.ZF.Foundation.Models.ProofEquivalence
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-!
 # Finite proof transfer for the ordinary set language
@@ -23,9 +23,9 @@ separate assertion.
 @[expose] public section
 namespace ZF171.HullInterpretation.FiniteReflection
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.ClassicalProof.Named
-open Turing.Theory.ZF.ORear Turing.Calculus.ORear
-open Turing.Theory.ZF
+open OpenTuring.ClassicalProof.Named
+open OpenTuring.Theory.ZF.ORear OpenTuring.Calculus.ORear
+open OpenTuring.Theory.ZF
 
 /-- Replace named binders by de Bruijn indices in the target formula. -/
 def toSource (labels : Nat → Nat) : FOFormula → Formula
@@ -58,14 +58,14 @@ theorem toSource_eval {V : Type u} (E : V → V → Prop) (s : Nat → V)
 
 /-- Universally close the formula after translating its named variables. -/
 def sentence (p : FOFormula) : Sentence ℒₛₑₜ :=
-  (Turing.Logic.Membership.Foundation.ofSource 0 (toSource id p)).univCl
+  (OpenTuring.Logic.Membership.Foundation.ofSource 0 (toSource id p)).univCl
 
 theorem models_sentence {V : Type u} [SetStructure V] [Nonempty V] (p : FOFormula) :
     V↓[ℒₛₑₜ] ⊧ sentence p ↔ ∀ s : Nat → V, Holds (fun x y : V => x ∈ y) s p := by
   rw [sentence, models_iff_proposition]
   apply forall_congr'
   intro s
-  exact (Turing.Logic.Membership.Foundation.certificate_ofSource_eval (toSource id p) 0 ![] s).trans
+  exact (OpenTuring.Logic.Membership.Foundation.certificate_ofSource_eval (toSource id p) 0 ![] s).trans
     (toSource_eval _ s p id)
 
 /-- Ordinary first-order presentation of O'Rear’s five axiom families. -/
@@ -96,7 +96,7 @@ theorem refutation_of_ordinary_refutation (hZF : Provable .bot) :
   intro V _ _ hM
   have o := models_iff.mp hM
   obtain ⟨W, E, nonemptyW, ordinary⟩ := ORear.ordinary_model_of_orear _ o
-  exact False.elim (Turing.Logic.Membership.Theory.provable_valid E ordinary hZF (fun _ => nonemptyW.some))
+  exact False.elim (OpenTuring.Logic.Membership.Theory.provable_valid E ordinary hZF (fun _ => nonemptyW.some))
 
 /-- A separate finite certificate records exactly which assumptions of the
 O'Rear presentation are used and contains the actual pure-logic sequent
@@ -108,7 +108,7 @@ theorem finite_refutation (hZF : Provable .bot) :
   obtain ⟨d⟩ := refutation_of_ordinary_refutation hZF
   exact ⟨d.axioms, d.axioms_mem, ⟨d.derivation⟩⟩
 
-open Turing.GateModel Turing.Independence Turing.FirstOrder.MembershipInterpretation
+open OpenTuring.GateModel OpenTuring.Independence OpenTuring.FirstOrder.MembershipInterpretation
 
 def stageSentence : Semisentence ℒₛₑₜ 1 :=
   “x. ∃ h, ((∀ s, (∀ z, z ∈ s → z ∈ h) → (∃ z, z ∈ s) →
@@ -179,9 +179,9 @@ pure sequent proof of its explicit first-order translation from the five
 O'Rear axiom families and equality. -/
 theorem proof_transfer {p : Formula} (hZF : Provable p) :
     Nonempty (Theory.Proof oRearTheory
-      (interpret (Turing.Logic.Membership.Foundation.ofSource 0 p).univCl)) := by
-  let σ := (Turing.Logic.Membership.Foundation.ofSource 0 p).univCl
-  have hσ : (𝗭𝗙 : SetTheory) ⊢ σ := Turing.SetTheory.Representation.NDSemantics.source_proof_to_foundation hZF
+      (interpret (OpenTuring.Logic.Membership.Foundation.ofSource 0 p).univCl)) := by
+  let σ := (OpenTuring.Logic.Membership.Foundation.ofSource 0 p).univCl
+  have hσ : (𝗭𝗙 : SetTheory) ⊢ σ := OpenTuring.SetTheory.Representation.NDSemantics.source_proof_to_foundation hZF
   apply SetTheory.complete.{0}
   intro V _ _ hT
   let E := fun x y : V => x ∈ y

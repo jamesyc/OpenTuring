@@ -1,6 +1,6 @@
 module
 
-public import Turing.RegisterMachine.Tape.UnaryDecoder
+public import OpenTuring.RegisterMachine.Tape.UnaryDecoder
 public import ZF171.VM.TreeData
 
 /-!
@@ -16,9 +16,9 @@ against all 2,626 program counters in the decoder certificates.
 namespace ZF171.Verification
 
 open ZF171.VM.TreeData
-open Turing.RegisterMachine.UnaryDecoder
+open OpenTuring.RegisterMachine.UnaryDecoder
 
-open Turing.Machine.Binary.Terminal Turing.RegisterMachine
+open OpenTuring.Machine.Binary.Terminal OpenTuring.RegisterMachine
 
 def candidate : TM 171 where
   trans q b :=

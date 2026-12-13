@@ -1,18 +1,18 @@
 module
 public import ZF155.Execution.ModelDispatch
-public import Turing.Search.StackWords
+public import OpenTuring.Search.StackWords
 
 @[expose] public section
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 
 open scoped Classical
 
-export Turing.Search.StackWords (skipWord pushed nonzero_top stack stack_ne shifts)
+export OpenTuring.Search.StackWords (skipWord pushed nonzero_top stack stack_ne shifts)
 
 def mpWord (b p : V) := cantor 1 (cantor b p)
 def axWord (a b c m p : V) := cantor (a+1+1) (cantor b (cantor c (cantor m p)))
@@ -48,7 +48,7 @@ theorem ax (w t p d h a b c m : V) (nz : w ≠ 0) :
 
 private def observes (s t p d : V) := Stops 20 (loaded s t p d)
 
-private theorem canSkip : Turing.Search.StackWords.CanSkip (observes (V := V)) := by
+private theorem canSkip : OpenTuring.Search.StackWords.CanSkip (observes (V := V)) := by
   intro w t p d h nz
   unfold observes
   rw [loaded_pair]
@@ -57,7 +57,7 @@ private theorem canSkip : Turing.Search.StackWords.CanSkip (observes (V := V)) :
 theorem select (xs : List V) (w t p d h : V) (nz : w ≠ 0) :
     ∃ u, Walk 20 (loaded (stack xs (cantor h w)) t (shifts xs.length p) d)
       20 (clean w u p 0 d h) := by
-  obtain ⟨u,r⟩ := Turing.Search.StackWords.select canSkip xs w t p d h nz
+  obtain ⟨u,r⟩ := OpenTuring.Search.StackWords.select canSkip xs w t p d h nz
   unfold observes at r
   rw [loaded_pair] at r
   exact ⟨u,r⟩
@@ -65,7 +65,7 @@ theorem select (xs : List V) (w t p d h : V) (nz : w ≠ 0) :
 theorem take_top (xs : List V) (w t p d h : V) (nz : w ≠ 0) :
     Walk 20 (loaded (stack xs (cantor h w)) t (shifts xs.length (skipWord p)) d)
       20 (loaded w h p d) :=
-  Turing.Search.StackWords.take_top canSkip xs w t p d h nz
+  OpenTuring.Search.StackWords.take_top canSkip xs w t p d h nz
 
 theorem entries_zero (d h : V) :
     entries 0 d (h+1) =

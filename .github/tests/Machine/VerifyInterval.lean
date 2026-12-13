@@ -1,7 +1,7 @@
 module
-import Turing.Verification.VerifyInterval
+import OpenTuring.Verification.VerifyInterval
 
-open Turing.Verification
+open OpenTuring.Verification
 
 private def rowOk (n : Nat) : Bool := decide (n < 32)
 

@@ -1,10 +1,10 @@
 module
 
-public import Turing.SetTheory.BinaryHalting
+public import OpenTuring.SetTheory.BinaryHalting
 public import ZF171.Logic.HaltingSentence
 public import ZF171.Zipper
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-! The model-internal halting predicate implies halting of the published
 blank-tape machine in the standard cumulative hierarchy. -/
@@ -13,7 +13,7 @@ blank-tape machine in the standard cumulative hierarchy. -/
 
 namespace ZF171.Logic.Standard
 
-open Turing.Theory.ZF Turing.SetTheory.Standard
+open OpenTuring.Theory.ZF OpenTuring.SetTheory.Standard
 
 /-- Every internally accepted history yields a finite genuine run. -/
 theorem halts_of_internal (h : RunSemantics.InternalHalts memSet) : Halts := by

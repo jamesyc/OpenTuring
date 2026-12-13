@@ -1,16 +1,16 @@
 module
 public import I3_276.Search.Capture
 public import I3_276.Proof.SourceTrials
-public import Turing.Calculus.GuardedEquations.Search.TrialFronts
-open Turing (Store)
+public import OpenTuring.Calculus.GuardedEquations.Search.TrialFronts
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search.RowPaths
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
-open Turing.Equational.SearchProgram (Scratch)
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Instruction)
+open OpenTuring.Equational.SearchProgram (Scratch)
 open Enumeration (Choice RouteStep)
 
 def depth := words.foldl (fun n w => max n w.length) 0

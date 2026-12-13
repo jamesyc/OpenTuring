@@ -7,7 +7,7 @@ public import I0_387.Arithmetic.Extra
 /-! Reuse any polymorphic finite-runtime lemma at an observational alias.
 Only its entry label is adjoined, so the arithmetic invariant stays finite. -/
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program successors)
+open OpenTuring.RegisterMachine.Observable (Program successors)
 open I0_387Native.Physical I0_387.Source
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

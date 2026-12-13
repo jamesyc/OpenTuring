@@ -1,5 +1,5 @@
 module
-public import Turing.RegisterMachine.Observable
+public import OpenTuring.RegisterMachine.Observable
 
 /-! Small register programs implementing the stack macros in I0-469's
 `NativeResolver`, `NativeReader` and `NativeCons`. Local labels are shared
@@ -7,7 +7,7 @@ across all occurrences of an operator. Increment chains encode literal
 variables and the four constructor tags. -/
 @[expose] public section
 namespace I0_387.MacroProgram
-open Turing.RegisterMachine.Observable
+open OpenTuring.RegisterMachine.Observable
 
 abbrev Code := Array (Instr Nat Nat)
 abbrev Emit := StateM Code Nat

@@ -1,10 +1,10 @@
 module
-import Turing.Search.Arithmetic.LexicalPlacement
+import OpenTuring.Search.Arithmetic.LexicalPlacement
 
 set_option warningAsError true in
 assert_not_imported I3_276.Search.Compile
 
-open Turing.Compiler Turing.Compiler.Lexical
+open OpenTuring.Compiler OpenTuring.Compiler.Lexical
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

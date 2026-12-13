@@ -29,7 +29,7 @@ related_formalizations:
   - id: "https://github.com/google-deepmind/cryptids/tree/272ee417001e81d245a497d6b3ceb1e8ecd0a380"
     relationship: builds-on
     note: >-
-      ZF173 is the predecessor machine. Turing adapts its simulation, proof
+      ZF173 is the predecessor machine. OpenTuring adapts its simulation, proof
       enumeration, and O'Rear translations for arbitrary PA models.
   - id: "https://github.com/jamesyc/BusyBeaver/tree/e8013f2f3288098361f53018b7e8e576ac9b1f9b/ZF180"
     relationship: builds-on
@@ -70,7 +70,7 @@ fidelity:
   divergences: >-
     The ZF192 theorem supplies the form of the conditional result. The ZF171
     table and enumerator entry differ from ZF173. A new arithmetic proof
-    translation connects the seven-head calculus in Turing
+    translation connects the seven-head calculus in OpenTuring
     to O'Rear refutation. The proof of positive unprovability uses Lean's
     cumulative hierarchy. James Chang confirmed MIT licensing for the table.
     Third-party sources retain their original MIT or Apache-2.0 notices.

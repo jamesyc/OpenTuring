@@ -1,18 +1,18 @@
 module
-import Turing.Calibration.Interpretation.RelationalTheory
+import OpenTuring.Calibration.Interpretation.RelationalTheory
 
-open FFL FFL.FirstOrder Turing.Calibration
+open FFL FFL.FirstOrder OpenTuring.Calibration
 
-example : precedingFilterTheory.equations = Turing.Calculus.RelationEquations.Manifest.preceding := rfl
+example : precedingFilterTheory.equations = OpenTuring.Calculus.RelationEquations.Manifest.preceding := rfl
 example : filterTheory = precedingFilterTheory.theory := rfl
 example : graphTheory = graphTheoryFor precedingFilterTheory := rfl
 
 example : filterTheory = 𝗘𝗤 FilterLanguage ∪
-    {p | p ∈ filterSentence :: Turing.Calculus.RelationEquations.Manifest.preceding.map equationSentence} := rfl
+    {p | p ∈ filterSentence :: OpenTuring.Calculus.RelationEquations.Manifest.preceding.map equationSentence} := rfl
 
 example : graphTheory = (𝗘𝗤 GraphLanguage ∪ operationAxioms) ∪
     {p | p ∈ markerExists ::
-      (filterSentence :: Turing.Calculus.RelationEquations.Manifest.preceding.map equationSentence).map Turing.FirstOrder.Relationalization.graphFormula} := rfl
+      (filterSentence :: OpenTuring.Calculus.RelationEquations.Manifest.preceding.map equationSentence).map OpenTuring.FirstOrder.Relationalization.graphFormula} := rfl
 
 -- The original predicates precede the new operation graphs at each arity.
 example : (graphSymbols 1).length = 8 ∧ (graphSymbols 2).length = 5 ∧

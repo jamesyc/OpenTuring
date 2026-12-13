@@ -1,7 +1,7 @@
 module
 public import I0_387.Source.NativeTokens
-public import Turing.SetTheory.Classes.FoundationElementarity
-public import Turing.SetTheory.Coding.FormulaWords
+public import OpenTuring.SetTheory.Classes.FoundationElementarity
+public import OpenTuring.SetTheory.Coding.FormulaWords
 
 @[expose] public section
 
@@ -9,8 +9,8 @@ public import Turing.SetTheory.Coding.FormulaWords
 all old, possibly inert, members and add the new tuple's canonical edges. -/
 namespace I0_387Native.NativePositions
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes
-open Turing.SetTheory.Coding.FormulaWords (Tuple)
+open OpenTuring.SetTheory.Classes
+open OpenTuring.SetTheory.Coding.FormulaWords (Tuple)
 open I0_387.Source
 open NativeTokens
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

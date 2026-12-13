@@ -1,7 +1,7 @@
 module
-import Turing.Machine.Packed.BinaryTable
+import OpenTuring.Machine.Packed.BinaryTable
 
-open Turing.Machine.Binary Turing.Machine.Packed
+open OpenTuring.Machine.Binary OpenTuring.Machine.Packed
 
 private def table : Transition (Fin 2) := fun q _ =>
   if q = 0 then some (Action.checked false .right 1) else none

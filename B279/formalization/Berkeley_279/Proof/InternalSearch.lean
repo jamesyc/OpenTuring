@@ -1,14 +1,14 @@
 module
 public import Berkeley_279.Calibration.ModelCalibration
 public import Berkeley_279.Source.ArithmeticQuotation
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Completeness
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Completeness
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.Calculus.CGB2.BeforeAX.Internal
-open Turing.Arithmetic.Machine
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.NativePA OpenTuring.Calculus.CGB2.BeforeAX.Internal
+open OpenTuring.Arithmetic.Machine
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V

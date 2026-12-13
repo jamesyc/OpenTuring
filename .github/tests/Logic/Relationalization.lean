@@ -1,10 +1,10 @@
 module
-import Turing.FirstOrder.Relationalization.Theory
+import OpenTuring.FirstOrder.Relationalization.Theory
 
 set_option warningAsError true in
-assert_not_imported Turing.Calibration.Interpretation.RelationalTheory
+assert_not_imported OpenTuring.Calibration.Interpretation.RelationalTheory
 
-open FFL FFL.FirstOrder Turing.FirstOrder.Relationalization
+open FFL FFL.FirstOrder OpenTuring.FirstOrder.Relationalization
 
 example (arity : Nat) : outputPosition arity = 0 := rfl
 

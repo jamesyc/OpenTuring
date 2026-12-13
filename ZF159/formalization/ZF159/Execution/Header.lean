@@ -1,13 +1,13 @@
 module
 public import ZF159.Execution.Comparison
-public import Turing.RegisterMachine.Blocks.Transfer
+public import OpenTuring.RegisterMachine.Blocks.Transfer
 
 @[expose] public section
 namespace ZF159
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticModel Turing.Internal
-open Turing.RegisterMachine.Blocks.Eight
+open OpenTuring.ArithmeticModel OpenTuring.Internal
+open OpenTuring.RegisterMachine.Blocks.Eight
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 variable (E : Execution program V)

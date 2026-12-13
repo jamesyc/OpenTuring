@@ -1,11 +1,11 @@
 module
 public import Berkeley_279.Machine.DecoderData
-public import Turing.RegisterMachine.Tree.NormalizeNop
+public import OpenTuring.RegisterMachine.Tree.NormalizeNop
 @[expose] public section
 
 namespace Berkeley_279.Native.Decoder
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 def normalizedGraph : ProgramTree 9 := graph.normalizeNop
 

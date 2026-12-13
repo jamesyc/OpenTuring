@@ -1,11 +1,11 @@
 module
-import Turing.SetTheory.BinaryBounds
+import OpenTuring.SetTheory.BinaryBounds
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Arithmetic.Model.PA.Axioms
-  Turing.Arithmetic.Model.BinaryHistory.Bounded Turing.SetTheory.Arithmetic.OmegaPresentation
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.Arithmetic.Model.PA.Axioms
+  OpenTuring.Arithmetic.Model.BinaryHistory.Bounded OpenTuring.SetTheory.Arithmetic.OmegaPresentation
 
-open Turing.Logic.Membership Turing.SetTheory.Arithmetic Turing.Machine.Binary.Terminal
+open OpenTuring.Logic.Membership OpenTuring.SetTheory.Arithmetic OpenTuring.Machine.Binary.Terminal
 
 example (n b : Nat) [NeZero n] : Closed (upperBound n b).formula :=
   (upperBound n b).bound

@@ -1,11 +1,11 @@
 module
 
 public import ZF171.Logic.ORearCalibration
-public import Turing.Logic.Membership.SigmaReading
+public import OpenTuring.Logic.Membership.SigmaReading
 public import ZF171.Logic.CheckerComparison
-public import Turing.Theory.ZF.Independence.CraigRefutation
+public import OpenTuring.Theory.ZF.Independence.CraigRefutation
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-! ZF180's concrete Craig-padded arithmetic theory applied directly to the
 membership-language sentence H171. The interface compares the two checkers on
@@ -15,10 +15,10 @@ all ZF-model naturals, permitting nonstandard proof and runtime codes. -/
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 namespace ZF171.Logic.CraigCalibration
 
-open Turing.Theory.ZF
+open OpenTuring.Theory.ZF
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory FFL.Entailment
-open Turing.Halting Turing.OmegaInterpretation
-open Turing.Logic.FirstOrder (sigmaReading)
+open OpenTuring.Halting OpenTuring.OmegaInterpretation
+open OpenTuring.Logic.FirstOrder (sigmaReading)
 
 /-- The machine-specific comparison, evaluated on models of ZF's
 own arithmetic. D is the checker predicate with the old falsity code 1. -/
@@ -28,8 +28,8 @@ def OldRefutationHalts : Prop :=
     RunSemantics.InternalHalts (fun x y : V => x ∈ y)
 
 /-- Specialize the checker implication to the literal machine’s halting sentence. -/
-theorem negative_of_old_refutation (compile : OldRefutationHalts) (hc : Turing.Theory.ZF.Consistent) :
-    ¬ Turing.Theory.ZF.Provable (Turing.Logic.Membership.Neg H171) :=
+theorem negative_of_old_refutation (compile : OldRefutationHalts) (hc : OpenTuring.Theory.ZF.Consistent) :
+    ¬ OpenTuring.Theory.ZF.Provable (OpenTuring.Logic.Membership.Neg H171) :=
   unprovable_neg_of_checker_implication (H := H171)
     (fun V _ _ _ s h => (haltFormula_eval _ s).mpr (compile V h)) hc
 

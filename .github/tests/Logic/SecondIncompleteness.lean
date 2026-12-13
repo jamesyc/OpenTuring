@@ -1,11 +1,11 @@
 module
-import Turing.Logic.SecondIncompleteness
+import OpenTuring.Logic.SecondIncompleteness
 
 
 set_option warningAsError true in
-assert_not_imported Turing.Logic.Membership Turing.Theory.ZF.Basic Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Logic.Membership OpenTuring.Theory.ZF.Basic OpenTuring.Theory.ZF.Axioms
 
-open Turing.Logic
+open OpenTuring.Logic
 
 example {F : Type} {D : ImplicationalDeduction F} (B : DerivabilityData D)
     (consistent : ¬ D.proves D.falsum) :

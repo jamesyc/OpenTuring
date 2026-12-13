@@ -2,15 +2,15 @@ module
 public import I3_276.Proof.ModelTrials
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Physical
 
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Equational
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Equational
 open SearchProgram (contextWord)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
-open Turing.Arithmetic.Machine.SourceWords
-open Turing.Arithmetic.Machine.SourceCantor
+open OpenTuring.Arithmetic.Machine.SourceWords
+open OpenTuring.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -28,7 +28,7 @@ theorem select_selectorCode (c : Choice) (afterA tail : M) (ok : SelectorAllows 
     select afterA (selectorCode c tail) = (c,tail) := by
   classical
   cases c <;> simp_all [SelectorAllows,select,Except.toOption,selectorCode,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,
-    selectReference,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,decode_pairValue] <;> norm_num
+    selectReference,referenceTree,selectorDepth,OpenTuring.Compiler.Source.selectArm,decode_pairValue] <;> norm_num
 
 /-- Interpretation of a concrete trial header and its two numeric fronts.
 No execution premise is included. The two fronts must be consumed to exactly

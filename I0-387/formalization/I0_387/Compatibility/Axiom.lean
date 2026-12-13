@@ -1,6 +1,6 @@
 module
 public import I0_387.Compatibility.StatementSyntax
-public import Turing.Theory.I0.Axiom
+public import OpenTuring.Theory.I0.Axiom
 
 /-! The Foundation I₀ sentence in the published named-formula syntax. -/
 @[expose] public section
@@ -44,7 +44,7 @@ def ofFoundationSentence (p : SetTheorySentence) : NamedFormula :=
   (labels body).foldr .all body
 
 /-- The proper ultrapower sentence of I₀ in the published membership language. -/
-def i0Axiom : NamedFormula := ofFoundationSentence Turing.Theory.I0.properUltrapowerSentence
+def i0Axiom : NamedFormula := ofFoundationSentence OpenTuring.Theory.I0.properUltrapowerSentence
 
 private theorem free_mem_labels {label : Nat} {p : NamedFormula} (h : label ∈ p.freeLabels) :
     label ∈ labels p := by
@@ -167,7 +167,7 @@ theorem ofFoundationSentence_eval [Nonempty V] (p : SetTheorySentence) (s : Nat 
     simp only [ih, forall_const]
 
 theorem i0Axiom_eval [Nonempty V] (s : Nat → V) :
-    eval E s i0Axiom ↔ V↓[ℒₛₑₜ] ⊧ Turing.Theory.I0.properUltrapowerSentence :=
+    eval E s i0Axiom ↔ V↓[ℒₛₑₜ] ⊧ OpenTuring.Theory.I0.properUltrapowerSentence :=
   ofFoundationSentence_eval _ _
 
 end

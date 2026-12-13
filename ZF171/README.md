@@ -20,7 +20,7 @@ From `ZF171`, run `bash scripts/check.sh` to check the machine table, decoder gr
 | Path | Contents |
 | --- | --- |
 | `formalization/ZF171/` | Machine, simulation, arithmetic calibration, [standalone Challenge](formalization/Challenge.lean), and [matching Solution](formalization/Solution.lean) |
-| `../Turing/` | Register simulation, CGB2, O’Rear translations and independence proofs |
+| `../OpenTuring/` | Register simulation, CGB2, O’Rear translations and independence proofs |
 | `../Vendor/` | Foundation sources and provenance |
 | `data/`, `scripts/` | [Literal transition table](data/zf171.tm), source generators, and verification commands |
 | `docs/`, `paper/` | [Paper (PDF)](paper/zf171.pdf), [LaTeX source](paper/zf171.tex), [appendix source](paper/transition-table.tex), and [sources and licenses](docs/provenance.md) |

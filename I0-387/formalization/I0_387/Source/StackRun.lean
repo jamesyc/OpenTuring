@@ -9,7 +9,7 @@ public import I0_387.Source.WordBinding
 /-! Register semantics for complete operator calls. The stack is a Cantor-coded
 suffix under the accumulator. Its bottom pair and all unrelated registers are free. -/
 namespace I0_387.Source.CounterMacros
-open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
+open OpenTuring.RegisterMachine.Observable OpenTuring.Encoding.Pairing.Cantor
 
 /-- The two scratch positions are zero at letter boundaries. -/
 def bank (base : (Store Nat)) (top tail a b c : Nat) : (Store Nat)
@@ -24,8 +24,8 @@ def store (base : (Store Nat)) (bottom : Nat × Nat) (s : Stack Nat) : (Store Na
 
 local macro "by_register" : tactic =>
   `(tactic| (funext i; rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp [bank, Atom.effect, consume, bump, Turing.Store.set, embed, pairSlots, splitSlots,
-      List.foldl, Turing.Encoding.Pairing.Cantor.unpair_pair, show Turing.Encoding.Pairing.Cantor.pair 0 0 = 0 from rfl,
+    simp [bank, Atom.effect, consume, bump, OpenTuring.Store.set, embed, pairSlots, splitSlots,
+      List.foldl, OpenTuring.Encoding.Pairing.Cantor.unpair_pair, show OpenTuring.Encoding.Pairing.Cantor.pair 0 0 = 0 from rfl,
       List.count_cons, Nat.mul_comm 4] <;> try omega))
 
 private theorem push_bank (base t k a b c) :
@@ -59,7 +59,7 @@ theorem binary_bank (base t l k a b c tag) :
       bank base (taggedNat tag l t) k a b c := by
   simp only [Glyph.atoms, List.foldl_append, combine_bank, scale]
   simp [taggedNat,
-    Turing.Encoding.Pairing.Cantor.pair]
+    OpenTuring.Encoding.Pairing.Cantor.pair]
 
 /-- The original dynamic label variables use slots 4, 5 and 3 for a, b and c. -/
 theorem parameter_bank (base t k a b c) :

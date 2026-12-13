@@ -1,10 +1,10 @@
 module
-import Turing.Machine.Simulation
+import OpenTuring.Machine.Simulation
 
 set_option warningAsError true
 assert_not_imported Mathlib Foundation.FirstOrder.Arithmetic.Basic
 
-open Turing.PartialRun Turing.Machine.Simulation
+open OpenTuring.PartialRun OpenTuring.Machine.Simulation
 
 private def countdown : Nat → Option Nat
   | 0 => none
@@ -52,5 +52,5 @@ example {S : Type u} {C : Type v} {D : Type w}
       (fun s d => ∃ c, frame s c ∧ nextFrame c d)
       (fun s d => ∃ c, result s c ∧ nextResult c d) := first.comp second
 
-#print axioms Turing.Machine.Simulation.ResultSimulation.transfer
-#print axioms Turing.Machine.Simulation.ResultSimulation.comp
+#print axioms OpenTuring.Machine.Simulation.ResultSimulation.transfer
+#print axioms OpenTuring.Machine.Simulation.ResultSimulation.comp

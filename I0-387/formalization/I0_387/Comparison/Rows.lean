@@ -1,6 +1,6 @@
 module
 public import I0_387.Comparison.Mapping
-public import Turing.Verification.IndexedSuccessors
+public import OpenTuring.Verification.IndexedSuccessors
 public meta import I0_387.Comparison.Discover
 
 /-! Each source address has one observable physical representative. Raw
@@ -8,8 +8,8 @@ physical addresses enter the finite relation through incoming edges. -/
 
 @[expose] public section
 namespace I0_387.Comparison
-open Turing.RegisterMachine.Observable SourceControl
-open Turing.Verification
+open OpenTuring.RegisterMachine.Observable SourceControl
+open OpenTuring.Verification
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in

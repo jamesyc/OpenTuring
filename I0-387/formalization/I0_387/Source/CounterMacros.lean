@@ -1,7 +1,7 @@
 module
-public import Turing.RegisterMachine.Observable
+public import OpenTuring.RegisterMachine.Observable
 public import I0_387.MacroProgram
-public import Turing.Encoding.Pairing.Cantor
+public import OpenTuring.Encoding.Pairing.Cantor
 
 
 /-! Trace semantics for the finite loop layouts inside a word operator.
@@ -9,7 +9,7 @@ The inductions quantify over arbitrary natural counters and preserve every
 register outside the three named by a layout. -/
 @[expose] public section
 namespace I0_387.Source.CounterMacros
-open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
+open OpenTuring.RegisterMachine.Observable OpenTuring.Encoding.Pairing.Cantor
 
 inductive Runs (p : Program Nat Nat) : Nat → (Store Nat) → Nat → (Store Nat) → Prop
   | refl (x s) : Runs p x s x s
@@ -42,10 +42,10 @@ private theorem read_embed (m : Slots) (s : (Store Nat)) (v : Triple) (k : Key) 
   cases k <;> simp [embed, Triple.get, m.ab.symm, m.ac.symm, m.bc.symm]
 
 private theorem write_embed (m : Slots) (s : (Store Nat)) (v : Triple) (k : Key) (n : Nat) :
-    Turing.Store.set (embed m s v) (m.get k) n = embed m s (v.set k n) := by
+    OpenTuring.Store.set (embed m s v) (m.get k) n = embed m s (v.set k n) := by
   funext i
   cases k <;> by_cases ha : i = m.a <;> by_cases hb : i = m.b <;> by_cases hc : i = m.c <;>
-    simp_all [embed, Turing.Store.set, Triple.set, Triple.get, m.ab, m.ac, m.bc, m.ab.symm, m.ac.symm, m.bc.symm]
+    simp_all [embed, OpenTuring.Store.set, Triple.set, Triple.get, m.ab, m.ac, m.bc, m.ab.symm, m.ac.symm, m.bc.symm]
 
 def Moves (p : Program Nat Nat) (m : Slots) (x : Nat) (v : Triple) (y : Nat) (w : Triple) :=
   ∀ s, Runs p x (embed m s v) y (embed m s w)
@@ -154,7 +154,7 @@ structure SplitLayout (p : Program Nat Nat) (m : Slots) (entry exit : Nat) where
 
 /-- The split loop works even if the two scratch registers are nonempty. -/
 theorem SplitLayout.run {entry exit} (r : SplitLayout p m entry exit) (n b c : Nat) :
-    let v := Turing.Encoding.Pairing.Cantor.unpair (pair b c + n)
+    let v := OpenTuring.Encoding.Pairing.Cantor.unpair (pair b c + n)
     Moves p m entry ⟨n,b,c⟩ exit ⟨0,v.1,v.2⟩ := by
   dsimp only
   induction n generalizing b c with

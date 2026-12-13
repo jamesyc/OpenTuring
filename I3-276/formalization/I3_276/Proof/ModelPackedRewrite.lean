@@ -1,20 +1,20 @@
 module
 public import I3_276.Proof.ModelPackedDictionary
 public import I3_276.Proof.ModelRelabel
-public import Turing.Calculus.GuardedEquations.Search.Model.CodedRewrite
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.CodedRewrite
 
-open Turing.Arithmetic.CodedVector (appendVector appendVector_assoc)
-open Turing.Arithmetic.InternalTrace (Chain)
+open OpenTuring.Arithmetic.CodedVector (appendVector appendVector_assoc)
+open OpenTuring.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.CodedPacked
-open Turing.Equational
-open Turing.Equational.SearchProgram (ClosedVector modelTemplate modelMatch contextWord modelMatch_definable contextWord_definable)
-open Turing.Calculus.RelationEquations
-open Turing.Arithmetic.Machine.SourceCantor
-open Turing.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
+open OpenTuring.Equational
+open OpenTuring.Equational.SearchProgram (ClosedVector modelTemplate modelMatch contextWord modelMatch_definable contextWord_definable)
+open OpenTuring.Calculus.RelationEquations
+open OpenTuring.Arithmetic.Machine.SourceCantor
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -47,12 +47,12 @@ theorem substitution_definable : 𝚺ᴬ₁-Predicate (Substitution (M := M)) :=
     definability
   exact ok.of_iff (fun x => (typed x))
 
-def packedInstance (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) (old new : M) : Prop :=
+def packedInstance (e : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) (old new : M) : Prop :=
   ∃ values front rest : M, Substitution values ∧
     ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
       (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
 
-theorem packedInstance_definable (e : Turing.Calculus.RelationEquations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (packedInstance (M := M) e) := by
+theorem packedInstance_definable (e : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (packedInstance (M := M) e) := by
   have values := substitution_definable (M := M)
   have lhs := modelMatch_definable (M := M) e.1
   have rhs := modelMatch_definable (M := M) e.2
@@ -71,7 +71,7 @@ def Rewrite (old new : M) : Prop :=
   ∃ e ∈ equations, packedInstance e old new
 
 theorem rewrite_definable : 𝚺ᴬ₁-Relation (Rewrite (M := M)) := by
-  have group (es : List Turing.Calculus.RelationEquations.Guarded.Templates.Equation) :
+  have group (es : List OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) :
       𝚺ᴬ₁-Relation (fun a b : M => ∃ e ∈ es, packedInstance e a b) := by
     induction es with
     | nil => simp [List.not_mem_nil]

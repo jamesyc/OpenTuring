@@ -1,24 +1,24 @@
 module
 public import ZF155.Search.Nonhalting
 public import ZF155.Search.Winning
-public import Turing.RegisterMachine.ModelReflection
-public import Turing.Arithmetic.NativePA.Reachability
+public import OpenTuring.RegisterMachine.ModelReflection
+public import OpenTuring.Arithmetic.NativePA.Reachability
 
 /-! Limits of direct formula translation. The execution argument uses
 only a standard-length internal trace, with arbitrary continuation input. -/
 @[expose] public section
-open Turing.Calculus.GuardedHull.Native
+open OpenTuring.Calculus.GuardedHull.Native
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.Internal Turing.ArithmeticModel
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.Internal OpenTuring.ArithmeticModel
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 local instance : PAModel Nat := model
 noncomputable section
 
 private theorem reflect (i : Nat) (s : Bank Nat) (h : Stops i s) :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step program) (ZF155.state i s) := by
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step program) (ZF155.state i s) := by
   obtain ⟨k,a,b,t,tr,halt⟩ := h
   have nat (n : Nat) : ofNatA (PAM Nat) n = ⟨n⟩ := by
     apply PAM.ext
@@ -32,12 +32,12 @@ private theorem reflect (i : Nat) (s : Bank Nat) (h : Stops i s) :
   rw [input, show k = ofNatA (PAM Nat) k.raw from (nat _).symm] at tr
   exact halts_of_standard_trace pam_models_PA tr halt
 
-open Turing.Calculus.GuardedHull (native_cI native_cQ native_cM)
+open OpenTuring.Calculus.GuardedHull (native_cI native_cQ native_cM)
 
 /-- A producer may be tested with a saved refutation, since its contract
 holds for every nonempty stack and continuation. -/
 theorem not_produces_of_refutation {I : Interpretation} {u : Nat}
-    (neg : Valid I (Turing.Calculus.CGB2.cI u 1)) : ¬ Produces u := by
+    (neg : Valid I (OpenTuring.Calculus.CGB2.cI u 1)) : ¬ Produces u := by
   intro gen
   let w := cantor (2 : Nat) 0
   have nz : w ≠ 0 := by rw [show w = _ from cantor_nat 2 0]; decide
@@ -54,7 +54,7 @@ theorem not_produces_of_refutation {I : Interpretation} {u : Nat}
   exact .inr ⟨.push neg (.push .zero .base), .zero, .zero⟩
 
 namespace Variation
-open Turing.Calculus.CGB2.Semantics Turing.Store
+open OpenTuring.Calculus.CGB2.Semantics OpenTuring.Store
 open scoped Classical
 
 /-- Vary the contents of the empty set at a single, always false
@@ -77,7 +77,7 @@ private theorem upper (r : Nat) (s : Assignment) {x y : Universe}
   · exact Or.inr h
   · exact Or.inl h
 
-abbrev r := Turing.Calculus.CGB2.cF
+abbrev r := OpenTuring.Calculus.CGB2.cF
 
 private theorem refutable (s : Assignment) : ¬evaluate (contents r) (decode r) s := by
   simp only [r, decode_falsum, evaluate]

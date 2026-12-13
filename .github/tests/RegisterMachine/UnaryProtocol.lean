@@ -1,10 +1,10 @@
 module
-import Turing.RegisterMachine.Tape.UnaryProtocol
+import OpenTuring.RegisterMachine.Tape.UnaryProtocol
 
 set_option warningAsError true in
-assert_not_imported Turing.RegisterMachine.ModelArithmetic
+assert_not_imported OpenTuring.RegisterMachine.ModelArithmetic
 
-open Turing.RegisterMachine.UnaryProtocol
+open OpenTuring.RegisterMachine.UnaryProtocol
 
 private def scanRows : Rows Nat
   | q, false => ⟨false, .left, some (q - 1)⟩

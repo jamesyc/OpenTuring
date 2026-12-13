@@ -1,19 +1,19 @@
 module
 
 public import ZF171.Interpretation.Gate
-public import Turing.Logic.Membership.Foundation.Semantics.ToSource
-public import Turing.SetTheory.GateModel.ZFModel
-public import Turing.Theory.ZF.FoundationModels
+public import OpenTuring.Logic.Membership.Foundation.Semantics.ToSource
+public import OpenTuring.SetTheory.GateModel.ZFModel
+public import OpenTuring.Theory.ZF.FoundationModels
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-! A structured CGB2 model yields a full model of both Chang’s ordinary
 ZF and Foundation ZF through the definable pointed-hull interpretation. -/
 @[expose] public section
 namespace ZF171.HullInterpretation.Foundation
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.Theory.ZF
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.Theory.ZF
 
-open Turing.Logic.Membership.Foundation (toSource toSource_eval)
+open OpenTuring.Logic.Membership.Foundation (toSource toSource_eval)
 
 variable {V : Type*} [SetStructure V]
 
@@ -46,7 +46,7 @@ theorem defRel_of_foundation [Nonempty V] {R : V → V → Prop} (h : ℒₛₑ�
   rw [List.getElem?_idxOf ha']
   rfl
 
-open Turing.ClassicalProof.Named Turing.GateModel
+open OpenTuring.ClassicalProof.Named OpenTuring.GateModel
 
 section Models
 variable {V : Type u} [SetStructure V] [Nonempty V]
@@ -81,11 +81,11 @@ end Models
 axioms, including arbitrary finite-parameter schema instances. -/
 theorem challenge_model_of_cgb2 {V : Type} [SetStructure V] [Nonempty V]
     (mod : ∀ p, CGB2Ax p → ∀ s : Nat → V, Holds (fun x y : V => x ∈ y) s p) :
-    ∃ (W : Type) (E : W → W → Prop), Nonempty W ∧ Turing.Theory.ZF.Model E := by
+    ∃ (W : Type) (E : W → W → Prop), Nonempty W ∧ OpenTuring.Theory.ZF.Model E := by
   obtain ⟨W,S,ne,m⟩ := zf_model_of_cgb2 mod
   let _ : SetStructure W := S
   let _ : Nonempty W := ne
   let _ : W↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := m
-  exact ⟨W, _ , ne, Turing.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid W⟩
+  exact ⟨W, _ , ne, OpenTuring.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid W⟩
 
 end ZF171.HullInterpretation.Foundation

@@ -2,15 +2,15 @@ module
 
 public import ZF171.Interpretation.NamedSemantics
 public import ZF171.StatementORear
-public import Turing.Theory.ZF.ORear.ToZF.Result
-public import Turing.Calculus.ORear.Decode
+public import OpenTuring.Theory.ZF.ORear.ToZF.Result
+public import OpenTuring.Calculus.ORear.Decode
 
 /-! The cumulative-stage domain in an arbitrary model of O'Rear's five
 structured set-theory axioms. The model can be externally ill-founded. -/
 
 @[expose] public section
 namespace ZF171.HullInterpretation.ORear
-open Turing.Calculus.ORear Turing.ClassicalProof.Named Turing.Theory.ZF.ORear
+open OpenTuring.Calculus.ORear OpenTuring.ClassicalProof.Named OpenTuring.Theory.ZF.ORear
 
 variable {V : Type u} (E : V → V → Prop)
 

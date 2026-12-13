@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec bash "$(dirname "$0")/../../Turing/export.sh" ZF171 "$@"
+exec bash "$(dirname "$0")/../../OpenTuring/export.sh" ZF171 "$@"

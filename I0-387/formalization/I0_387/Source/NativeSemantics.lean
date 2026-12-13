@@ -1,11 +1,11 @@
 module
 public import I0_387.Source.CalculusConfig
-public import Turing.Encoding.Pairing.Cantor
+public import OpenTuring.Encoding.Pairing.Cantor
 
 @[expose] public section
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387.Source.NativeSemantics
-open Turing.Encoding.Pairing.Cantor
+open OpenTuring.Encoding.Pairing.Cantor
 
 abbrev Formula := Named
 
@@ -33,8 +33,8 @@ theorem code_native (f : Named) : code f = f.code nativeOps := by
   induction f <;> simp_all [code, Named.code, nativeOps, imp, mem, all, equal, tagged, taggedNat, pair]
 
 theorem modelTag_nat (tag a b : Nat) :
-    Turing.Search.CounterExpressions.modelTag 4 tag a b = tagged tag a b := by
-  simp [Turing.Search.CounterExpressions.modelTag, tagged, Turing.Internal.cantor_nat]
+    OpenTuring.Search.CounterExpressions.modelTag 4 tag a b = tagged tag a b := by
+  simp [OpenTuring.Search.CounterExpressions.modelTag, tagged, OpenTuring.Internal.cantor_nat]
 
 /-- The zero alias denotes truth. In every other constructor both decoded
 formula operands are smaller than the original code. -/
@@ -207,7 +207,7 @@ end I0_387.Source
 
 namespace I0_387.Source.NativeSemantics
 
-open Turing.Encoding.Pairing.Cantor
+open OpenTuring.Encoding.Pairing.Cantor
 
 theorem decoded_labels (code : Nat) : (decode code).LabelsBelow code := by
   induction code using Nat.strongRecOn with

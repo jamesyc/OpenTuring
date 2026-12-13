@@ -1,10 +1,10 @@
 module
-import Turing.Theory.I3.Sentence
+import OpenTuring.Theory.I3.Sentence
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.Extension Turing.Theory.I3.NamedModels Turing.Theory.I3.Model
-  Turing.Theory.ZF.Axioms Turing.SetTheory.Square.FromClassModel
+assert_not_imported OpenTuring.Theory.I3.Extension OpenTuring.Theory.I3.NamedModels OpenTuring.Theory.I3.Model
+  OpenTuring.Theory.ZF.Axioms OpenTuring.SetTheory.Square.FromClassModel
 
-example : Closed Turing.Theory.I3.i3Axiom := Turing.Theory.I3.i3_closed
+example : Closed OpenTuring.Theory.I3.i3Axiom := OpenTuring.Theory.I3.i3_closed

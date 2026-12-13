@@ -1,14 +1,14 @@
 module
-import Turing.Theory.I3.FiniteSyntax
+import OpenTuring.Theory.I3.FiniteSyntax
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Forcing.AmenableOrder
+assert_not_imported OpenTuring.SetTheory.Forcing.AmenableOrder
 
-open Turing.Logic.FirstOrder
-open Turing.SetTheory.Arithmetic (At)
-open Turing.Theory.I3
+open OpenTuring.Logic.FirstOrder
+open OpenTuring.SetTheory.Arithmetic (At)
+open OpenTuring.Theory.I3
 
 universe u
 

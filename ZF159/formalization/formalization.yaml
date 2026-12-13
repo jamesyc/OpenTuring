@@ -23,7 +23,7 @@ automation:
   methods:
     - method: agent
       framework: ChatGPT
-      tool_setup: Lean 4.36.0, Turing and Python.
+      tool_setup: Lean 4.36.0, OpenTuring and Python.
 alignment:
   namespace: ZF159
   statements:

@@ -1,18 +1,18 @@
 module
 
-public import Turing.SetTheory.BinaryHistory
-public import Turing.Theory.ZF.Basic
+public import OpenTuring.SetTheory.BinaryHistory
+public import OpenTuring.Theory.ZF.Basic
 public import ZF171.Table
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 /-! The literal table and halting control select the shared model-internal run. -/
 
 @[expose] public section
 
 namespace ZF171.Logic.RunSemantics
-open Turing.Theory.ZF Turing.SetTheory.Arithmetic
-open Turing.Logic.FirstOrder
+open OpenTuring.Theory.ZF OpenTuring.SetTheory.Arithmetic
+open OpenTuring.Logic.FirstOrder
 
 section
 variable {V : Type u} (E : V → V → Prop)
@@ -41,7 +41,7 @@ theorem internalStep_iff (q l r q' l' r' : V) :
       (move_iff _ _ _ _ _ _ _).mpr ⟨hq', tape⟩⟩
 
 abbrev EdgeAt (qs ls rs i j : V) : Prop :=
-  Turing.SetTheory.Arithmetic.EdgeAt E (step E) qs ls rs i j
+  OpenTuring.SetTheory.Arithmetic.EdgeAt E (step E) qs ls rs i j
 
 abbrev InternalHalts : Prop :=
   HaltingHistory E (step E)
@@ -49,7 +49,7 @@ abbrev InternalHalts : Prop :=
     (fun c => ∃ t, Numeral E 120 c.state ∧ BitCons E false t c.right)
 
 theorem internalHalts_iff : InternalHalts E ↔
-    ∃ k dom z qs ls rs, NatObject E k ∧ Succ E k dom ∧ Turing.SetTheory.Arithmetic.Empty E z ∧
+    ∃ k dom z qs ls rs, NatObject E k ∧ Succ E k dom ∧ OpenTuring.SetTheory.Arithmetic.Empty E z ∧
       FunctionOn E qs dom ∧ FunctionOn E ls dom ∧ FunctionOn E rs dom ∧
       At E qs z z ∧ At E ls z z ∧ At E rs z z ∧
       (∀ i, E i k → ∃ j, Succ E i j ∧ EdgeAt E qs ls rs i j) ∧

@@ -1,6 +1,6 @@
 module
-import Turing.Encoding.Words
+import OpenTuring.Encoding.Words
 
 set_option warningAsError true in
-assert_not_imported Turing.Encoding.Pairing.Cantor Turing.Encoding.Words.Cantor
-  Turing.Rewriting Turing.Search.Scheduler Turing.Calculus.RelationEquations
+assert_not_imported OpenTuring.Encoding.Pairing.Cantor OpenTuring.Encoding.Words.Cantor
+  OpenTuring.Rewriting OpenTuring.Search.Scheduler OpenTuring.Calculus.RelationEquations

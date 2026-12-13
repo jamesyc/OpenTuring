@@ -3,7 +3,7 @@ public import I0_387.Comparison.Rows
 
 @[expose] public section
 namespace I0_387.Comparison
-open SourceControl Turing.RegisterMachine.Observable Turing.Verification
+open SourceControl OpenTuring.RegisterMachine.Observable OpenTuring.Verification
 
 def roots : List (Nat × Nat) := [(1,0), (77,44)]
 

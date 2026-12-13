@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.GateModel.Images
+public import OpenTuring.SetTheory.GateModel.Images
 public import I0_387.Source.NativeTokens
 public import I0_387.Source.WellFoundedChoice
 
@@ -8,7 +8,7 @@ All replacement positions lie in one powerset, even when the original
 position is outside the well-founded part. -/
 @[expose] public section
 namespace I0_387.Source.WellFoundedPositions
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.GateModel
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.GateModel
 open I0_387Native.NativeTokens
 variable {V : Type} [SetStructure V] [ZFWithoutFoundationWithTransitiveSupersets V]
 local notation "W" => WFPart V

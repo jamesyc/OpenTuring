@@ -6,7 +6,7 @@ model's execution clock external. Local halt/undefined continuations are
 allowed; each actual increment and decrement must still be matched. -/
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program Instr successors)
+open OpenTuring.RegisterMachine.Observable (Program Instr successors)
 
 private theorem StepClosed.inc {p q : Program Nat Nat} {r : Nat × Nat → Prop}
     (closed : StepClosed p q r) {a b i next} (member : r (a,b))

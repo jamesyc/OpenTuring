@@ -1,10 +1,10 @@
 module
-import Turing.SetTheory.MembershipEndEmbedding
+import OpenTuring.SetTheory.MembershipEndEmbedding
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.SetTheory.Basic.Misc Foundation.FirstOrder.SetTheory.ZF.ZF
 
-open Turing.SetTheory
+open OpenTuring.SetTheory
 
 example {V : Type u} {W : Type v} [Membership V V] [Membership W W]
     (j : MembershipEndEmbedding V W) (a : V) (empty : ∀ x, x ∉ a) (z : W) :

@@ -1,5 +1,5 @@
 module
-public import Turing.SetTheory.GateModel.DirectZF
+public import OpenTuring.SetTheory.GateModel.DirectZF
 public import Berkeley_279.SetTheory.PrimitiveSemantics
 
 /-!
@@ -13,10 +13,10 @@ extraction theorem establishing that premise is asserted here.
 
 @[expose] public section
 namespace Berkeley_279.SetTheory.DirectHull
-open Turing.GateModel.Direct
+open OpenTuring.GateModel.Direct
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open Berkeley_279.Source
-open Turing.GateModel
+open OpenTuring.GateModel
 
 variable {V : Type*} [SetStructure V]
 
@@ -38,7 +38,7 @@ theorem extensionality_of_emitted (nativeE : V → V → Prop)
 Foundation, including the original free witness variable. -/
 theorem foundation_of_emitted (nativeE : V → V → Prop)
     (h2 : ∀ s, axiom2.eval (fun x y : V => x ∈ y) nativeE s) :
-    Turing.GateModel.Direct.Foundation (fun x y : V => x ∈ y) := by
+    OpenTuring.GateModel.Direct.Foundation (fun x y : V => x ∈ y) := by
   apply (openFoundation_iff_foundation _).mp
   intro A w hw
   let s : Nat → V := fun i => if i = 0 then A else w
@@ -49,7 +49,7 @@ theorem foundation_of_emitted (nativeE : V → V → Prop)
 binary-intersection operation needed by the hull Separation construction. -/
 theorem intersection_of_emitted (nativeE : V → V → Prop)
     (h3 : ∀ s, axiom3.eval (fun x y : V => x ∈ y) nativeE s) :
-    Turing.GateModel.Direct.BinaryIntersection (fun x y : V => x ∈ y) := by
+    OpenTuring.GateModel.Direct.BinaryIntersection (fun x y : V => x ∈ y) := by
   intro A B
   let s : Nat → V := fun i => if i = 0 then A else B
   simpa [s] using (eval_axiom3 _ nativeE s).mp (h3 s)

@@ -6,8 +6,8 @@ public import I0_387.Source.NamedLogic
 namespace I0_387Native.NamedTransport
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.Calculus.SevenHead.Generic Turing.Internal Turing.Internal.Tait
-open Turing.Calculus.TaggedExpressions (modelCodes)
+open OpenTuring.Calculus.SevenHead.Generic OpenTuring.Internal OpenTuring.Internal.Tait
+open OpenTuring.Calculus.TaggedExpressions (modelCodes)
 
 variable (C : CalculusConfig)
 local notation "K" => EqLogic.toLogic (namedLogic C)
@@ -19,7 +19,7 @@ private theorem extensionality_clause (a b z : Nat) (za : z ≠ a) (zb : z ≠ b
   have fields := Logic.Ctx.thm (S := ((C.rules (V := Nat)).hilbert)) (Γ := [])
     ((C.rules (V := Nat)).bundle za zb)
   have ext := fields.andRight.andLeft.empty
-  simpa [namedLogic, CalculusConfig.translatedLogic, Turing.Internal.codes, CalculusConfig.rules,
+  simpa [namedLogic, CalculusConfig.translatedLogic, OpenTuring.Internal.codes, CalculusConfig.rules,
     ArithmeticCalculus.rules, NativeHilbert.Rules.hilbert, CalculusConfig.Prov, modelCodes, I0_387.Source.AX.factors,
     I0_387.Source.AX.subset, NativeRules.constructors] using ext
 

@@ -4,7 +4,7 @@ weakLeanArgs = ["-M4096"]
 defaultTargets = ["ZF159", "Challenge", "Solution", "ZF159.Supplement.NumericalBounds"]
 
 [[require]]
-name = "Turing"
+name = "OpenTuring"
 path = "../.."
 
 [[lean_lib]]

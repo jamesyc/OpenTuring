@@ -1,10 +1,10 @@
 module
-import Turing.Arithmetic.Interpretation.DomainSemantics
+import OpenTuring.Arithmetic.Interpretation.DomainSemantics
 
 namespace InterpretationCheck
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.Arithmetic.Interpretation
+open OpenTuring.Arithmetic.Interpretation
 
 /-- Positive naturals represent their predecessors. Zero is available in the
 target as the marker and lies outside the interpreted domain. -/
@@ -35,9 +35,9 @@ end InterpretationCheck
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Coding
-  Turing.Arithmetic.Interpretation.CodedRelational
+  OpenTuring.Arithmetic.Interpretation.CodedRelational
 
-open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic Turing.Arithmetic.Interpretation
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic OpenTuring.Arithmetic.Interpretation
 
 variable {Target : Language} {ι : Interp Target} {W A : Type}
 variable [Tarski.Structure Target W] [ORingStructure A]

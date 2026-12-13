@@ -1,11 +1,11 @@
 module
-import Turing.Calculus.RelationEquations.Guarded.Dictionary.Derivation
+import OpenTuring.Calculus.RelationEquations.Guarded.Dictionary.Derivation
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.GuardedConsistency Turing.Calculus.RelationEquations.Guarded.Ground
+assert_not_imported OpenTuring.Theory.I3.GuardedConsistency OpenTuring.Calculus.RelationEquations.Guarded.Ground
 
-open Turing.Rewriting Turing.Calculus.RelationEquations.Guarded
-open Turing.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Rewriting OpenTuring.Calculus.RelationEquations.Guarded
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
 
 private def rule : Equation := (.constant 7, .capture 3)
 

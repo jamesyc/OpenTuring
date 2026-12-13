@@ -4,8 +4,8 @@ public import I0_387.Arithmetic.At
 
 @[expose] public section
 namespace I0_387Native.Program
-open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387Native.Physical
-open Turing.RegisterMachine.Observable (Program Closed successors)
+open OpenTuring.Machine.Offset OpenTuring.Arithmetic.Machine.Offset I0_387Native.Physical
+open OpenTuring.RegisterMachine.Observable (Program Closed successors)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
@@ -37,7 +37,7 @@ variable (closed : StepClosed p I0_387.physicalStep (fun n => n ∈ nodes))
 include closed
 
 theorem At.increment {start : V} {a b i s} (here : At nodes start a s)
-    (row : p a = some (.inc i b)) : At nodes start b (Turing.Store.set s i (s i+1)) := by
+    (row : p a = some (.inc i b)) : At nodes start b (OpenTuring.Store.set s i (s i+1)) := by
   obtain ⟨actual,member,run⟩ := here
   obtain ⟨next,ok,related⟩ := closed (a,actual) member _ row (by simp)
   cases physical : I0_387.physicalStep actual with
@@ -61,7 +61,7 @@ theorem At.decrement_zero {start : V} {a b c i s} (here : At nodes start a s)
 
 theorem At.decrement_positive {start value : V} {a b c i s} (here : At nodes start a s)
     (row : p a = some (.dec i c b)) (positive : s i = value+1) :
-    At nodes start b (Turing.Store.set s i value) := by
+    At nodes start b (OpenTuring.Store.set s i value) := by
   obtain ⟨actual,member,run⟩ := here
   obtain ⟨next,ok,related⟩ := closed (a,actual) member _ row (by simp)
   cases physical : I0_387.physicalStep actual with

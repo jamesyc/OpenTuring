@@ -1,13 +1,13 @@
-/- Adapted from ZF171 at Turing commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
+/- Adapted from ZF171 at OpenTuring commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
 Copyright (c) 2026 Google LLC. Released under Apache 2.0; see LICENSE.
 The original logical subtree names are retained to make the proof adaptation auditable.
 -/
 module
 public import Berkeley_279.Machine.NormalizedGraph
-public import Turing.RegisterMachine.Tree.Navigation
+public import OpenTuring.RegisterMachine.Tree.Navigation
 @[expose] public section
 namespace Berkeley_279.Search.TreeData
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 abbrev registerCount : Nat := 9
 
 abbrev registerNode_0 := ProgramTree.normalizeNop Berkeley_279.Native.Decoder.node0

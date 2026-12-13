@@ -1,14 +1,14 @@
 module
 public import I3_276.Search.RowPaths
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search.RowPaths
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Calculus.RelationEquations.Guarded.Templates (Instruction)
-open Turing.Equational.SearchProgram (Scratch FrontBounds scanLoopEffect bias scanMatch markedIf wordEffect)
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Instruction)
+open OpenTuring.Equational.SearchProgram (Scratch FrontBounds scanLoopEffect bias scanMatch markedIf wordEffect)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
 
 inductive Value
@@ -17,13 +17,13 @@ inductive Value
 
 def suffix : Nat → Nat → Nat
   | 0,w => w
-  | n+1,w => (Turing.Encoding.Pairing.Cantor.unpair (suffix n w)).2
+  | n+1,w => (OpenTuring.Encoding.Pairing.Cantor.unpair (suffix n w)).2
 
 def Value.eval (dict stream initial : Nat) : Value → Nat
   | .zero => 0
   | .initial => initial
-  | .field n => (Turing.Encoding.Pairing.Cantor.unpair (suffix n stream)).1
-  | .after i => (Turing.Equational.scanRaw (bias i) ((PackedCaptures.coordinates dict).coordinate i) 1).2
+  | .field n => (OpenTuring.Encoding.Pairing.Cantor.unpair (suffix n stream)).1
+  | .after i => (OpenTuring.Equational.scanRaw (bias i) ((PackedCaptures.coordinates dict).coordinate i) 1).2
   | .pred v => eval dict stream initial v - 1
 
 structure Registers where
@@ -80,18 +80,18 @@ theorem certificate (c : Choice) : check (events c) start = some (checked c) ∧
 theorem selected_gates (dict stream init : Nat) :
     let (c,rest) := Enumeration.choose dict stream
     (∀ z ∈ gates c, Gate.holds dict stream init z) ∧ suffix (levels c) stream = rest := by
-  generalize h : Turing.Encoding.Pairing.Cantor.unpair stream = p
+  generalize h : OpenTuring.Encoding.Pairing.Cantor.unpair stream = p
   obtain ⟨a,r⟩ := p
-  generalize j : Turing.Encoding.Pairing.Cantor.unpair r = p
+  generalize j : OpenTuring.Encoding.Pairing.Cantor.unpair r = p
   obtain ⟨b,s⟩ := p
-  generalize k : Turing.Encoding.Pairing.Cantor.unpair s = p
+  generalize k : OpenTuring.Encoding.Pairing.Cantor.unpair s = p
   obtain ⟨c,t⟩ := p
   have afterEq : (Value.after 0).eval dict stream init = TokenTrial.afterA dict := rfl
   rcases a with _|_|_|_|a <;> rcases b with _|_|b <;> cases c <;>
     by_cases af : TokenTrial.afterA dict = 0 <;>
-    simp [Enumeration.choose,selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,h,j,k,af,
+    simp [Enumeration.choose,selectReference,Except.toOption,referenceTree,selectorDepth,OpenTuring.Compiler.Source.selectArm,h,j,k,af,
       gates,routeGates,levels,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,gatesForSelector,List.range_succ,Nat.repeat,
       suffix,Gate.holds,afterEq,Value.eval] <;>
-    simpa [TokenTrial.afterA,bias,PackedCaptures.coordinates,Turing.Equational.Dictionary.coordinate] using af
+    simpa [TokenTrial.afterA,bias,PackedCaptures.coordinates,OpenTuring.Equational.Dictionary.coordinate] using af
 
 end I3_276.Search.RowPaths

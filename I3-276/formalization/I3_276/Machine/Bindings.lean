@@ -4,11 +4,11 @@ public import I3_276.Literal
 
 open I3_276.Shared
 
-open Turing
+open OpenTuring
 
 namespace I3_276
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 8000000 in

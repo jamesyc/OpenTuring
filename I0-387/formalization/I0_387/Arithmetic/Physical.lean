@@ -3,7 +3,7 @@ public import I0_387.Arithmetic.Unary
 
 @[expose] public section
 namespace I0_387Native.Physical
-open Turing.Machine.Offset Turing.Arithmetic.Machine.Offset I0_387.Physical Turing.RegisterMachine.Observable Unary
+open OpenTuring.Machine.Offset OpenTuring.Arithmetic.Machine.Offset I0_387.Physical OpenTuring.RegisterMachine.Observable Unary
 open I0_387.Unary (Goes incChain decChain inc_rows dec_rows)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding

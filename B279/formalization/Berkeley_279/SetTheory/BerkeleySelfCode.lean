@@ -1,12 +1,12 @@
 module
 public import Berkeley_279.SetTheory.PrimitiveSemantics
-public import Turing.SetTheory.Graphs.SelfCode
+public import OpenTuring.SetTheory.Graphs.SelfCode
 @[expose] public section
 
 namespace Berkeley_279.SetTheory.BerkeleySelfCode
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Graph.SelfCode
+open OpenTuring.SetTheory.Graph.SelfCode
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 

@@ -1,7 +1,7 @@
 module
-import Turing.Rewriting.Encoded.GuardedPattern
+import OpenTuring.Rewriting.Encoded.GuardedPattern
 
-open Turing.Rewriting
+open OpenTuring.Rewriting
 
 private def rule : GuardedPattern.Equation Bool :=
   (.capture true, .unary 17 (.capture false))

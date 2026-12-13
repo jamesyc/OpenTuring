@@ -2,20 +2,20 @@ module
 public import I3_276.Calibration.ModelReplay
 public import I3_276.Machine.GraphExecution
 public import I3_276.Machine.Startup
-public import Turing.RegisterMachine.Tape.UnaryDefinability
-public import Turing.Search.Arithmetic.PackedFrame
+public import OpenTuring.RegisterMachine.Tape.UnaryDefinability
+public import OpenTuring.Search.Arithmetic.PackedFrame
 
-open Turing (Store)
+open OpenTuring (Store)
 
-open Turing.Arithmetic.Machine (replay_of_run)
+open OpenTuring.Arithmetic.Machine (replay_of_run)
 @[expose] public section
 
 open I3_276.Shared
 
-open Turing
+open OpenTuring
 
 namespace I3_276.VM.Model
-open Turing.Machine.Packed Turing.Arithmetic.Machine
+open OpenTuring.Machine.Packed OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -23,7 +23,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 abbrev value (rs : Nat → M) (extra : M) (i : Nat) : M := layout.values rs extra i
 
-abbrev setReg (rs : Nat → M) (r : Nat) (n : M) : Nat → M := Turing.Store.set rs r n
+abbrev setReg (rs : Nat → M) (r : Nat) (n : M) : Nat → M := OpenTuring.Store.set rs r n
 
 noncomputable def registerCode (pc : String) (rs : Nat → M) (extra : M) : M :=
   code (frame pc 64 «variables») (value rs extra)
@@ -66,14 +66,14 @@ theorem scheduler : At "" (fun _ => (0 : M)) := by
     rfl
   have eqv : value (fun _ => (0 : M)) 134 = fun i => (v i : M) := by
     funext i
-    by_cases isPad : i = 11 <;> simp [v,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,isPad]
+    by_cases isPad : i = 11 <;> simp [v,value,OpenTuring.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,isPad]
   refine ⟨134,((106890 : Nat) : M),?_⟩
   unfold registerCode
   rw [eqv,layout.frame_cast,std]
   simpa only [encodeLiteral_blank,Nat.cast_zero] using
     (replay_of_run (M := M) machine blank_to_scheduler)
 
-open Turing.Compiler
+open OpenTuring.Compiler
 
 /-- The reached-frame invariant is Sigma-one definable in the model's
 arithmetic, for every fixed program address and register assignment. -/

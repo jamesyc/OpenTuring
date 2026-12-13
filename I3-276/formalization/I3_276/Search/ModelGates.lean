@@ -3,12 +3,12 @@ public import I3_276.Search.RowControl
 public import I3_276.Proof.ModelTrialInput
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.ModelSearch
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
 open I3_276.Search.RowPaths (Value Registers Gate gates routeGates levels gatesForSelector)
 open Enumeration (Choice RouteStep SelectorTree referenceTree selectorDepth selectReference)
-open Turing.Arithmetic.Machine.SourceWords Turing.Arithmetic.Machine.SourceCantor
+open OpenTuring.Arithmetic.Machine.SourceWords OpenTuring.Arithmetic.Machine.SourceCantor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
@@ -60,7 +60,7 @@ theorem select_gates (rests : Fin 4 → M) (stream init : M) :
   all_goals try (rcases zero_or_succ j with rfl|⟨j,rfl⟩)
   all_goals by_cases hc : c = 0 <;> by_cases hd : rests 0 = 0 <;>
     simp only [a,b,c] at ha hb hc
-  all_goals simp [Physical.select,selectReference,Except.toOption,referenceTree,selectorDepth,Turing.Compiler.Source.selectArm,ha,hb,hc,hd,
+  all_goals simp [Physical.select,selectReference,Except.toOption,referenceTree,selectorDepth,OpenTuring.Compiler.Source.selectArm,ha,hb,hc,hd,
       gates,routeGates,levels,Choice.prefixPath,Choice.route,RouteStep.digit,List.filterMap,gatesForSelector,List.range_succ,Nat.repeat,
       suffix,holds,value,zz,z2,z3] <;> norm_num <;> first | decide | exact_mod_cast (show (2 : Nat) < 3 by decide)
 

@@ -1,8 +1,8 @@
 module
-import Turing.Logic.GroupedBinaryStep
-import Turing.SetTheory.BinaryHalting
+import OpenTuring.Logic.GroupedBinaryStep
+import OpenTuring.SetTheory.BinaryHalting
 
-open Turing.Machine.Binary Turing.Logic.Membership Turing.SetTheory.Standard
+open OpenTuring.Machine.Binary OpenTuring.Logic.Membership OpenTuring.SetTheory.Standard
 
 variable {Q : Type} (labels : StateEncoding Q) (table : Transition Q)
 
@@ -14,7 +14,7 @@ example {V : Type} (E : V → V → Prop) (env : Nat → V) (q : Q) :
 
 example (q : Q) (env : Nat → ZFSet.{0}) :
     eval memSet (binaryHaltingSentenceWith (HistoryEdge.grouped labels table) labels table q).formula env ↔
-      ∃ n, Turing.PartialRun.advance (step table) (Zipper.blank q).project n = none :=
+      ∃ n, OpenTuring.PartialRun.advance (step table) (Zipper.blank q).project n = none :=
   eval_binaryHaltingWith_iff_execute (HistoryEdge.reads_grouped labels table) q env
 
 example (start : Zipper Q) (q : Q) (env : Nat → ZFSet.{0}) :

@@ -1,6 +1,6 @@
 module
 public import I3_276.Machine.DecoderCheck
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.Verification.VerifyInterval
 @[expose] public section
 
 namespace I3_276.VM.Decoder

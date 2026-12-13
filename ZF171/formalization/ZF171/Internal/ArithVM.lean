@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 
 public import ZF171.Verification.Canonical
 public import ZF171.Internal.ArithInterface
-public import Turing.RegisterMachine.ModelTransfer
-public import Turing.RegisterMachine.Tape.UnaryDecoderArithmetic
+public import OpenTuring.RegisterMachine.ModelTransfer
+public import OpenTuring.RegisterMachine.Tape.UnaryDecoderArithmetic
 
 /-! The bootloader lift and assembly of ZF171 arithmetic VM halting. -/
 
@@ -18,14 +18,14 @@ namespace ZF171.Internal
 open ZF171.VM.TreeData
 
 open FirstOrder FirstOrder.Language
-open Turing.Machine.Binary.Terminal Turing.RegisterMachine
-open Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
-open Turing.RegisterMachine.ModelTransfer
+open OpenTuring.Machine.Binary.Terminal OpenTuring.RegisterMachine
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.Model.BinaryHistory
+open OpenTuring.RegisterMachine.ModelTransfer
 open ZF171.Verification
-open Turing.RegisterMachine.UnaryDecoder Turing.Machine.Binary.Terminal.Window
+open OpenTuring.RegisterMachine.UnaryDecoder OpenTuring.Machine.Binary.Terminal.Window
 
 namespace ArithBoot
-open Turing.Arithmetic.Model.BinaryHistory.ArithBoot
+open OpenTuring.Arithmetic.Model.BinaryHistory.ArithBoot
 
 section BootInModel
 

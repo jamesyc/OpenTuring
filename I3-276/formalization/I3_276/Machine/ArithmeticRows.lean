@@ -41,7 +41,7 @@ theorem sourceRow_lookup (q : Fin 276) (read : Bool) :
     simpa only [List.getElem_zipIdx,Array.getElem_toList,Nat.zero_add] using hit
   have source := List.all_eq_true.mp literal_binding.2.2.1 _ rowIn
   simp only [beq_iff_eq] at source
-  simpa only [Turing.Machine.Packed.Machine.rowCode, sourceRow,
+  simpa only [OpenTuring.Machine.Packed.Machine.rowCode, sourceRow,
     ← show i = 2*q.val+read.toNat from rfl,Array.getElem?_eq_getElem iBound,
     Option.getD_some] using source
 

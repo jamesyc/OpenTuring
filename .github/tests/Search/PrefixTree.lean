@@ -1,10 +1,10 @@
 module
-import Turing.Compiler.PrefixTree.Properties
+import OpenTuring.Compiler.PrefixTree.Properties
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic Turing.Compiler.SelectorTree
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic OpenTuring.Compiler.SelectorTree
 
-open Turing.Compiler.Source
+open OpenTuring.Compiler.Source
 
 private def words : List (List Nat × Nat) :=
   [([2, 8], 10), ([1], 11), ([2], 12), ([], 13), ([2, 9], 14), ([1], 15)]

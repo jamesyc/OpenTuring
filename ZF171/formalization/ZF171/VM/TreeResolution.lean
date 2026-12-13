@@ -1,9 +1,9 @@
 module
 
 public import ZF171.VM.TreeData
-public import Turing.RegisterMachine.Tree.Navigation
-public import Turing.RegisterMachine.Tree.Checked
-import Turing.Verification.VerifyInterval
+public import OpenTuring.RegisterMachine.Tree.Navigation
+public import OpenTuring.RegisterMachine.Tree.Checked
+import OpenTuring.Verification.VerifyInterval
 
 /-! Kernel-checked navigation and instruction resolution of the concrete register tree. -/
 
@@ -24,7 +24,7 @@ theorem registerDAG_checked : registerDAG.resolutionError? = none :=
 theorem registerDAG_instruction (mapReg : Fin registerCount → Fin registerCount)
     (pc : Fin registerDAG.size) :
     registerDAG.instruction? mapReg pc.val = some (registerDAG.programWithFallback mapReg (fun _ => .halt) pc) :=
-  Turing.RegisterMachine.ProgramTree.instruction?_of_checked
+  OpenTuring.RegisterMachine.ProgramTree.instruction?_of_checked
     registerDAG_checked mapReg pc rfl (fun _ => .halt)
 
 end

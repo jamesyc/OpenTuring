@@ -4,10 +4,10 @@ public import I3_276.Search.Layout
 public import I3_276.Search.ModelProgram
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.Lexical
-open Turing.Compiler
+open OpenTuring.Compiler
 open Search (Code Stmt Layout reg)
 
 /-- An ordinary block can be placed in any lexical context with the given

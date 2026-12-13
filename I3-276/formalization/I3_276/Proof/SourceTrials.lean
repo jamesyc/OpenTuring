@@ -3,14 +3,14 @@ public import I3_276.Proof.Enumeration
 public import I3_276.Search.Program
 @[expose] public section
 
-open Turing
+open OpenTuring
 
-open Turing.Rewriting
-open Turing.Encoding.Words
+open OpenTuring.Rewriting
+open OpenTuring.Encoding.Words
 
 namespace I3_276.Enumeration
 
-open Turing.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
 open PackedCaptures (fields)
 
 def Choice.equation : Choice → Equation
@@ -19,7 +19,7 @@ def Choice.equation : Choice → Equation
   | .assoc => product_assoc
   | .stage => stage_equation
   | .bundle => guarded_bundle
-  | .domain => Turing.Calculus.RelationEquations.Guarded.Templates.domain
+  | .domain => OpenTuring.Calculus.RelationEquations.Guarded.Templates.domain
   | .closure => domain_closure
   | .boolR => boolean_right
   | .boolL => boolean_left
@@ -48,17 +48,17 @@ theorem one_exchange (c : Choice) : .reverse ∉ c.sides.1 ∧ .reverse ∉ c.si
 /-- Substituting the concrete packed captures into every emitted line of the
 source produces exactly the token pair used by the numerical trial relation. -/
 theorem source_side_tokens (c : Choice) (w : Nat) :
-    (c.sides.1.flatMap (Turing.Rewriting.PatternInstruction.substitute (fields w)),
-      c.sides.2.flatMap (Turing.Rewriting.PatternInstruction.substitute (fields w))) = TokenTrial.words c.branch w := by
+    (c.sides.1.flatMap (OpenTuring.Rewriting.PatternInstruction.substitute (fields w)),
+      c.sides.2.flatMap (OpenTuring.Rewriting.PatternInstruction.substitute (fields w))) = TokenTrial.words c.branch w := by
   cases c <;> simp only [Choice.sides,Choice.equation,Choice.dropCount,Choice.branch,TokenTrial.words,
-    Nat.sub_zero,List.take_length, ←Turing.Rewriting.GuardedPattern.instantiate_instructions]
+    Nat.sub_zero,List.take_length, ←OpenTuring.Rewriting.GuardedPattern.instantiate_instructions]
   all_goals rfl
 
 /-- A projection of the source trie retaining its selector operations and
 the identity of the emitted word. Single-key nodes consume no selector. -/
 abbrev Line := List Instruction × Choice
 
-open Turing.Compiler.Source (PrefixTree)
+open OpenTuring.Compiler.Source (PrefixTree)
 
 def labelTrie (fuel : Nat) (entries : List Line) : SelectorTree :=
   Search.selectorPolicy.project (PrefixTree.build fuel entries)
@@ -81,7 +81,7 @@ theorem concrete_selector_tree : selectorTree = referenceTree := by rfl
 /-- For every stream and dictionary, the selector tree of the real source
 chooses exactly the scheduler's row and leaves exactly its claimed suffix. -/
 theorem selectorTree_run (dict codes : Nat) :
-    selectorTree.run Turing.Encoding.Pairing.Cantor.unpair
+    selectorTree.run OpenTuring.Encoding.Pairing.Cantor.unpair
       (fun value index => decide (value = index)) (fun () => TokenTrial.afterA dict) selectorDepth codes =
         .ok (choose dict codes) := by
   rw [concrete_selector_tree]

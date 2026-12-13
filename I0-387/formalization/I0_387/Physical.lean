@@ -1,7 +1,7 @@
 module
-public import Turing.RegisterMachine.Observable
+public import OpenTuring.RegisterMachine.Observable
 public import I0_387.Machine
-public import Turing.Machine.Offset.WindowWalk
+public import OpenTuring.Machine.Offset.WindowWalk
 
 /-! Execute literal transitions on the 75 known cells [−14,60].
 Every successful walk has a uniform proof for arbitrary exterior tape.
@@ -10,7 +10,7 @@ has already processed every embedded address zero. -/
 
 @[expose] public section
 namespace I0_387
-open Turing.Machine.Offset Turing.RegisterMachine.Observable
+open OpenTuring.Machine.Offset OpenTuring.RegisterMachine.Observable
 
 namespace Physical
 
@@ -95,6 +95,6 @@ end Physical
 
 /-- The compact register control obtained from the literal machine.
 Unresolved paths and out-of-frame queries return `none`. -/
-def physicalStep : Turing.RegisterMachine.Observable.Program Nat Nat := Physical.observe 7
+def physicalStep : OpenTuring.RegisterMachine.Observable.Program Nat Nat := Physical.observe 7
 
 end I0_387

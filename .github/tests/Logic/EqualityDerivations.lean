@@ -1,10 +1,10 @@
 module
-import Turing.Logic.Membership.EqualityDerivations
+import OpenTuring.Logic.Membership.EqualityDerivations
 
 set_option warningAsError true in
-assert_not_imported Turing.Logic.HenkinModel Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Logic.HenkinModel OpenTuring.Theory.ZF.Axioms
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 private def bundled : Formula := .and fixedRefl (.and fixedSym (.and fixedTrans fixedEqElem))
 private def presented : Theory := (· = bundled)

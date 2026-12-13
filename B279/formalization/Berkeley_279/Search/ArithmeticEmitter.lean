@@ -2,8 +2,8 @@
 module
 public import Berkeley_279.Search.ArithmeticMacros
 public import Berkeley_279.Search.EmitterSimulation
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Arithmetic
-public import Turing.Calculus.CGB2.Emitter.Arithmetic
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Arithmetic
+public import OpenTuring.Calculus.CGB2.Emitter.Arithmetic
 
 @[expose] public section
 set_option maxRecDepth 32768
@@ -11,9 +11,9 @@ set_option maxHeartbeats 4000000
 
 namespace Berkeley_279.Search.ArithmeticTree
 open FirstOrder FirstOrder.Language
-open Turing.RegisterMachine (ProgramTree)
-open Turing.RegisterMachine.ModelTree
-open Turing.Arithmetic.Model
+open OpenTuring.RegisterMachine (ProgramTree)
+open OpenTuring.RegisterMachine.ModelTree
+open OpenTuring.Arithmetic.Model
 open Berkeley_279.Search.TreeData
 
 section
@@ -40,24 +40,24 @@ theorem subExecA_skipLeft {n : Nat} {right : ProgramTree 9}
   obtain ⟨k, c, d, reachRight⟩ := ran (pref ++ [true]) rightPC
     (ProgramTree.subtree_append_node registerDAG (.leaf .jmpSib) right n pref atNode).2 rightLocated target
     (by simpa only [ProgramTree.exitTarget, ProgramTree.afterPath_append_true] using exited)
-  obtain ⟨e, f, reach⟩ := Turing.Arithmetic.BetaTraces.trans hPA reachFirst reachRight
+  obtain ⟨e, f, reach⟩ := OpenTuring.Arithmetic.BetaTraces.trans hPA reachFirst reachRight
   exact ⟨addA A (ofNatA A 1) k, e, f, reach⟩
 end
 end Berkeley_279.Search.ArithmeticTree
 
 namespace Berkeley_279.Source
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
 
 variable {A : Type} [L_arith.Structure A]
 
-open Turing.Calculus.CGB2.Emitter
+open OpenTuring.Calculus.CGB2.Emitter
 
 variable (hPA : A ⊨ PA)
 include hPA
 
 omit hPA in
 /-- The four exact syntax trees interpreted in the same arithmetic model as the search. -/
-noncomputable def extraAxiomsA : Turing.Calculus.CGB2.AxiomPrefix A :=
+noncomputable def extraAxiomsA : OpenTuring.Calculus.CGB2.AxiomPrefix A :=
   ⟨[(Formula.expr axiom4).evalA (fun _ => zeroA A),
     (Formula.expr axiom3).evalA (fun _ => zeroA A),
     (Formula.expr axiom2).evalA (fun _ => zeroA A),
@@ -71,7 +71,7 @@ theorem emitter_outputA (t w : A) :
   have execution := symbolic_soundA hPA ρ operations initialSymbolic
   rw [symbolic_output] at execution
   simpa only [ρ, initialSymbolic, expectedSymbolic, Registers.evaluateA, Expr.evalA, ite_true,
-    ite_eq_right (by decide : ¬ (1 : Nat) = 0), evalA_pairExpr hPA, extraAxiomsA, Turing.Calculus.CGB2.AxiomPrefix.prepend,
+    ite_eq_right (by decide : ¬ (1 : Nat) = 0), evalA_pairExpr hPA, extraAxiomsA, OpenTuring.Calculus.CGB2.AxiomPrefix.prepend,
     List.foldr_cons, List.foldr_nil,
     evalA_formula_independent hPA _ _ (fun _ => zeroA A)] using execution.symm
 
@@ -79,10 +79,10 @@ end Berkeley_279.Source
 
 namespace Berkeley_279.Search.Emitter
 open Berkeley_279.Search.TreeData (registerDAG registerDAG_wellFormed)
-open Turing.RegisterMachine.ModelTree
-open Turing.Calculus.CGB2.Emitter
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-open Turing.RegisterMachine (ProgramTree)
+open OpenTuring.RegisterMachine.ModelTree
+open OpenTuring.Calculus.CGB2.Emitter
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.RegisterMachine (ProgramTree)
 open Berkeley_279.Search.ArithmeticTree
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
@@ -99,9 +99,9 @@ theorem atom_runsA (atom : Atom) (np a d h pl : A) (r : Registers A) :
       SubExecA registerDAG (fun _ => .halt) A (.leaf (.inc ⟨1, by decide⟩)) (registersA np a d h pl r) .norm
         (registersA np a d h pl (executeOpA .inc r)) := by
     have update :
-        Turing.Store.set (registersA np a d h pl r) ⟨1, by decide⟩ (succA A r.top) =
+        OpenTuring.Store.set (registersA np a d h pl r) ⟨1, by decide⟩ (succA A r.top) =
           registersA np a d h pl (executeOpA .inc r) :=
-      Turing.Calculus.CGB2.Registers.assembleTotal_set
+      OpenTuring.Calculus.CGB2.Registers.assembleTotal_set
         Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers
         .top ⟨np, r.top, r.stack, a, d, h, zeroA A, zeroA A, pl⟩ (succA A r.top)
     have top : registersA np a d h pl r ⟨1, by decide⟩ = r.top := rfl

@@ -1,14 +1,14 @@
 module
 public import I3_276.Search.TrialMark
 public import I3_276.Search.RowResult
-open Turing (Store)
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
-open Turing.Equational.SearchProgram (Scheduler TrialHeader TrieInput)
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
+open OpenTuring.Equational.SearchProgram (Scheduler TrialHeader TrieInput)
 open Enumeration (trial)
 
 def withScratch (s : Enumeration.State) (v : Nat) : Scheduler :=
@@ -16,7 +16,7 @@ def withScratch (s : Enumeration.State) (v : Nat) : Scheduler :=
 
 theorem begin_withScratch (s : Enumeration.State) (v : Nat) :
     (withScratch s v).begin = withScratch s.begin v := by
-  by_cases z : s.pending = 0 <;> simp [Scheduler.begin,Enumeration.State.begin,Turing.Search.NatSentinelScheduler.State.begin,withScratch,z]
+  by_cases z : s.pending = 0 <;> simp [Scheduler.begin,Enumeration.State.begin,OpenTuring.Search.NatSentinelScheduler.State.begin,withScratch,z]
 
 /-- A complete trial, including all context iterations, selector forks, the
 residual comparison, and the physical program's halt or return to entry. -/
@@ -37,9 +37,9 @@ theorem one_round (s : Enumeration.State) (v : Nat) :
   obtain ⟨loaded,compared,entry,ctx,readDict⟩ := header
   have store0 : start (reg goal) = 0 := by
     simp [start,TrieInput,Scheduler.store,Store.set,withScratch,b,reg,goal,
-      Turing.Equational.SearchProgram.np,Turing.Equational.SearchProgram.pl,Turing.Equational.SearchProgram.fr,
-      Turing.Equational.SearchProgram.tmp,Turing.Equational.SearchProgram.lv,Turing.Equational.SearchProgram.dc,
-      Turing.Equational.SearchProgram.gues]
+      OpenTuring.Equational.SearchProgram.np,OpenTuring.Equational.SearchProgram.pl,OpenTuring.Equational.SearchProgram.fr,
+      OpenTuring.Equational.SearchProgram.tmp,OpenTuring.Equational.SearchProgram.lv,OpenTuring.Equational.SearchProgram.dc,
+      OpenTuring.Equational.SearchProgram.gues]
   have queue : start (reg pl) = h.selectors := by rfl
   have dict : start (reg dc) = h.dictionary := by rfl
   have idx : start (reg np) = s.begin.index := by rfl
@@ -47,8 +47,8 @@ theorem one_round (s : Enumeration.State) (v : Nat) :
   have rows := RowPaths.run_rows start (TrieInput.scratch b h) store0
   simp only [dict,queue] at rows
   obtain ⟨out,rowExec,clean,rest,front,back,mark,_,index,unused⟩ := rows
-  have finish : Turing.Equational.SearchProgram.finalMark out = (trial s.begin.pending s.begin.incumbent).1 := by
-    change Turing.Equational.SearchProgram.markedIf (out (reg guess)) (out (reg fr) = out (reg lv)) = _
+  have finish : OpenTuring.Equational.SearchProgram.finalMark out = (trial s.begin.pending s.begin.incumbent).1 := by
+    change OpenTuring.Equational.SearchProgram.markedIf (out (reg guess)) (out (reg fr) = out (reg lv)) = _
     simp only [front,back,mark]
     exact I3_276.SchedulerProof.actual_trial_mark b h tokens.1 tokens.2
   have outRun := output_replay out clean (unused.trans free)

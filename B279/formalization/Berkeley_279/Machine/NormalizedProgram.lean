@@ -5,7 +5,7 @@ public import Berkeley_279.Machine.GraphProgram
 
 namespace Berkeley_279.Native.Decoder
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 12000000 in
@@ -23,9 +23,9 @@ theorem normalized_program_eq : normalizedGraph.programWithFallback id (fun _ =>
   eq_of_heq (graph.normalizeNop_program graph_safeNop id (fun _ => .halt))
 
 theorem normalized_halting_iff_native :
-    Turing.PartialRun.Halts
-      (Turing.RegisterMachine.step (normalizedGraph.programWithFallback id (fun _ => .halt))) logicalStart ↔
-      Turing.Machine.Simulation.Terminates step start := by
+    OpenTuring.PartialRun.Halts
+      (OpenTuring.RegisterMachine.step (normalizedGraph.programWithFallback id (fun _ => .halt))) logicalStart ↔
+      OpenTuring.Machine.Simulation.Terminates step start := by
   rw [normalized_program_eq]
   exact logical_halting_iff_native
 

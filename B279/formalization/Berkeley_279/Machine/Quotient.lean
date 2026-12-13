@@ -1,14 +1,14 @@
 module
 public import Berkeley_279.Machine.Bindings
 public import Berkeley_279.Machine.QuotientData
-public import Turing.Machine.Packed
-public import Turing.Machine.Simulation
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.Machine.Packed
+public import OpenTuring.Machine.Simulation
+public import OpenTuring.Verification.VerifyInterval
 @[expose] public section
 
 namespace Berkeley_279.Machine
 
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
 /-- Map allocated states to their verified equivalence classes, and every
 terminal source label to the designated terminal target label. -/
@@ -94,19 +94,19 @@ theorem quotient_step (c : Configuration) :
 
 /-- Every finite computation projects to exactly the same number of steps. -/
 theorem quotient_run (c : Configuration) (n : Nat) :
-    (Turing.PartialRun.advance (Turing.Machine.Packed.step prequotientMachine) c n).map quotientConfiguration =
-      Turing.PartialRun.advance (Turing.Machine.Packed.step machine) (quotientConfiguration c) n :=
-  Turing.PartialRun.advance_map quotientConfiguration quotient_step c n
+    (OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step prequotientMachine) c n).map quotientConfiguration =
+      OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step machine) (quotientConfiguration c) n :=
+  OpenTuring.PartialRun.advance_map quotientConfiguration quotient_step c n
 
 /-- The three exact state identifications preserve and reflect halting. -/
 theorem quotient_halting_iff (c : Configuration) :
-    Turing.PartialRun.Halts (Turing.Machine.Packed.step prequotientMachine) c ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) (quotientConfiguration c) :=
-  Turing.PartialRun.halts_map_iff quotientConfiguration quotient_step c
+    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step prequotientMachine) c ↔ OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step machine) (quotientConfiguration c) :=
+  OpenTuring.PartialRun.halts_map_iff quotientConfiguration quotient_step c
 
 theorem quotient_blank : quotientConfiguration blank = blank := by decide +kernel
 
 theorem blank_quotient_halting_iff :
-    Turing.PartialRun.Halts (Turing.Machine.Packed.step prequotientMachine) blank ↔ Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank := by
+    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step prequotientMachine) blank ↔ OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step machine) blank := by
   simpa only [quotient_blank] using quotient_halting_iff blank
 
 end Berkeley_279.Machine

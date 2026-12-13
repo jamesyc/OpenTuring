@@ -1,13 +1,13 @@
 module
-import Turing.Logic.Expanded
-import Turing.SetTheory.Membership.ZF
+import OpenTuring.Logic.Expanded
+import OpenTuring.SetTheory.Membership.ZF
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Calculus.RelationEquations.ClassAlgebra Turing.SetTheory.Square.FromClassModel
+assert_not_imported OpenTuring.Calculus.RelationEquations.ClassAlgebra OpenTuring.SetTheory.Square.FromClassModel
 
-open Turing.Logic.FirstOrder Turing.SetTheory.Membership
+open OpenTuring.Logic.FirstOrder OpenTuring.SetTheory.Membership
 
 variable {V : Type} {E G : V → V → Prop}
 
@@ -26,7 +26,7 @@ example (zf : ZFModel E) (sep : Separation E (Expanded.Binary E G)) :
     ModelWithSchemas (ZFModel E) E (Expanded.Binary E G) (PureBinary E) :=
   ⟨zf, sep, zf.pureSchemas.replacement⟩
 
-example (h : Pairing E) (a b : V) : Turing.SetTheory.Arithmetic.Pair E a b (h.pair a b) := h.mem_pair a b
+example (h : Pairing E) (a b : V) : OpenTuring.SetTheory.Arithmetic.Pair E a b (h.pair a b) := h.mem_pair a b
 example (h : Unions E) (a x : V) : E x (h.union a) ↔ ∃ y, E y a ∧ E x y := h.mem_union a x
 
 -- Restrict just Replacement without changing the Separation language or base.

@@ -1,9 +1,9 @@
 module
 
 public import ZF171.Verification.RegisterEquivalence
-public import Turing.RegisterMachine.Checkpoints
-public import Turing.RegisterMachine.Bypass
-public import Turing.RegisterMachine.Renaming
+public import OpenTuring.RegisterMachine.Checkpoints
+public import OpenTuring.RegisterMachine.Bypass
+public import OpenTuring.RegisterMachine.Renaming
 
 /-!
 # The canonical entry to the command-word enumerator
@@ -19,7 +19,7 @@ namespace ZF171.Verification
 
 open ZF171.VM.TreeData
 
-open Turing.Machine.Binary.Terminal Turing.RegisterMachine
+open OpenTuring.Machine.Binary.Terminal OpenTuring.RegisterMachine
 
 def canonicalState : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨21, fun r => if r.val = 0 then 2 else 0⟩
@@ -27,7 +27,7 @@ def canonicalState : State (Fin registerCount) (Fin registerProgramSize) :=
 def physicalCanonical : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨canonicalState.pc, fun r => canonicalState.regs (logicalRegister r)⟩
 
-open Turing.PartialRun (Schedule)
+open OpenTuring.PartialRun (Schedule)
 private def checkpoint_16 : State (Fin registerCount) (Fin registerProgramSize) :=
   ⟨12, fun r => [2, 0, 2, 0, 0, 0, 0, 0, 7].getD r.val 0⟩
 
@@ -65,7 +65,7 @@ private def checkpoint_192 : State (Fin registerCount) (Fin registerProgramSize)
   ⟨2625, fun r => [0, 0, 0, 0, 0, 0, 2, 2, 0].getD r.val 0⟩
 
 private def bootSchedule :
-    Schedule (Turing.RegisterMachine.State (Fin registerCount) (Fin registerProgramSize)) := [
+    Schedule (OpenTuring.RegisterMachine.State (Fin registerCount) (Fin registerProgramSize)) := [
   (16, checkpoint_16),
   (16, checkpoint_32),
   (16, checkpoint_48),
@@ -81,24 +81,24 @@ private def bootSchedule :
   (13, physicalCanonical)]
 
 private theorem bootSchedule_valid :
-    Schedule.Valid (Turing.RegisterMachine.step nativeInlineRegisterProgram) bootState
+    Schedule.Valid (OpenTuring.RegisterMachine.step nativeInlineRegisterProgram) bootState
       bootSchedule := by
   -- Check each short run separately so kernel evaluation stays bounded.
   repeat' first
     | exact .nil _
-    | refine .cons (Schedule.checkSegment_sound Turing.RegisterMachine.State.checkEq_sound
+    | refine .cons (Schedule.checkSegment_sound OpenTuring.RegisterMachine.State.checkEq_sound
         (by decide +kernel)) ?_
 
 
 theorem starts_canonical :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step program) bootState ↔
-      Turing.PartialRun.Halts (Turing.RegisterMachine.step program) physicalCanonical :=
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step program) bootState ↔
+      OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step program) physicalCanonical :=
   bootSchedule_valid.halts_iff
 
 /-- Each verified segment can also be replayed in an arbitrary model of PA. -/
 theorem lift_boot_segments {Q : State (Fin registerCount) (Fin registerProgramSize) → Prop}
     (lift : ∀ {k : Nat} {x y : State (Fin registerCount) (Fin registerProgramSize)},
-      Turing.PartialRun.advance (Turing.RegisterMachine.step program) x k = some y → Q y → Q x)
+      OpenTuring.PartialRun.advance (OpenTuring.RegisterMachine.step program) x k = some y → Q y → Q x)
     (goal : Q physicalCanonical) : Q bootState :=
   bootSchedule_valid.backward (fun ran h => lift ran h) goal
 
@@ -119,12 +119,12 @@ def registerPermutation : Fin registerCount ≃ Fin registerCount where
     ((List.all_eq_true.mp registerPermutation_right_inv) r (List.mem_finRange r))
 
 theorem halts_iff_canonical :
-    ZF171.Halts ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step nativeLogicalRegisterProgram) canonicalState := by
+    ZF171.Halts ↔ OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step nativeLogicalRegisterProgram) canonicalState := by
   have bypass := halts_bypass_iff nativePhysicalRegisterProgram nativeInlineRegisterProgram
     recordBypass_valid physicalCanonical
   have renamed : nativeLogicalRegisterProgram.rename registerPermutation (Equiv.refl _) =
       nativePhysicalRegisterProgram := (funext recordPermProg_eq).symm
-  have permutation := Turing.PartialRun.halts_map_iff
+  have permutation := OpenTuring.PartialRun.halts_map_iff
     (fun s => s.rename registerPermutation (Equiv.refl _))
     (step_rename nativeLogicalRegisterProgram registerPermutation (Equiv.refl _)) canonicalState
   rw [renamed] at permutation

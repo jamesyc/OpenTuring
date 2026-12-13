@@ -1,22 +1,22 @@
 module
 public import I0_387.Arithmetic.ProofPackets
-public import Turing.Arithmetic.SequenceIteration
-public import Turing.Calculus.SevenHead.Internal.Connectives
+public import OpenTuring.Arithmetic.SequenceIteration
+public import OpenTuring.Calculus.SevenHead.Internal.Connectives
 
 @[expose] public section
 
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.ProofCommands
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticSequence (Iteration)
-open Turing.Internal (cantor cantorLeft cantorRight cantorDecode cantor_zero cantorLeft_pair cantorRight_pair)
-open Turing.Calculus.ProofCommands (Command ProofStore)
-open Turing.Internal (evalb_definable)
-open Turing.Calculus.TaggedExpressions
-open Turing.Search.CounterExpressions (modelTag)
-open Turing.Calculus.SevenHead.Books (Proves)
+open OpenTuring.ArithmeticSequence (Iteration)
+open OpenTuring.Internal (cantor cantorLeft cantorRight cantorDecode cantor_zero cantorLeft_pair cantorRight_pair)
+open OpenTuring.Calculus.ProofCommands (Command ProofStore)
+open OpenTuring.Internal (evalb_definable)
+open OpenTuring.Calculus.TaggedExpressions
+open OpenTuring.Search.CounterExpressions (modelTag)
+open OpenTuring.Calculus.SevenHead.Books (Proves)
 
 variable {C : CalculusConfig}
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]

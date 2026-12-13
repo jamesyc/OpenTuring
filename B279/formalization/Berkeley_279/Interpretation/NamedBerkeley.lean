@@ -15,8 +15,8 @@ theorem Model.berkeley {V : Type} [SetStructure V] [Nonempty V]
   let : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := Interpretation.canonical_model_is_ZF model.native
   intro p hp env
   rcases hp with hZF | rfl
-  · exact Turing.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid V p hZF env
-  · exact (Turing.Theory.Berkeley.graphSentence_iff_berkeleyAxiom env).mp
+  · exact OpenTuring.SetTheory.Representation.NDSemantics.all_source_zf_axioms_valid V p hZF env
+  · exact (OpenTuring.Theory.Berkeley.graphSentence_iff_berkeleyAxiom env).mp
       (Interpretation.model_has_graphSentence model.native)
 
 end Berkeley_279.NamedTheory

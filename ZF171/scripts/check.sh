@@ -13,7 +13,7 @@ python3 scripts/build_challenge.py --check
 if [[ $# -eq 1 ]]; then
   cd formalization
   lake build
-  lake build +Turing.Machine.Packed.BinaryTable
+  lake build +OpenTuring.Machine.Packed.BinaryTable
   lake env lean -j1 -M4096 ../scripts/PackedConversion.lean
   work=$(mktemp -d)
   trap 'rm -rf -- "$work"' EXIT

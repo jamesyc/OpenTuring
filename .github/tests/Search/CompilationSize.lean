@@ -1,9 +1,9 @@
 module
-import Turing.Compiler.Costs
-import Turing.Compiler.Factorization
+import OpenTuring.Compiler.Costs
+import OpenTuring.Compiler.Factorization
 
-open Turing.Compiler Turing.Machine.Packed
-open Turing.RegisterMachine (IndexedDAG)
+open OpenTuring.Compiler OpenTuring.Machine.Packed
+open OpenTuring.RegisterMachine (IndexedDAG)
 
 -- The semantics-preserving normalizer can increase the expanded node count.
 private def threeHalts : Program (Fin 12) := .seq (.seq (.op .halt) (.op .halt)) (.op .halt)

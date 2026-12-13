@@ -1,13 +1,13 @@
 module
-import Turing.Theory.I0.Extension
-import Turing.Theory.I3.Foundation
-import Turing.Theory.Berkeley.Foundation
+import OpenTuring.Theory.I0.Extension
+import OpenTuring.Theory.I3.Foundation
+import OpenTuring.Theory.Berkeley.Foundation
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.I0.ZF Turing.Theory.I3.ZF Turing.Theory.Berkeley.ZF
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.Theory.I0.ZF OpenTuring.Theory.I3.ZF OpenTuring.Theory.Berkeley.ZF
 
 open FFL.FirstOrder
 
 example (base : SetTheory) : SetTheory :=
-  Turing.Theory.I0.Foundation.withI0
-    (Turing.Theory.I3.Foundation.withI3 (Turing.Theory.Berkeley.Foundation.withBerkeley base))
+  OpenTuring.Theory.I0.Foundation.withI0
+    (OpenTuring.Theory.I3.Foundation.withI3 (OpenTuring.Theory.Berkeley.Foundation.withBerkeley base))

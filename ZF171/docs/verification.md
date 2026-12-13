@@ -4,7 +4,7 @@
 
 The four-root Solution states and proves `ZF171.halts_iff_refutation`, `ZF171.nonhalting`, `ZF171.unprovable_halting_sentence`, and `ZF171.two_sided_independence`. Its witness for both unprovability directions is the explicit closed first-order set-theory formula `ZF171.Logic.H171`. The default build checks the first-order PA equivalence and the proof compiler as well. [Solution](../formalization/Solution.lean) · [Final fixed-sentence theorem](../formalization/ZF171/Calibration/Independence.lean)
 
-## Native Turing migration
+## Native OpenTuring migration
 
 Lean 4.36.0 completed `bash scripts/check.sh --full`. The default build
 completed 3,762 jobs, the packed conversion check passed, and all 29 axiom
@@ -47,7 +47,7 @@ The following results describe the original ZF171 package before the move to `fo
 | Formalization metadata | The v0.4 schema validator accepted the YAML. The schema is pinned for the audit at revision `99c678e569c7c4c0772db297c5ddd5e4c9b6322e` of mathlib-initiative/formalization.yaml. |
 | Raw table | All 342 input entries agree with the literal Lean table and the generated appendix. All 171 state rows were also checked against the rendered PDF. [Table check](../scripts/check_table.py) · [Paper](../paper/zf171.pdf) |
 | Decoder | All 2,626 sites were decoded. The graph digest is `96224e55f1efbdd3d573ab12b9042b5ad5423ed256726906188047c45099bac9`. The graph extracted from the Lean program has the same digest. [Decoder audit](../scripts/audit_decoder.py) |
-| Dependence on consistency | The negative theorem uses its explicit consistency input in the proof for the Craig theory. The positive theorem uses the standard cumulative hierarchy. Arithmetic Σ₁-soundness implies consistency in the standalone syntax. [Proof](../formalization/ZF171/Calibration/Independence.lean) · [Soundness lemma](../../Turing/Logic/Membership/SigmaReading.lean) |
+| Dependence on consistency | The negative theorem uses its explicit consistency input in the proof for the Craig theory. The positive theorem uses the standard cumulative hierarchy. Arithmetic Σ₁-soundness implies consistency in the standalone syntax. [Proof](../formalization/ZF171/Calibration/Independence.lean) · [Soundness lemma](../../OpenTuring/Logic/Membership/SigmaReading.lean) |
 
 ### Kernel comparison
 
@@ -61,4 +61,4 @@ The decoder audit replays all 2,626 sites directly from the literal ZF171 table.
 
 ## Proof-code translation
 
-The calibrated seven-head proof system and O’Rear's Hilbert checker use different syntax codes. In each model of PA the new proof translates the old calculus's heads and unpointed hull gate into natural deductions over O’Rear’s well-founded stage interpretation. The induction bound is taken from the coded source trace. The comparison therefore includes internally finite proofs of nonstandard length. `checker_comparison` applies arithmetic completeness to give an object-language PA derivation. `negative_of_consistent` uses this result in the formal second-incompleteness argument. [Hull](../../Turing/Theory/ZF/ORear/SevenHead/Hull.lean) · [Accepted heads](../../Turing/Theory/ZF/ORear/SevenHead/Axioms.lean) · [Trace iteration](../../Turing/Theory/ZF/ORear/SevenHead/TraceInduction.lean) · [Gödel argument](../formalization/ZF171/Logic/CraigCalibration.lean)
+The calibrated seven-head proof system and O’Rear's Hilbert checker use different syntax codes. In each model of PA the new proof translates the old calculus's heads and unpointed hull gate into natural deductions over O’Rear’s well-founded stage interpretation. The induction bound is taken from the coded source trace. The comparison therefore includes internally finite proofs of nonstandard length. `checker_comparison` applies arithmetic completeness to give an object-language PA derivation. `negative_of_consistent` uses this result in the formal second-incompleteness argument. [Hull](../../OpenTuring/Theory/ZF/ORear/SevenHead/Hull.lean) · [Accepted heads](../../OpenTuring/Theory/ZF/ORear/SevenHead/Axioms.lean) · [Trace iteration](../../OpenTuring/Theory/ZF/ORear/SevenHead/TraceInduction.lean) · [Gödel argument](../formalization/ZF171/Logic/CraigCalibration.lean)

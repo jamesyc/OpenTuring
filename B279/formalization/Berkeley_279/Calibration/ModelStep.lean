@@ -1,22 +1,22 @@
 module
 public import Berkeley_279.Calibration.ModelInstructions
 public import Berkeley_279.Machine.GraphProgram
-public import Turing.Arithmetic.NativePA.Model
-public import Turing.ClassicalProof.Arithmetic.Internal.ModelBridge
-public import Turing.RegisterMachine.ModelArithmetic
+public import OpenTuring.Arithmetic.NativePA.Model
+public import OpenTuring.ClassicalProof.Arithmetic.Internal.ModelBridge
+public import OpenTuring.RegisterMachine.ModelArithmetic
 
 @[expose] public section
 
 namespace Berkeley_279.Native.Model
-open Turing.RegisterMachine Turing.Arithmetic.Machine
+open OpenTuring.RegisterMachine OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Arithmetic.Model
-open Turing.ClassicalProof.Arithmetic (PAM PAStructure)
+open OpenTuring.Arithmetic.Model
+open OpenTuring.ClassicalProof.Arithmetic (PAM PAStructure)
 
 section
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-local instance : PAStructure M := Turing.Arithmetic.NativePA.arithmeticStructure M
+local instance : PAStructure M := OpenTuring.Arithmetic.NativePA.arithmeticStructure M
 
 /-- Raw registers of a coded arithmetic configuration are at the corresponding decoder site. -/
 def ArithmeticAt (s : ArithRMState (PAM M) 9 Decoder.graph.size) : Prop :=
@@ -48,8 +48,8 @@ theorem arithmeticAt_step
     convert reached using 1
     funext i
     by_cases eq : i = r
-    · subst i; simp [Turing.Store.set]; rfl
-    · simp [Turing.Store.set, eq]
+    · subst i; simp [OpenTuring.Store.set]; rfl
+    · simp [OpenTuring.Store.set, eq]
   | decNZ r z dst =>
     simp only [read, InstructionWorks] at works
     simp only [ArithRMStep, read] at edge
@@ -63,8 +63,8 @@ theorem arithmeticAt_step
       convert reached using 1
       funext i
       by_cases eq : i = r
-      · subst i; simp [Turing.Store.set, predecessor]
-      · simp [Turing.Store.set, eq]
+      · subst i; simp [OpenTuring.Store.set, predecessor]
+      · simp [OpenTuring.Store.set, eq]
 
 theorem arithmeticAt_halt
     (verified : ∀ i, i < Decoder.count →

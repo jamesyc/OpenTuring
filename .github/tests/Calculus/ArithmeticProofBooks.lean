@@ -1,7 +1,7 @@
 module
-import Turing.Calculus.ArithmeticProofBooks
+import OpenTuring.Calculus.ArithmeticProofBooks
 
-open Turing.Calculus.ArithmeticProofBooks
+open OpenTuring.Calculus.ArithmeticProofBooks
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -25,6 +25,6 @@ example : 𝗣𝗔 ⊢ (atNumeral (.mkSigma “x. x = 3”) 3).val 🡘
   intro M _ _
   simp
 
-#print axioms Turing.Calculus.ArithmeticProofBooks.of_proves
-#print axioms Turing.Calculus.ArithmeticProofBooks.lift_standard
-#print axioms Turing.Calculus.ArithmeticProofBooks.pa_iff
+#print axioms OpenTuring.Calculus.ArithmeticProofBooks.of_proves
+#print axioms OpenTuring.Calculus.ArithmeticProofBooks.lift_standard
+#print axioms OpenTuring.Calculus.ArithmeticProofBooks.pa_iff

@@ -1,13 +1,13 @@
 module
-import Turing.Arithmetic.Model.BinaryHistory.Bounded
+import OpenTuring.Arithmetic.Model.BinaryHistory.Bounded
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.SetTheory.BinaryPadding
-  Turing.RegisterMachine.Blocks.Cantor
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.SetTheory.BinaryPadding
+  OpenTuring.RegisterMachine.Blocks.Cantor
 
 open FirstOrder FirstOrder.Language
-open Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
-open Turing.Machine.Binary.Terminal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.Model.BinaryHistory
+open OpenTuring.Machine.Binary.Terminal
 
 example {A : Type} [L_arith.Structure A] (pa : A ⊨ PA)
     {n : Nat} [NeZero n] (M : TM n) (time : Nat) :

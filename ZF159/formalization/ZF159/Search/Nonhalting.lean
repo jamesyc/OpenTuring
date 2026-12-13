@@ -1,16 +1,16 @@
 module
 public import ZF159.Search.Dispatch
 public import ZF159.Machine.Simulation
-public import Turing.Calculus.GuardedHull.Standard
-public import Turing.Calculus.GuardedHull.Semantics.Hull
-public import Turing.RegisterMachine.Blocks.Native
+public import OpenTuring.Calculus.GuardedHull.Standard
+public import OpenTuring.Calculus.GuardedHull.Semantics.Hull
+public import OpenTuring.RegisterMachine.Blocks.Native
 
 @[expose] public section
 namespace ZF159
-open Turing Turing.RegisterMachine Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull
-open Turing.Calculus.GuardedHull.Native (Interpretation Valid ordinary)
-open Turing.Internal
+open OpenTuring OpenTuring.RegisterMachine OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull
+open OpenTuring.Calculus.GuardedHull.Native (Interpretation Valid ordinary)
+open OpenTuring.Internal
 
 private abbrev execution := Native.execution program
 private abbrev StateAt (i : Nat) (f : Frame Nat) := Native.state (N := 2283) i f.bank
@@ -29,12 +29,12 @@ private theorem Stack.nonzero {w : Nat} (sw : Stack I w) : w ≠ 0 := by
   induction sw with
   | @bottom e lower =>
     rw [cantor_nat]
-    have := Turing.Encoding.Pairing.Cantor.left_le e 0
+    have := OpenTuring.Encoding.Pairing.Cantor.left_le e 0
     omega
   | @push w a val rest ih =>
     rw [cantor_nat]
     exact Nat.ne_of_gt (lt_of_lt_of_le (Nat.pos_of_ne_zero ih)
-      (Turing.Encoding.Pairing.Cantor.right_le a w))
+      (OpenTuring.Encoding.Pairing.Cantor.right_le a w))
 
 private theorem pop_safe {w : Nat} (sw : Stack I w) (t p d : Nat) (ok : Valid I t) :
     Safe I ⟨cantorRight w, t, p, d, cantorLeft w⟩ := by

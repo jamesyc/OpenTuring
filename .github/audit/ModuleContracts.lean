@@ -94,7 +94,7 @@ private def contract (mod : Name) (env : Environment) : CoreM Json := do
   let mut declarations := #[]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for info in env.header.moduleData[idx.toNat]!.constants do
-    if (`Turing).isPrefixOf info.name then
+    if (`OpenTuring).isPrefixOf info.name then
       let axioms ← collectAxioms info.name
       let unexpected := axioms.filter (!allowed.contains ·)
       unless unexpected.isEmpty do

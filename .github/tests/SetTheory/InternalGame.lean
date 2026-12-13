@@ -1,8 +1,8 @@
 module
-import Turing.SetTheory.Classes.InternalGame
+import OpenTuring.SetTheory.Classes.InternalGame
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes.InternalGame
+open OpenTuring.SetTheory.Classes.InternalGame
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {G : PositionReading V} {d seeds n p : V} (layers : GameLayers G d seeds)

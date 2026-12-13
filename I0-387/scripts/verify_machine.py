@@ -33,7 +33,7 @@ def validate():
         match = re.search(r"^def machine : I0451\.Table :=\s*(0x[\da-f]+)$",
                           path.read_text(), re.MULTILINE)
         assert match and int(match.group(1), 16) == literal, f"{path.name} differs from the literal table"
-    assert re.search(r"^def offsetMachine : Turing\.Machine\.Offset\.Table \.standard :=\s*⟨machine⟩$",
+    assert re.search(r"^def offsetMachine : OpenTuring\.Machine\.Offset\.Table \.standard :=\s*⟨machine⟩$",
                      machine_source.read_text(), re.MULTILINE), "Offset table must wrap the published raw machine"
     for path in [PROJECT / "I0_387" / "Compatibility" / "Machine.lean", PROJECT / "Challenge.lean"]:
         assert re.search(r"^def blankHalts : Prop := I0451\.Halts machine blank$",

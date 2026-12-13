@@ -34,7 +34,7 @@ class PublicationRouting(unittest.TestCase):
 
     def test_guarded_hull_changes_reach_the_machine(self):
         # Other machines can adopt the same rules without changing this test.
-        plan = ci.route({Path("Turing/Calculus/GuardedHull/Schemes.lean")})
+        plan = ci.route({Path("OpenTuring/Calculus/GuardedHull/Schemes.lean")})
         self.assertTrue(plan["public"])
         self.assertIn("ZF155", {m["name"] for m in plan["machines"]})
 
@@ -142,14 +142,14 @@ class ImportAffectedRouting(unittest.TestCase):
         root_patch = patch.object(ci, "ROOT", self.root)
         root_patch.start()
         self.addCleanup(root_patch.stop)
-        self.write("Turing/Base.lean", "module\nimport Std\n")
-        self.write("Turing/Derived.lean", "module\npublic import Turing.Base\n")
-        self.write("Turing/Unrelated.lean", "module\nimport Std\n")
-        self.write("Turing/Unused.lean", "module\nimport Std\n")
-        self.write(".github/tests/Logic/Interface.lean", "module\nimport Turing.Base\n")
-        self.machine("Direct", "Turing.Derived")
-        self.machine("Second", "Turing.Base")
-        self.machine("Separate", "Turing.Unrelated")
+        self.write("OpenTuring/Base.lean", "module\nimport Std\n")
+        self.write("OpenTuring/Derived.lean", "module\npublic import OpenTuring.Base\n")
+        self.write("OpenTuring/Unrelated.lean", "module\nimport Std\n")
+        self.write("OpenTuring/Unused.lean", "module\nimport Std\n")
+        self.write(".github/tests/Logic/Interface.lean", "module\nimport OpenTuring.Base\n")
+        self.machine("Direct", "OpenTuring.Derived")
+        self.machine("Second", "OpenTuring.Base")
+        self.machine("Separate", "OpenTuring.Unrelated")
         self.machine("Independent", "Std", core=False)
 
     def write(self, name, contents):
@@ -176,8 +176,8 @@ class ImportAffectedRouting(unittest.TestCase):
         return result
 
     def test_direct_and_indirect_machine_imports(self):
-        self.check_change("Turing/Base.lean", machines={"Direct", "Second"})
-        self.check_change("Turing/Unrelated.lean", machines={"Separate"})
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second"})
+        self.check_change("OpenTuring/Unrelated.lean", machines={"Separate"})
 
     def test_missing_script_or_comparator_cannot_drop_a_machine(self):
         (self.root / "Direct/scripts/check.sh").unlink()
@@ -190,17 +190,17 @@ class ImportAffectedRouting(unittest.TestCase):
 
     def test_same_line_import_and_minimal_closure(self):
         path = "Direct/formalization/Consumer.lean"
-        self.write(path, "module import Std import Turing.Unused\n")
-        self.check_change("Turing/Unused.lean", machines={"Direct"})
-        edges = {"Turing.Unused": {"Mathlib.Data.Nat.Basic"}}
+        self.write(path, "module import Std import OpenTuring.Unused\n")
+        self.check_change("OpenTuring/Unused.lean", machines={"Direct"})
+        edges = {"OpenTuring.Unused": {"Mathlib.Data.Nat.Basic"}}
         with self.assertRaisesRegex(ValueError, "Mathlib"):
             expected_modules(edges, self.root / path, minimal=True)
-        edges["Turing.Unused"] = {"Std"}
-        self.assertEqual(expected_modules(edges, self.root / path, minimal=True), {"Turing.Unused"})
+        edges["OpenTuring.Unused"] = {"Std"}
+        self.assertEqual(expected_modules(edges, self.root / path, minimal=True), {"OpenTuring.Unused"})
 
     def test_escaped_import_keeps_affected_machine(self):
-        self.write("Separate/formalization/Consumer.lean", "module\nimport «Turing».«Base»\n")
-        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
+        self.write("Separate/formalization/Consumer.lean", "module\nimport «OpenTuring».«Base»\n")
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_direct_local_package_change_reaches_its_consumers(self):
         manifest = self.root / "Separate/formalization/lake-manifest.json"
@@ -216,31 +216,36 @@ class ImportAffectedRouting(unittest.TestCase):
         self.assertIn(dependency, outputs)
 
     def test_unused_component_still_runs_full_public_checks(self):
-        self.check_change("Turing/Unused.lean")
+        self.check_change("OpenTuring/Unused.lean")
 
     def test_reverse_import_cycles_and_comments(self):
-        self.write("Turing/Base.lean", "module\nimport Turing.Derived\n")
+        self.write("OpenTuring/Base.lean", "module\nimport OpenTuring.Derived\n")
         self.write("Separate/formalization/Consumer.lean",
-                   'module\nimport Turing.Unrelated\n/- import Turing.Base -/\ndef note := "import Turing.Derived"\n')
-        self.check_change("Turing/Base.lean", machines={"Direct", "Second"})
+                   'module\nimport OpenTuring.Unrelated\n/- import OpenTuring.Base -/\ndef note := "import OpenTuring.Derived"\n')
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second"})
 
     def test_deleted_unknown_and_build_input_fallbacks(self):
         consumers = {"Direct", "Second", "Separate"}
-        for changed in ("Turing/Deleted.lean", "Turing/settings.json", "lakefile.toml", "lean-toolchain"):
+        for changed in ("OpenTuring/Deleted.lean", "OpenTuring/settings.json", "lakefile.toml", "lean-toolchain"):
             self.check_change(changed, machines=consumers)
         # Cached bytecode cannot make a removed source module safe to narrow.
-        self.write(".lake/build/lib/lean/Turing/Deleted.olean", "stale")
-        self.check_change("Turing/Deleted.lean", machines=consumers)
+        self.write(".lake/build/lib/lean/OpenTuring/Deleted.olean", "stale")
+        self.check_change("OpenTuring/Deleted.lean", machines=consumers)
 
     def test_both_sides_of_component_rename_trigger_fallback(self):
-        self.check_change("Turing/OldName.lean", "Turing/Derived.lean",
+        self.check_change("OpenTuring/OldName.lean", "OpenTuring/Derived.lean",
                           machines={"Direct", "Second", "Separate"})
+
+    def test_library_directory_rename_selects_every_publication_check(self):
+        result = self.check_change("Turing/Base.lean", "OpenTuring/Base.lean",
+                                   machines={"Direct", "Second", "Separate", "Independent"})
+        self.assertEqual(result, ci.route(None))
 
     def test_declared_source_directory_outside_project(self):
         self.write("Separate/formalization/lakefile.toml",
                    'name = "Separate"\n[[lean_lib]]\nname = "Extra"\nsrcDir = "../source"\n')
-        self.write("Separate/source/Extra.lean", "module\nimport Turing.Base\n")
-        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
+        self.write("Separate/source/Extra.lean", "module\nimport OpenTuring.Base\n")
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_transitive_local_package_imports(self):
         manifest = self.root / "Separate/formalization/lake-manifest.json"
@@ -248,22 +253,22 @@ class ImportAffectedRouting(unittest.TestCase):
         data["packages"].append({"type": "path", "dir": "../../LocalSupport"})
         manifest.write_text(json.dumps(data))
         self.write("LocalSupport/lakefile.toml", 'name = "LocalSupport"\n[[lean_lib]]\nname = "Support"\n')
-        self.write("LocalSupport/Support.lean", "module\nimport Turing.Base\n")
-        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
+        self.write("LocalSupport/Support.lean", "module\nimport OpenTuring.Base\n")
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_dynamic_or_unreadable_layout_keeps_its_consumer(self):
         self.write("Separate/formalization/lakefile.lean", "import Lake\n")
-        self.check_change("Turing/Unused.lean", machines={"Separate"})
+        self.check_change("OpenTuring/Unused.lean", machines={"Separate"})
         (self.root / "Separate/formalization/lakefile.lean").unlink()
         self.write("Separate/formalization/Consumer.lean", "/- unfinished import")
-        self.check_change("Turing/Unused.lean", machines={"Separate"})
+        self.check_change("OpenTuring/Unused.lean", machines={"Separate"})
 
     def test_unreadable_shared_graph_falls_back(self):
-        self.write("Turing/Derived.lean", "/- unfinished import")
-        self.check_change("Turing/Base.lean", machines={"Direct", "Second", "Separate"})
+        self.write("OpenTuring/Derived.lean", "/- unfinished import")
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second", "Separate"})
 
     def test_changed_machine_is_kept_when_shared_component_is_unrelated(self):
-        self.check_change("Turing/Unused.lean", "Direct/formalization/Consumer.lean", machines={"Direct"})
+        self.check_change("OpenTuring/Unused.lean", "Direct/formalization/Consumer.lean", machines={"Direct"})
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 module
-import Turing.Machine.Tape.SymbolicRun
-import Turing.Machine.Tape.SymbolicTrace
+import OpenTuring.Machine.Tape.SymbolicRun
+import OpenTuring.Machine.Tape.SymbolicTrace
 
-open Turing.Machine.Packed Turing.Machine.Tape
+open OpenTuring.Machine.Packed OpenTuring.Machine.Tape
 
 private def machine := Machine.ofLiteral .standard 1 6144
 private def rows : List (Nat × Bool) := [(0, true)]
@@ -20,11 +20,11 @@ example : symbolic start = some finish := rfl
 
 example : ¬0 < symStepCost rows [] (fun _ => 0) (fun _ => 0) start := by decide
 
-example : Turing.PartialRun.advance (step machine) (start.decode (fun _ => 0)) 0 = some (finish.decode (fun _ => 0)) :=
+example : OpenTuring.PartialRun.advance (step machine) (start.decode (fun _ => 0)) 0 = some (finish.decode (fun _ => 0)) :=
   symStep_run_cost (carryStates := []) (carryTicks := fun _ => 0) scan (by simp)
     (c := start) (t := finish) rfl (fun _ => 0)
 
-example : ∃ n, 0 < n ∧ Turing.PartialRun.advance (step machine) (start.decode (fun _ => 1)) n = some (finish.decode (fun _ => 1)) := by
+example : ∃ n, 0 < n ∧ OpenTuring.PartialRun.advance (step machine) (start.decode (fun _ => 1)) n = some (finish.decode (fun _ => 1)) := by
   let cost := symStepCost rows [] (fun _ => 0) (fun _ => 1)
   have first : FirstTrace symbolic start finish := ⟨finish, rfl, .refl _⟩
   obtain ⟨n, positive, costed⟩ := first.costed_positive (cost := cost) (by decide)

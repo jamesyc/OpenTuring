@@ -1,6 +1,6 @@
 # Vendored Lean libraries
 
-`Foundation/` contains the Lean 4.36 port used by Turing. The
+`Foundation/` contains the Lean 4.36 port used by OpenTuring. The
 upstream base is FormalizedFormalLogic/Foundation at
 `b2d8f55e995dede4fdb809423bb4e83f55c14446`. The migrated files carry
 the local proof-performance and mathlib compatibility changes. The previous

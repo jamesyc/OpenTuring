@@ -50,12 +50,12 @@ def source_text(path: Path) -> str:
         raise ValueError(op)
 
     out = ['module', 'public import Berkeley_279.Source.Syntax',
-           'public import Turing.Calculus.CGB2.Emitter',
+           'public import OpenTuring.Calculus.CGB2.Emitter',
            '@[expose] public section', '', 'namespace Berkeley_279.Source', '',
            '/- Generated from the supplied emitter-graph.json. Do not edit by hand. -/']
     for i, f in enumerate(graph['axioms'], 1):
         out.extend([f'def axiom{i} : Formula :=', f'  {formula(f)}', ''])
-    out.extend(['def operations : List Turing.Calculus.CGB2.Emitter.Op := ['])
+    out.extend(['def operations : List OpenTuring.Calculus.CGB2.Emitter.Op := ['])
     for n in range(0, len(word), 14):
         suffix = ',' if n + 14 < len(word) else ''
         out.append('  ' + ', '.join('.' + x for x in word[n:n+14]) + suffix)

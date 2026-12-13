@@ -5,12 +5,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ZF171.VM.TreeResolution
-public import Turing.RegisterMachine.Tree.Execution
+public import OpenTuring.RegisterMachine.Tree.Execution
 public import ZF171.VM.RegisterPlacement
 public import ZF171.Enumeration.AxiomTokens
-public import Turing.Calculus.CGB2.AxiomProgram.Nat
-public import Turing.Machine.Simulation
-public import Turing.Calculus.CGB2.BeforeAX.Execution
+public import OpenTuring.Calculus.CGB2.AxiomProgram.Nat
+public import OpenTuring.Machine.Simulation
+public import OpenTuring.Calculus.CGB2.BeforeAX.Execution
 public import Mathlib.Tactic.Set
 public import Mathlib.Tactic.SplitIfs
 public import Mathlib.Data.List.Basic
@@ -24,7 +24,7 @@ stage writes the current index to the second scratch register. The decoder
 therefore executes SHIFT with that index as its unconsumed tail.
 -/
 
-open Turing.Encoding.Pairing
+open OpenTuring.Encoding.Pairing
 
 @[expose] public section
 
@@ -32,17 +32,17 @@ namespace ZF171.Enumeration
 
 open ZF171.VM.TreeData
 
-open Turing.RegisterMachine (ProgramTree DAGPrim)
-open Turing
-open Turing.Calculus.CGB2
-open Turing.Calculus.CGB2.BeforeAX (enumStep_decode_nonAx enumStep_decode_ax)
+open OpenTuring.RegisterMachine (ProgramTree DAGPrim)
+open OpenTuring
+open OpenTuring.Calculus.CGB2
+open OpenTuring.Calculus.CGB2.BeforeAX (enumStep_decode_nonAx enumStep_decode_ax)
 
 attribute [-simp] Nat.add_eq_left Nat.left_eq_add Nat.add_eq_right Nat.right_eq_add
 
 /-! ## Register helpers and positive reachability -/
 
 private def RMReachesPos (s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ Turing.PartialRun.advance (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ k = some s₂
+  ∃ k : ℕ, 0 < k ∧ OpenTuring.PartialRun.advance (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ k = some s₂
 
 private theorem rmReachesPos_step {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
     (h : RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt)) s₁ = some s₂) : RMReachesPos s₁ s₂ :=
@@ -55,8 +55,8 @@ private theorem rmReachesPos_trans {s₁ s₂ s₃ : RegisterMachine.State (Fin 
   exact ⟨k₁ + k₂, by omega, PartialRun.advance_join hr1 hr2⟩
 
 private theorem rmHalts_of_reachesPos {s₁ s₂ : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size)}
-    (h1 : RMReachesPos s₁ s₂) (h2 : Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₂) :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ := by
+    (h1 : RMReachesPos s₁ s₂) (h2 : OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₂) :
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) s₁ := by
   rcases h1 with ⟨k, _, hr⟩
   obtain ⟨m, finish, ran, stop⟩ := h2
   exact ⟨k + m, finish, PartialRun.advance_join hr ran, stop⟩
@@ -69,13 +69,13 @@ private def SubExecNat (u : ProgramTree registerCount) (regs₀ : Fin registerCo
     ProgramTree.subtree registerDAG pref = some u →
     registerDAG.locate pref 0 = some k₀.val →
     match ex with
-    | .halt => Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨k₀, regs₀⟩
+    | .halt => OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨k₀, regs₀⟩
     | _ => ∀ tgt : Fin registerDAG.size,
         ProgramTree.exitTarget registerDAG pref ex = some tgt →
         RMReachesPos ⟨k₀, regs₀⟩ ⟨tgt, regs₁⟩
 
 private theorem subExecNat_inc (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
-    SubExecNat (.leaf (.inc r)) regs .norm (Turing.Store.set regs r (regs r + 1)) := by
+    SubExecNat (.leaf (.inc r)) regs .norm (OpenTuring.Store.set regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
     ProgramTree.program_inc_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
@@ -92,7 +92,7 @@ private theorem subExecNat_decZero (r : Fin registerCount) {regs : Fin registerC
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hz])
 
 private theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerCount → ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (Turing.Store.set regs r v) := by
+    (hsucc : regs r = v + 1) : SubExecNat (.leaf (.dec r)) regs .norm (OpenTuring.Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_dec_of_leaf (mapReg := id) (fallback := fun _ => .halt)
@@ -102,25 +102,25 @@ private theorem subExecNat_decSucc {r : Fin registerCount} {regs : Fin registerC
   exact rmReachesPos_step (by simp [RegisterMachine.step, instruction, hsucc])
 
 private theorem subExecNat_clrDec (r : Fin registerCount) (regs : Fin registerCount → ℕ) :
-    SubExecNat (.leaf (.clrDec r)) regs .norm (Turing.Store.set regs r 0) := by
+    SubExecNat (.leaf (.clrDec r)) regs .norm (OpenTuring.Store.set regs r 0) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .decNZ r tgt k₀ :=
     ProgramTree.program_clrDec_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
   have hloop : ∀ v : ℕ, ∀ rs : Fin registerCount → ℕ, rs r = v →
-      RMReachesPos ⟨k₀, rs⟩ ⟨tgt, Turing.Store.set rs r 0⟩ := by
+      RMReachesPos ⟨k₀, rs⟩ ⟨tgt, OpenTuring.Store.set rs r 0⟩ := by
     intro v
     induction v with
     | zero =>
       intro rs hrz
-      have hupd : Turing.Store.set rs r 0 = rs := hrz ▸ Turing.Store.set_same rs r
+      have hupd : OpenTuring.Store.set rs r 0 = rs := hrz ▸ OpenTuring.Store.set_same rs r
       rw [hupd]
       exact rmReachesPos_step (by simp [RegisterMachine.step, hprog, hrz])
     | succ m ih =>
       intro rs hrsucc
-      have h1 : RMReachesPos ⟨k₀, rs⟩ ⟨k₀, Turing.Store.set rs r m⟩ :=
+      have h1 : RMReachesPos ⟨k₀, rs⟩ ⟨k₀, OpenTuring.Store.set rs r m⟩ :=
         rmReachesPos_step (by simp [RegisterMachine.step, hprog, hrsucc])
-      have h2 := ih (Turing.Store.set rs r m) (by simp [Turing.Store.set])
-      rw [Turing.Store.set_set] at h2
+      have h2 := ih (OpenTuring.Store.set rs r m) (by simp [OpenTuring.Store.set])
+      rw [OpenTuring.Store.set_set] at h2
       exact rmReachesPos_trans h1 h2
   exact hloop (regs r) regs rfl
 
@@ -140,7 +140,7 @@ private theorem subExecNat_continueTo (d : ℕ) (regs : Fin registerCount → �
 
 private theorem subExecNat_incContinue (r : Fin registerCount) (d : ℕ) (regs : Fin registerCount →
     ℕ) :
-    SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (Turing.Store.set regs r (regs r + 1)) := by
+    SubExecNat (.leaf (.incContinue r d)) regs (.cont d) (OpenTuring.Store.set regs r (regs r + 1)) := by
   intro pref k₀ hsub hloc tgt htgt
   have hprog : registerDAG.programWithFallback id (fun _ => .halt) k₀ = .inc r tgt :=
     ProgramTree.program_incContinue_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub htgt
@@ -154,24 +154,24 @@ private theorem subExecNat_halt (regs : Fin registerCount → ℕ) :
   exact ⟨0, _, rfl, by simp [RegisterMachine.step, hprog]⟩
 
 private theorem subExecNat_inc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : Turing.Store.set regs r (regs r + 1) = regs₁) :
+    (hupd : OpenTuring.Store.set regs r (regs r + 1) = regs₁) :
     SubExecNat (.leaf (.inc r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_inc r regs
 
 private theorem subExecNat_decSucc_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount →
     ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) (hupd : Turing.Store.set regs r v = regs₁) :
+    (hsucc : regs r = v + 1) (hupd : OpenTuring.Store.set regs r v = regs₁) :
     SubExecNat (.leaf (.dec r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_decSucc hsucc
 
 private theorem subExecNat_incContinue_eq {r : Fin registerCount} {d : ℕ}
     {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : Turing.Store.set regs r (regs r + 1) = regs₁) :
+    (hupd : OpenTuring.Store.set regs r (regs r + 1) = regs₁) :
     SubExecNat (.leaf (.incContinue r d)) regs (.cont d) regs₁ :=
   hupd ▸ subExecNat_incContinue r d regs
 
 private theorem subExecNat_clrDec_eq {r : Fin registerCount} {regs regs₁ : Fin registerCount → ℕ}
-    (hupd : Turing.Store.set regs r 0 = regs₁) :
+    (hupd : OpenTuring.Store.set regs r 0 = regs₁) :
     SubExecNat (.leaf (.clrDec r)) regs .norm regs₁ :=
   hupd ▸ subExecNat_clrDec r regs
 
@@ -180,7 +180,7 @@ private abbrev natSubtreeReach (a : Fin registerDAG.size) (x : Fin registerCount
   RMReachesPos ⟨a, x⟩ ⟨b, y⟩
 
 private abbrev natSubtreeHalt (pc : Fin registerDAG.size) (regs : Fin registerCount → Nat) : Prop :=
-  Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨pc, regs⟩
+  OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨pc, regs⟩
 
 private theorem subExecNat_nodeLeftHalt {n : ℕ} {l r : ProgramTree registerCount}
     {regs₀ regs₁ : Fin registerCount → ℕ} (hl : SubExecNat l regs₀ .halt regs₁) :
@@ -258,7 +258,7 @@ private theorem subExecNat_decCont1_zero (r : Fin registerCount) {regs : Fin reg
 private theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin registerCount →
     ℕ} {v : ℕ}
     (hsucc : regs r = v + 1) :
-      SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (Turing.Store.set regs r v) := by
+      SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) (OpenTuring.Store.set regs r v) := by
   intro pref k₀ hsub hloc tgt htgt
   obtain ⟨zeroTarget, positive, atZero, atPositive, instruction⟩ :=
     ProgramTree.program_decCont1_of_leaf (mapReg := id) registerDAG_wellFormed hloc hsub (registerDAG_instruction id k₀)
@@ -268,7 +268,7 @@ private theorem subExecNat_decCont1_succ {r : Fin registerCount} {regs : Fin reg
 
 private theorem subExecNat_decCont1_succ_eq {r : Fin registerCount}
     {regs regs₁ : Fin registerCount → ℕ} {v : ℕ}
-    (hsucc : regs r = v + 1) (hupd : Turing.Store.set regs r v = regs₁) :
+    (hsucc : regs r = v + 1) (hupd : OpenTuring.Store.set regs r v = regs₁) :
     SubExecNat (.leaf (.decCont1 r)) regs (.cont 1) regs₁ :=
   hupd ▸ subExecNat_decCont1_succ hsucc
 
@@ -299,7 +299,7 @@ private theorem registerNode_3_succ (np t w a d h v s2 pl : ℕ) :
       (ZF171.VM.registers np t w a d h v s2 pl) := by
   have hdec : SubExecNat registerNode_1 (ZF171.VM.registers np t w a d h (v + 1) s2 pl) .norm
       (ZF171.VM.registers np t w a d h v s2 pl) :=
-    subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
   exact subExecNat_nodeSeqContEsc hdec (subExecNat_continueTo 2 _)
 
 private theorem registerNode_5_zero (np t w a d h s2 pl : ℕ) :
@@ -326,7 +326,7 @@ private theorem registerNode_6_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
     | succ m ih =>
       have hdec : SubExecNat registerNode_0 (ZF171.VM.registers np t w a d (m + 1) (m + 1) s2 pl) .norm
           (ZF171.VM.registers np t w a d m (m + 1) s2 pl) :=
-        subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
       exact subExecNat_nodeSeqContLoop hdec (registerNode_5_succ np t w a d m m s2 pl) ih
   have hlt_case : ∀ n d1 : ℕ, SubExecNat registerNode_6 (ZF171.VM.registers np t w a d n (n + d1) s2 pl) .norm
       (ZF171.VM.registers np t w a d 0 d1 s2 pl) := by
@@ -337,7 +337,7 @@ private theorem registerNode_6_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
     | succ m ih =>
       have hdec : SubExecNat registerNode_0 (ZF171.VM.registers np t w a d (m + 1) (m + 1 + d1) s2 pl) .norm
           (ZF171.VM.registers np t w a d m (m + 1 + d1) s2 pl) :=
-        subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have h5 : SubExecNat registerNode_5 (ZF171.VM.registers np t w a d m (m + 1 + d1) s2 pl) (.cont 1)
           (ZF171.VM.registers np t w a d m (m + d1) s2 pl) := by
         rw [show m + 1 + d1 = m + d1 + 1 by omega]
@@ -351,13 +351,13 @@ private theorem registerNode_6_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
       simp only [Nat.zero_add]
       have hdec : SubExecNat registerNode_0 (ZF171.VM.registers np t w a d (d1 + 1) 0 s2 pl) .norm
           (ZF171.VM.registers np t w a d d1 0 s2 pl) :=
-        subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
       exact subExecNat_nodeSeqBrk (by decide) hdec (registerNode_5_zero np t w a d d1 s2 pl)
     | succ m ih =>
       have hdec : SubExecNat registerNode_0 (ZF171.VM.registers np t w a d (m + 1 + (d1 + 1)) (m + 1) s2 pl) .norm
           (ZF171.VM.registers np t w a d (m + (d1 + 1)) (m + 1) s2 pl) := by
         rw [show m + 1 + (d1 + 1) = (m + (d1 + 1)) + 1 by omega]
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
       exact subExecNat_nodeSeqContLoop hdec (registerNode_5_succ np t w a d (m + (d1 + 1)) m s2 pl) ih
   constructor
   · rintro rfl; exact heq_case h
@@ -376,7 +376,7 @@ private theorem registerNode_9_runs (np t w a d s1 s2 pl : ℕ) (h : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_0 (ZF171.VM.registers np t w a d (m + 1) s1 s2 pl) .norm
         (ZF171.VM.registers np t w a d m s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_continueTo 1 _) ih
 
 private theorem registerNode_10_runs (np t w a d s2 pl : ℕ) (h s1 : ℕ) :
@@ -409,7 +409,7 @@ private theorem registerNode_11_runs (np t w a d h s1 s2 pl : ℕ) :
       | succ v' =>
         have hdec : SubExecNat registerNode_1 (ZF171.VM.registers np t w a d 0 (v' + 1) s2 pl) .norm
             (ZF171.VM.registers np t w a d 0 v' s2 pl) :=
-          subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+          subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
         exact subExecNat_nodeSeqBrk (by decide) (subExecNat_nodeSeqNorm h6 hdec)
           (registerNode_10_runs np t w a d s2 pl 0 v')
 
@@ -422,10 +422,10 @@ private theorem registerNode_19_runs (np t w a d h pl : ℕ) (s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_17 (ZF171.VM.registers np t w a d h s1 (m + 1) pl) .norm
         (ZF171.VM.registers np t w a d h s1 m pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_18 (ZF171.VM.registers np t w a d h s1 m pl) (.cont 1)
         (ZF171.VM.registers np t w a d h (s1 + 1) m pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (s1 + 1); rw [show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -438,10 +438,10 @@ private theorem registerNode_25_runs (np t a d h s1 pl : ℕ) (w s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_17 (ZF171.VM.registers np t w a d h s1 (m + 1) pl) .norm
         (ZF171.VM.registers np t w a d h s1 m pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_24 (ZF171.VM.registers np t w a d h s1 m pl) (.cont 1)
         (ZF171.VM.registers np t (w + 1) a d h s1 m pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (w + 1); rw [show w + 1 + m = w + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -454,10 +454,10 @@ private theorem registerNode_28_runs (np t w a d pl : ℕ) (h s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_1 (ZF171.VM.registers np t w a d h (m + 1) s2 pl) .norm
         (ZF171.VM.registers np t w a d h m s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_27 (ZF171.VM.registers np t w a d h m s2 pl) (.cont 1)
         (ZF171.VM.registers np t w a d (h + 1) m s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (h + 1); rw [show h + 1 + m = h + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -471,10 +471,10 @@ private theorem registerNode_16_succ (np t w a d h c s2 pl : ℕ) :
       (ZF171.VM.registers np t w a d h c (s2 + 1) pl) := by
   have hdec : SubExecNat registerNode_1 (ZF171.VM.registers np t w a d h (c + 1) s2 pl) .norm
       (ZF171.VM.registers np t w a d h c s2 pl) :=
-    subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
   have hinc : SubExecNat registerNode_15 (ZF171.VM.registers np t w a d h c s2 pl) (.cont 2)
       (ZF171.VM.registers np t w a d h c (s2 + 1) pl) :=
-    subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
   exact subExecNat_nodeSeqContEsc hdec hinc
 
 private theorem registerNode_22_step_zero (np t w a d h s2 pl : ℕ) :
@@ -487,7 +487,7 @@ private theorem registerNode_22_step_zero (np t w a d h s2 pl : ℕ) :
     subExecNat_nodeSeqNorm (registerNode_16_zero np t w a d h s2 pl) h19
   have hinc : SubExecNat registerNode_21 (ZF171.VM.registers np t w a d h s2 0 pl) (.cont 2)
       (ZF171.VM.registers np t w a d h (s2 + 1) 0 pl) :=
-    subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
   exact subExecNat_nodeSeqContEsc h20 hinc
 
 private theorem registerNode_22_step_succ (np t w a d h c s2 pl : ℕ) :
@@ -511,7 +511,7 @@ private theorem registerNode_23_le (np t a d_r h pl : ℕ) :
     | succ c' =>
       have hdec : SubExecNat registerNode_14 (ZF171.VM.registers np t (m + 1) a d_r h (c' + 1) s2 pl) .norm
           (ZF171.VM.registers np t m a d_r h (c' + 1) s2 pl) :=
-        subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have h22 := registerNode_22_step_succ np t m a d_r h c' s2 pl
       have ih' := ih c' (s2 + 1) (by omega)
       rw [show c' - m = c' + 1 - (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
@@ -528,7 +528,7 @@ private theorem registerNode_23_step_diag (np t a d_r h pl : ℕ) :
     intro s2 k' r1 r2 hnx
     have hdec : SubExecNat registerNode_14 (ZF171.VM.registers np t (k' + 1) a d_r h 0 s2 pl) .norm
         (ZF171.VM.registers np t k' a d_r h 0 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h22 := registerNode_22_step_zero np t k' a d_r h s2 pl
     rw [Nat.zero_add] at hnx; exact subExecNat_nodeSeqContLoop hdec h22 hnx
   | succ m ih =>
@@ -536,7 +536,7 @@ private theorem registerNode_23_step_diag (np t a d_r h pl : ℕ) :
     have hdec : SubExecNat registerNode_14 (ZF171.VM.registers np t (k' + (m + 1 + 1)) a d_r h (m + 1) s2 pl) .norm
         (ZF171.VM.registers np t (k' + (m + 1)) a d_r h (m + 1) s2 pl) := by
       rw [show k' + (m + 1 + 1) = (k' + (m + 1)) + 1 by omega]
-      exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h22 := registerNode_22_step_succ np t (k' + (m + 1)) a d_r h m s2 pl
     have ih' :=
       ih (s2 + 1) k' r1 r2 (by rw [show m + (s2 + 1) + 1 = m + 1 + s2 + 1 by omega]; exact hnx)
@@ -609,13 +609,13 @@ private theorem registerNode_36_runs (t w a d h pl : ℕ) (np s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_33 (ZF171.VM.registers (m + 1) t w a d h s1 s2 pl) .norm
         (ZF171.VM.registers m t w a d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc7 : SubExecNat registerNode_34 (ZF171.VM.registers m t w a d h s1 s2 pl) .norm
         (ZF171.VM.registers m t w a d h s1 (s2 + 1) pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc6 : SubExecNat registerNode_21 (ZF171.VM.registers m t w a d h s1 (s2 + 1) pl) (.cont 2)
         (ZF171.VM.registers m t w a d h (s1 + 1) (s2 + 1) pl) :=
-      subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (s1 + 1) (s2 + 1)
     rw [show s1 + 1 + m = s1 + (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc7 hinc6) ih'
@@ -627,16 +627,16 @@ private theorem registerNode_39_runs (t w a d h s2 pl : ℕ) (s1 np : ℕ) :
   | zero =>
     have hinc0 : SubExecNat registerNode_37 (ZF171.VM.registers np t w a d h 0 s2 pl) .norm
         (ZF171.VM.registers (np + 1) t w a d h 0 s2 pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨_, _, _, _, _, _, _, _, _⟩ _))
     rw [Nat.add_zero]
     exact subExecNat_nodeSeqContBrkEsc hinc0 (subExecNat_decCont1_zero ⟨6, by decide⟩ rfl)
   | succ m ih =>
     have hinc0 : SubExecNat registerNode_37 (ZF171.VM.registers np t w a d h (m + 1) s2 pl) .norm
         (ZF171.VM.registers (np + 1) t w a d h (m + 1) s2 pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hdec6 : SubExecNat registerNode_38 (ZF171.VM.registers (np + 1) t w a d h (m + 1) s2 pl) (.cont 1)
         (ZF171.VM.registers (np + 1) t w a d h m s2 pl) :=
-      subExecNat_decCont1_succ_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decCont1_succ_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (np + 1)
     rw [show np + 1 + m + 1 = np + (m + 1) + 1 by omega] at ih'
     exact subExecNat_nodeSeqContLoop hinc0 hdec6 ih'
@@ -659,7 +659,7 @@ private theorem registerNode_41_runs (np t w a d h pl : ℕ) :
     simp only [Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
     have hdec : SubExecNat registerNode_31 (ZF171.VM.registers np t w a d h 0 0 (p + 1)) .norm
         (ZF171.VM.registers np t w a d h 0 0 p) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
     exact subExecNat_nodeLeftBrk1 (subExecNat_nodeSeqBrk (by decide) hdec (subExecNat_breakTo 1 _))
 
 private theorem registerNode_42_le (np t w a d h : ℕ) :
@@ -677,7 +677,7 @@ private theorem registerNode_42_le (np t w a d h : ℕ) :
     | succ c' =>
       have hdec : SubExecNat registerNode_31 (ZF171.VM.registers np t w a d h (c' + 1) s2 (m + 1)) .norm
           (ZF171.VM.registers np t w a d h (c' + 1) s2 m) :=
-        subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have h22 := registerNode_22_step_succ np t w a d h c' s2 m
       have ih' := ih c' (s2 + 1) (by omega)
       rw [show c' - m = c' + 1 - (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
@@ -694,7 +694,7 @@ private theorem registerNode_42_step_diag (np t w a d h : ℕ) :
     intro s2 k' r1 r2 hnx
     have hdec : SubExecNat registerNode_31 (ZF171.VM.registers np t w a d h 0 s2 (k' + 1)) .norm
         (ZF171.VM.registers np t w a d h 0 s2 k') :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h22 := registerNode_22_step_zero np t w a d h s2 k'
     rw [Nat.zero_add] at hnx; exact subExecNat_nodeSeqContLoop hdec h22 hnx
   | succ m ih =>
@@ -702,7 +702,7 @@ private theorem registerNode_42_step_diag (np t w a d h : ℕ) :
     have hdec : SubExecNat registerNode_31 (ZF171.VM.registers np t w a d h (m + 1) s2 (k' + (m + 1 + 1))) .norm
         (ZF171.VM.registers np t w a d h (m + 1) s2 (k' + (m + 1))) := by
       rw [show k' + (m + 1 + 1) = (k' + (m + 1)) + 1 by omega]
-      exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h22 := registerNode_22_step_succ np t w a d h m s2 (k' + (m + 1))
     have ih' :=
       ih (s2 + 1) k' r1 r2 (by rw [show m + (s2 + 1) + 1 = m + 1 + s2 + 1 by omega]; exact hnx)
@@ -746,10 +746,10 @@ private theorem registerNode_44_runs (np t w a d h s1 : ℕ) (pl s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_17 (ZF171.VM.registers np t w a d h s1 (m + 1) pl) .norm
         (ZF171.VM.registers np t w a d h s1 m pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_43 (ZF171.VM.registers np t w a d h s1 m pl) (.cont 1)
         (ZF171.VM.registers np t w a d h s1 m (pl + 1)) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (pl + 1); rw [show pl + 1 + m = pl + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -770,10 +770,10 @@ private theorem registerNode_47_runs (np t w d h s2 pl : ℕ) (a s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_1 (ZF171.VM.registers np t w a d h (m + 1) s2 pl) .norm
         (ZF171.VM.registers np t w a d h m s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_46 (ZF171.VM.registers np t w a d h m s2 pl) (.cont 1)
         (ZF171.VM.registers np t w (a + 1) d h m s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (a + 1); rw [show a + 1 + m = a + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -811,10 +811,10 @@ private theorem registerNode_51_runs (np t a d h s2 pl : ℕ) (w s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_14 (ZF171.VM.registers np t (m + 1) a d h s1 s2 pl) .norm
         (ZF171.VM.registers np t m a d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_18 (ZF171.VM.registers np t m a d h s1 s2 pl) (.cont 1)
         (ZF171.VM.registers np t m a d h (s1 + 1) s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (s1 + 1); rw [show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -827,10 +827,10 @@ private theorem registerNode_54_runs (np w a d h s2 pl : ℕ) (t s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_53 (ZF171.VM.registers np (m + 1) w a d h s1 s2 pl) .norm
         (ZF171.VM.registers np m w a d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_18 (ZF171.VM.registers np m w a d h s1 s2 pl) (.cont 1)
         (ZF171.VM.registers np m w a d h (s1 + 1) s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (s1 + 1); rw [show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -860,7 +860,7 @@ private theorem registerNode_57_drain (np w ar d h pl : ℕ) :
     simp only [Nat.add_zero] at h56_end
     have hinc1 : SubExecNat registerNode_52 (ZF171.VM.registers np t w ar d h 0 k pl) .norm
         (ZF171.VM.registers np (t + 1) w ar d h 0 k pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h54 := registerNode_54_runs np w ar d h k pl (t + 1) 0
     rw [Nat.zero_add] at h54
     have h55 : SubExecNat registerNode_55 (ZF171.VM.registers np (t + 1) w ar d h 0 k pl) .norm
@@ -868,13 +868,13 @@ private theorem registerNode_57_drain (np w ar d h pl : ℕ) :
       subExecNat_nodeSeqNorm (registerNode_16_zero np (t + 1) w ar d h k pl) h54
     have hdec6 : SubExecNat registerNode_38 (ZF171.VM.registers np 0 w ar d h (t + 1) k pl) (.cont 1)
         (ZF171.VM.registers np 0 w ar d h t k pl) :=
-      subExecNat_decCont1_succ_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decCont1_succ_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     exact subExecNat_nodeSeqContBrk1 hinc1 (subExecNat_nodeSeqContLoop h55 hdec6 h56_end)
   | succ m ih =>
     intro t k r_end h56_end
     have hinc1 : SubExecNat registerNode_52 (ZF171.VM.registers np t w ar d h (m + 1) k pl) .norm
         (ZF171.VM.registers np (t + 1) w ar d h (m + 1) k pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h56s := registerNode_56_step_succ np (t + 1) w ar d h m k pl
     have ih' := ih (t + 1) (k + 1) r_end
       (by
@@ -902,7 +902,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
       intro t0 s10 k0 hsum
       have hinc1 : SubExecNat registerNode_52 (ZF171.VM.registers np t0 w ar d h s10 k0 pl) .norm
           (ZF171.VM.registers np (t0 + 1) w ar d h s10 k0 pl) :=
-        subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
       -- Lift the diagonal drain directly on `registerNode_57` via `registerNode_57_step_diag`, since
       -- `(0, m + 1, k0 + s10)` loops `.cont 1` back to `registerNode_57` rather than breaking.
       have hstep_to_next : ∀ c t_c k_c, t_c + c = m + 1 →
@@ -915,7 +915,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
           intro t_c k_c htc hnx
           simp only [Nat.add_zero] at htc hnx
           have hi := subExecNat_inc_eq (r := ⟨1, by decide⟩)
-            ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t_c, w, ar, d, h, 0, k_c, pl⟩ (t_c + 1)))
+            ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t_c, w, ar, d, h, 0, k_c, pl⟩ (t_c + 1)))
           have h54 := registerNode_54_runs np w ar d h k_c pl (t_c + 1) 0
           rw [Nat.zero_add] at h54
           have h55 : SubExecNat registerNode_55 (ZF171.VM.registers np (t_c + 1) w ar d h 0 k_c pl) .norm
@@ -923,7 +923,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
             subExecNat_nodeSeqNorm (registerNode_16_zero np (t_c + 1) w ar d h k_c pl) h54
           have hdec6 : SubExecNat registerNode_38 (ZF171.VM.registers np 0 w ar d h (t_c + 1) k_c pl) (.cont 1)
               (ZF171.VM.registers np 0 w ar d h t_c k_c pl) :=
-            subExecNat_decCont1_succ_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+            subExecNat_decCont1_succ_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
           have h56s : SubExecNat registerNode_56 (ZF171.VM.registers np 0 w ar d h t_c k_c pl) (.cont 1)
               (ZF171.VM.registers np 0 w ar d h m (k_c + 1) pl) := by
             rw [htc]; exact registerNode_56_step_succ np 0 w ar d h m k_c pl
@@ -931,7 +931,7 @@ private theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
         | succ c' ihc =>
           intro t_c k_c htc hnx
           have hi := subExecNat_inc_eq (r := ⟨1, by decide⟩)
-            ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t_c, w, ar, d, h, (c' + 1), k_c, pl⟩ (t_c + 1)))
+            ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t_c, w, ar, d, h, (c' + 1), k_c, pl⟩ (t_c + 1)))
           have h56s := registerNode_56_step_succ np (t_c + 1) w ar d h c' k_c pl
           have ihc' := ihc (t_c + 1) (k_c + 1) (by omega)
             (by rw [show k_c + 1 + c' + 1 = k_c + (c' + 1) + 1 by omega]; exact hnx)
@@ -962,13 +962,13 @@ private theorem registerNode_61_runs (np w a d pl : ℕ) (t h s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_0 (ZF171.VM.registers np t w a d (m + 1) s1 0 pl) .norm
         (ZF171.VM.registers np t w a d m s1 0 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc1 : SubExecNat registerNode_52 (ZF171.VM.registers np t w a d m s1 0 pl) .norm
         (ZF171.VM.registers np (t + 1) w a d m s1 0 pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc6 : SubExecNat registerNode_21 (ZF171.VM.registers np (t + 1) w a d m s1 0 pl) (.cont 2)
         (ZF171.VM.registers np (t + 1) w a d m (s1 + 1) 0 pl) :=
-      subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (t + 1) (s1 + 1)
     rw [show t + 1 + m = t + (m + 1) by omega, show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc1 hinc6) ih'
@@ -998,13 +998,13 @@ private theorem registerNode_65_runs (np w a h pl : ℕ) (t d s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_64 (ZF171.VM.registers np t w a (m + 1) h s1 0 pl) .norm
         (ZF171.VM.registers np t w a m h s1 0 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc1 : SubExecNat registerNode_52 (ZF171.VM.registers np t w a m h s1 0 pl) .norm
         (ZF171.VM.registers np (t + 1) w a m h s1 0 pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc6 : SubExecNat registerNode_21 (ZF171.VM.registers np (t + 1) w a m h s1 0 pl) (.cont 2)
         (ZF171.VM.registers np (t + 1) w a m h (s1 + 1) 0 pl) :=
-      subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (t + 1) (s1 + 1)
     rw [show t + 1 + m = t + (m + 1) by omega, show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc1 hinc6) ih'
@@ -1018,10 +1018,10 @@ private theorem registerNode_67_runs (np t w a h s2 pl : ℕ) (d s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_1 (ZF171.VM.registers np t w a d h (m + 1) s2 pl) .norm
         (ZF171.VM.registers np t w a d h m s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_66 (ZF171.VM.registers np t w a d h m s2 pl) (.cont 1)
         (ZF171.VM.registers np t w a (d + 1) h m s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (d + 1); rw [show d + 1 + m = d + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -1039,16 +1039,16 @@ private theorem registerNode_71_runs (np w a d h s2 pl : ℕ) (t : ℕ) :
       (ZF171.VM.registers np (t + 4) w a d h 0 s2 pl) := by
   have hi1 : SubExecNat registerNode_52 (ZF171.VM.registers np t w a d h 0 s2 pl) .norm
       (ZF171.VM.registers np (t + 1) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   have hi2 : SubExecNat registerNode_52 (ZF171.VM.registers np (t + 1) w a d h 0 s2 pl) .norm
       (ZF171.VM.registers np (t + 2) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   have hi3 : SubExecNat registerNode_52 (ZF171.VM.registers np (t + 2) w a d h 0 s2 pl) .norm
       (ZF171.VM.registers np (t + 3) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   have hi4 : SubExecNat registerNode_52 (ZF171.VM.registers np (t + 3) w a d h 0 s2 pl) .norm
       (ZF171.VM.registers np (t + 4) w a d h 0 s2 pl) :=
-    subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   exact subExecNat_nodeSeqNorm (subExecNat_nodeSeqNorm hi1 hi2) (subExecNat_nodeSeqNorm hi3 hi4)
 
 private theorem registerNode_73_runs (np w a d h pl : ℕ) (m t : ℕ) :
@@ -1062,7 +1062,7 @@ private theorem registerNode_73_runs (np w a d h pl : ℕ) (m t : ℕ) :
     have h71 := registerNode_71_runs np w a d h (m' + 1) pl t
     have hdec7 : SubExecNat registerNode_72 (ZF171.VM.registers np (t + 4) w a d h 0 (m' + 1) pl) (.cont 1)
         (ZF171.VM.registers np (t + 4) w a d h 0 m' pl) :=
-      subExecNat_decCont1_succ_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decCont1_succ_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (t + 4)
     rw [show t + 4 + 4 * (m' + 1) = t + 4 * (m' + 1 + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop h71 hdec7 ih'
@@ -1103,13 +1103,13 @@ private theorem registerNode_81_runs (np w d h pl : ℕ) (t a s1 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_50 (ZF171.VM.registers np t w (m + 1) d h s1 0 pl) .norm
         (ZF171.VM.registers np t w m d h s1 0 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc1 : SubExecNat registerNode_52 (ZF171.VM.registers np t w m d h s1 0 pl) .norm
         (ZF171.VM.registers np (t + 1) w m d h s1 0 pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc6 : SubExecNat registerNode_21 (ZF171.VM.registers np (t + 1) w m d h s1 0 pl) (.cont 2)
         (ZF171.VM.registers np (t + 1) w m d h (s1 + 1) 0 pl) :=
-      subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (t + 1) (s1 + 1)
     rw [show t + 1 + m = t + (m + 1) by omega, show s1 + 1 + m = s1 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc1 hinc6) ih'
@@ -1132,13 +1132,13 @@ private theorem registerNode_141_runs (np t w d h pl : ℕ) (a s1 s2 : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_50 (ZF171.VM.registers np t w (m + 1) d h s1 s2 pl) .norm
         (ZF171.VM.registers np t w m d h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc7 : SubExecNat registerNode_139 (ZF171.VM.registers np t w m d h s1 s2 pl) .norm
         (ZF171.VM.registers np t w m d h s1 (s2 + 1) pl) :=
-      subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc6 : SubExecNat registerNode_21 (ZF171.VM.registers np t w m d h s1 (s2 + 1) pl) (.cont 2)
         (ZF171.VM.registers np t w m d h (s1 + 1) (s2 + 1) pl) :=
-      subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (s1 + 1) (s2 + 1)
     rw [show s1 + 1 + m = s1 + (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc7 hinc6) ih'
@@ -1151,7 +1151,7 @@ private theorem registerNode_144_runs (np t w a d h s1 s2 pl : ℕ) :
     have h11 := (registerNode_11_runs np t w a d h s1 s2 pl).1 heq
     have hclr : SubExecNat registerNode_143 (ZF171.VM.registers np t w a d 0 0 s2 pl) .norm
         (ZF171.VM.registers np 0 w a d 0 0 s2 pl) :=
-      subExecNat_clrDec_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_clrDec_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
     exact subExecNat_nodeSeqNorm h11 hclr
   · rw [ite_eq_right heq]
     exact subExecNat_nodeLeftBrk1 ((registerNode_11_runs np t w a d h s1 s2 pl).2 heq)
@@ -1165,10 +1165,10 @@ private theorem registerNode_146_runs (np t w a s1 s2 pl : ℕ) (h d : ℕ) :
   | succ m ih =>
     have hdec : SubExecNat registerNode_64 (ZF171.VM.registers np t w a (m + 1) h s1 s2 pl) .norm
         (ZF171.VM.registers np t w a m h s1 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have hinc : SubExecNat registerNode_27 (ZF171.VM.registers np t w a m h s1 s2 pl) (.cont 1)
         (ZF171.VM.registers np t w a m (h + 1) s1 s2 pl) :=
-      subExecNat_incContinue_eq (d := 1) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      subExecNat_incContinue_eq (d := 1) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have ih' := ih (h + 1); rw [show h + 1 + m = h + (m + 1) by omega] at ih'
     exact subExecNat_nodeSeqContLoop hdec hinc ih'
 
@@ -1196,7 +1196,7 @@ private theorem registerNode_148_runs (np t w d h a pl : ℕ) :
 
 /-! ## 4. Constructive Reflection for `registerNode_167` (`233 AxAtoms`, `decide +kernel`) -/
 
-open ZF171.Enumeration ZF171.Enumeration.AxiomTokens Turing.Calculus.CGB2.AxiomProgram
+open ZF171.Enumeration ZF171.Enumeration.AxiomTokens OpenTuring.Calculus.CGB2.AxiomProgram
 
 private def axiomRegisters (s : (AxState Nat)) : Fin registerCount → ℕ :=
   ZF171.VM.registers s.np s.t ((List.foldr Cantor.pair) s.w0 s.stk) s.a s.d s.h s.s1 s.s2 s.pl
@@ -1217,7 +1217,7 @@ private theorem axiomStep_runs (a : AxAtom) (s s' : (AxState Nat))
   cases a
   · simp only [stepNormal, Option.some.injEq] at h; subst h
     dsimp only [axiomRegisters]
-    exact subExecNat_inc_eq ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
+    exact subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
   · rcases s with ⟨np, t, stk, w0, a0, d, h0, s1, s2, pl⟩
     simp only [stepNormal] at h; split_ifs at h with hss; rcases hss with ⟨rfl, rfl⟩
     simp only [Option.some.injEq] at h; subst h
@@ -1339,7 +1339,7 @@ def storeToRegs (st : (EnumeratorState Nat)) : Fin registerCount → ℕ :=
 
 private theorem cEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
     match ((stepEnumerator nativeOperations) ⟨[]⟩) st with
-    | none => Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨⟨21, by decide⟩, storeToRegs st⟩
+    | none => OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨⟨21, by decide⟩, storeToRegs st⟩
     | some st' =>
       RMReachesPos ⟨⟨21, by decide⟩, storeToRegs st⟩ ⟨⟨21, by decide⟩, storeToRegs st'⟩ := by
   have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
@@ -1380,7 +1380,7 @@ private theorem cEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
     have h36_sub : SubExecNat registerNode_21
         (ZF171.VM.registers np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 0 0 (Cantor.unpairRight code)) (.cont 2)
         (ZF171.VM.registers np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 1 0 (Cantor.unpairRight code)) := by
-      exact subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      exact subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h36 := h36_sub [true, true] ⟨2625, by decide⟩ hsub_36 hloc_36 ⟨0, by decide⟩ htgt_36_cont
     have hra3 := rmReachesPos_trans (rmReachesPos_trans (rmReachesPos_trans hr50 h181) h182) h36
     have h31 := registerNode_30_runs np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 1 (Cantor.unpairRight code)
@@ -1405,7 +1405,7 @@ private theorem cEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
       have hdec3a : SubExecNat registerNode_50
           (ZF171.VM.registers np' st.mem.t st.mem.w 1 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (ZF171.VM.registers np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) := by
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have h173 : SubExecNat registerNode_165
           (ZF171.VM.registers np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (ZF171.VM.registers np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) :=
@@ -1429,11 +1429,11 @@ private theorem cEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
       have hdec3a : SubExecNat registerNode_50
           (ZF171.VM.registers np' st.mem.t st.mem.w (a + 2) st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (ZF171.VM.registers np' st.mem.t st.mem.w (a + 1) st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) := by
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have hdec3b : SubExecNat registerNode_50
           (ZF171.VM.registers np' st.mem.t st.mem.w (a + 1) st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (ZF171.VM.registers np' st.mem.t st.mem.w a st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) := by
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
       set mem_ax := ((stepCommand nativeOperations ⟨[]⟩) (.ax a (Cantor.unpairLeft (Cantor.unpairRight (Cantor.unpairRight code))) (Cantor.unpairLeft (Cantor.unpairRight code))) st.mem).getD ⟨0,
         0, 0, 0⟩
       set rest := Cantor.unpairRight (Cantor.unpairRight (Cantor.unpairRight code))
@@ -1511,7 +1511,7 @@ private theorem cEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
 private def enumeratorFrame (st : (EnumeratorState Nat)) : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size) :=
   ⟨⟨21, by decide⟩, storeToRegs st⟩
 
-private theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
+private theorem enumeratorSimulation : OpenTuring.Machine.Simulation.SegmentSimulation
     ((stepEnumerator nativeOperations) ⟨[]⟩) (RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) (fun st s => s = enumeratorFrame st) where
   halt := by
     rintro st _ rfl stopped
@@ -1525,10 +1525,10 @@ private theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulati
 
 /-- Register-machine semantics from any enumerator store, including the canonical store. -/
 theorem logicalHalts_iff_enumerator (st : (EnumeratorState Nat)) :
-    Turing.PartialRun.Halts (RegisterMachine.step nativeLogicalRegisterProgram)
+    OpenTuring.PartialRun.Halts (RegisterMachine.step nativeLogicalRegisterProgram)
       ⟨(⟨21, by decide⟩ : Fin registerDAG.size).cast registerDAG_size, storeToRegs st⟩ ↔
-      Turing.Machine.Simulation.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) st :=
+      OpenTuring.Machine.Simulation.Terminates ((stepEnumerator nativeOperations) ⟨[]⟩) st :=
   (enumeratorSimulation.halts_iff (s := st) rfl).trans
-    (Turing.Machine.Simulation.Terminates.iff_halts _ _).symm
+    (OpenTuring.Machine.Simulation.Terminates.iff_halts _ _).symm
 
 end ZF171.Enumeration

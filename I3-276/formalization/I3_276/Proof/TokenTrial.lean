@@ -1,23 +1,23 @@
 module
-public import Turing.Search.RewriteClosure
-public import Turing.Rewriting.Encoded
+public import OpenTuring.Search.RewriteClosure
+public import OpenTuring.Rewriting.Encoded
 public import I3_276.Proof.PackedCalibration
 public import I3_276.Calculus.SharedSuffix
 @[expose] public section
 
-open Turing.Theory.I3
+open OpenTuring.Theory.I3
 
-open Turing
+open OpenTuring
 
-open Turing.Rewriting.Encoded
-open Turing.Rewriting
-open Turing.Encoding.Words Turing.Encoding.Words.Cantor
+open OpenTuring.Rewriting.Encoded
+open OpenTuring.Rewriting
+open OpenTuring.Encoding.Words OpenTuring.Encoding.Words.Cantor
 
 namespace I3_276.TokenTrial
 
-open Turing.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
 open PackedCaptures (fields PackedDerives)
-open Calculus.SharedSuffix Turing.Rewriting.Encoded.ForestPrefix
+open Calculus.SharedSuffix OpenTuring.Rewriting.Encoded.ForestPrefix
 
 def extraRows : List Equation :=
   [guarded_bundle, stage_equation, boolean_left, domain, boolean_right, domain_closure, membership_seed]
@@ -35,7 +35,7 @@ def words (e : Branch) (w : Nat) : List Token × List Token :=
   | .converse => (word (converseLeft a), word (converseRight a))
   | .assoc => (word (assocLeft a), word (assocRight a))
 
-def afterA (w : Nat) : Nat := (Turing.Equational.scanRaw 0 (Turing.Encoding.Pairing.Cantor.unpair w).2 1).2
+def afterA (w : Nat) : Nat := (OpenTuring.Equational.scanRaw 0 (OpenTuring.Encoding.Pairing.Cantor.unpair w).2 1).2
 
 def Allowed : Branch → Nat → Prop
   | .identity, w => afterA w = 0
@@ -45,7 +45,7 @@ def Allowed : Branch → Nat → Prop
 def orient {α : Type} (reverse : Bool) (pair : α × α) : α × α :=
   if reverse then (pair.2, pair.1) else pair
 
-abbrev accepted := Turing.Rewriting.Encoded.acceptTokens
+abbrev accepted := OpenTuring.Rewriting.Encoded.acceptTokens
 
 def NumericStep (old proposal : Nat) : Prop :=
   ∃ (branch : Branch) (reverse : Bool) (w position : Nat), Allowed branch w ∧
@@ -122,17 +122,17 @@ theorem no_step_zero (proposal : Nat) : ¬ NumericStep 0 proposal := by
   let p := orient r (words e w)
   change accepted n 0 proposal p.1 p.2 = true at hit
   cases h : compareRawPrefix n 0 proposal with
-  | none => simp [accepted,Turing.Rewriting.Encoded.acceptTokens,h] at hit
+  | none => simp [accepted,OpenTuring.Rewriting.Encoded.acceptTokens,h] at hit
   | some v =>
     obtain ⟨x,y⟩ := v
-    have hx := (Turing.Encoding.Words.Cantor.compareRawPrefix_incumbent ([] : List Token) h).1
+    have hx := (OpenTuring.Encoding.Words.Cantor.compareRawPrefix_incumbent ([] : List Token) h).1
     have hx' : x = 0 := by simpa [encodeTokens] using hx
     subst x
     have ne := words_nonempty e w r
     change p.1 ≠ [] at ne
     cases seqEq : p.1 with
     | nil => exact ne seqEq
-    | cons tok ts => simp [accepted,Turing.Rewriting.Encoded.acceptTokens,h,seqEq,encodeTokens,Turing.Encoding.Words.Cantor.matchTokens_empty] at hit
+    | cons tok ts => simp [accepted,OpenTuring.Rewriting.Encoded.acceptTokens,h,seqEq,encodeTokens,OpenTuring.Encoding.Words.Cantor.matchTokens_empty] at hit
 
 /-- A successful comparison against a syntactically valid incumbent produces
 a syntactically valid term and a derivation in the actual coupled calculus. -/
@@ -140,9 +140,9 @@ theorem numericStep_sound (old : RawTerm) {proposal : Nat} (step : NumericStep o
     ∃ out : RawTerm, out.encode = proposal ∧ PackedDerives old out := by
   obtain ⟨branch, rev, w, n, _, checked⟩ := step
   obtain ⟨ctx, src, dst, eq, code, related⟩ :=
-    Turing.Rewriting.Encoded.acceptTokens_sound n proposal old (words_nonempty branch w rev)
+    OpenTuring.Rewriting.Encoded.acceptTokens_sound n proposal old (words_nonempty branch w rev)
       (restore branch w rev) checked
-  exact ⟨ctx.fill dst, code, eq.symm ▸ Turing.Calculus.RelationEquations.Guarded.Dictionary.ProvesFrom.context ctx related⟩
+  exact ⟨ctx.fill dst, code, eq.symm ▸ OpenTuring.Calculus.RelationEquations.Guarded.Dictionary.ProvesFrom.context ctx related⟩
 
 /-- A rewrite inside a context, with any elided final subtrees represented by
 the common remainder of the two local words. -/
@@ -203,8 +203,8 @@ private theorem witness_numeric {s t} (h : Witness s t) : NumericStep s.encode t
   obtain ⟨e,r,w,ctx,x,y,tail,ok,rfl,rfl,left,right⟩ := h
   refine ⟨e,r,w,ctx.parts.1.length,ok,?_⟩
   simp only [RawTerm.encode,ctx.tokens_fill,left,right,List.append_assoc,
-    Turing.Encoding.Words.Cantor.encodeTokens_append,accepted,Turing.Rewriting.Encoded.acceptTokens,Turing.Encoding.Words.Cantor.compareRawPrefix_encoded,
-    Turing.Encoding.Words.Cantor.matchTokens_encoded,beq_self_eq_true,Id.run_pure]
+    OpenTuring.Encoding.Words.Cantor.encodeTokens_append,accepted,OpenTuring.Rewriting.Encoded.acceptTokens,OpenTuring.Encoding.Words.Cantor.compareRawPrefix_encoded,
+    OpenTuring.Encoding.Words.Cantor.matchTokens_encoded,beq_self_eq_true,Id.run_pure]
 
 private theorem chain_complete {s t} (h : PackedDerives s t) :
     Relation.ReflTransGen Witness s t := by
@@ -224,13 +224,13 @@ theorem numeric_acceptance_iff :
   have d : (RawTerm.app 1 []).encode = 4 := by decide +kernel
   have j : (RawTerm.app 0 []).encode = 1 := by decide +kernel
   rw [←d,←j]
-  exact Turing.Search.encoded_chain_iff RawTerm.encode RawTerm.encode_injective
+  exact OpenTuring.Search.encoded_chain_iff RawTerm.encode RawTerm.encode_injective
     (derives := PackedDerives) .refl (fun h k => h.trans k)
     (fun s {_} h => numericStep_sound s h) (fun h => (chain_complete h).lift RawTerm.encode (fun _ _ k => witness_numeric k)) _ _
 
 /-- External calibration of the optimized, finite numerical trial relation. -/
 theorem no_acceptance_iff_consistency :
-    (¬ Relation.ReflTransGen NumericStep 4 1) ↔ Turing.Theory.I3.ZFCI3Consistent :=
+    (¬ Relation.ReflTransGen NumericStep 4 1) ↔ OpenTuring.Theory.I3.ZFCI3Consistent :=
   (not_congr numeric_acceptance_iff).trans PackedCaptures.packed_underivability_iff_consistency
 
 end I3_276.TokenTrial

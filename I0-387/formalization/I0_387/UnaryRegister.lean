@@ -5,7 +5,7 @@ public import I0_387.UnaryTape
 touch a fixed number of cells. The scans and suffix copies are inductive. -/
 @[expose] public section
 namespace I0_387.Unary
-open Turing.Machine.Offset
+open OpenTuring.Machine.Offset
 
 /-- The nearest selector level is first. Level zero is the arithmetic operation. -/
 def incChain : List Nat := [93,71,48,67,78,73,99,84,63,39,51]
@@ -61,7 +61,7 @@ private theorem dest (w d : Bool) (t : Nat) : push w (push d t) / 4 = t := by
     if b then push true (push true 108) + 1 else push true (push false 147) + 1 := by cases b <;> decide +kernel
 
 local macro "replay" n:num : tactic => `(tactic|
-  (refine ⟨$n, ?_⟩; simp [Turing.PartialRun.advance, step, away, back, move, dest]))
+  (refine ⟨$n, ?_⟩; simp [OpenTuring.PartialRun.advance, step, away, back, move, dest]))
 
 private theorem markerOne (a p : Nat) :
     Runs (back 126 (z a) (o p)) (back 126 (z (o a)) p) := by replay 5

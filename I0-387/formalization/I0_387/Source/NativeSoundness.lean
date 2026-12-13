@@ -1,18 +1,18 @@
 module
 public import I0_387.Source.AXSemantics
 public import I0_387.Source.SetSyntax
-public import Turing.SetTheory.Rank.FoundationCollection
-public import Turing.SetTheory.PowerHull
+public import OpenTuring.SetTheory.Rank.FoundationCollection
+public import OpenTuring.SetTheory.PowerHull
 
 @[expose] public section
 
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387.Source.NativeSoundness
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory FFL.FirstOrder.Arithmetic
-open Turing.SetTheory.Rank (boundedCollection_of_zf)
-open Turing.SetTheory (powerHull_container)
-open Turing.Calculus.TaggedExpressions (modelCodes)
+open OpenTuring.SetTheory.Rank (boundedCollection_of_zf)
+open OpenTuring.SetTheory (powerHull_container)
+open OpenTuring.Calculus.TaggedExpressions (modelCodes)
 open I0_387Native NativeSemantics AXSemantics
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -40,7 +40,7 @@ theorem bundleModel {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ]
 
 theorem arithmeticConstructors_nat :
     ArithmeticCalculus.constructors (V := Nat) = AXSemantics.constructors := by
-  have operators (tag : Nat) : Turing.Search.CounterExpressions.modelTag (V := Nat) 4 tag = tagged tag := by
+  have operators (tag : Nat) : OpenTuring.Search.CounterExpressions.modelTag (V := Nat) 4 tag = tagged tag := by
     funext a b
     exact modelTag_nat tag a b
   simp only [ArithmeticCalculus.constructors, NativeRules.constructors, modelCodes, operators]

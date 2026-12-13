@@ -1,10 +1,10 @@
 module
-import Turing.Logic.NameMap
+import OpenTuring.Logic.NameMap
 
-assert_not_imported Foundation Turing.SetTheory.Square.FromClassModel Turing.Logic.SetScope
+assert_not_imported Foundation OpenTuring.SetTheory.Square.FromClassModel OpenTuring.Logic.SetScope
 
-open Turing.Logic.Membership
-open Turing.Logic.FirstOrder.Expanded
+open OpenTuring.Logic.Membership
+open OpenTuring.Logic.FirstOrder.Expanded
 
 universe u v w
 

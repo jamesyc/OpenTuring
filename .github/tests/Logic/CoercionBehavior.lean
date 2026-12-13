@@ -1,7 +1,7 @@
 module
-import Turing.FirstOrder.DirectTranslation
+import OpenTuring.FirstOrder.DirectTranslation
 
-open FFL FFL.FirstOrder Turing.FirstOrder
+open FFL FFL.FirstOrder OpenTuring.FirstOrder
 
 variable {L G : Language} [L.Eq] [G.Eq] {T : Theory L} [𝗘𝗤 _ ⪯ T]
 variable {π : DirectTranslation T G} {M : Type} [Tarski.Structure L M]

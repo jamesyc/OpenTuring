@@ -12,6 +12,19 @@ with its graph. They replay the 72,604-step startup, check the 282-to-279
 quotient, and compare all 7,332 ordered decoder sites with their reference
 digest. The Lean build verifies execution at every decoder site.
 
+The statement snapshot in
+[PublishedStatement.lean](../formalization/Berkeley_279/PublishedStatement.lean)
+and its shared declaration projections use an OpenTuring rename baseline.
+`python3 B279/scripts/check_published_statement.py --check` verifies their
+fingerprints from the repository root. The checker no longer accepts a baseline
+from an earlier checkout or regenerates the snapshot with `--write`.
+The namespace rename leaves the mathematical predicates intact;
+[PublishedStatementEquivalence.lean](../formalization/Berkeley_279/PublishedStatementEquivalence.lean)
+contains the equality and transport proofs connecting them to the live statement.
+When deliberately editing these predicates, review those proofs and the source
+diff before updating the fingerprints. The fingerprint check is a source check;
+the Lean build and Comparator remain separate verification steps below.
+
 ## Build, audit and compare
 
 Install the pinned Lean 4.36.0 toolchain. From the repository root run
@@ -22,7 +35,7 @@ bash check.sh B279 --full
 (cd B279/formalization && lake comparator --config comparator.json)
 ```
 
-The Mathlib cache download is optional. Lake resolves Turing and the pinned
+The Mathlib cache download is optional. Lake resolves OpenTuring and the pinned
 Foundation package from the repository. The full check builds Challenge and
 Solution and runs [Audit.lean](../formalization/Audit.lean). Comparator checks
 both published theorems against [Challenge.lean](../formalization/Challenge.lean)
@@ -42,7 +55,7 @@ These results refer to the export identified above.
 ## Standalone build
 
 Choose a new destination. The export includes the machine, its two data
-files, Turing, Foundation, pinned Lake manifests and dependency notices.
+files, OpenTuring, Foundation, pinned Lake manifests and dependency notices.
 
 ```sh
 bash B279/scripts/export.sh /tmp/b279-export

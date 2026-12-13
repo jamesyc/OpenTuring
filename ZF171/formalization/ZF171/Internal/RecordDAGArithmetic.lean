@@ -1,21 +1,21 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.RecordDAGExecution
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Completeness
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Completeness
 
 /-! Arithmetic execution of ZF171 enumerator fragments. -/
 
 @[expose] public section
 
 namespace ZF171.Internal
-open Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
-open Turing.Calculus.CGB2
+open OpenTuring.Arithmetic.Model OpenTuring.RegisterMachine.ModelReachability OpenTuring.FirstOrder
+open OpenTuring.Calculus.CGB2
 
-open Turing.RegisterMachine (ProgramTree)
+open OpenTuring.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
 open _root_.FirstOrder _root_.FirstOrder.Language
@@ -61,7 +61,7 @@ theorem subReachesRegsA_trans {k₀ k₁ k₂ : Fin registerDAG.size} {r₀ r₁
   rcases arithRMReaches_trans hPA ((registerDAG.programWithFallback id (fun _ => .halt))) hr1 hr2 with ⟨a, b, hr⟩
   exact (subReachesRegsA_iff hPA).mpr ⟨addA A len1 len2, a, b, hr⟩
 
-theorem subReachesRegsA_of_subExecA {u : Turing.RegisterMachine.ProgramTree registerCount} {ex : ProgramTree.Exit}
+theorem subReachesRegsA_of_subExecA {u : OpenTuring.RegisterMachine.ProgramTree registerCount} {ex : ProgramTree.Exit}
     {r₀ r₁ : Fin registerCount → A} (hsub_ex : SubExecA A u r₀ ex r₁)
     {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
     (hsub : ProgramTree.subtree registerDAG pref = some u)
@@ -154,7 +154,7 @@ private theorem registerNode_3_succA (np t w a d h v s2 pl : A) :
   have hdec : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d h (succA A v) s2 pl) .norm
       (ZF171.VM.registers np t w a d h v s2 pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, (succA A v), s2, pl⟩ v)]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, (succA A v), s2, pl⟩ v)]
     exact subExecA_decSucc hPA rfl
   exact subExecA_nodeSeqContEsc hPA hdec (subExecA_continueTo hPA 2 _)
 
@@ -202,7 +202,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
       have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A m) (succA A m) s2 pl) .norm
           (ZF171.VM.registers np t w a d m (succA A m) s2 pl) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), (succA A m), s2, pl⟩ m)]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), (succA A m), s2, pl⟩ m)]
         exact subExecA_decSucc hPA rfl
       have h5 := registerNode_5_succA hPA np t w a d m m s2 pl
       rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -242,7 +242,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
         SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A m) (addA A (succA A m) d1) s2 pl) .norm
           (ZF171.VM.registers np t w a d m (addA A (succA A m) d1) s2 pl) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), (addA A (succA A m) d1), s2, pl⟩ m)]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), (addA A (succA A m) d1), s2, pl⟩ m)]
         exact subExecA_decSucc hPA rfl
       have h5 : SubExecA A registerNode_5 (ZF171.VM.registers np t w a d m (addA A (succA A m) d1) s2 pl) (.cont 1)
           (ZF171.VM.registers np t w a d m (addA A m d1) s2 pl) := by
@@ -280,7 +280,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
       have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A d1) (zeroA A) s2 pl) .norm
           (ZF171.VM.registers np t w a d d1 (zeroA A) s2 pl) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A d1), (zeroA A), s2, pl⟩ d1)]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A d1), (zeroA A), s2, pl⟩ d1)]
         exact subExecA_decSucc hPA rfl
       exact subReachesRegsA_of_subExecA hPA
         (subExecA_nodeSeqBrk hPA (by decide) hdec5 (registerNode_5_zeroA hPA np t w a d d1 s2 pl))
@@ -293,7 +293,7 @@ private theorem registerNode_6_runsA (np t w a d s2 pl : A) :
           (ZF171.VM.registers np t w a d (addA A m (succA A d1)) (succA A m) s2 pl) := by
         dsimp only [ZF171.VM.registers]
         rw [hsucc_eq,
-          ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A (addA A m (succA A d1))), (succA A m), s2, pl⟩ (addA A m (succA A d1)))]
+          ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A (addA A m (succA A d1))), (succA A m), s2, pl⟩ (addA A m (succA A d1)))]
         exact subExecA_decSucc hPA rfl
       have h5 := registerNode_5_succA hPA np t w a d (addA A m (succA A d1)) m s2 pl
       rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -341,7 +341,7 @@ private theorem registerNode_9_runsA (np t w a d s1 s2 pl : A) (h : A) :
     have hdec5 : SubExecA A registerNode_0 (ZF171.VM.registers np t w a d (succA A m) s1 s2 pl) .norm
         (ZF171.VM.registers np t w a d m s1 s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), s1, s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, (succA A m), s1, s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -413,7 +413,7 @@ theorem registerNode_11_runsA (np t w a d h s1 s2 pl : A) :
       · have hdec6 : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d (zeroA A) (succA A v') s2 pl) .norm
             (ZF171.VM.registers np t w a d (zeroA A) v' s2 pl) := by
           dsimp only [ZF171.VM.registers]
-          rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, (zeroA A), (succA A v'), s2, pl⟩ v')]
+          rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, (zeroA A), (succA A v'), s2, pl⟩ v')]
           exact subExecA_decSucc hPA rfl
         have h7 : SubExecA A registerNode_7 (ZF171.VM.registers np t w a d h s1 s2 pl) .norm
             (ZF171.VM.registers np t w a d (zeroA A) v' s2 pl) :=
@@ -451,12 +451,12 @@ private theorem registerNode_19_runsA (np t w a d h pl : A) (_k s1 s2 : A) :
     have hdec7 : SubExecA A registerNode_17 (ZF171.VM.registers np t w a d h s1' (succA A m) pl) .norm
         (ZF171.VM.registers np t w a d h s1' m pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, s1', (succA A m), pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, s1', (succA A m), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc6 : SubExecA A registerNode_18 (ZF171.VM.registers np t w a d h s1' m pl) (.cont 1)
         (ZF171.VM.registers np t w a d h (succA A s1') m pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, s1', m, pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, s1', m, pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -497,12 +497,12 @@ private theorem registerNode_25_runsA (np t a d h s1 pl : A) (w s2 : A) :
     have hdec7 : SubExecA A registerNode_17 (ZF171.VM.registers np t w' a d h s1 (succA A m) pl) .norm
         (ZF171.VM.registers np t w' a d h s1 m pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w', a, d, h, s1, (succA A m), pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w', a, d, h, s1, (succA A m), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc2 : SubExecA A registerNode_24 (ZF171.VM.registers np t w' a d h s1 m pl) (.cont 1)
         (ZF171.VM.registers np t (succA A w') a d h s1 m pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, w', a, d, h, s1, m, pl⟩ (succA A w'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, w', a, d, h, s1, m, pl⟩ (succA A w'))]
       exact subExecA_incContinue hPA ⟨2, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -544,12 +544,12 @@ private theorem registerNode_28_runsA (np t w a d pl : A) (h s1 s2 : A) :
     have hdec6 : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d h' (succA A m) s2 pl) .norm
         (ZF171.VM.registers np t w a d h' m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h', (succA A m), s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h', (succA A m), s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc5 : SubExecA A registerNode_27 (ZF171.VM.registers np t w a d h' m s2 pl) (.cont 1)
         (ZF171.VM.registers np t w a d (succA A h') m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, h', m, s2, pl⟩ (succA A h'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, d, h', m, s2, pl⟩ (succA A h'))]
       exact subExecA_incContinue hPA ⟨5, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -575,12 +575,12 @@ private theorem registerNode_16_succA (np t w a d h c s2 pl : A) :
   have hdec6 : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d h (succA A c) s2 pl) .norm
       (ZF171.VM.registers np t w a d h c s2 pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, (succA A c), s2, pl⟩ c)]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, (succA A c), s2, pl⟩ c)]
     exact subExecA_decSucc hPA rfl
   have hinc7 : SubExecA A registerNode_15 (ZF171.VM.registers np t w a d h c s2 pl) (.cont 2)
       (ZF171.VM.registers np t w a d h c (succA A s2) pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, c, s2, pl⟩ (succA A s2))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, c, s2, pl⟩ (succA A s2))]
     exact subExecA_incContinue hPA ⟨7, by decide⟩ 2 _
   exact subExecA_nodeSeqContEsc hPA hdec6 hinc7
 
@@ -596,7 +596,7 @@ private theorem registerNode_22_step_zeroA (np t w a d h s2 pl : A) :
   have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np t w a d h s2 (zeroA A) pl) (.cont 2)
       (ZF171.VM.registers np t w a d h (succA A s2) (zeroA A) pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, s2, (zeroA A), pl⟩ (succA A s2))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d, h, s2, (zeroA A), pl⟩ (succA A s2))]
     exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
   exact subExecA_nodeSeqContEsc hPA h20 hinc6
 
@@ -652,7 +652,7 @@ private theorem registerNode_23_leA (np t a d_r h pl : A) :
         SubExecA A registerNode_14 (ZF171.VM.registers np t (succA A m) a d_r h (cFstA A cs) (cSndA A cs) pl) .norm
           (ZF171.VM.registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A m), a, d_r, h, (cFstA A cs), (cSndA A cs), pl⟩ m)]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A m), a, d_r, h, (cFstA A cs), (cSndA A cs), pl⟩ m)]
         exact subExecA_decSucc hPA rfl
       have h23 :
         SubExecA A registerNode_22 (ZF171.VM.registers np t m a d_r h (cFstA A cs) (cSndA A cs) pl) (.cont 1)
@@ -739,7 +739,7 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
         (ZF171.VM.registers np t (cSndA A u) a d_r h (zeroA A) (cFstA A u) pl) := by
       dsimp only [ZF171.VM.registers]
       rw [hadd_eq,
-        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A (cSndA A u)), a, d_r, h, (zeroA A), (cFstA A u), pl⟩ (cSndA A u))]
+        ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A (cSndA A u)), a, d_r, h, (zeroA A), (cFstA A u), pl⟩ (cSndA A u))]
       exact subExecA_decSucc hPA rfl
     have h23 := registerNode_22_step_zeroA hPA np t (cSndA A u) a d_r h (cFstA A u) pl
     have hsuc_eq : succA A (cFstA A u) = addA A (addA A (zeroA A) (cFstA A u)) (ofNatA A 1) := by
@@ -766,7 +766,7 @@ private theorem registerNode_23_step_diag_reachesA (np t a d_r h pl : A)
           (cFstA A u) pl) := by
       dsimp only [ZF171.VM.registers]
       rw [hadd_eq,
-        ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A (addA A (cSndA A u) (addA A m (ofNatA A 1)))), a, d_r, h, (succA A m), (cFstA A u), pl⟩ (addA A (cSndA A u) (addA A m (ofNatA A 1))))]
+        ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A (addA A (cSndA A u) (addA A m (ofNatA A 1)))), a, d_r, h, (succA A m), (cFstA A u), pl⟩ (addA A (cSndA A u) (addA A m (ofNatA A 1))))]
       exact subExecA_decSucc hPA rfl
     have h23 :=
       registerNode_22_step_succA hPA np t (addA A (cSndA A u) (addA A m (ofNatA A 1))) a d_r h m
@@ -952,17 +952,17 @@ private theorem registerNode_36_runsA (t w a d h pl : A) :
     have hdec0 : SubExecA A registerNode_33 (ZF171.VM.registers (succA A m) t w a d h s1' s2' pl) .norm
         (ZF171.VM.registers m t w a d h s1' s2' pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨(succA A m), t, w, a, d, h, s1', s2', pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨(succA A m), t, w, a, d, h, s1', s2', pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc7 : SubExecA A registerNode_34 (ZF171.VM.registers m t w a d h s1' s2' pl) .norm
         (ZF171.VM.registers m t w a d h s1' (succA A s2') pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨m, t, w, a, d, h, s1', s2', pl⟩ (succA A s2'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨m, t, w, a, d, h, s1', s2', pl⟩ (succA A s2'))]
       exact subExecA_inc hPA ⟨7, by decide⟩ _
     have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers m t w a d h s1' (succA A s2') pl) (.cont 2)
         (ZF171.VM.registers m t w a d h (succA A s1') (succA A s2') pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨m, t, w, a, d, h, s1', (succA A s2'), pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨m, t, w, a, d, h, s1', (succA A s2'), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     have h37 : SubExecA A registerNode_35 (ZF171.VM.registers m t w a d h s1' s2' pl) (.cont 1)
         (ZF171.VM.registers m t w a d h (succA A s1') (succA A s2') pl) :=
@@ -1003,7 +1003,7 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
     have hinc0 : SubExecA A registerNode_37 (ZF171.VM.registers np' t w a d h (zeroA A) s2 pl) .norm
         (ZF171.VM.registers (succA A np') t w a d h (zeroA A) s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨np', t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A np'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨np', t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A np'))]
       exact subExecA_inc hPA ⟨0, by decide⟩ _
     exact subReachesRegsA_of_subExecA hPA
       (subExecA_nodeSeqContBrkEsc hPA hinc0 (subExecA_decCont1_zero hPA ⟨6, by decide⟩ rfl))
@@ -1012,12 +1012,12 @@ private theorem registerNode_39_runsA (t w a d h s2 pl : A) :
     have hinc0 : SubExecA A registerNode_37 (ZF171.VM.registers np' t w a d h (succA A m) s2 pl) .norm
         (ZF171.VM.registers (succA A np') t w a d h (succA A m) s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨np', t, w, a, d, h, (succA A m), s2, pl⟩ (succA A np'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .candidate ⟨np', t, w, a, d, h, (succA A m), s2, pl⟩ (succA A np'))]
       exact subExecA_inc hPA ⟨0, by decide⟩ _
     have hdec6 : SubExecA A registerNode_38 (ZF171.VM.registers (succA A np') t w a d h (succA A m) s2 pl) (.cont 1)
         (ZF171.VM.registers (succA A np') t w a d h m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨(succA A np'), t, w, a, d, h, (succA A m), s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨(succA A np'), t, w, a, d, h, (succA A m), s2, pl⟩ m)]
       exact subExecA_decCont1_succ hPA rfl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1054,7 +1054,7 @@ private theorem registerNode_41_runsA (np t w a d h pl : A) :
     have hdec : SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) (succA A p)) .norm
         (ZF171.VM.registers np t w a d h (zeroA A) (zeroA A) p) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (zeroA A), (zeroA A), (succA A p)⟩ p)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (zeroA A), (zeroA A), (succA A p)⟩ p)]
       exact subExecA_decSucc hPA rfl
     exact subExecA_nodeLeftBrk1 (subExecA_nodeSeqBrk hPA (by decide) hdec
       (subExecA_breakTo hPA 1 _))
@@ -1078,7 +1078,7 @@ private theorem registerNode_42_step_succA (np t w a d h c s2 k r1 r2 : A)
   have hdec8 : SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (succA A c) s2 (succA A k)) .norm
       (ZF171.VM.registers np t w a d h (succA A c) s2 k) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (succA A c), s2, (succA A k)⟩ k)]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (succA A c), s2, (succA A k)⟩ k)]
     exact subExecA_decSucc hPA rfl
   have h22 := registerNode_22_step_succA hPA np t w a d h c s2 k
   rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -1226,7 +1226,7 @@ private theorem registerNode_42_step_diag_reachesA (np t w a d h : A)
       SubExecA A registerNode_31 (ZF171.VM.registers np t w a d h (zeroA A) (cFstA A u) (succA A (cSndA A u))) .norm
         (ZF171.VM.registers np t w a d h (zeroA A) (cFstA A u) (cSndA A u)) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (zeroA A), (cFstA A u), (succA A (cSndA A u))⟩ (cSndA A u))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, (zeroA A), (cFstA A u), (succA A (cSndA A u))⟩ (cSndA A u))]
       exact subExecA_decSucc hPA rfl
     have h23 := registerNode_22_step_zeroA hPA np t w a d h (cFstA A u) (cSndA A u)
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -1354,12 +1354,12 @@ private theorem registerNode_44_runsA (np t w a d h s1 : A) :
     have hdec : SubExecA A registerNode_17 (ZF171.VM.registers np t w a d h s1 (succA A m) pl') .norm
         (ZF171.VM.registers np t w a d h s1 m pl') := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, s1, (succA A m), pl'⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, a, d, h, s1, (succA A m), pl'⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc : SubExecA A registerNode_43 (ZF171.VM.registers np t w a d h s1 m pl') (.cont 1)
         (ZF171.VM.registers np t w a d h s1 m (succA A pl')) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, s1, m, pl'⟩ (succA A pl'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .pending ⟨np, t, w, a, d, h, s1, m, pl'⟩ (succA A pl'))]
       exact subExecA_incContinue hPA ⟨8, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1407,12 +1407,12 @@ private theorem registerNode_47_runsA (np t w d h s2 pl : A) :
     have hdec : SubExecA A registerNode_1 (ZF171.VM.registers np t w a' d h (succA A m) s2 pl) .norm
         (ZF171.VM.registers np t w a' d h m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a', d, h, (succA A m), s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a', d, h, (succA A m), s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc : SubExecA A registerNode_46 (ZF171.VM.registers np t w a' d h m s2 pl) (.cont 1)
         (ZF171.VM.registers np t w (succA A a') d h m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t, w, a', d, h, m, s2, pl⟩ (succA A a'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t, w, a', d, h, m, s2, pl⟩ (succA A a'))]
       exact subExecA_incContinue hPA ⟨3, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1478,12 +1478,12 @@ private theorem registerNode_51_runsA (np t a d h s2 pl : A) :
     have hdec : SubExecA A registerNode_14 (ZF171.VM.registers np t (succA A m) a d h s1' s2 pl) .norm
         (ZF171.VM.registers np t m a d h s1' s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A m), a, d, h, s1', s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .stack ⟨np, t, (succA A m), a, d, h, s1', s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc : SubExecA A registerNode_18 (ZF171.VM.registers np t m a d h s1' s2 pl) (.cont 1)
         (ZF171.VM.registers np t m a d h (succA A s1') s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, m, a, d, h, s1', s2, pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, m, a, d, h, s1', s2, pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1523,12 +1523,12 @@ theorem registerNode_54_runsA (np w a d h s2 pl : A) :
     have hdec : SubExecA A registerNode_53 (ZF171.VM.registers np (succA A m) w a d h s1' s2 pl) .norm
         (ZF171.VM.registers np m w a d h s1' s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A m), w, a, d, h, s1', s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A m), w, a, d, h, s1', s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc : SubExecA A registerNode_18 (ZF171.VM.registers np m w a d h s1' s2 pl) (.cont 1)
         (ZF171.VM.registers np m w a d h (succA A s1') s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, m, w, a, d, h, s1', s2, pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, m, w, a, d, h, s1', s2, pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1609,7 +1609,7 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w ar d h (zeroA A) k' pl) .norm
         (ZF171.VM.registers np (succA A t') w ar d h (zeroA A) k' pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (zeroA A), k', pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (zeroA A), k', pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h54 := registerNode_54_runsA hPA np w ar d h k' pl (succA A t') (zeroA A)
     rw [pa_zero_add hPA] at h54
@@ -1619,7 +1619,7 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have hdec6 : SubExecA A registerNode_38 (ZF171.VM.registers np (zeroA A) w ar d h (succA A t') k' pl) (.cont 1)
         (ZF171.VM.registers np (zeroA A) w ar d h t' k' pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (succA A t'), k', pl⟩ t')]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (succA A t'), k', pl⟩ t')]
       exact subExecA_decCont1_succ hPA rfl
     have h56s : SubExecA A registerNode_56 (ZF171.VM.registers np (zeroA A) w ar d h t' k' pl) (.cont 1)
         (ZF171.VM.registers np (zeroA A) w ar d h m (succA A k') pl) := by
@@ -1642,7 +1642,7 @@ private theorem registerNode_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w ar d h (succA A c') k' pl) .norm
         (ZF171.VM.registers np (succA A t') w ar d h (succA A c') k' pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (succA A c'), k', pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (succA A c'), k', pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h56s := registerNode_56_step_succA hPA np (succA A t') w ar d h c' k' pl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
@@ -1702,7 +1702,7 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k0 pl) .norm
         (ZF171.VM.registers np (ofNatA A 1) w ar d h (zeroA A) k0 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (zeroA A), w, ar, d, h, (zeroA A), k0, pl⟩ (ofNatA A 1))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (zeroA A), w, ar, d, h, (zeroA A), k0, pl⟩ (ofNatA A 1))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have h54 := registerNode_54_runsA hPA np w ar d h k0 pl (ofNatA A 1) (zeroA A)
     rw [pa_zero_add hPA] at h54
@@ -1712,7 +1712,7 @@ private theorem registerNode_57_runsA (np w ar d h pl : A) :
     have hdec6 : SubExecA A registerNode_38 (ZF171.VM.registers np (zeroA A) w ar d h (ofNatA A 1) k0 pl) (.cont 1)
         (ZF171.VM.registers np (zeroA A) w ar d h (zeroA A) k0 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (ofNatA A 1), k0, pl⟩ (zeroA A))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (ofNatA A 1), k0, pl⟩ (zeroA A))]
       exact subExecA_decCont1_succ hPA rfl
     have hcp0 : pairC A (zeroA A) (zeroA A) = zeroA A := by
       change cPairA A (zeroA A) (zeroA A) = zeroA A
@@ -1778,17 +1778,17 @@ private theorem registerNode_61_runsA (np w a d pl : A) :
     have hdec : SubExecA A registerNode_0 (ZF171.VM.registers np t' w a d (succA A m) s1' (zeroA A) pl) .norm
         (ZF171.VM.registers np t' w a d m s1' (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t', w, a, d, (succA A m), s1', (zeroA A), pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t', w, a, d, (succA A m), s1', (zeroA A), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w a d m s1' (zeroA A) pl) .norm
         (ZF171.VM.registers np (succA A t') w a d m s1' (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, a, d, m, s1', (zeroA A), pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, a, d, m, s1', (zeroA A), pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np (succA A t') w a d m s1' (zeroA A) pl) (.cont 2)
         (ZF171.VM.registers np (succA A t') w a d m (succA A s1') (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, a, d, m, s1', (zeroA A), pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, a, d, m, s1', (zeroA A), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     have h67 : SubExecA A registerNode_60 (ZF171.VM.registers np t' w a d m s1' (zeroA A) pl) (.cont 1)
         (ZF171.VM.registers np (succA A t') w a d m (succA A s1') (zeroA A) pl) :=
@@ -1851,17 +1851,17 @@ private theorem registerNode_65_runsA (np w a h pl : A) :
     have hdec : SubExecA A registerNode_64 (ZF171.VM.registers np t' w a (succA A m) h s1' (zeroA A) pl) .norm
         (ZF171.VM.registers np t' w a m h s1' (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t', w, a, (succA A m), h, s1', (zeroA A), pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t', w, a, (succA A m), h, s1', (zeroA A), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w a m h s1' (zeroA A) pl) .norm
         (ZF171.VM.registers np (succA A t') w a m h s1' (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, a, m, h, s1', (zeroA A), pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, a, m, h, s1', (zeroA A), pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np (succA A t') w a m h s1' (zeroA A) pl) (.cont 2)
         (ZF171.VM.registers np (succA A t') w a m h (succA A s1') (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, a, m, h, s1', (zeroA A), pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, a, m, h, s1', (zeroA A), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     have h67 : SubExecA A registerNode_60 (ZF171.VM.registers np t' w a m h s1' (zeroA A) pl) (.cont 1)
         (ZF171.VM.registers np (succA A t') w a m h (succA A s1') (zeroA A) pl) :=
@@ -1905,12 +1905,12 @@ private theorem registerNode_67_runsA (np t w a h s2 pl : A) :
     have hdec : SubExecA A registerNode_1 (ZF171.VM.registers np t w a d' h (succA A m) s2 pl) .norm
         (ZF171.VM.registers np t w a d' h m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d', h, (succA A m), s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, a, d', h, (succA A m), s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc : SubExecA A registerNode_66 (ZF171.VM.registers np t w a d' h m s2 pl) (.cont 1)
         (ZF171.VM.registers np t w a (succA A d') h m s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t, w, a, d', h, m, s2, pl⟩ (succA A d'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t, w, a, d', h, m, s2, pl⟩ (succA A d'))]
       exact subExecA_incContinue hPA ⟨4, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -1944,17 +1944,17 @@ private theorem registerNode_71_runsA (np w a d h s2 pl : A) (t : A) :
   have hi1 : SubExecA A registerNode_52 (ZF171.VM.registers np t w a d h (zeroA A) s2 pl) .norm
       (ZF171.VM.registers np (succA A t) w a d h (zeroA A) s2 pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A t))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A t))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   have hi2 : SubExecA A registerNode_52 (ZF171.VM.registers np (succA A t) w a d h (zeroA A) s2 pl) .norm
       (ZF171.VM.registers np (succA A (succA A t)) w a d h (zeroA A) s2 pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A t), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A t)))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A t), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A t)))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   have hi3 : SubExecA A registerNode_52 (ZF171.VM.registers np (succA A (succA A t)) w a d h (zeroA A) s2 pl) .norm
       (ZF171.VM.registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) := by
     dsimp only [ZF171.VM.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A t)), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A t))))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A t)), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A t))))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   have hi4 :
     SubExecA A registerNode_52 (ZF171.VM.registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) .norm
@@ -1965,7 +1965,7 @@ private theorem registerNode_71_runsA (np w a d h s2 pl : A) (t : A) :
         show ofNatA A 2 = succA A (ofNatA A 1) from rfl, (basicLaws_of_model hPA).add_succ,
         show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
     dsimp only [ZF171.VM.registers]
-    rw [← hs4, ← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A (succA A t))), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A (succA A t)))))]
+    rw [← hs4, ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, (succA A (succA A (succA A t))), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A (succA A t)))))]
     exact subExecA_inc hPA ⟨1, by decide⟩ _
   exact subExecA_nodeSeqNorm hPA (subExecA_nodeSeqNorm hPA hi1 hi2)
     (subExecA_nodeSeqNorm hPA hi3 hi4)
@@ -2008,7 +2008,7 @@ private theorem registerNode_73_runsA (np w a d h pl : A) :
       (.cont 1)
         (ZF171.VM.registers np (addA A t' (ofNatA A 4)) w a d h (zeroA A) m' pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, (addA A t' (ofNatA A 4)), w, a, d, h, (zeroA A), (succA A m'), pl⟩ m')]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, (addA A t' (ofNatA A 4)), w, a, d, h, (zeroA A), (succA A m'), pl⟩ m')]
       exact subExecA_decCont1_succ hPA rfl
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩
@@ -2098,17 +2098,17 @@ private theorem registerNode_81_runsA (np w d h pl : A) :
     have hdec : SubExecA A registerNode_50 (ZF171.VM.registers np t' w (succA A m) d h s1' (zeroA A) pl) .norm
         (ZF171.VM.registers np t' w m d h s1' (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t', w, (succA A m), d, h, s1', (zeroA A), pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t', w, (succA A m), d, h, s1', (zeroA A), pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc1 : SubExecA A registerNode_52 (ZF171.VM.registers np t' w m d h s1' (zeroA A) pl) .norm
         (ZF171.VM.registers np (succA A t') w m d h s1' (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, m, d, h, s1', (zeroA A), pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t', w, m, d, h, s1', (zeroA A), pl⟩ (succA A t'))]
       exact subExecA_inc hPA ⟨1, by decide⟩ _
     have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np (succA A t') w m d h s1' (zeroA A) pl) (.cont 2)
         (ZF171.VM.registers np (succA A t') w m d h (succA A s1') (zeroA A) pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, m, d, h, s1', (zeroA A), pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, (succA A t'), w, m, d, h, s1', (zeroA A), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     have h67 : SubExecA A registerNode_60 (ZF171.VM.registers np t' w m d h s1' (zeroA A) pl) (.cont 1)
         (ZF171.VM.registers np (succA A t') w m d h (succA A s1') (zeroA A) pl) :=
@@ -2168,17 +2168,17 @@ theorem registerNode_141_runsA (np t w d h pl : A) :
     have hdec : SubExecA A registerNode_50 (ZF171.VM.registers np t w (succA A m) d h s1' s2' pl) .norm
         (ZF171.VM.registers np t w m d h s1' s2' pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t, w, (succA A m), d, h, s1', s2', pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np, t, w, (succA A m), d, h, s1', s2', pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc7 : SubExecA A registerNode_139 (ZF171.VM.registers np t w m d h s1' s2' pl) .norm
         (ZF171.VM.registers np t w m d h s1' (succA A s2') pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, m, d, h, s1', s2', pl⟩ (succA A s2'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₂ ⟨np, t, w, m, d, h, s1', s2', pl⟩ (succA A s2'))]
       exact subExecA_inc hPA ⟨7, by decide⟩ _
     have hinc6 : SubExecA A registerNode_21 (ZF171.VM.registers np t w m d h s1' (succA A s2') pl) (.cont 2)
         (ZF171.VM.registers np t w m d h (succA A s1') (succA A s2') pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, m, d, h, s1', (succA A s2'), pl⟩ (succA A s1'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np, t, w, m, d, h, s1', (succA A s2'), pl⟩ (succA A s1'))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     have h56 : SubExecA A registerNode_140 (ZF171.VM.registers np t w m d h s1' s2' pl) (.cont 1)
         (ZF171.VM.registers np t w m d h (succA A s1') (succA A s2') pl) :=
@@ -2205,7 +2205,7 @@ private theorem registerNode_144_runsA (np t w a d h s1 s2 pl : A) :
     have hclr : SubExecA A registerNode_143 (ZF171.VM.registers np t w a d (zeroA A) (zeroA A) s2 pl) .norm
         (ZF171.VM.registers np (zeroA A) w a d (zeroA A) (zeroA A) s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t, w, a, d, (zeroA A), (zeroA A), s2, pl⟩ (zeroA A))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .top ⟨np, t, w, a, d, (zeroA A), (zeroA A), s2, pl⟩ (zeroA A))]
       exact subExecA_clrDec hPA ⟨1, by decide⟩ _
     exact subExecA_nodeSeqNorm hPA h11 hclr
   · rw [ite_eq_right heq]
@@ -2237,12 +2237,12 @@ private theorem registerNode_146_runsA (np t w a s1 s2 pl : A) :
     have hdec : SubExecA A registerNode_64 (ZF171.VM.registers np t w a (succA A m) h' s1 s2 pl) .norm
         (ZF171.VM.registers np t w a m h' s1 s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t, w, a, (succA A m), h', s1, s2, pl⟩ m)]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .depth ⟨np, t, w, a, (succA A m), h', s1, s2, pl⟩ m)]
       exact subExecA_decSucc hPA rfl
     have hinc : SubExecA A registerNode_27 (ZF171.VM.registers np t w a m h' s1 s2 pl) (.cont 1)
         (ZF171.VM.registers np t w a m (succA A h') s1 s2 pl) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, m, h', s1, s2, pl⟩ (succA A h'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .hypothesis ⟨np, t, w, a, m, h', s1, s2, pl⟩ (succA A h'))]
       exact subExecA_incContinue hPA ⟨5, by decide⟩ 1 _
     rcases ProgramTree.exitTarget_norm_append_false registerDAG_wellFormed pref hsub k₀ hloc with
       ⟨rPC, hrLoc, _, hrTgt⟩

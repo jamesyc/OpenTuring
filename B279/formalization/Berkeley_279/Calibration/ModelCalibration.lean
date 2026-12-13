@@ -8,11 +8,11 @@ public import Berkeley_279.Search.ArithmeticSearch
 
 namespace Berkeley_279.Native.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.RegisterMachine.ModelReachability
-open Turing.Arithmetic.Model
-open Turing.Arithmetic.NativePA Turing.RegisterMachine.ArithmeticBypass
-open Turing.Arithmetic.Machine
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.RegisterMachine.ModelReachability
+open OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ArithmeticBypass
+open OpenTuring.Arithmetic.Machine
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAStructure V := arithmeticStructure V
@@ -27,7 +27,7 @@ private theorem verified (i : Nat) (bound : i < Decoder.count) :
     verifySite (Decoder.addr i) (Decoder.decode (Decoder.cmd i)) = true :=
   (Decoder.every_site i bound).1
 
-private theorem bypass : Turing.RegisterMachine.Bypasses sourceProgram targetProgram :=
+private theorem bypass : OpenTuring.RegisterMachine.Bypasses sourceProgram targetProgram :=
   Decoder.selective_bypass
 
 theorem logicalInitial_reached : PendingAt (logicalState (logicalInitial (V := V))) := by
@@ -55,7 +55,7 @@ theorem pending_step {s t : ArithRMState (PAM V) 9 Decoder.graph.size}
     PendingAt (logicalState t) := by
   have moved := permute_arithmetic_step Decoder.registerEquiv Decoder.logicalProgram edge
   rw [Decoder.rename_logical_program] at moved
-  exact Turing.RegisterMachine.ArithmeticBypass.step bypass
+  exact OpenTuring.RegisterMachine.ArithmeticBypass.step bypass
     (fun h e => arithmeticAt_step verified h e) held moved
 
 theorem actual_halts_of_register_halting
@@ -70,13 +70,13 @@ theorem actual_halts_of_register_halting
     rw [← Decoder.rename_logical_program]
     change (Decoder.logicalProgram last.pc).map Decoder.physicalRegister id = .halt
     change Decoder.logicalProgram last.pc = .halt at stop
-    simp only [stop, Turing.RegisterMachine.Instruction.map]
-  obtain ⟨pc,terminal,physical⟩ := Turing.RegisterMachine.ArithmeticBypass.halted bypass reached stopped
+    simp only [stop, OpenTuring.RegisterMachine.Instruction.map]
+  obtain ⟨pc,terminal,physical⟩ := OpenTuring.RegisterMachine.ArithmeticBypass.halted bypass reached stopped
   exact Berkeley_279.Machine.Model.actual_halts_of_mirror_halts
     (arithmeticAt_halt verified physical terminal)
 
 theorem actual_halts_of_proof_search
-    (halts : Turing.Calculus.CGB2.BeforeAX.Internal.Halts (Source.extraAxiomsA (A := PAM V))) :
+    (halts : OpenTuring.Calculus.CGB2.BeforeAX.Internal.Halts (Source.extraAxiomsA (A := PAM V))) :
     (haltsDef Berkeley_279.Machine.machine).val.Evalb (![] : Fin 0 → V) := by
   have run := Search.ArithmeticTree.arithRMHalts_of_halting (pam_models_PA (M := V)) halts
   have programs : Search.TreeData.registerProgram = logicalProgramA := by
@@ -84,7 +84,7 @@ theorem actual_halts_of_proof_search
     exact Decoder.normalized_program_eq
   rw [programs] at run
   have initial :
-      (⟨⟨21,by decide⟩,Search.ArithmeticTree.storeToRegsA (PAM V) (Turing.Calculus.CGB2.initialState (arithmeticOperations (PAM V)))⟩ :
+      (⟨⟨21,by decide⟩,Search.ArithmeticTree.storeToRegsA (PAM V) (OpenTuring.Calculus.CGB2.initialState (arithmeticOperations (PAM V)))⟩ :
         ArithRMState (PAM V) 9 Decoder.graph.size) = logicalInitial := by
     congr 1
     funext r

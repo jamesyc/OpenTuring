@@ -1,11 +1,11 @@
 module
 
-import Turing.Machine.StutteringSimulation
+import OpenTuring.Machine.StutteringSimulation
 
 set_option warningAsError true in
-assert_not_imported Mathlib Foundation Turing.Theory.ZF.Axioms
+assert_not_imported Mathlib Foundation OpenTuring.Theory.ZF.Axioms
 
-open Turing.Machine.Simulation Turing.PartialRun
+open OpenTuring.Machine.Simulation OpenTuring.PartialRun
 
 private def countdown : Nat → Option Nat
   | 0 => none

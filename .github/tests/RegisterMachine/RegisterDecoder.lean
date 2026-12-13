@@ -1,12 +1,12 @@
 module
-import Turing.RegisterMachine.Decoder.Soundness
+import OpenTuring.RegisterMachine.Decoder.Soundness
 
 set_option warningAsError true in
-assert_not_imported Turing.RegisterMachine.ModelArithmetic
+assert_not_imported OpenTuring.RegisterMachine.ModelArithmetic
 
 namespace RegisterDecoderConsumer
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 inductive Label
   | start
@@ -66,8 +66,8 @@ private theorem sound : checks.Sound target frame := by
     exact ⟨0, s.pc, rfl, by simp [terminal, target]⟩
 
 example :
-    Turing.PartialRun.Halts target .start ↔
-      Turing.PartialRun.Halts (step program) ⟨.start, fun _ => 0⟩ :=
+    OpenTuring.PartialRun.Halts target .start ↔
+      OpenTuring.PartialRun.Halts (step program) ⟨.start, fun _ => 0⟩ :=
   (checks.segmentSimulation program live (by intro pc; cases pc <;> rfl) sound).halts_iff
     ⟨rfl, rfl⟩
 

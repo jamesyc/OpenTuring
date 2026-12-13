@@ -1,18 +1,18 @@
 module
 public import I3_276.Machine.SymbolicReplay
-public import Turing.RegisterMachine.Tape.DecoderFrame
+public import OpenTuring.RegisterMachine.Tape.DecoderFrame
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.VM
-open Turing.Machine.Packed
+open OpenTuring.Machine.Packed
 
-abbrev Instruction := Turing.RegisterMachine.Instruction Nat String
+abbrev Instruction := OpenTuring.RegisterMachine.Instruction Nat String
 
-open Turing.RegisterMachine.DecoderFrame (UnaryLayout)
+open OpenTuring.RegisterMachine.DecoderFrame (UnaryLayout)
 
-export Turing.RegisterMachine.DecoderFrame (Registers «variables»)
+export OpenTuring.RegisterMachine.DecoderFrame (Registers «variables»)
 
 /-- Machine-owned literal control labels. Reusable callers can use the checked
 binary parser in `DecoderFrame` instead. -/

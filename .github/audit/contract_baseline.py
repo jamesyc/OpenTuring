@@ -75,7 +75,7 @@ def recompute(base, root):
     temp_root = Path(tempfile.gettempdir()).resolve()
     if temp_root.is_relative_to(root.resolve()):
         temp_root = root.resolve().parent
-    with tempfile.TemporaryDirectory(prefix="turing-contract-base-", dir=temp_root) as directory:
+    with tempfile.TemporaryDirectory(prefix="openturing-contract-base-", dir=temp_root) as directory:
         work = Path(directory) / "base"
         subprocess.run(["git", "clone", "--quiet", "--local", "--no-checkout", str(root), str(work)],
                        check=True)
@@ -90,7 +90,8 @@ def recompute(base, root):
         env = dict(os.environ, MATHLIB_NO_CACHE_ON_UPDATE="1")
         for key in ("GITHUB_TOKEN", "LEAN_PATH", "LEAN_SRC_PATH"):
             env.pop(key, None)
-        for command in (["python3", str(planner), "mathlib", "."], ["lake", "build", "Turing"],
+        # The checked-out revision owns its default targets, including across package renames.
+        for command in (["python3", str(planner), "mathlib", "."], ["lake", "build"],
                         ["lake", "env", "python3", str(driver)]):
             subprocess.run(command, cwd=work, env=env, check=True)
         content = (work / ".lake/reports/public-contracts.json").read_bytes()

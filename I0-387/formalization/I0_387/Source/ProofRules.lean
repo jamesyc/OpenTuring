@@ -1,6 +1,6 @@
 module
 public import I0_387.Source.AxiomOrder
-public import Turing.Calculus.SevenHead.Generic.RestrictedImplication
+public import OpenTuring.Calculus.SevenHead.Generic.RestrictedImplication
 
 @[expose] public section
 
@@ -34,10 +34,10 @@ private theorem mem_heads {o : Bool} {a b c x f : α} :
 private theorem implicational {o : Bool} {f} (proof : Implicational.Proof K.imp [] f) :
     Derives K truth choice rank o f := by
   let P := Derives K truth choice rank o
-  have basis := Turing.Calculus.SevenHead.RestrictedImplication.ofSingle (P := P) K.imp Derives.mp
+  have basis := OpenTuring.Calculus.SevenHead.RestrictedImplication.ofSingle (P := P) K.imp Derives.mp
     fun a b c d => Derives.head c d a b ((mem_heads K).mpr (by simp [heads]))
-  exact Implicational.applyClosed proof P (fun a b => (Turing.Calculus.SevenHead.RestrictedImplication.k basis a b).down)
-    (fun a b c => (Turing.Calculus.SevenHead.RestrictedImplication.s basis a b c).down) (fun p q => .mp q p)
+  exact Implicational.applyClosed proof P (fun a b => (OpenTuring.Calculus.SevenHead.RestrictedImplication.k basis a b).down)
+    (fun a b c => (OpenTuring.Calculus.SevenHead.RestrictedImplication.s basis a b c).down) (fun p q => .mp q p)
 
 theorem guard_convert {i j : Bool} (a b c : α) (ha : c ≠ a) (hb : c ≠ b) :
     Derives K truth choice rank j (axGuard K i a b c) := by

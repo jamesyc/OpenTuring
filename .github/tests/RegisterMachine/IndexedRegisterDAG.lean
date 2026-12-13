@@ -1,12 +1,12 @@
 module
-import Turing.RegisterMachine.DAG.Indexed
-import Turing.RegisterMachine.Tree.Checked
-meta import Turing.RegisterMachine.DAG.Indexed
-meta import Turing.RegisterMachine.Tree
+import OpenTuring.RegisterMachine.DAG.Indexed
+import OpenTuring.RegisterMachine.Tree.Checked
+meta import OpenTuring.RegisterMachine.DAG.Indexed
+meta import OpenTuring.RegisterMachine.Tree
 
 namespace IndexedRegisterDAG
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 def shared : IndexedDAG 1 2 where
   node i := if h : i.val = 0 then .leaf .halt

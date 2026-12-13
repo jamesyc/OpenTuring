@@ -1,12 +1,12 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.CEnumSimArith
 public import ZF171.Internal.ArithVMSoundness
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Soundness
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Soundness
 
 /-! At the enumerator entry every stored formula has a derivation. A halting
 register trace forces a derivation of the contradiction code. Definability of
@@ -15,9 +15,9 @@ the proof predicate supplies the induction over the remaining trace length. -/
 @[expose] public section
 
 namespace ZF171.Internal
-open Turing.Arithmetic.Model.BinaryHistory ZF171.Verification
-open Turing.Calculus.CGB2.BeforeAX.Internal
-open Turing.Calculus.CGB2 Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
+open OpenTuring.Arithmetic.Model.BinaryHistory ZF171.Verification
+open OpenTuring.Calculus.CGB2.BeforeAX.Internal
+open OpenTuring.Calculus.CGB2 OpenTuring.Arithmetic.Model OpenTuring.RegisterMachine.ModelReachability OpenTuring.FirstOrder
 
 open ZF171.VM.TreeData
 
@@ -28,7 +28,7 @@ section RMSoundness
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
-open Turing.RegisterMachine.ModelTransfer
+open OpenTuring.RegisterMachine.ModelTransfer
 
 omit [L_arith.Structure A] hPA in
 private theorem recordTree_pcCand_ne_halt :

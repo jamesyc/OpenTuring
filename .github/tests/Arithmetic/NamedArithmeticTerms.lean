@@ -1,11 +1,11 @@
 module
-import Turing.ClassicalProof.Arithmetic.Terms
+import OpenTuring.ClassicalProof.Arithmetic.Terms
 
 set_option warningAsError true in
-assert_not_imported Turing.ClassicalProof.Arithmetic.Models Turing.RegisterMachine.ModelArithmetic
+assert_not_imported OpenTuring.ClassicalProof.Arithmetic.Models OpenTuring.RegisterMachine.ModelArithmetic
   Mathlib.Data.Nat.Notation
 
-open Turing.ClassicalProof
+open OpenTuring.ClassicalProof
 
 example : (PATerm.add (.var 0) (.var 1)).subst 0 (.succ .zero) =
     .add (.succ .zero) (.var 1) := rfl

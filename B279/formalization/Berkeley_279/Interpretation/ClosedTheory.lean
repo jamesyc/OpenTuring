@@ -1,12 +1,12 @@
 module
 public import Berkeley_279.Interpretation.InternalProofWords
-public import Turing.Calculus.CGB2.Named.ClosedContext
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Prefix
+public import OpenTuring.Calculus.CGB2.Named.ClosedContext
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Prefix
 @[expose] public section
 
 namespace Berkeley_279.NamedTheory
-open Turing.ClassicalProof.Named Turing.Calculus.CGB2.Named
-open Turing.Calculus.CGB2.Named.ClosedContext Turing.Calculus.CGB2.Named.Debruijn
+open OpenTuring.ClassicalProof.Named OpenTuring.Calculus.CGB2.Named
+open OpenTuring.Calculus.CGB2.Named.ClosedContext OpenTuring.Calculus.CGB2.Named.Debruijn
 
 /-- Four closed assumptions sufficient for every literal-matrix axiom.
 Universal closure is uniform, so bound-name reuse needs no special cases. -/
@@ -26,7 +26,7 @@ theorem closedMatrices_proved (p : FOFormula) (present : p ∈ closedMatrices) :
 /-- Compile a named proof under precisely the four closed literal premises. -/
 theorem context_of_proof {p : FOFormula} (proof : ND Axiom [] p) :
     pureLogic.Ctx (closedMatrices.map toCGB2) (toCGB2 p) := by
-  apply Turing.Calculus.CGB2.Named.ClosedContext.compile closedMatrices closedMatrices_closed (proof := proof)
+  apply OpenTuring.Calculus.CGB2.Named.ClosedContext.compile closedMatrices closedMatrices_closed (proof := proof)
   intro p hp
   rcases hp with base | ⟨x, y, rfl⟩ | ⟨q, hq, rfl⟩
   · exact .thm (cgb2Ax_sound _ base)
@@ -38,16 +38,16 @@ theorem context_of_proof {p : FOFormula} (proof : ND Axiom [] p) :
 /-- Standard named-theory proofs yield pure Hilbert proofs with precisely the
 four closed premises retained as an explicit implication prefix. -/
 theorem pure_of_proof {p : FOFormula} (proof : ND Axiom [] p) : CGB2Proof (purePrefix (toCGB2 p)) :=
-  Turing.Calculus.CGB2.Named.ClosedContext.discharge (context_of_proof proof)
+  OpenTuring.Calculus.CGB2.Named.ClosedContext.discharge (context_of_proof proof)
 
 section Arithmetic
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model Turing.Calculus.CGB2.BeforeAX.Internal
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model OpenTuring.Calculus.CGB2.BeforeAX.Internal
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
 
 theorem certificate_of_proof {p : FOFormula} (proof : ND Axiom [] p) :
     CProofA A (ofNatA A (purePrefix (toCGB2 p))) :=
-  Turing.Calculus.CGB2.Proof.Quotation.proof hPA (pure_of_proof proof)
+  OpenTuring.Calculus.CGB2.Proof.Quotation.proof hPA (pure_of_proof proof)
 
 /-- Discharge the four proved literal premises around an arbitrary internal conclusion. -/
 theorem compiles_of_internal_certificate {p : A}

@@ -9,7 +9,7 @@ that raw table directly. The simulation and arithmetic proofs use the typed
 offset representation; the frozen Challenge retains its published definitions.
 
 The Lean project lives in `I0-387/formalization`. It uses Lean 4.36.0,
-the pinned mathlib, Foundation, and the root Turing package. From the
+the pinned mathlib, Foundation, and the root OpenTuring package. From the
 repository root, build the Challenge and Solution and run the axiom audit
 and independent decoder cross-check with
 
@@ -23,7 +23,7 @@ route from its operator entry. Several silent physical addresses can lead to
 the same instruction. The kernel checks the instruction and its successor
 edges at all 15,103 mapped labels. The decoder builds known tape windows
 directly from the address bits. Its bounded tape walk uses the checked
-`Turing.Machine.Offset.Window.runUntil` implementation. To check the map
+`OpenTuring.Machine.Offset.Window.runUntil` implementation. To check the map
 on its own, build `I0_387.Comparison.Verified`.
 
 [Verified.lean](../formalization/I0_387/Comparison/Verified.lean) checks
@@ -49,7 +49,7 @@ lake env lean --run ../scripts/dump_mapping.lean | python3 ../scripts/verify_dec
 ```
 
 The [Solution](../formalization/Solution.lean) combines two results from
-Turing. The forward transfer covers successor and limit heights and gives
+OpenTuring. The forward transfer covers successor and limit heights and gives
 consistency of the rank theory from consistency of ZFC + I₀. The reverse
 transfer constructs a ZFC + I₀ model that preserves the rank model’s
 arithmetic. These results let the machine proof transfer nonhalting and its

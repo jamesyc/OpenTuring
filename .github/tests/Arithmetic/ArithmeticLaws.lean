@@ -1,12 +1,12 @@
 module
-import Turing.Arithmetic.Model.BasicLaws
-import Turing.Arithmetic.Model.Induction
+import OpenTuring.Arithmetic.Model.BasicLaws
+import OpenTuring.Arithmetic.Model.Induction
 
 set_option warningAsError true in
-assert_not_imported Turing.Arithmetic.Model.PA.Axioms Turing.Arithmetic.Model.PA.Coding
-  Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Arithmetic.Model.PA.Axioms OpenTuring.Arithmetic.Model.PA.Coding
+  OpenTuring.Theory.ZF.Axioms
 
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
 
 example {A : Type} [L_arith.Structure A] (laws : BasicLaws A) (x : A) :
     addA A x (zeroA A) = x := laws.add_zero x

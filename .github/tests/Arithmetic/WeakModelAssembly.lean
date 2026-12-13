@@ -1,16 +1,16 @@
 module
-import Turing.ClassicalProof.Arithmetic.ModelTheory
+import OpenTuring.ClassicalProof.Arithmetic.ModelTheory
 
 /-! Construct a selected-induction model without full PA or coded recursion. -/
 
 set_option warningAsError true in
-assert_not_imported Turing.ClassicalProof.Arithmetic.Models
-  Turing.ClassicalProof.Arithmetic.Internal.ModelBridge
-  Turing.Arithmetic.Model.PA.Axioms Turing.Arithmetic.Model.PA.Coding
-  Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.ClassicalProof.Arithmetic.Models
+  OpenTuring.ClassicalProof.Arithmetic.Internal.ModelBridge
+  OpenTuring.Arithmetic.Model.PA.Axioms OpenTuring.Arithmetic.Model.PA.Coding
+  OpenTuring.Theory.ZF.Axioms
 
-open FirstOrder FirstOrder.Language Turing.Arithmetic.Model
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
+open FirstOrder FirstOrder.Language OpenTuring.Arithmetic.Model
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Translation
 
 universe u
 
@@ -22,7 +22,7 @@ example {A : Type u} [L_arith.Structure A] (family : InductionFamily)
     A ⊨ withInduction family := model_of_capabilities laws induction
 
 example {M : Type u} [PAStructure M] [ArithmeticLaws M]
-    {admitted : Turing.ClassicalProof.PAFormula → Prop} [FormulaInduction M admitted]
+    {admitted : OpenTuring.ClassicalProof.PAFormula → Prop} [FormulaInduction M admitted]
     (family : InductionFamily)
     (included : ∀ n (φ : L_arith.BoundedFormula Empty (n + 1)),
       family n φ → admitted (bfToPA φ)) : PAM M ⊨ withInduction family :=
@@ -38,7 +38,7 @@ example {M : Type u} [PAStructure M] [ArithmeticLaws M] :
 
 /-- Transferring the chosen induction language does not require the six laws. -/
 example {M : Type u} [PAStructure M]
-    {admitted : Turing.ClassicalProof.PAFormula → Prop} [FormulaInduction M admitted]
+    {admitted : OpenTuring.ClassicalProof.PAFormula → Prop} [FormulaInduction M admitted]
     (family : InductionFamily)
     (included : ∀ n (φ : L_arith.BoundedFormula Empty (n + 1)),
       family n φ → admitted (bfToPA φ)) : family.Holds (PAM M) :=

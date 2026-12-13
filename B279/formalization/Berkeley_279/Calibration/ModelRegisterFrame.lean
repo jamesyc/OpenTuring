@@ -1,20 +1,20 @@
-/- Adapted from I3-276 at Turing commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
+/- Adapted from I3-276 at OpenTuring commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
    Original project license and notices are preserved in the package. -/
 module
 public import Berkeley_279.Calibration.ModelReplay
 public import Berkeley_279.Machine.GraphHalting
-public import Turing.RegisterMachine.Tape.UnaryModelSimulation
-public import Turing.Search.Arithmetic.PackedFrame
+public import OpenTuring.RegisterMachine.Tape.UnaryModelSimulation
+public import OpenTuring.Search.Arithmetic.PackedFrame
 
-open Turing.Arithmetic.Machine (replay_of_run)
+open OpenTuring.Arithmetic.Machine (replay_of_run)
 @[expose] public section
 
 open Berkeley_279.Machine
 
-open Turing
+open OpenTuring
 
 namespace Berkeley_279.Native.Model
-open Turing.Machine.Packed Turing.Arithmetic.Machine
+open OpenTuring.Machine.Packed OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -22,7 +22,7 @@ variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 abbrev value (rs : Nat → M) (extra : M) (i : Nat) : M := layout.values rs extra i
 
-abbrev setReg (rs : Nat → M) (r : Nat) (n : M) : Nat → M := Turing.Store.set rs r n
+abbrev setReg (rs : Nat → M) (r : Nat) (n : M) : Nat → M := OpenTuring.Store.set rs r n
 
 noncomputable def registerCode (pc : String) (rs : Nat → M) (extra : M) : M :=
   code (frame pc 55 «variables») (value rs extra)
@@ -64,7 +64,7 @@ theorem startup : At (Decoder.addr 21) (fun r => if r = 6 then (2 : M) else 0) :
   have standard : (frame (Decoder.addr 21) 55 «variables»).decode v = Decoder.startFrame := rfl
   have castValues : value (fun r => if r = 6 then (2 : M) else 0) 126 = fun i => (v i : M) := by
     funext i
-    by_cases pad : i = 9 <;> by_cases reg : i = 6 <;> simp [v,value,Turing.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,reg]
+    by_cases pad : i = 9 <;> by_cases reg : i = 6 <;> simp [v,value,OpenTuring.RegisterMachine.DecoderFrame.UnaryLayout.values,layout,pad,reg]
   refine ⟨126,((72604 : Nat) : M),?_⟩
   unfold registerCode
   rw [castValues,layout.frame_cast,standard]

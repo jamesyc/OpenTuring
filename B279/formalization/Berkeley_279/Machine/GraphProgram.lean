@@ -1,11 +1,11 @@
 module
 public import Berkeley_279.Machine.GraphHalting
-public import Turing.RegisterMachine.NumericEmbedding
+public import OpenTuring.RegisterMachine.NumericEmbedding
 @[expose] public section
 
 namespace Berkeley_279.Native.Decoder
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 def logicalRegister (r : Fin 9) : Fin 9 :=
   match r with
@@ -47,17 +47,17 @@ theorem selective_bypass : Bypasses physicalProgram finiteCommand := by
   · exact graph.inline_bypasses physicalRegister (fun _ => .halt) (by intros pc target impossible; cases impossible) pc
   · exact Or.inl rfl
 
-open Turing.RegisterMachine.NumericEmbedding
+open OpenTuring.RegisterMachine.NumericEmbedding
 
-def logicalStart : Turing.RegisterMachine.State (Fin 9) (Fin graph.size) :=
+def logicalStart : OpenTuring.RegisterMachine.State (Fin 9) (Fin graph.size) :=
   ⟨⟨21, by decide⟩, fun r => if r.val = 0 then 2 else 0⟩
 
-def physicalStart : Turing.RegisterMachine.State (Fin 9) (Fin graph.size) :=
+def physicalStart : OpenTuring.RegisterMachine.State (Fin 9) (Fin graph.size) :=
   ⟨⟨21, by decide⟩, fun r => if r.val = 6 then 2 else 0⟩
 
 theorem rename_start :
     logicalStart.rename registerEquiv (Equiv.refl (Fin graph.size)) = physicalStart := by
-  change (⟨⟨21, by decide⟩, _⟩ : Turing.RegisterMachine.State (Fin 9) (Fin graph.size)) = _
+  change (⟨⟨21, by decide⟩, _⟩ : OpenTuring.RegisterMachine.State (Fin 9) (Fin graph.size)) = _
   congr 1
   funext r
   revert r
@@ -75,20 +75,20 @@ theorem embed_start : embedState physicalStart = start := by
 /-- Logical source halting, selective clear-loop bypass, numerical-register
 embedding, and the native termination predicate have exactly the same scope. -/
 theorem logical_halting_iff_native :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step logicalProgram) logicalStart ↔
-      Turing.Machine.Simulation.Terminates step start := by
-  have rename := Turing.PartialRun.halts_map_iff
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step logicalProgram) logicalStart ↔
+      OpenTuring.Machine.Simulation.Terminates step start := by
+  have rename := OpenTuring.PartialRun.halts_map_iff
     (fun s => s.rename registerEquiv (Equiv.refl (Fin graph.size)))
     (step_rename logicalProgram registerEquiv (Equiv.refl (Fin graph.size))) logicalStart
-  change Turing.PartialRun.Halts (Turing.RegisterMachine.step logicalProgram) logicalStart ↔
-    Turing.PartialRun.Halts
-      (Turing.RegisterMachine.step (logicalProgram.rename registerEquiv (Equiv.refl (Fin graph.size))))
+  change OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step logicalProgram) logicalStart ↔
+    OpenTuring.PartialRun.Halts
+      (OpenTuring.RegisterMachine.step (logicalProgram.rename registerEquiv (Equiv.refl (Fin graph.size))))
       (logicalStart.rename registerEquiv (Equiv.refl (Fin graph.size))) at rename
   rw [rename_logical_program, rename_start] at rename
   refine rename.trans ((halts_bypass_iff physicalProgram finiteCommand selective_bypass physicalStart).trans ?_)
   have embed := embed_halting_iff (source := finiteCommand) (target := program)
     (fun q => by simp only [program, cmd, q.isLt, ↓reduceDIte]) physicalStart
   rw [embed_start] at embed
-  exact embed.trans (Turing.Machine.Simulation.Terminates.iff_halts _ _).symm
+  exact embed.trans (OpenTuring.Machine.Simulation.Terminates.iff_halts _ _).symm
 
 end Berkeley_279.Native.Decoder

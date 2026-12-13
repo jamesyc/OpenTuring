@@ -1,6 +1,6 @@
 module
 public import Berkeley_279.Source.Syntax
-public import Turing.Calculus.CGB2.Emitter
+public import OpenTuring.Calculus.CGB2.Emitter
 @[expose] public section
 
 namespace Berkeley_279.Source
@@ -18,7 +18,7 @@ def axiom3 : Formula :=
 def axiom4 : Formula :=
   (.I (.Q 1 (.I (.Q 0 (.I (.Q 4 (.I (.Q 1 (.I (.Q 3 (.I (.I (.I (.Q 2 (.I (.I (.N 2 0) .F) (.Q 5 (.I (.I (.Q 7 (.Q 8 (.I (.I (.I (.I (.I (.I (.I (.N 8 0) (.N 2 8)) .F) (.N 7 4)) .F) (.N 8 7)) .F) (.N 5 7)))) .F) (.I (.Q 7 (.Q 8 (.I (.I (.I (.I (.I (.I (.I (.N 8 0) (.N 2 8)) .F) (.N 7 0)) .F) (.N 8 7)) .F) (.N 3 7)))) (.Q 7 (.Q 8 (.I (.I (.I (.I (.I (.I (.I (.N 8 0) (.N 5 8)) .F) (.N 7 0)) .F) (.N 8 7)) .F) (.N 1 7))))))))) (.Q 7 (.Q 8 (.I (.I (.I (.I (.I (.I (.I (.N 8 0) (.N 3 8)) .F) (.N 7 4)) .F) (.N 8 7)) .F) (.N 1 7))))) .F) (.N 3 0))) (.N 1 0))) (.Q 3 (.I (.Q 7 (.Q 8 (.I (.I (.I (.I (.I (.I (.I (.N 8 0) (.N 3 8)) .F) (.N 7 4)) .F) (.N 8 7)) .F) (.N 3 7)))) (.N 3 1))))) .F)) .F)) .F)
 
-def operations : List Turing.Calculus.CGB2.Emitter.Op := [
+def operations : List OpenTuring.Calculus.CGB2.Emitter.Op := [
   .push, .push, .inc, .inc, .imp, .inc, .inc, .push, .inc, .push, .inc, .inc, .imp, .inc,
   .inc, .imp, .push, .inc, .push, .inc, .inc, .imp, .inc, .inc, .push, .push, .inc, .inc,
   .imp, .inc, .inc, .imp, .push, .inc, .inc, .imp, .imp, .push, .inc, .inc, .imp, .push,

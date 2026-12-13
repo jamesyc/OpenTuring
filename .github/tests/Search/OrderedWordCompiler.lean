@@ -1,7 +1,7 @@
 module
-import Turing.Compiler.PrefixTree.WordCompiler
+import OpenTuring.Compiler.PrefixTree.WordCompiler
 
-open Turing.Compiler.Source.PrefixTree
+open OpenTuring.Compiler.Source.PrefixTree
 
 private def markChoices (keys : List (Option Nat)) (branch : Option Nat → List Nat) : List Nat :=
   keys.flatMap fun key => (match key with | none => 0 | some n => n + 100) :: branch key

@@ -1,15 +1,15 @@
 module
 public import I3_276.Search.Outer
-public import Turing.Calculus.GuardedEquations.Search.TrialInput
-open Turing (Store)
+public import OpenTuring.Calculus.GuardedEquations.Search.TrialInput
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.SchedulerProof
-open Turing.Equational Turing.Equational.SearchProgram
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
-open Turing.Compiler.Source (LineRuns prefixSummary ifZeroElseDecrement)
+open OpenTuring.Equational OpenTuring.Equational.SearchProgram
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Compiler
+open OpenTuring.Compiler.Source (LineRuns prefixSummary ifZeroElseDecrement)
 theorem literal_header_replay (original : Scheduler) :
     ∃ loaded compared, I3_276.Search.Runs (I3_276.Search.program .entry) original.store (.go .context) loaded ∧
       I3_276.Search.Visits .context loaded .rows compared ∧
@@ -18,8 +18,8 @@ theorem literal_header_replay (original : Scheduler) :
   let s := original.begin
   let h := TrialHeader.decode s.pending
   let unpaired := produceEffect s.store
-  let loaded := (unpaired.set pl (Turing.Encoding.Pairing.Cantor.unpair (unpaired pl)).2).set goal
-    (unpaired goal + (Turing.Encoding.Pairing.Cantor.unpair (unpaired pl)).1)
+  let loaded := (unpaired.set pl (OpenTuring.Encoding.Pairing.Cantor.unpair (unpaired pl)).2).set goal
+    (unpaired goal + (OpenTuring.Encoding.Pairing.Cantor.unpair (unpaired pl)).1)
   let compared := contextResult h.position h.reverse loaded
   have proposal : Executes produce s.store .normal unpaired :=
     run_produce s.store s.scratch
@@ -43,8 +43,8 @@ theorem literal_header_replay (original : Scheduler) :
         goal,np,pl,fr,tmp,gues,lv,expected,tok,u]
   have readDict := run_read (target := dc) (by decide) (by decide) compared
     clean₃.tokenEmpty clean₃.auxiliaryEmpty
-  have output : ((compared.set pl (Turing.Encoding.Pairing.Cantor.unpair (compared pl)).2).set dc
-        (compared dc + (Turing.Encoding.Pairing.Cantor.unpair (compared pl)).1)) = TrieInput s h := by
+  have output : ((compared.set pl (OpenTuring.Encoding.Pairing.Cantor.unpair (compared pl)).2).set dc
+        (compared dc + (OpenTuring.Encoding.Pairing.Cantor.unpair (compared pl)).1)) = TrieInput s h := by
     funext r
     by_cases q : r = 1 <;> by_cases l : r = 3 <;> by_cases b : r = 5 <;>
       by_cases g : r = 4 <;> by_cases d : r = 6 <;> by_cases a : r = 2 <;>

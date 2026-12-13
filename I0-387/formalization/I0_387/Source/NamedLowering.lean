@@ -8,14 +8,14 @@ namespace I0_387Native.NamedTransport
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory FFL.FirstOrder.Arithmetic
 open FFL.FirstOrder.Arithmetic.Bootstrapping FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.Internal.Tait
+open OpenTuring.Internal OpenTuring.Internal.Tait
 open I0_387.Source (put)
 open NamedFormula (toSet termLabel relabel)
-open Turing.Calculus.SevenHead.Generic
+open OpenTuring.Calculus.SevenHead.Generic
 
 variable {C : CalculusConfig}
 
-local notation "K" => Turing.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
+local notation "K" => OpenTuring.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
 
 private theorem double_negation (a : Nat) : (K).Prov ((K).iff (cneg (cneg a)) a) := by
   apply Logic.Ctx.empty

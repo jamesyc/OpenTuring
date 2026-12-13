@@ -1,11 +1,11 @@
 module
-import Turing.FirstOrder.MembershipInterpretation
+import OpenTuring.FirstOrder.MembershipInterpretation
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Theory.ZF.Axioms
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.FirstOrder.MembershipInterpretation
+open OpenTuring.FirstOrder.MembershipInterpretation
 
 -- Two parameters use the same translation and proof as zero or one parameter.
 example {M N : Type*} [SetStructure M] [SetStructure N] {D : Description 2}

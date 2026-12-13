@@ -1,12 +1,12 @@
 module
-import Turing.Arithmetic.SigmaSyntax
+import OpenTuring.Arithmetic.SigmaSyntax
 
 
 set_option warningAsError true in
-assert_not_imported Turing.Logic.Membership Turing.Logic.History
-  Turing.SetTheory.Arithmetic.Internal Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.Logic.Membership OpenTuring.Logic.History
+  OpenTuring.SetTheory.Arithmetic.Internal OpenTuring.Theory.ZF.Axioms
 
-open Turing.Arithmetic.Syntax
+open OpenTuring.Arithmetic.Syntax
 
 private def term : ArithTerm := .add .one (.var 4)
 private def formula : SigmaFormula := .exists_ (.literal .equal .negative term .zero)

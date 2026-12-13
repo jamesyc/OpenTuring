@@ -1,7 +1,7 @@
 module
-import Turing.ClassicalProof.Arithmetic.Syntax
+import OpenTuring.ClassicalProof.Arithmetic.Syntax
 
-open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic
+open OpenTuring.ClassicalProof OpenTuring.ClassicalProof.Arithmetic
 
 example {M : Type} [PAStructure M] [ArithmeticLaws M] (a : M) :
     PAStructure.add a PAStructure.zero = a := (inferInstance : ArithmeticLaws M).add_zero a

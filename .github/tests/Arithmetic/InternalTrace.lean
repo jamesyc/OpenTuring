@@ -1,8 +1,8 @@
 module
-import Turing.Arithmetic.InternalTrace
+import OpenTuring.Arithmetic.InternalTrace
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.Arithmetic.InternalTrace
+open OpenTuring.Arithmetic.InternalTrace
 open scoped FFL.FirstOrder.Arithmetic
 
 example {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

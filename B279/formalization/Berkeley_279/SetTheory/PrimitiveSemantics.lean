@@ -1,9 +1,9 @@
 module
 public import Berkeley_279.Source.Data
-public import Turing.SetTheory.Graphs.GoodImages
-public import Turing.SetTheory.GateModel.FiniteAxioms
+public import OpenTuring.SetTheory.Graphs.GoodImages
+public import OpenTuring.SetTheory.GateModel.FiniteAxioms
 
-open Turing.Graph (TotalStrongMultimap)
+open OpenTuring.Graph (TotalStrongMultimap)
 
 /-!
 # Semantic meaning of the four actual emitted primitive formulas
@@ -15,7 +15,7 @@ they use no set-theoretic axioms and keep the native `E` relation explicit.
 
 @[expose] public section
 namespace Berkeley_279.SetTheory
-open Turing.SetTheory.Graph Turing.GateModel.Direct
+open OpenTuring.SetTheory.Graph OpenTuring.GateModel.Direct
 open Berkeley_279.Source
 
 universe u
@@ -34,7 +34,7 @@ private theorem eval_nativeNegRelation (mem nativeE : α → α → Prop)
     (nativeNegRelation S x y).eval mem nativeE s ↔
       ¬Decoded mem (s 0) (s S) (s x) (s y) := by
   classical
-  simp [nativeNegRelation, Formula.eval, Turing.Store.set,
+  simp [nativeNegRelation, Formula.eval, OpenTuring.Store.set,
     hS7, hS8, hx7, hx8, hy7, hy8, Decoded,
     not_imp, and_comm, and_left_comm]
   constructor
@@ -60,28 +60,28 @@ theorem eval_axiom1 (mem nativeE : α → α → Prop) (s : Nat → α) :
     axiom1.eval mem nativeE s ↔
       ((∀ z, mem z (s 1) ↔ mem z (s 0)) → ¬nativeE (s 1) (s 0)) := by
   classical
-  simp [axiom1, Formula.eval, Turing.Store.set, not_imp,
+  simp [axiom1, Formula.eval, OpenTuring.Store.set, not_imp,
     Decidable.not_imp_not, iff_iff_implies_and_implies]
 
 theorem eval_axiom2 (mem nativeE : α → α → Prop) (s : Nat → α) :
     axiom2.eval mem nativeE s ↔
       (mem (s 1) (s 0) → HasMinimalMember mem (s 0)) := by
   classical
-  simp [axiom2, Formula.eval, Turing.Store.set, HasMinimalMember,
+  simp [axiom2, Formula.eval, OpenTuring.Store.set, HasMinimalMember,
     Decidable.imp_iff_not_or, or_comm]
 
 theorem eval_axiom3 (mem nativeE : α → α → Prop) (s : Nat → α) :
     axiom3.eval mem nativeE s ↔
       ∃ S, ∀ x, mem x S ↔ mem x (s 0) ∧ mem x (s 2) := by
   classical
-  simp [axiom3, Formula.eval, Turing.Store.set, iff_iff_implies_and_implies,
+  simp [axiom3, Formula.eval, OpenTuring.Store.set, iff_iff_implies_and_implies,
     Decidable.imp_iff_not_or, and_comm, or_comm]
 
 theorem eval_axiom4 (mem nativeE : α → α → Prop) (s : Nat → α) :
     axiom4.eval mem nativeE s ↔ GraphSentenceMeaning mem := by
   classical
   rw [axiom4_eq_factored]
-  simp [factoredAxiom4, Formula.eval, eval_nativeNegRelation, Turing.Store.set,
+  simp [factoredAxiom4, Formula.eval, eval_nativeNegRelation, OpenTuring.Store.set,
     GraphSentenceMeaning, Decidable.imp_iff_not_or,
     and_comm, or_comm, or_assoc]
 
@@ -90,7 +90,7 @@ have identical truth values, even under different variable assignments. -/
 theorem eval_axiom4_iff_displayed (mem nativeE : α → α → Prop)
     (s t : Nat → α) :
     axiom4.eval mem nativeE s ↔
-      Turing.Logic.Membership.eval mem graphSentence t :=
+      OpenTuring.Logic.Membership.eval mem graphSentence t :=
   (eval_axiom4 mem nativeE s).trans (eval_graphSentence mem t).symm
 
 /-- The exact emitted fourth axiom, rather than an assumed substitute, gives

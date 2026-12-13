@@ -1,10 +1,10 @@
 module
-import Turing.Calculus.CGB2.AxiomProgram.Nat
+import OpenTuring.Calculus.CGB2.AxiomProgram.Nat
 
 set_option warningAsError true in
 assert_not_imported Mathlib.Logic.Equiv.Defs Mathlib.Data.List.Basic
 
-open Turing.Calculus.CGB2.AxiomProgram
+open OpenTuring.Calculus.CGB2.AxiomProgram
 
 private def initial : AxState Nat := ⟨0, 5, [], 0, 0, 0, 0, 0, 0, 0⟩
 

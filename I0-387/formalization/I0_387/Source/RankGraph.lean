@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.SetTheory.FunctionSet
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Rank (IsLevel)
+open OpenTuring.SetTheory.Rank (IsLevel)
 
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]

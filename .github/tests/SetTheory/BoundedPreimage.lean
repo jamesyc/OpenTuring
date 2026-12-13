@@ -1,10 +1,10 @@
 module
-import Turing.SetTheory.Graphs.BoundedPreimage
+import OpenTuring.SetTheory.Graphs.BoundedPreimage
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I0.Witness
+assert_not_imported OpenTuring.Theory.I0.Witness
 
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.SetTheory
 
 -- The operation works in a Z model and at an arbitrary carrier universe.
 example {V : Type u} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]

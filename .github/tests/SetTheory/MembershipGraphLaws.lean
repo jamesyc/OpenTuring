@@ -1,9 +1,9 @@
 module
-import Turing.SetTheory.Membership.GraphRestriction
+import OpenTuring.SetTheory.Membership.GraphRestriction
 
-assert_not_imported Foundation Turing.SetTheory.Square.Context Turing.Theory.ZF.Axioms
+assert_not_imported Foundation OpenTuring.SetTheory.Square.Context OpenTuring.Theory.ZF.Axioms
 
-open Turing.SetTheory.Membership Turing.SetTheory.Arithmetic
+open OpenTuring.SetTheory.Membership OpenTuring.SetTheory.Arithmetic
 universe u
 variable {V : Type u} {E r : V → V → Prop} {a b f g x y : V}
 

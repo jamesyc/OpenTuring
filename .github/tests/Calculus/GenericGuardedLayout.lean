@@ -1,11 +1,11 @@
 module
-import Turing.Calculus.GuardedEquations.Search.TrialOutput
-import Turing.Calculus.GuardedEquations.Search.TrieSelection
+import OpenTuring.Calculus.GuardedEquations.Search.TrialOutput
+import OpenTuring.Calculus.GuardedEquations.Search.TrieSelection
 
-open Turing (Store)
+open OpenTuring (Store)
 
 namespace GenericGuardedLayout
-open Turing.Compiler Turing.Equational.SearchProgram
+open OpenTuring.Compiler OpenTuring.Equational.SearchProgram
 
 /-- The reusable source algorithm also accepts an infinite register domain. -/
 inductive Register where

@@ -3,20 +3,20 @@ Copyright (c) 2026 Google LLC. Released under Apache 2.0; see the vendor license
 -/
 module
 public import Berkeley_279.Search.ArithmeticDecode
-public import Turing.ClassicalProof.Arithmetic.CertificateVerification
+public import OpenTuring.ClassicalProof.Arithmetic.CertificateVerification
 
 @[expose] public section
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Berkeley_279.Search.ArithmeticTree
-open Turing.FirstOrder
-open Turing.Calculus.CGB2
+open OpenTuring.FirstOrder
+open OpenTuring.Calculus.CGB2
 open _root_.FirstOrder _root_.FirstOrder.Language
-open Turing.RegisterMachine (ProgramTree DAGPrim)
-open Turing.RegisterMachine.ModelReachability
-open Turing.RegisterMachine.ModelTree
-open Turing.Arithmetic.Model
+open OpenTuring.RegisterMachine (ProgramTree DAGPrim)
+open OpenTuring.RegisterMachine.ModelReachability
+open OpenTuring.RegisterMachine.ModelTree
+open OpenTuring.Arithmetic.Model
 open Berkeley_279.Search.TreeData
 
 section RecordDAGA
@@ -113,7 +113,7 @@ theorem dagNd_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np t' w ar d h (zeroA A) k' pl) .norm
         (registers np (succA A t') w ar d h (zeroA A) k' pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (zeroA A), k', pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (zeroA A), k', pl⟩ (succA A t'))]
       exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
     have h54 := dagNd_54_runsA hPA np w ar d h k' pl (succA A t') (zeroA A)
     rw [pa_zero_add hPA] at h54
@@ -123,7 +123,7 @@ theorem dagNd_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have hdec6 : SubExecA registerDAG (fun _ => .halt) A registerNode_38 (registers np (zeroA A) w ar d h (succA A t') k' pl) (.cont 1)
         (registers np (zeroA A) w ar d h t' k' pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (succA A t'), k', pl⟩ t')]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (succA A t'), k', pl⟩ t')]
       exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
     have h56s : SubExecA registerDAG (fun _ => .halt) A registerNode_56 (registers np (zeroA A) w ar d h t' k' pl) (.cont 1)
         (registers np (zeroA A) w ar d h m (succA A k') pl) := by
@@ -139,7 +139,7 @@ theorem dagNd_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
     have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np t' w ar d h (succA A c') k' pl) .norm
         (registers np (succA A t') w ar d h (succA A c') k' pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (succA A c'), k', pl⟩ (succA A t'))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (succA A c'), k', pl⟩ (succA A t'))]
       exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
     have h56s := dagNd_56_step_succA hPA np (succA A t') w ar d h c' k' pl
     have hloop := subReachesRegsA_nodeLoop hPA hinc1 h56s hsub hloc
@@ -187,7 +187,7 @@ theorem dagNd_57_runsA (np w ar d h pl : A) :
     have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np (zeroA A) w ar d h (zeroA A) k0 pl) .norm
         (registers np (ofNatA A 1) w ar d h (zeroA A) k0 pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (zeroA A), w, ar, d, h, (zeroA A), k0, pl⟩ (ofNatA A 1))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (zeroA A), w, ar, d, h, (zeroA A), k0, pl⟩ (ofNatA A 1))]
       exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
     have h54 := dagNd_54_runsA hPA np w ar d h k0 pl (ofNatA A 1) (zeroA A)
     rw [pa_zero_add hPA] at h54
@@ -197,7 +197,7 @@ theorem dagNd_57_runsA (np w ar d h pl : A) :
     have hdec6 : SubExecA registerDAG (fun _ => .halt) A registerNode_38 (registers np (zeroA A) w ar d h (ofNatA A 1) k0 pl) (.cont 1)
         (registers np (zeroA A) w ar d h (zeroA A) k0 pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (ofNatA A 1), k0, pl⟩ (zeroA A))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (ofNatA A 1), k0, pl⟩ (zeroA A))]
       exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
     have hcp0 : pairC A (zeroA A) (zeroA A) = zeroA A := by
       change cPairA A (zeroA A) (zeroA A) = zeroA A
@@ -301,17 +301,17 @@ theorem dagNd_71_runsA (np w a d h s2 pl : A) (t : A) :
   have hi1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np t w a d h (zeroA A) s2 pl) .norm
       (registers np (succA A t) w a d h (zeroA A) s2 pl) := by
     dsimp only [Berkeley_279.Search.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A t))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t, w, a, d, h, (zeroA A), s2, pl⟩ (succA A t))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
   have hi2 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np (succA A t) w a d h (zeroA A) s2 pl) .norm
       (registers np (succA A (succA A t)) w a d h (zeroA A) s2 pl) := by
     dsimp only [Berkeley_279.Search.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (succA A t), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A t)))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (succA A t), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A t)))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
   have hi3 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np (succA A (succA A t)) w a d h (zeroA A) s2 pl) .norm
       (registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) := by
     dsimp only [Berkeley_279.Search.registers]
-    rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (succA A (succA A t)), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A t))))]
+    rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (succA A (succA A t)), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A t))))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
   have hi4 :
     SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np (succA A (succA A (succA A t))) w a d h (zeroA A) s2 pl) .norm
@@ -322,7 +322,7 @@ theorem dagNd_71_runsA (np w a d h s2 pl : A) (t : A) :
         show ofNatA A 2 = succA A (ofNatA A 1) from rfl, (basicLaws_of_model hPA).add_succ,
         show ofNatA A 1 = succA A (zeroA A) from rfl, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_zero]
     dsimp only [Berkeley_279.Search.registers]
-    rw [← hs4, ← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (succA A (succA A (succA A t))), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A (succA A t)))))]
+    rw [← hs4, ← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (succA A (succA A (succA A t))), w, a, d, h, (zeroA A), s2, pl⟩ (succA A (succA A (succA A (succA A t)))))]
     exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
   exact subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA hi1 hi2)
     (subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA hi3 hi4)
@@ -367,7 +367,7 @@ theorem dagNd_73_runsA (np w a d h pl : A) :
       (.cont 1)
         (registers np (addA A t' (ofNatA A 4)) w a d h (zeroA A) m' pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₂ ⟨np, (addA A t' (ofNatA A 4)), w, a, d, h, (zeroA A), (succA A m'), pl⟩ m')]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₂ ⟨np, (addA A t' (ofNatA A 4)), w, a, d, h, (zeroA A), (succA A m'), pl⟩ m')]
       exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
     have hloop := subReachesRegsA_nodeLoop hPA h71 hdec7 hsub hloc
     have ih' := ih (addA A t' (ofNatA A 4))
@@ -464,7 +464,7 @@ theorem dagNd_144_runsA (np t w a d h s1 s2 pl : A) :
     have hclr : SubExecA registerDAG (fun _ => .halt) A registerNode_143 (registers np t w a d (zeroA A) (zeroA A) s2 pl) .norm
         (registers np (zeroA A) w a d (zeroA A) (zeroA A) s2 pl) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t, w, a, d, (zeroA A), (zeroA A), s2, pl⟩ (zeroA A))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t, w, a, d, (zeroA A), (zeroA A), s2, pl⟩ (zeroA A))]
       exact subExecA_clrDec (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
     exact subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h11 hclr
   · rw [ite_eq_right heq]

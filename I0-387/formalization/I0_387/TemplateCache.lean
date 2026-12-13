@@ -11,7 +11,7 @@ import all Init.Prelude
 
 @[expose] public section
 namespace I0_387.MacroProgram
-open Turing.RegisterMachine.Observable
+open OpenTuring.RegisterMachine.Observable
 
 private meta instance : Lean.ToExpr (Instr Nat Nat) where
   toTypeExpr := Lean.mkApp2 (Lean.mkConst ``Instr) (Lean.mkConst ``Nat) (Lean.mkConst ``Nat)

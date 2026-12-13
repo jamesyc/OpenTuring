@@ -8,18 +8,18 @@ public import I3_276.Machine.Ranges.Part4
 public import I3_276.Machine.Ranges.Part5
 public import I3_276.Machine.Ranges.Part6
 public import I3_276.Machine.Ranges.Part7
-open Turing.Machine.Simulation (Terminates)
+open OpenTuring.Machine.Simulation (Terminates)
 @[expose] public section
 
 open I3_276.Shared
 
-open Turing Turing.Verification
+open OpenTuring OpenTuring.Verification
 
 namespace I3_276.VM.Decoder
 
 private theorem siteCheck_sound {i : Nat} (h : siteCheck i = true) :
     verifySite (addr i) (decode (cmd i)) = true ∧ Valid (decode (cmd i)) := by
-  cases e : cmd i <;> simp only [siteCheck,e,decode,Turing.RegisterMachine.Instruction.map,id,verifySite,Valid,slotEntry_eq,
+  cases e : cmd i <;> simp only [siteCheck,e,decode,OpenTuring.RegisterMachine.Instruction.map,id,verifySite,Valid,slotEntry_eq,
     frameNames_eq,Header.regCheck,Header.jumpCheck,addr,String.toList_ofList,
     String.length_ofList,addrDigits_bound,Bool.and_true,Bool.true_and,
     decide_true,Bool.and_eq_true,decide_eq_true_eq] at h ⊢
@@ -44,8 +44,8 @@ theorem sound {i pc op} (h : raw i = some (pc,op)) : verifySite pc op = true ∧
     exact checked _ ‹_›
   · contradiction
 
-open Turing.Machine.Packed in
-theorem graph_blank_halting_iff : Turing.PartialRun.Halts (Turing.Machine.Packed.step machine) blank ↔ Terminates step start :=
+open OpenTuring.Machine.Packed in
+theorem graph_blank_halting_iff : OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step machine) blank ↔ Terminates step start :=
   graph_blank_halting_iff_of checked
 
 end I3_276.VM.Decoder

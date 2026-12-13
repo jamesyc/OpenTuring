@@ -1,12 +1,12 @@
 module
-import Turing.Arithmetic.CodedVector
+import OpenTuring.Arithmetic.CodedVector
 
 set_option warningAsError true in
-assert_not_imported Turing.Search.Arithmetic.WordEmission
+assert_not_imported OpenTuring.Search.Arithmetic.WordEmission
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Arithmetic.CodedVector
+open OpenTuring.Arithmetic.CodedVector
 
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 

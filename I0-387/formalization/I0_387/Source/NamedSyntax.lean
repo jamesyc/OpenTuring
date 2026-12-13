@@ -10,7 +10,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory FFL.FirstOrder.Arithmetic
 open FFL.FirstOrder.Arithmetic.Bootstrapping
 open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.Internal.Tait
+open OpenTuring.Internal OpenTuring.Internal.Tait
 open I0_387.Source (put)
 
 inductive NamedFormula where
@@ -27,10 +27,10 @@ namespace NamedFormula
 noncomputable def code : NamedFormula → Nat
   | .truth => 0
   | .falsity => 1
-  | .mem x y => Turing.Internal.mem x y
-  | .equal x y => Turing.Internal.eqc x y
-  | .imp a b => Turing.Internal.imp a.code b.code
-  | .all x a => Turing.Internal.all x a.code
+  | .mem x y => OpenTuring.Internal.mem x y
+  | .equal x y => OpenTuring.Internal.eqc x y
+  | .imp a b => OpenTuring.Internal.imp a.code b.code
+  | .all x a => OpenTuring.Internal.all x a.code
 
 def labels : NamedFormula → List Nat
   | .truth | .falsity => []

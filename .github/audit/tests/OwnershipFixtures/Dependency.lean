@@ -1,7 +1,7 @@
 module
 public import Foundation.FirstOrder.Syntax.Classical.Operator
 
-namespace Turing.OwnershipFixtures.Dependency
+namespace OpenTuring.OwnershipFixtures.Dependency
 
 open FFL.FirstOrder
 
@@ -10,4 +10,4 @@ public theorem fn_equation {L : Language} {k} (f : L.Func k) :
     Semiterm.fn f = ⟨Semiterm.func f (#·)⟩ := by
   rw [Semiterm.fn]
 
-end Turing.OwnershipFixtures.Dependency
+end OpenTuring.OwnershipFixtures.Dependency

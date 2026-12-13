@@ -1,11 +1,11 @@
 module
-import Turing.Machine.Simulation
+import OpenTuring.Machine.Simulation
 
 set_option warningAsError true in
-assert_not_imported Turing.Machine.Packed Foundation.FirstOrder.Arithmetic.Basic
+assert_not_imported OpenTuring.Machine.Packed Foundation.FirstOrder.Arithmetic.Basic
 
-open Turing.Machine.Simulation
-open Turing.PartialRun
+open OpenTuring.Machine.Simulation
+open OpenTuring.PartialRun
 
 private def next (s : Nat) : Option Nat := some (s + 1)
 private def double (s t : Nat) : Prop := t = 2 * s

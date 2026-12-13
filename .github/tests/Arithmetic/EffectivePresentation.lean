@@ -1,8 +1,8 @@
 module
-import Turing.Arithmetic.Presentation.Effective
+import OpenTuring.Arithmetic.Presentation.Effective
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
-open Turing.Arithmetic
+open OpenTuring.Arithmetic
 
 example {T : ArithmeticTheory} (first second : EffectivePresentation T) (p : ArithmeticSentence) :
     first.padded ⊢ p ↔ second.padded ⊢ p :=

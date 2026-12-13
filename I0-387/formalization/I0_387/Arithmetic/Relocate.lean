@@ -14,7 +14,7 @@ import all Init.Prelude
 EXTRA block. The compiler's local labels are relocated arithmetically;
 all register-loop proofs remain uniform in their model-valued inputs. -/
 namespace I0_387Native.Program
-open Turing.RegisterMachine.Observable (Program Instr successors)
+open OpenTuring.RegisterMachine.Observable (Program Instr successors)
 open I0_387.SourceControl
 open I0_387.Source.CounterMacros (alphabet start located compiled_size)
 

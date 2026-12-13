@@ -1,18 +1,18 @@
 module
-import Turing.SetTheory.Recursion.UnionHierarchy.Step
+import OpenTuring.SetTheory.Recursion.UnionHierarchy.Step
 
 set_option warningAsError true
 
-assert_not_imported Turing.SetTheory.Recursion.UnionHierarchy
-  Turing.SetTheory.Recursion.FoundationSemantics
+assert_not_imported OpenTuring.SetTheory.Recursion.UnionHierarchy
+  OpenTuring.SetTheory.Recursion.FoundationSemantics
   Foundation.FirstOrder.SetTheory.Recursion
   Foundation.FirstOrder.SetTheory.ZF.Basic Foundation.FirstOrder.SetTheory.ZF.Model
   Foundation.FirstOrder.SetTheory.ZF.ZF
-  Turing.SetTheory.Classes.RelativeConstructibleSemantics
-  Turing.SetTheory.Classes.RelativeConstructibleSemantics Turing.Theory.I0.Axiom
+  OpenTuring.SetTheory.Classes.RelativeConstructibleSemantics
+  OpenTuring.SetTheory.Classes.RelativeConstructibleSemantics OpenTuring.Theory.I0.Axiom
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Recursion
+open OpenTuring.SetTheory.Recursion
 
 section OneStep
 

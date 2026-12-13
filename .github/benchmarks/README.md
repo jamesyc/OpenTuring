@@ -29,7 +29,7 @@ The module path is recorded in the artifact and can affect its size. In a module
 build, the `.olean.private` slice contains the proof bodies.
 
 ```sh
-lake build Turing.Verification.PackedReplay
+lake build OpenTuring.Verification.PackedReplay
 dir=$(mktemp -d .lake/replay.XXXXXX)
 cp .github/benchmarks/Replay.lean "$dir/Sample.lean"
 lake env lean -j1 -M1536 -o "$dir/Sample.olean" "$dir/Sample.lean"
@@ -69,7 +69,7 @@ encoding. Grouping can add a redundant numeral test for a state with two
 missing transitions. Existing published sentences still use the row encoding.
 
 ```sh
-lake build Turing.Logic.FormulaSize Turing.Logic.GroupedBinaryStep
+lake build OpenTuring.Logic.FormulaSize OpenTuring.Logic.GroupedBinaryStep
 lake env lean -j1 -M1536 --run .github/benchmarks/FormulaSize.lean rows 128
 lake env lean -j1 -M1536 --run .github/benchmarks/FormulaSize.lean grouped 128
 ```

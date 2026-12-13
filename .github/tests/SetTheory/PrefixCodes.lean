@@ -1,11 +1,11 @@
 module
-import Turing.SetTheory.Choice.FoundationPrefixCodes
+import OpenTuring.SetTheory.Choice.FoundationPrefixCodes
 
 set_option warningAsError true
 
-assert_not_imported Foundation.FirstOrder.SetTheory.ZF.ZF Turing.Theory.I0.ZF Turing.Theory.I0.ZFC
+assert_not_imported Foundation.FirstOrder.SetTheory.ZF.ZF OpenTuring.Theory.I0.ZF OpenTuring.Theory.I0.ZFC
 
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.SetTheory.Choice
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.SetTheory.Choice
 
 example {V : Type u} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
     {s t : V} [IsFunction s] [IsFunction t]

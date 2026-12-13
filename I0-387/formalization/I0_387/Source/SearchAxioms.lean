@@ -12,13 +12,13 @@ open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.SetTheory
 open FFL.FirstOrder.Arithmetic
 open NamedTransport
 open NamedTransport.NamedFormula (closedSentence_models)
-open Turing.Calculus.SevenHead.Generic
+open OpenTuring.Calculus.SevenHead.Generic
 open I0_387.Source
-open Turing.Internal Turing.Internal.Tait
-open Turing.Calculus.TaggedExpressions.Transpose
+open OpenTuring.Internal OpenTuring.Internal.Tait
+open OpenTuring.Calculus.TaggedExpressions.Transpose
 variable {C : CalculusConfig}
 local notation "N" => namedLogic C
-local notation "K" => Turing.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
+local notation "K" => OpenTuring.Calculus.SevenHead.Generic.EqLogic.toLogic (namedLogic C)
 
 private def atomName (r : Language.Set.Rel 2) (a b : Nat) : NamedFormula :=
   match r with | .eq => .equal a b | .mem => .mem a b
@@ -116,8 +116,8 @@ instance (C : CalculusConfig) : 𝗘𝗤 ℒₛₑₜ ⪯ C.searchedTheory :=
 theorem searched_irreflexivity : C.searchedTheory ⊢ NativeTheory.irreflexivity := by
   let p : NamedFormula := .all 0 (.imp (.mem 0 0) .falsity)
   have atom : (NamedFormula.mem 0 0).code = 1 := by
-    simp [NamedFormula.code, Turing.Internal.mem, Turing.Internal.cantor_nat,
-      Turing.Encoding.Pairing.Cantor.pair]
+    simp [NamedFormula.code, OpenTuring.Internal.mem, OpenTuring.Internal.cantor_nat,
+      OpenTuring.Encoding.Pairing.Cantor.pair]
   have identity : (K).Prov (NamedFormula.imp (.mem 0 0) .falsity).code := by
     change (K).Prov ((K).imp (NamedFormula.mem 0 0).code 1)
     rw [atom]

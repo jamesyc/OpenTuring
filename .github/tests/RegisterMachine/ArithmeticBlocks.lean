@@ -1,10 +1,10 @@
 module
-import Turing.RegisterMachine.Blocks.Comparison
-import Turing.RegisterMachine.Blocks.Transfer
+import OpenTuring.RegisterMachine.Blocks.Comparison
+import OpenTuring.RegisterMachine.Blocks.Transfer
 
-open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic Turing.Internal
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic OpenTuring.Internal
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.RegisterMachine Turing.RegisterMachine.Blocks.Eight
+open OpenTuring.RegisterMachine OpenTuring.RegisterMachine.Blocks.Eight
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
     {n : Nat} [NeZero n] {program : Program Reg (Fin n)} (E : Execution program V)

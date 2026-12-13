@@ -16,7 +16,7 @@ See `ZF171/docs/provenance.md` for the contribution and license records.
 -/
 module
 
-public import Turing.RegisterMachine.Tree
+public import OpenTuring.RegisterMachine.Tree
 public import Mathlib.Data.Nat.Notation
 
 /-!
@@ -31,7 +31,7 @@ while `registerNode_14..177` encode Google's 5-axiom `C_NEQ + G_B2` proof enumer
 
 namespace ZF171.VM.TreeData
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 abbrev registerCount : ℕ := 9
 

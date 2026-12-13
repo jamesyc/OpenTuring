@@ -1,8 +1,8 @@
 module
-import Turing.Theory.I0.Reverse
+import OpenTuring.Theory.I0.Reverse
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Rank Turing.Theory.I0 Turing.OmegaInterpretation
+open OpenTuring.SetTheory.Rank OpenTuring.Theory.I0 OpenTuring.OmegaInterpretation
 
 variable {V : Type} [SetStructure V] [Nonempty V] [Countable V]
 

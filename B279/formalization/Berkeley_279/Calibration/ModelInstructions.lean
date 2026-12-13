@@ -5,7 +5,7 @@ public import Berkeley_279.Machine.Decoder
 
 namespace Berkeley_279.Native.Model
 
-open Turing.RegisterMachine Turing.Arithmetic.Machine
+open OpenTuring.RegisterMachine OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -18,30 +18,30 @@ theorem registers_read (rs : Fin 9 → M) (r : Fin 9) : registers rs r.val = rs 
   simp only [registers,r.isLt,↓reduceDIte]
 
 theorem registers_write (rs : Fin 9 → M) (r : Fin 9) (v : M) :
-    registers (Turing.Store.set rs r v) = setReg (registers rs) r.val v := by
+    registers (OpenTuring.Store.set rs r v) = setReg (registers rs) r.val v := by
   funext i
   by_cases h : i < 9
-  · simp only [registers,h,↓reduceDIte,Turing.Store.set,setReg,Fin.ext_iff]
+  · simp only [registers,h,↓reduceDIte,OpenTuring.Store.set,setReg,Fin.ext_iff]
   · have different : i ≠ r.val := by have := r.isLt; omega
-    simp only [registers,h,↓reduceDIte,setReg,Turing.Store.set,different,↓reduceIte]
+    simp only [registers,h,↓reduceDIte,setReg,OpenTuring.Store.set,different,↓reduceIte]
 
 def AtSite (pc : Fin Decoder.graph.size) (rs : Fin 9 → M) : Prop :=
   At (Decoder.addr pc.val) (registers rs)
 
 /-- Uniform instruction semantics, including nonstandard register values. -/
 def InstructionWorks (pc : Fin Decoder.graph.size) :
-    Turing.RegisterMachine.Instruction (Fin 9) (Fin Decoder.graph.size) → Prop
+    OpenTuring.RegisterMachine.Instruction (Fin 9) (Fin Decoder.graph.size) → Prop
   | .inc r dst => ∀ rs : Fin 9 → M,
-      AtSite pc rs → AtSite dst (Turing.Store.set rs r (rs r + 1))
+      AtSite pc rs → AtSite dst (OpenTuring.Store.set rs r (rs r + 1))
   | .decNZ r zero positive => ∀ rs : Fin 9 → M,
       (rs r = 0 → AtSite pc rs → AtSite zero rs) ∧
-      (rs r ≠ 0 → AtSite pc rs → AtSite positive (Turing.Store.set rs r (rs r - 1)))
+      (rs r ≠ 0 → AtSite pc rs → AtSite positive (OpenTuring.Store.set rs r (rs r - 1)))
   | .jmp dst => ∀ rs : Fin 9 → M, AtSite pc rs → AtSite dst rs
   | .halt => ∀ rs : Fin 9 → M, AtSite pc rs →
       (haltsDef Berkeley_279.Machine.mirrorMachine).val.Evalb (![] : Fin 0 → M)
 
 theorem instruction_works (pc : Fin Decoder.graph.size)
-    (instr : Turing.RegisterMachine.Instruction (Fin 9) (Fin Decoder.graph.size))
+    (instr : OpenTuring.RegisterMachine.Instruction (Fin 9) (Fin Decoder.graph.size))
     (checked : verifySite (Decoder.addr pc.val)
       (instr.map Fin.val (fun q => Decoder.addr q.val)) = true) :
     InstructionWorks (M := M) pc instr := by

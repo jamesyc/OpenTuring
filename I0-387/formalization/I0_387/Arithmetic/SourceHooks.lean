@@ -6,7 +6,7 @@ public import I0_387.Arithmetic.SeenTransfer
 
 /-! Register-bank versions of the two exact formula-construction bodies. -/
 namespace I0_387Native.Program
-open I0_387 I0_387.Source I0_387Native.Physical Turing.Internal Turing.Arithmetic.Machine.Offset
+open I0_387 I0_387.Source I0_387Native.Physical OpenTuring.Internal OpenTuring.Arithmetic.Machine.Offset
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

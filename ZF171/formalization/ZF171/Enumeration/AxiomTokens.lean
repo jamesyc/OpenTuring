@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ZF171.VM.TreeData
-public import Turing.Calculus.CGB2.AxiomProgram.Blocks
+public import OpenTuring.Calculus.CGB2.AxiomProgram.Blocks
 
 /-! The axiom-generator token dictionary and its checked decoding from the concrete tree. -/
 
@@ -13,10 +13,10 @@ public import Turing.Calculus.CGB2.AxiomProgram.Blocks
 
 namespace ZF171.Enumeration.AxiomTokens
 
-open Turing.RegisterMachine (ProgramTree)
+open OpenTuring.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
-open Turing.Calculus.CGB2.AxiomProgram
+open OpenTuring.Calculus.CGB2.AxiomProgram
 
 /-- The concrete subtree recognized as each axiom token. -/
 def atomTree : AxAtom → ProgramTree registerCount

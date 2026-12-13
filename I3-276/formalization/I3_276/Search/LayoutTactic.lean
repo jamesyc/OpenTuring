@@ -63,7 +63,7 @@ private meta partial def assemble (p : Stmt) (i k : Nat) : MetaM (Expr × Expr) 
       let some (.decNZ _ zero positive) := sourceCode.row i | throwError "expected a counter test at slot {i}"
       let (yes, yesProof) ← assemble s positive k
       let (no, noProof) ← assemble t zero k
-      let op ← mkAppM ``Turing.RegisterMachine.Instruction.decNZ #[toExpr r, toExpr zero, toExpr positive]
+      let op ← mkAppM ``OpenTuring.RegisterMachine.Instruction.decNZ #[toExpr r, toExpr zero, toExpr positive]
       let hit ← mkEqRefl (← mkAppM ``some #[op])
       let valid ← mkDecideProof (← mkLt (toExpr r) (toExpr 12))
       let stmt := mkApp3 (mkConst ``Stmt.branch) (toExpr r) yes no

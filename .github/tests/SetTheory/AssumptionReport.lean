@@ -1,50 +1,50 @@
 module
 import Lean
-import Turing.SetTheory.Classes.MembershipClosed
-import Turing.Arithmetic.Model.BinaryHistory.Complexity
-import Turing.Theory.ZF.Independence.NumericalBounds
-import Turing.SetTheory.Membership.ZFRank
-import Turing.SetTheory.Order.Cardinal
-import Turing.SetTheory.Recursion.BoundedSelection
-import Turing.SetTheory.Order.WellOrderableCardinal
-import Turing.SetTheory.Recursion.DefinableSelection
-import Turing.Theory.I0.ProperUltrapower
-import Turing.Theory.I3.Model
-import Turing.Theory.I3.FiniteSyntax
-import Turing.Theory.I3.ChoiceSetup
-import Turing.Logic.SecondIncompleteness
-import Turing.Logic.ArithmeticCalibration
-import Turing.Logic.Membership.ArithmeticSoundness
+import OpenTuring.SetTheory.Classes.MembershipClosed
+import OpenTuring.Arithmetic.Model.BinaryHistory.Complexity
+import OpenTuring.Theory.ZF.Independence.NumericalBounds
+import OpenTuring.SetTheory.Membership.ZFRank
+import OpenTuring.SetTheory.Order.Cardinal
+import OpenTuring.SetTheory.Recursion.BoundedSelection
+import OpenTuring.SetTheory.Order.WellOrderableCardinal
+import OpenTuring.SetTheory.Recursion.DefinableSelection
+import OpenTuring.Theory.I0.ProperUltrapower
+import OpenTuring.Theory.I3.Model
+import OpenTuring.Theory.I3.FiniteSyntax
+import OpenTuring.Theory.I3.ChoiceSetup
+import OpenTuring.Logic.SecondIncompleteness
+import OpenTuring.Logic.ArithmeticCalibration
+import OpenTuring.Logic.Membership.ArithmeticSoundness
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
-/-! Keep the Lean axiom report in Turing/Assumptions.md reproducible. -/
+/-! Keep the Lean axiom report in OpenTuring/Assumptions.md reproducible. -/
 open Lean in
 run_cmd do
   let kernel := [`propext, `Quot.sound]
   let classical := `Classical.choice :: kernel
   let groups : List (List Name × List Name) := [
-    ([], [`Turing.Logic.DerivabilityData.no_proof_of_internal_consistency,
-      `Turing.SetTheory.Classes.TransitiveClass.subset_iff,
-      `Turing.SetTheory.Classes.TransitiveClass.transitive_iff,
-      `Turing.Theory.I3.hasI3_iff_witness,
-      `Turing.Logic.Membership.ArithmeticReading.Represents.extension]),
-    ([`Classical.choice], [`Turing.SetTheory.Membership.Pairing.mem_pair, `Turing.SetTheory.Membership.Unions.mem_union]),
-    (kernel, [`Turing.Logic.FirstOrder.ZFModel.pureSchemas,
-      `Turing.Arithmetic.Model.BinaryHistory.haltingHistoryAt_isSigmaOne,
-      `Turing.Arithmetic.Model.BinaryHistory.sigma1Halts_isSigmaOne,
-      `Turing.Arithmetic.Model.BinaryHistory.haltsWithin_isSigmaOne]),
-    (classical, [`Turing.Arithmetic.Model.BinaryHistory.haltsWithin_iff,
-      `Turing.SetTheory.Arithmetic.eval_finBinaryHalting_pad,
-      `Turing.Theory.ZF.numerical_bound_of_unprovable_nonhalting]),
-    (classical, [`Turing.SquareRepresentation.SquareContext.rank_exists,
-      `Turing.SquareRepresentation.SquareContext.cardinal_exists_of_wellOrder,
-      `Turing.SquareRepresentation.SquareContext.ClassUpdate.class_recursion_of_wellOrdering,
-      `Turing.SetTheory.Membership.allPowers_exists, `Turing.SetTheory.Membership.hierarchy_agreement,
-      `Turing.Logic.FirstOrder.ZFModel.rank_exists, `Turing.Logic.FirstOrder.ZFModel.rank_unique, `Turing.SetTheory.Order.initialOrdinal_of_wellOrder,
-      `Turing.SetTheory.Recursion.recursion_of_definable_selector, `Turing.Theory.I0.models_properUltrapower_iff,
-      `Turing.Theory.I3.Membership.models_withI3_iff, `Turing.Logic.ArithmeticCalibration.neg_unprovable,
-      `Turing.Theory.I3.Witness.preserves_finite_formula, `Turing.Theory.I3.choiceSetup_of_countable_model])]
+    ([], [`OpenTuring.Logic.DerivabilityData.no_proof_of_internal_consistency,
+      `OpenTuring.SetTheory.Classes.TransitiveClass.subset_iff,
+      `OpenTuring.SetTheory.Classes.TransitiveClass.transitive_iff,
+      `OpenTuring.Theory.I3.hasI3_iff_witness,
+      `OpenTuring.Logic.Membership.ArithmeticReading.Represents.extension]),
+    ([`Classical.choice], [`OpenTuring.SetTheory.Membership.Pairing.mem_pair, `OpenTuring.SetTheory.Membership.Unions.mem_union]),
+    (kernel, [`OpenTuring.Logic.FirstOrder.ZFModel.pureSchemas,
+      `OpenTuring.Arithmetic.Model.BinaryHistory.haltingHistoryAt_isSigmaOne,
+      `OpenTuring.Arithmetic.Model.BinaryHistory.sigma1Halts_isSigmaOne,
+      `OpenTuring.Arithmetic.Model.BinaryHistory.haltsWithin_isSigmaOne]),
+    (classical, [`OpenTuring.Arithmetic.Model.BinaryHistory.haltsWithin_iff,
+      `OpenTuring.SetTheory.Arithmetic.eval_finBinaryHalting_pad,
+      `OpenTuring.Theory.ZF.numerical_bound_of_unprovable_nonhalting]),
+    (classical, [`OpenTuring.SquareRepresentation.SquareContext.rank_exists,
+      `OpenTuring.SquareRepresentation.SquareContext.cardinal_exists_of_wellOrder,
+      `OpenTuring.SquareRepresentation.SquareContext.ClassUpdate.class_recursion_of_wellOrdering,
+      `OpenTuring.SetTheory.Membership.allPowers_exists, `OpenTuring.SetTheory.Membership.hierarchy_agreement,
+      `OpenTuring.Logic.FirstOrder.ZFModel.rank_exists, `OpenTuring.Logic.FirstOrder.ZFModel.rank_unique, `OpenTuring.SetTheory.Order.initialOrdinal_of_wellOrder,
+      `OpenTuring.SetTheory.Recursion.recursion_of_definable_selector, `OpenTuring.Theory.I0.models_properUltrapower_iff,
+      `OpenTuring.Theory.I3.Membership.models_withI3_iff, `OpenTuring.Logic.ArithmeticCalibration.neg_unprovable,
+      `OpenTuring.Theory.I3.Witness.preserves_finite_formula, `OpenTuring.Theory.I3.choiceSetup_of_countable_model])]
   for (expected, declarations) in groups do
     for decl in declarations do
       unless (← getEnv).contains decl do throwError "Missing audited declaration {decl}"

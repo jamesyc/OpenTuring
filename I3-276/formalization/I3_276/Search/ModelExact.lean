@@ -2,18 +2,18 @@ module
 public import I3_276.Proof.ModelScheduler
 public import I3_276.Search.ModelRows
 public import I3_276.Search.ModelTotal
-public import Turing.Calculus.GuardedEquations.Search.Model.ExactInput
-open Turing (Store)
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.ExactInput
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.ModelSearch
 
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Compiler
 open Source (CodedLines)
-open Turing.Equational.SearchProgram
-open Turing.Arithmetic.Machine.SourceCantor Turing.Arithmetic.Machine.SourceWords
+open OpenTuring.Equational.SearchProgram
+open OpenTuring.Arithmetic.Machine.SourceCantor OpenTuring.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]

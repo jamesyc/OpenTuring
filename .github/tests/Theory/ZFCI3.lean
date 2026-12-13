@@ -1,18 +1,18 @@
 module
-import Turing.Theory.I3.ZFC
+import OpenTuring.Theory.I3.ZFC
 
-open Turing.Logic.Membership
-open Turing.Theory.ZF
+open OpenTuring.Logic.Membership
+open OpenTuring.Theory.ZF
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.I3.ZF Turing.Theory.I3.NamedModels Turing.Theory.I3.Model
-  Turing.SetTheory.Axioms.Semantics Turing.SetTheory.Square.FromClassModel
+assert_not_imported OpenTuring.Theory.I3.ZF OpenTuring.Theory.I3.NamedModels OpenTuring.Theory.I3.Model
+  OpenTuring.SetTheory.Axioms.Semantics OpenTuring.SetTheory.Square.FromClassModel
 
-open Turing.Logic.Membership (Formula choiceAxiom)
-open Turing.Theory.I3
+open OpenTuring.Logic.Membership (Formula choiceAxiom)
+open OpenTuring.Theory.I3
 
 example (p : Formula) :
-    ZFCI3Axiom p = (Turing.Theory.ZF.Axiom p ∨ p = choiceAxiom ∨ p = i3Axiom) := by
-  simp only [ZFCI3Axiom, Membership.withI3, Turing.Logic.AxiomSet.adjoin, Turing.Logic.AxiomSet.extend, or_assoc]
+    ZFCI3Axiom p = (OpenTuring.Theory.ZF.Axiom p ∨ p = choiceAxiom ∨ p = i3Axiom) := by
+  simp only [ZFCI3Axiom, Membership.withI3, OpenTuring.Logic.AxiomSet.adjoin, OpenTuring.Logic.AxiomSet.extend, or_assoc]
 
-example : Turing.Theory.I3.ZFCI3Axiom = ZFCI3Axiom := rfl
+example : OpenTuring.Theory.I3.ZFCI3Axiom = ZFCI3Axiom := rfl

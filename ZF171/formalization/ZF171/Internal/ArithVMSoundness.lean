@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.ArithVM
-public import Turing.RegisterMachine.Tape.UnaryDecoderReflection
+public import OpenTuring.RegisterMachine.Tape.UnaryDecoderReflection
 
 /-! Reflect an internal halting computation through the checked startup, bypass and allocation. -/
 
@@ -16,13 +16,13 @@ namespace ZF171.Internal
 open ZF171.VM.TreeData
 
 open _root_.FirstOrder _root_.FirstOrder.Language
-open Turing.Machine.Binary.Terminal
+open OpenTuring.Machine.Binary.Terminal
 open ZF171.Verification
-open Turing.RegisterMachine Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory
-open Turing.RegisterMachine.ModelDefinability Turing.RegisterMachine.ModelReachability
-open Turing.RegisterMachine.UnaryDecoder Turing.RegisterMachine.UnaryDecoder.LeftShiftArithHW
-open Turing.Machine.Binary.Terminal.Window Turing.RegisterMachine.UnaryFrame
-open Turing.RegisterMachine.ModelTransfer
+open OpenTuring.RegisterMachine OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.Model.BinaryHistory
+open OpenTuring.RegisterMachine.ModelDefinability OpenTuring.RegisterMachine.ModelReachability
+open OpenTuring.RegisterMachine.UnaryDecoder OpenTuring.RegisterMachine.UnaryDecoder.LeftShiftArithHW
+open OpenTuring.Machine.Binary.Terminal.Window OpenTuring.RegisterMachine.UnaryFrame
+open OpenTuring.RegisterMachine.ModelTransfer
 section MainVMSoundness
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)

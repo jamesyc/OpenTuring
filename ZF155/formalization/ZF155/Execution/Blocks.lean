@@ -1,17 +1,17 @@
 module
 public import ZF155.Machine.Program
-public import Turing.RegisterMachine.LoopInvariant
-public import Turing.Verification.VerifyInterval
-public import Turing.RegisterMachine.Blocks.Native
-public import Turing.RegisterMachine.Blocks.Transfer
-public import Turing.RegisterMachine.Blocks.Comparison
-public import Turing.Calculus.GuardedHull.Native
+public import OpenTuring.RegisterMachine.LoopInvariant
+public import OpenTuring.Verification.VerifyInterval
+public import OpenTuring.RegisterMachine.Blocks.Native
+public import OpenTuring.RegisterMachine.Blocks.Transfer
+public import OpenTuring.RegisterMachine.Blocks.Comparison
+public import OpenTuring.Calculus.GuardedHull.Native
 
 @[expose] public section
 namespace ZF155
-open Turing Turing.RegisterMachine Turing.Encoding.Pairing.Cantor Turing.Calculus.CGB2
-open Turing.RegisterMachine.Blocks
-export Turing.RegisterMachine.Blocks.Eight (Bank Triple clean)
+open OpenTuring OpenTuring.RegisterMachine OpenTuring.Encoding.Pairing.Cantor OpenTuring.Calculus.CGB2
+open OpenTuring.RegisterMachine.Blocks
+export OpenTuring.RegisterMachine.Blocks.Eight (Bank Triple clean)
 
 abbrev label (i : Nat) : PC := Eight.index i
 abbrev incAt := Eight.incAt program
@@ -55,7 +55,7 @@ theorem jump (h : jumpAt i j) (s : File) : Walk i s j s :=
 
 end Walk
 
-open Turing.Internal
+open OpenTuring.Internal
 theorem native_run (i j : Nat) (s u : File) :
     (Eight.Native.execution program).run i s j u ↔ Walk i s j u := Iff.rfl
 

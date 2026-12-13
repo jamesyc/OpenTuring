@@ -1,10 +1,10 @@
 module
 public import ZF159.Machine.Program
-public import Turing.RegisterMachine.Blocks.Comparison
+public import OpenTuring.RegisterMachine.Blocks.Comparison
 
 @[expose] public section
 namespace ZF159
-open Turing.RegisterMachine.Blocks.Eight
+open OpenTuring.RegisterMachine.Blocks.Eight
 
 def shiftTest : Comparison := ⟨0, 3, 1, 2, 4, 2274, 5, 6, 2279, 7, 8⟩
 def firstGuard : Comparison := ⟨2168, 2171, 2169, 2170, 2172, 2275, 2173, 2174, 2280, 2175, 2178⟩

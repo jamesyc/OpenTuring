@@ -1,6 +1,6 @@
 module
 public import I0_387.Source.NativeTheory
-public import Turing.SetTheory.GateModel.Collection
+public import OpenTuring.SetTheory.GateModel.Collection
 
 /-! Any Foundation-definable relation with parameters can serve as a collection
 operand of the native AX instruction. Labels 1 and 2 carry its two arguments. -/
@@ -112,8 +112,8 @@ theorem definable_operand (irrefl : ∀ x : V, x ∉ x) (R : V → V → Prop) (
   let c := imp (equal 0 0) rel
   let s (i : Nat) : V := if i = 2 then A else params ((i - 3) / 2)
   have above : 2 < c := by
-    have bound := Turing.Encoding.Pairing.Cantor.right_le rel 3
-    change 2 < 4 * Turing.Encoding.Pairing.Cantor.pair rel 3
+    have bound := OpenTuring.Encoding.Pairing.Cantor.right_le rel 3
+    change 2 < 4 * OpenTuring.Encoding.Pairing.Cantor.pair rel 3
     omega
   refine ⟨c, s, by simp [s], above, fun x y => ?_⟩
   let vals := put (put s 1 x) 2 y
@@ -139,7 +139,7 @@ theorem definable_operand (irrefl : ∀ x : V, x ∉ x) (R : V → V → Prop) (
 theorem collectionModel {V : Type} [SetStructure V] (irrefl : ∀ x : V, x ∉ x)
     (bundles : ∀ c : Nat, 1 ≠ c → 2 ≠ c → AXSemantics.Valid (fun x y : V => x ∈ y)
       (AX.oldBundle AXSemantics.constructors (AX.factors AXSemantics.constructors 1 2 c))) :
-    Turing.GateModel.CollectionModel V := by
+    OpenTuring.GateModel.CollectionModel V := by
   have fixed := bundles 3 (by decide) (by decide)
   refine ⟨AXSemantics.bundle_extensionality irrefl fixed, AXSemantics.bundle_container irrefl fixed, ?_⟩
   intro R defR A
@@ -152,7 +152,7 @@ theorem collectionModel {V : Type} [SetStructure V] (irrefl : ∀ x : V, x ∉ x
 /-- The ordinary ZF model needed by the arithmetic interpretation is the
 well-founded part of a model of the native closed axioms. -/
 theorem nativeZFMinus {V : Type} [SetStructure V] [Nonempty V] (C : I0_387Native.CalculusConfig)
-    [V↓[ℒₛₑₜ] ⊧* NativeTheory.theory C] : Turing.GateModel.ZFWithoutFoundationWithTransitiveSupersets V :=
+    [V↓[ℒₛₑₜ] ⊧* NativeTheory.theory C] : OpenTuring.GateModel.ZFWithoutFoundationWithTransitiveSupersets V :=
   (collectionModel (NativeTheory.irrefl (C := C)) fun _ left right =>
     NativeTheory.bundle (C := C) left.symm right.symm).zfMinus
 

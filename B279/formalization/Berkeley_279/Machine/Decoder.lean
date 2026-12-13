@@ -1,12 +1,12 @@
 module
 public import Berkeley_279.Machine.DecoderData
 public import Berkeley_279.Machine.GraphExecution
-public import Turing.RegisterMachine.Decoder
+public import OpenTuring.RegisterMachine.Decoder
 @[expose] public section
 
 namespace Berkeley_279.Native.Decoder
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 /-- The inherited five exceptional addresses are retained exactly. -/
 def logicalAddress (i : Nat) : List Bool :=
@@ -27,16 +27,16 @@ def addr (i : Nat) : String :=
 
 /-- Instruction at a native site, with the original clear-loop bypass only
 where it occurs in the recorded native source. -/
-def finiteCommand (i : Fin graph.size) : Turing.RegisterMachine.Instruction (Fin 9) (Fin graph.size) :=
+def finiteCommand (i : Fin graph.size) : OpenTuring.RegisterMachine.Instruction (Fin 9) (Fin graph.size) :=
   if (nativeSites >>> i.val) % 2 == 1 then graph.inlineWithFallback physicalRegister (fun _ => .halt) i
   else graph.programWithFallback physicalRegister (fun _ => .halt) i
 
-def cmd (i : Nat) : Turing.RegisterMachine.Instruction Nat Nat :=
+def cmd (i : Nat) : OpenTuring.RegisterMachine.Instruction Nat Nat :=
   if h : i < graph.size then (finiteCommand ⟨i,h⟩).map Fin.val Fin.val else .halt
 
 abbrev program : Program Nat Nat := cmd
 
-def decode : Turing.RegisterMachine.Instruction Nat Nat → Berkeley_279.Native.Instruction :=
+def decode : OpenTuring.RegisterMachine.Instruction Nat Nat → Berkeley_279.Native.Instruction :=
   Instruction.map id addr
 
 /-- Every resolved destination is inside the finite graph. This theorem does

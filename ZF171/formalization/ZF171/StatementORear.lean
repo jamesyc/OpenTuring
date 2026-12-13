@@ -1,9 +1,9 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
-public import Turing.Calculus.ORear.Codes
+public import OpenTuring.Calculus.ORear.Codes
 public import Mathlib.Data.Nat.Notation
 
 /-! Frozen historical declarations used by the standalone Challenge. -/
@@ -174,115 +174,115 @@ end ConjectureMachines
 
 namespace ZF171
 
-private theorem same_cantorPair : Turing.Calculus.ORear.cantorPair = ConjectureMachines.cantorPair := by
-  unfold Turing.Calculus.ORear.cantorPair ConjectureMachines.cantorPair
+private theorem same_cantorPair : OpenTuring.Calculus.ORear.cantorPair = ConjectureMachines.cantorPair := by
+  unfold OpenTuring.Calculus.ORear.cantorPair ConjectureMachines.cantorPair
   rfl
 
-attribute [local irreducible] Turing.Calculus.ORear.cantorPair ConjectureMachines.cantorPair
+attribute [local irreducible] OpenTuring.Calculus.ORear.cantorPair ConjectureMachines.cantorPair
 
-private theorem same_zfEq : Turing.Calculus.ORear.zfEq = ConjectureMachines.zfEq := by
-  unfold Turing.Calculus.ORear.zfEq ConjectureMachines.zfEq
+private theorem same_zfEq : OpenTuring.Calculus.ORear.zfEq = ConjectureMachines.zfEq := by
+  unfold OpenTuring.Calculus.ORear.zfEq ConjectureMachines.zfEq
   simp only [same_cantorPair]
 
-private theorem same_zfMem : Turing.Calculus.ORear.zfMem = ConjectureMachines.zfMem := by
-  unfold Turing.Calculus.ORear.zfMem ConjectureMachines.zfMem
+private theorem same_zfMem : OpenTuring.Calculus.ORear.zfMem = ConjectureMachines.zfMem := by
+  unfold OpenTuring.Calculus.ORear.zfMem ConjectureMachines.zfMem
   simp only [same_cantorPair]
 
-private theorem same_zfImp : Turing.Calculus.ORear.zfImp = ConjectureMachines.zfImp := by
-  unfold Turing.Calculus.ORear.zfImp ConjectureMachines.zfImp
+private theorem same_zfImp : OpenTuring.Calculus.ORear.zfImp = ConjectureMachines.zfImp := by
+  unfold OpenTuring.Calculus.ORear.zfImp ConjectureMachines.zfImp
   simp only [same_cantorPair]
 
-private theorem same_zfNot : Turing.Calculus.ORear.zfNot = ConjectureMachines.zfNot := by
-  unfold Turing.Calculus.ORear.zfNot ConjectureMachines.zfNot
+private theorem same_zfNot : OpenTuring.Calculus.ORear.zfNot = ConjectureMachines.zfNot := by
+  unfold OpenTuring.Calculus.ORear.zfNot ConjectureMachines.zfNot
   simp only [same_cantorPair]
 
-private theorem same_zfAll : Turing.Calculus.ORear.zfAll = ConjectureMachines.zfAll := by
-  unfold Turing.Calculus.ORear.zfAll ConjectureMachines.zfAll
+private theorem same_zfAll : OpenTuring.Calculus.ORear.zfAll = ConjectureMachines.zfAll := by
+  unfold OpenTuring.Calculus.ORear.zfAll ConjectureMachines.zfAll
   simp only [same_cantorPair]
 
-private theorem same_zfEx : Turing.Calculus.ORear.zfEx = ConjectureMachines.zfEx := by
-  unfold Turing.Calculus.ORear.zfEx ConjectureMachines.zfEx
+private theorem same_zfEx : OpenTuring.Calculus.ORear.zfEx = ConjectureMachines.zfEx := by
+  unfold OpenTuring.Calculus.ORear.zfEx ConjectureMachines.zfEx
   simp only [same_zfNot, same_zfAll]
 
-private theorem same_zfAnd : Turing.Calculus.ORear.zfAnd = ConjectureMachines.zfAnd := by
-  unfold Turing.Calculus.ORear.zfAnd ConjectureMachines.zfAnd
+private theorem same_zfAnd : OpenTuring.Calculus.ORear.zfAnd = ConjectureMachines.zfAnd := by
+  unfold OpenTuring.Calculus.ORear.zfAnd ConjectureMachines.zfAnd
   simp only [same_zfImp, same_zfNot]
 
-private theorem same_axB1 : Turing.Calculus.ORear.axB1 = ConjectureMachines.axB1 := by
-  unfold Turing.Calculus.ORear.axB1 ConjectureMachines.axB1
+private theorem same_axB1 : OpenTuring.Calculus.ORear.axB1 = ConjectureMachines.axB1 := by
+  unfold OpenTuring.Calculus.ORear.axB1 ConjectureMachines.axB1
   simp only [same_zfImp]
 
-private theorem same_axB2 : Turing.Calculus.ORear.axB2 = ConjectureMachines.axB2 := by
-  unfold Turing.Calculus.ORear.axB2 ConjectureMachines.axB2
+private theorem same_axB2 : OpenTuring.Calculus.ORear.axB2 = ConjectureMachines.axB2 := by
+  unfold OpenTuring.Calculus.ORear.axB2 ConjectureMachines.axB2
   simp only [same_zfImp, same_zfNot]
 
-private theorem same_axB3 : Turing.Calculus.ORear.axB3 = ConjectureMachines.axB3 := by
-  unfold Turing.Calculus.ORear.axB3 ConjectureMachines.axB3
+private theorem same_axB3 : OpenTuring.Calculus.ORear.axB3 = ConjectureMachines.axB3 := by
+  unfold OpenTuring.Calculus.ORear.axB3 ConjectureMachines.axB3
   simp only [same_zfImp, same_zfNot]
 
-private theorem same_axB4 : Turing.Calculus.ORear.axB4 = ConjectureMachines.axB4 := by
-  unfold Turing.Calculus.ORear.axB4 ConjectureMachines.axB4
+private theorem same_axB4 : OpenTuring.Calculus.ORear.axB4 = ConjectureMachines.axB4 := by
+  unfold OpenTuring.Calculus.ORear.axB4 ConjectureMachines.axB4
   simp only [same_zfImp, same_zfAll]
 
-private theorem same_axB6a : Turing.Calculus.ORear.axB6a = ConjectureMachines.axB6a := by
-  unfold Turing.Calculus.ORear.axB6a ConjectureMachines.axB6a
+private theorem same_axB6a : OpenTuring.Calculus.ORear.axB6a = ConjectureMachines.axB6a := by
+  unfold OpenTuring.Calculus.ORear.axB6a ConjectureMachines.axB6a
   simp only [same_zfEq, same_zfMem, same_zfImp, same_zfAll, same_zfAnd]
 
-private theorem same_axB6b : Turing.Calculus.ORear.axB6b = ConjectureMachines.axB6b := by
-  unfold Turing.Calculus.ORear.axB6b ConjectureMachines.axB6b
+private theorem same_axB6b : OpenTuring.Calculus.ORear.axB6b = ConjectureMachines.axB6b := by
+  unfold OpenTuring.Calculus.ORear.axB6b ConjectureMachines.axB6b
   simp only [same_zfImp, same_zfAll]
 
-private theorem same_axB6c : Turing.Calculus.ORear.axB6c = ConjectureMachines.axB6c := by
-  unfold Turing.Calculus.ORear.axB6c ConjectureMachines.axB6c
+private theorem same_axB6c : OpenTuring.Calculus.ORear.axB6c = ConjectureMachines.axB6c := by
+  unfold OpenTuring.Calculus.ORear.axB6c ConjectureMachines.axB6c
   simp only [same_zfImp, same_zfAll, same_zfEx]
 
-private theorem same_axB7 : Turing.Calculus.ORear.axB7 = ConjectureMachines.axB7 := by
-  unfold Turing.Calculus.ORear.axB7 ConjectureMachines.axB7
+private theorem same_axB7 : OpenTuring.Calculus.ORear.axB7 = ConjectureMachines.axB7 := by
+  unfold OpenTuring.Calculus.ORear.axB7 ConjectureMachines.axB7
   simp only [same_zfEq, same_zfEx]
 
-private theorem same_axB8a : Turing.Calculus.ORear.axB8a = ConjectureMachines.axB8a := by
-  unfold Turing.Calculus.ORear.axB8a ConjectureMachines.axB8a
+private theorem same_axB8a : OpenTuring.Calculus.ORear.axB8a = ConjectureMachines.axB8a := by
+  unfold OpenTuring.Calculus.ORear.axB8a ConjectureMachines.axB8a
   simp only [same_zfEq, same_zfImp]
 
-private theorem same_axB8b : Turing.Calculus.ORear.axB8b = ConjectureMachines.axB8b := by
-  unfold Turing.Calculus.ORear.axB8b ConjectureMachines.axB8b
+private theorem same_axB8b : OpenTuring.Calculus.ORear.axB8b = ConjectureMachines.axB8b := by
+  unfold OpenTuring.Calculus.ORear.axB8b ConjectureMachines.axB8b
   simp only [same_zfEq, same_zfMem, same_zfImp]
 
-private theorem same_axB8c : Turing.Calculus.ORear.axB8c = ConjectureMachines.axB8c := by
-  unfold Turing.Calculus.ORear.axB8c ConjectureMachines.axB8c
+private theorem same_axB8c : OpenTuring.Calculus.ORear.axB8c = ConjectureMachines.axB8c := by
+  unfold OpenTuring.Calculus.ORear.axB8c ConjectureMachines.axB8c
   simp only [same_zfEq, same_zfMem, same_zfImp]
 
-private theorem same_axExt : Turing.Calculus.ORear.axExt = ConjectureMachines.axExt := by
-  unfold Turing.Calculus.ORear.axExt ConjectureMachines.axExt
+private theorem same_axExt : OpenTuring.Calculus.ORear.axExt = ConjectureMachines.axExt := by
+  unfold OpenTuring.Calculus.ORear.axExt ConjectureMachines.axExt
   simp only [same_zfEq, same_zfMem, same_zfImp, same_zfAll, same_zfAnd]
 
-private theorem same_axRepRhs : Turing.Calculus.ORear.axRepRhs = ConjectureMachines.axRepRhs := by
-  unfold Turing.Calculus.ORear.axRepRhs ConjectureMachines.axRepRhs
+private theorem same_axRepRhs : OpenTuring.Calculus.ORear.axRepRhs = ConjectureMachines.axRepRhs := by
+  unfold OpenTuring.Calculus.ORear.axRepRhs ConjectureMachines.axRepRhs
   simp only [same_zfMem, same_zfAll, same_zfEx, same_zfAnd]
 
-private theorem same_axRep : Turing.Calculus.ORear.axRep = ConjectureMachines.axRep := by
-  unfold Turing.Calculus.ORear.axRep ConjectureMachines.axRep
+private theorem same_axRep : OpenTuring.Calculus.ORear.axRep = ConjectureMachines.axRep := by
+  unfold OpenTuring.Calculus.ORear.axRep ConjectureMachines.axRep
   simp only [same_zfEq, same_zfMem, same_zfImp, same_zfAll, same_zfEx, same_zfAnd, same_axRepRhs]
 
-private theorem same_axPow : Turing.Calculus.ORear.axPow = ConjectureMachines.axPow := by
-  unfold Turing.Calculus.ORear.axPow ConjectureMachines.axPow
+private theorem same_axPow : OpenTuring.Calculus.ORear.axPow = ConjectureMachines.axPow := by
+  unfold OpenTuring.Calculus.ORear.axPow ConjectureMachines.axPow
   simp only [same_zfMem, same_zfImp, same_zfAll, same_zfEx]
 
-private theorem same_axUni : Turing.Calculus.ORear.axUni = ConjectureMachines.axUni := by
-  unfold Turing.Calculus.ORear.axUni ConjectureMachines.axUni
+private theorem same_axUni : OpenTuring.Calculus.ORear.axUni = ConjectureMachines.axUni := by
+  unfold OpenTuring.Calculus.ORear.axUni ConjectureMachines.axUni
   simp only [same_zfMem, same_zfImp, same_zfAll, same_zfEx, same_zfAnd]
 
-private theorem same_axInfSingleton : Turing.Calculus.ORear.axInfSingleton = ConjectureMachines.axInfSingleton := by
-  unfold Turing.Calculus.ORear.axInfSingleton ConjectureMachines.axInfSingleton
+private theorem same_axInfSingleton : OpenTuring.Calculus.ORear.axInfSingleton = ConjectureMachines.axInfSingleton := by
+  unfold OpenTuring.Calculus.ORear.axInfSingleton ConjectureMachines.axInfSingleton
   simp only [same_zfEq, same_zfMem, same_zfImp, same_zfAll, same_zfAnd]
 
-private theorem same_axInf : Turing.Calculus.ORear.axInf = ConjectureMachines.axInf := by
-  unfold Turing.Calculus.ORear.axInf ConjectureMachines.axInf
+private theorem same_axInf : OpenTuring.Calculus.ORear.axInf = ConjectureMachines.axInf := by
+  unfold OpenTuring.Calculus.ORear.axInf ConjectureMachines.axInf
   simp only [same_zfMem, same_zfImp, same_zfAll, same_zfEx, same_zfAnd, same_axInfSingleton]
 
 /-- Both presentations generate exactly the same judgments, including on raw codes. -/
 theorem orear_provable_iff {n : Nat} :
-    Turing.Calculus.ORear.ZFProvable n ↔ ConjectureMachines.ZFProvable n := by
+    OpenTuring.Calculus.ORear.ZFProvable n ↔ ConjectureMachines.ZFProvable n := by
   constructor
   · intro h
     induction h with
@@ -328,8 +328,8 @@ theorem orear_provable_iff {n : Nat} :
     | inf => rw [← same_axInf]; exact .inf
 
 theorem orear_iff :
-    Turing.Calculus.ORear.ZFInconsistent ↔ ConjectureMachines.ZFInconsistent := by
-  unfold Turing.Calculus.ORear.ZFInconsistent ConjectureMachines.ZFInconsistent
+    OpenTuring.Calculus.ORear.ZFInconsistent ↔ ConjectureMachines.ZFInconsistent := by
+  unfold OpenTuring.Calculus.ORear.ZFInconsistent ConjectureMachines.ZFInconsistent
   rw [same_zfMem, orear_provable_iff]
 
 end ZF171

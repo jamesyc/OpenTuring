@@ -8,7 +8,7 @@ interprets halting in each model’s own natural numbers.
 
 `I0_387.machine` is the published raw natural-number table.
 `I0_387.offsetMachine` wraps that same literal for the shared
-`Turing.Machine.Offset` execution and arithmetic APIs. The published
+`OpenTuring.Machine.Offset` execution and arithmetic APIs. The published
 `blankHalts` predicate retains `I0451.Halts machine blank`;
 [`blankHalts_iff_offset`](formalization/I0_387/Compatibility/Machine.lean)
 connects it to the shared representation.
@@ -19,4 +19,4 @@ connects it to the shared representation.
 - [Machine table](data/I0-387.tm) and [original paper](paper/i0-387.pdf)
 - [Building and checking the Lean 4.36 port](docs/reproduction.md)
 - [Sources and provenance](docs/provenance.md)
-- [Reusable Turing components](../Turing/README.md)
+- [Reusable OpenTuring components](../OpenTuring/README.md)

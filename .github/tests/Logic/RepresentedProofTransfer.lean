@@ -1,13 +1,13 @@
 module
-import Turing.Logic.ProofTransfer.Represented
+import OpenTuring.Logic.ProofTransfer.Represented
 
 set_option warningAsError true
 
 
-assert_not_imported Turing.Logic.Membership Turing.Theory.ZF.Axioms
-  Turing.Calculus.CGB2.Certificates.Theory
+assert_not_imported OpenTuring.Logic.Membership OpenTuring.Theory.ZF.Axioms
+  OpenTuring.Calculus.CGB2.Certificates.Theory
 
-open Turing.Logic.ProofTransfer
+open OpenTuring.Logic.ProofTransfer
 
 example : ¬ProofPredicateReading (M := Nat) id
     (fun _ _ => False) (fun _ _ => True) := by

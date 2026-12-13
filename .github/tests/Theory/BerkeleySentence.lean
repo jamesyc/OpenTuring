@@ -1,12 +1,12 @@
 module
-import Turing.Theory.Berkeley.Sentence
+import OpenTuring.Theory.Berkeley.Sentence
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.Berkeley.ZF
-  Turing.Theory.Berkeley.AxiomSemantics Turing.SetTheory.Square.FromClassModel
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.Theory.Berkeley.ZF
+  OpenTuring.Theory.Berkeley.AxiomSemantics OpenTuring.SetTheory.Square.FromClassModel
 
-open Turing.Theory.Berkeley
+open OpenTuring.Theory.Berkeley
 
-example : Turing.Logic.Membership.Closed berkeleyAxiom := berkeleyAxiom_closed
+example : OpenTuring.Logic.Membership.Closed berkeleyAxiom := berkeleyAxiom_closed

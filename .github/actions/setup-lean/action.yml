@@ -25,7 +25,7 @@ runs:
         use-mathlib-cache: 'false'
 
     - id: core
-      name: Restore Turing and Foundation
+      name: Restore OpenTuring and Foundation
       if: steps.keys.outputs.core_key != ''
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
@@ -52,4 +52,4 @@ runs:
     - name: Rebuild missing library objects
       if: inputs.role == 'reader' && steps.core.outputs.cache-hit != 'true'
       shell: bash
-      run: lake build Turing
+      run: lake build OpenTuring

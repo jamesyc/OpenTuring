@@ -1,15 +1,15 @@
 module
-public import Turing.Calculus.CGB2.Named.Compilation
+public import OpenTuring.Calculus.CGB2.Named.Compilation
 public import Berkeley_279.Interpretation.ExtensionalityProof
 @[expose] public section
 
 namespace Berkeley_279.NamedTheory
-open Turing.ClassicalProof.Named Turing.ClassicalProof.CGB2Iso
-open Turing.Calculus.CGB2.Named
+open OpenTuring.ClassicalProof.Named OpenTuring.ClassicalProof.CGB2Iso
+open OpenTuring.Calculus.CGB2.Named
 
 /-- The original native derivability predicate, expressed in the pinned
 compiler's code convention by the proved Cantor involution. -/
-def Native (n : Nat) : Prop := Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms (sw n)
+def Native (n : Nat) : Prop := OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms (sw n)
 
 theorem base {p : Nat} (h : CGB2Proof p) : Native p := .base (sw_of_logic h)
 
@@ -26,7 +26,7 @@ theorem gen (x : Nat) {a : Nat} (h : Native a) : Native (cQ x a) := by
 /-- Exact literal syntax is converted to the compiler representation using
 the reusable wrapper equivalence, after native `E` has been eliminated. -/
 theorem native_of_raw (p : Source.Formula) (pure : p.Pure) (separated : Separated p)
-    (h : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p.code) : Native (toCGB2 (named p)) := by
+    (h : OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p.code) : Native (toCGB2 (named p)) := by
   have implication := base (raw_compilation p pure separated).1
   unfold Native at implication ⊢
   rw [sw_cI, sw_invol] at implication
@@ -37,8 +37,8 @@ the source's open matrices are the assumptions, and native GEN closes them. -/
 def close (p : Source.Formula) : Source.Formula :=
   (List.range 9).foldr Source.Formula.Q p
 
-theorem close_derives (p : Source.Formula) (h : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p.code) :
-    Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms (close p).code := by
+theorem close_derives (p : Source.Formula) (h : OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p.code) :
+    OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms (close p).code := by
   unfold close
   generalize List.range 9 = xs
   induction xs with
@@ -65,7 +65,7 @@ def matrices : List Source.Formula :=
   [Interpretation.pureExtensionality, Source.axiom2, Source.axiom3, Source.axiom4]
 
 theorem matrices_derive (p : Source.Formula) (h : p ∈ matrices) :
-    Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p.code := by
+    OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms p.code := by
   simp only [matrices, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl
   · exact Interpretation.derives_pure_extensionality
@@ -77,7 +77,7 @@ theorem matrices_pure (p : Source.Formula) (h : p ∈ matrices) : p.Pure ∧ Sep
   simp only [matrices, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl <;>
     simp [Interpretation.pureExtensionality, Interpretation.incomingAgreement,
-      Source.axiom2, Source.axiom3, Source.axiom4, Turing.Calculus.CGB2.Primitive.Formula.Pure, Separated]
+      Source.axiom2, Source.axiom3, Source.axiom4, OpenTuring.Calculus.CGB2.Primitive.Formula.Pure, Separated]
 
 /-- An explicit ordinary named-variable theory: the library's full hull
 schema, equality characterized by both membership positions, and the
@@ -101,11 +101,11 @@ theorem compile {p : FOFormula} (proof : ND Axiom [] p) : Native (toCGB2 p) :=
 
 /-- Native consistency therefore rules out an ordinary natural-deduction
 contradiction from the emitted matrices and the full library hull schema. -/
-theorem consistent_of_native_consistent (consistent : Turing.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms) :
+theorem consistent_of_native_consistent (consistent : OpenTuring.Calculus.CGB2.BeforeAX.Consistent Source.extraAxioms) :
     ¬ND Axiom [] .bot := by
   intro contradiction
-  have falseProof : Turing.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms Turing.Calculus.CGB2.cF := by
+  have falseProof : OpenTuring.Calculus.CGB2.BeforeAX.Derives Source.extraAxioms OpenTuring.Calculus.CGB2.cF := by
     simpa only [Native, toCGB2, sw_two] using compile contradiction
-  exact consistent (.mp (.base (Turing.Calculus.CGB2.proof_explosion 1)) falseProof)
+  exact consistent (.mp (.base (OpenTuring.Calculus.CGB2.proof_explosion 1)) falseProof)
 
 end Berkeley_279.NamedTheory

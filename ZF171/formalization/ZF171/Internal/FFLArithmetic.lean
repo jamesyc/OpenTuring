@@ -1,7 +1,7 @@
 module
 
 public import ZF171.Internal.PAEquivalence
-public import Turing.Arithmetic.NativePA.Definability
+public import OpenTuring.Arithmetic.NativePA.Definability
 
 /-! Read ordinary Peano-arithmetic formulas on the carrier of a Foundation arithmetic
 model. Bound variables in Foundation count inwards from the most recent binder.
@@ -11,20 +11,20 @@ The environment below keeps this convention independent of named binders. -/
 namespace ZF171.FFLArithmetic
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
-open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
-open Turing.Arithmetic.Model
-open Turing.Arithmetic.Model.BinaryHistory
+open OpenTuring.ClassicalProof OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Translation
+open OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.Model.BinaryHistory
 
 scoped instance named (M : Type*) [ORingStructure M] : PAStructure M :=
-  Turing.Arithmetic.NativePA.arithmeticStructure M
+  OpenTuring.Arithmetic.NativePA.arithmeticStructure M
 
 theorem namedModel {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : PAModel M :=
-  Turing.Arithmetic.NativePA.model
+  OpenTuring.Arithmetic.NativePA.model
 
 section Mathlib
 open _root_.FirstOrder _root_.FirstOrder.Language
 open ZF171.Internal
-open Turing.Theory.ZF.ORear.Internal Turing.ClassicalProof.Arithmetic.Internal Turing.ClassicalProof.Arithmetic.PAM
+open OpenTuring.Theory.ZF.ORear.Internal OpenTuring.ClassicalProof.Arithmetic.Internal OpenTuring.ClassicalProof.Arithmetic.PAM
 
 scoped instance arithmetic (A : Type) [ORingStructure A] : L_arith.Structure A where
   funMap
@@ -45,18 +45,18 @@ def unwrap : PAM A ≃[L_arith] A where
   map_fun' := by intro n f v; cases f <;> rfl
   map_rel' := by intro n r; exact _root_.Empty.elim r
 
-theorem peano [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] : A ⊨ Turing.Arithmetic.Model.PA := by
+theorem peano [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] : A ⊨ OpenTuring.Arithmetic.Model.PA := by
   have : PAModel A := namedModel
   exact (StrongHomClass.elementarilyEquivalent (L := L_arith) (unwrap A)).theory_model_iff.mp (pam_models_PA (M := A))
 
 /-- A closed Foundation arithmetic sentence for the internal O'Rear proof search. -/
 def refutation : ArithmeticSemisentence 0 :=
-  Turing.Arithmetic.NativePA.translateFormula (fun _ => .func Language.Zero.zero ![]) paZFInconsistent
+  OpenTuring.Arithmetic.NativePA.translateFormula (fun _ => .func Language.Zero.zero ![]) paZFInconsistent
 
 theorem refutation_iff_orear [A↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
     refutation.Evalb (M := A) ![] ↔ @MZFInconsistent A (named A) namedModel := by
   have : PAModel A := namedModel
-  have h := Turing.Arithmetic.NativePA.formula_eval (V := A) (n := 0) (ξ := _root_.Empty)
+  have h := OpenTuring.Arithmetic.NativePA.formula_eval (V := A) (n := 0) (ξ := _root_.Empty)
     paZFInconsistent (fun _ => .func Language.Zero.zero ![]) _root_.Empty.elim ![]
   exact h.trans <| (PAM.holdsIn_iff_raw (fun _ => (⟨0⟩ : PAM A)) paZFInconsistent).symm.trans <|
     paZFInconsistent_holdsIn_iff _

@@ -2,24 +2,24 @@ module
 
 public import ZF171.Logic.History
 public import ZF171.Machine
-public import Turing.Logic.BinaryHaltingFormula
+public import OpenTuring.Logic.BinaryHaltingFormula
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 
 @[expose] public section
 
 namespace ZF171.Logic
 
-open Turing.Theory.ZF
-open Turing.Logic.Membership.UncheckedSetFormula
-open Turing.SetTheory.Arithmetic
+open OpenTuring.Theory.ZF
+open OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.SetTheory.Arithmetic
 
 /-- The first-order membership sentence whose ZF provability is at issue. -/
 def H171 : Formula :=
   finBinaryHalting (Transition.toBinary table) 0
 
 private theorem missingRow_iff {V : Type u} (E : V → V → Prop)
-    (c : Turing.Logic.FirstOrder.Internal.Configuration V) :
+    (c : OpenTuring.Logic.FirstOrder.Internal.Configuration V) :
     MissingBinaryRow E Fin.val (Transition.toBinary table) c ↔
       ∃ t, Numeral E 120 c.state ∧ BitCons E false t c.right := by
   constructor

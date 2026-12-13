@@ -1,13 +1,13 @@
 module
 public import I3_276.Search.Round
-open Turing (Store)
+open OpenTuring (Store)
 
-open Turing.Machine.Simulation (Terminates)
+open OpenTuring.Machine.Simulation (Terminates)
 @[expose] public section
 
-open Turing
+open OpenTuring
 namespace I3_276.Search
-open Turing.Calculus.RelationEquations Turing.Machine.Packed
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed
 
 inductive StopsIn (c : Code) : Nat → State → Prop
   | stop : sourceStep c s = none → StopsIn c 0 s
@@ -55,7 +55,7 @@ theorem round_refines {c : Code} (placed : ∀ l, Layout c (program l) (labelPC 
   have entry : Path c (entryState s v) (stateOf (labelPC .context) loaded) := runs_refine e (placed .entry)
   have trace := Visits.refines placed ctx
   change Runs _ _ (if T.1 = 1 then .halt else .go .entry) _ at row
-  unfold Enumeration.next Turing.Search.NatSentinelScheduler.next
+  unfold Enumeration.next OpenTuring.Search.NatSentinelScheduler.next
   by_cases found : T.1 = 1
   · simp only [show (Enumeration.trial s.begin.pending s.begin.incumbent).1 = 1 from found, ↓reduceIte]
     rw [ite_eq_left found] at row
@@ -64,7 +64,7 @@ theorem round_refines {c : Code} (placed : ∀ l, Layout c (program l) (labelPC 
     simp only [T,show (Enumeration.trial s.begin.pending s.begin.incumbent).1 ≠ 1 from found,↓reduceIte] at row
     refine ⟨w,_,?_,entry,trace.trans (runs_refine row (placed .rows))⟩
     intro eq
-    have impossible := congrArg Turing.RegisterMachine.State.pc eq
+    have impossible := congrArg OpenTuring.RegisterMachine.State.pc eq
     exact (by decide : labelPC .entry ≠ labelPC .context) impossible
 
 theorem scheduler_simulates {c : Code} (placed : ∀ l, Layout c (program l) (labelPC l) c.size)

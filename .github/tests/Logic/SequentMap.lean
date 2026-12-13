@@ -1,9 +1,9 @@
 module
-import Turing.Logic.ProofTransfer.SequentMap.Typed
-import Turing.FirstOrder.MembershipLanguage
+import OpenTuring.Logic.ProofTransfer.SequentMap.Typed
+import OpenTuring.FirstOrder.MembershipLanguage
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.Arithmetic.Bootstrapping
-open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic Turing.Logic.ProofTransfer
+open FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic OpenTuring.Logic.ProofTransfer
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]

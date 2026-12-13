@@ -26,5 +26,5 @@ The Lean decoder includes the five additional windows reached by
 taking all positive returns, including the three off-list returns in
 the draft. Compact instruction labels omit the two deleted sites of
 each of the 70 shortened pushes. This yields the push block already
-used by Turing's shared emitter proof. The complete simulation
+used by OpenTuring's shared emitter proof. The complete simulation
 checks both branches of every conditional subtraction.

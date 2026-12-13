@@ -1,12 +1,12 @@
 module
-import Turing.FirstOrder.Definability.FiniteLists
+import OpenTuring.FirstOrder.Definability.FiniteLists
 
 set_option warningAsError true in
-assert_not_imported Foundation.FirstOrder.Arithmetic.Basic.Model Turing.Arithmetic.Model.Language
-  Turing.Arithmetic.Model.Semantics Turing.Arithmetic.Model.PA.Axioms Turing.Arithmetic.Model.PA.Coding
-  Turing.RegisterMachine.ModelArithmetic Turing.ClassicalProof.Arithmetic.CertificateVerification
+assert_not_imported Foundation.FirstOrder.Arithmetic.Basic.Model OpenTuring.Arithmetic.Model.Language
+  OpenTuring.Arithmetic.Model.Semantics OpenTuring.Arithmetic.Model.PA.Axioms OpenTuring.Arithmetic.Model.PA.Coding
+  OpenTuring.RegisterMachine.ModelArithmetic OpenTuring.ClassicalProof.Arithmetic.CertificateVerification
 
-open _root_.FirstOrder Turing.FirstOrder
+open _root_.FirstOrder OpenTuring.FirstOrder
 universe u v w z
 variable {L : Language.{u, v}} {A : Type w} {B : Type z} [L.Structure A] [L.Structure B]
 

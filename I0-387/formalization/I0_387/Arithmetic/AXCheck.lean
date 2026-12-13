@@ -1,7 +1,7 @@
 module
 public import I0_387.Source.AXSites
 public import I0_387.Source.AxiomOrder
-public import Turing.Verification.VerifyInterval
+public import OpenTuring.Verification.VerifyInterval
 public import I0_387.Source.MacroReturn
 import all Init.Data.Array.Basic
 import all Init.Data.Array.Set
@@ -15,7 +15,7 @@ import all Init.Prelude
 next observable source instruction, allowing the decoder's pure returns.
 Only operator control flow is checked; register values remain abstract. -/
 namespace I0_387Native.Program.AXCheck
-open I0_387 Turing.RegisterMachine.Observable I0_387.Source.AXSites
+open I0_387 OpenTuring.RegisterMachine.Observable I0_387.Source.AXSites
 
 def check (i : Nat) : Bool :=
   if i ≥ 261 then true else

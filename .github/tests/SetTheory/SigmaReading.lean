@@ -1,11 +1,11 @@
 module
-import Turing.SetTheory.Arithmetic.SigmaReading
+import OpenTuring.SetTheory.Arithmetic.SigmaReading
 import Foundation.FirstOrder.Arithmetic.Definability.Hierarchy
 
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Logic.FirstOrder Turing.OmegaInterpretation
+open OpenTuring.Logic.FirstOrder OpenTuring.OmegaInterpretation
 
 private def sentence : 𝚺ᴬ₁.Sentence := .mkSigma “∃ t, ∀ x < t, x < t”
 
@@ -21,5 +21,5 @@ example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
   rw [← assignments]
   exact compileSigma_internal_eval _ sentence.sigma_prop env
 
-#print axioms Turing.Logic.FirstOrder.compileSigma_correct
-#print axioms Turing.OmegaInterpretation.compileSigma_internal_eval
+#print axioms OpenTuring.Logic.FirstOrder.compileSigma_correct
+#print axioms OpenTuring.OmegaInterpretation.compileSigma_internal_eval

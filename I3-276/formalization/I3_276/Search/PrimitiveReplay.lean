@@ -1,17 +1,17 @@
 module
 public import I3_276.Search.MacroRules
-public import Turing.Calculus.GuardedEquations.Search.SearchInstructions
-open Turing (Store)
+public import OpenTuring.Calculus.GuardedEquations.Search.SearchInstructions
+open OpenTuring (Store)
 
 @[expose] public section
 
-open Turing
+open OpenTuring
 
-open Turing.Encoding.Words
+open OpenTuring.Encoding.Words
 
 namespace I3_276.Search
 
-open Turing.Compiler (Program Executes)
+open OpenTuring.Compiler (Program Executes)
 
 /-- Transport normal executions of a reference macro into the source AST.
 All fragments handled here are free of nonlocal scheduler jumps. -/
@@ -32,23 +32,23 @@ theorem seq_replay {p q a b} (hp : Replays p a) (hq : Replays q b) :
     exact ⟨rfl,.cons (hp left).2 (single (hq right).2)⟩
   | reenter first second _ => cases (hq second).1
 
-theorem inc_replay (r : Nat) : Replays (.inc r) (Turing.Compiler.Source.inc (reg r)) := by
+theorem inc_replay (r : Nat) : Replays (.inc r) (OpenTuring.Compiler.Source.inc (reg r)) := by
   intro s t out h
-  obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.run_inc _ _)
+  obtain ⟨rfl,rfl⟩ := h.deterministic (OpenTuring.Compiler.Source.run_inc _ _)
   exact ⟨rfl,.inc _ _⟩
 
-theorem nil_replay : Replays (.seq []) (Turing.Compiler.Source.break_ 0) := by
+theorem nil_replay : Replays (.seq []) (OpenTuring.Compiler.Source.break_ 0) := by
   intro s t out h
   cases h
   exact ⟨rfl,.nil _⟩
 
 theorem ifZeroElseDecrement_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))} (hp : Replays p q) :
-    Replays (.branch r (.seq []) p) (Turing.Compiler.Source.ifZeroElseDecrement (reg r) q) := by
+    Replays (.branch r (.seq []) p) (OpenTuring.Compiler.Source.ifZeroElseDecrement (reg r) q) := by
   intro s t out h
   by_cases z : s (reg r) = 0
-  · have inner : Executes (.seq (Turing.Compiler.Source.dec (reg r))
-        (Turing.Compiler.Source.break_ 1)) s .normal s :=
-      .leftExit (Turing.Compiler.Source.dec_zero z) rfl
+  · have inner : Executes (.seq (OpenTuring.Compiler.Source.dec (reg r))
+        (OpenTuring.Compiler.Source.break_ 1)) s .normal s :=
+      .leftExit (OpenTuring.Compiler.Source.dec_zero z) rfl
     cases h with
     | leftExit first ex => rw [(first.deterministic inner).1] at ex; contradiction
     | rightExit first second ex =>
@@ -57,16 +57,16 @@ theorem ifZeroElseDecrement_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))}
       cases ex
       exact ⟨rfl,.zero z hrun⟩
     | reenter first second _ => cases (hp second).1
-  · obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.ifZeroElseDecrement_pos z)
+  · obtain ⟨rfl,rfl⟩ := h.deterministic (OpenTuring.Compiler.Source.ifZeroElseDecrement_pos z)
     exact ⟨rfl,.pos z (.nil _)⟩
 
 private theorem decrementIfPositive_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))} (hp : Replays p q) :
-    Replays (.branch r p (.seq [])) (Turing.Compiler.Source.decrementIfPositive (reg r) q) := by
+    Replays (.branch r p (.seq [])) (OpenTuring.Compiler.Source.decrementIfPositive (reg r) q) := by
   intro s t out h
   by_cases z : s (reg r) = 0
-  · obtain ⟨rfl,rfl⟩ := h.deterministic (Turing.Compiler.Source.decrementIfPositive_zero z)
+  · obtain ⟨rfl,rfl⟩ := h.deterministic (OpenTuring.Compiler.Source.decrementIfPositive_zero z)
     exact ⟨rfl,.zero z (.nil _)⟩
-  · have dec := Turing.Compiler.Source.dec_pos z
+  · have dec := OpenTuring.Compiler.Source.dec_pos z
     cases h with
     | leftExit first ex => rw [(first.deterministic dec).1] at ex; contradiction
     | rightExit first second ex =>
@@ -77,46 +77,46 @@ private theorem decrementIfPositive_replay {r : Nat} {p : Stmt} {q : (Program (F
     | reenter first second _ => cases (hp second).1
 
 theorem loop_replay {r : Nat} {p : Stmt} {q : (Program (Fin 12))} (hp : Replays p q) :
-    Replays (.loop r false p) (Turing.Compiler.Source.whileDecrementing (reg r) q) := by
+    Replays (.loop r false p) (OpenTuring.Compiler.Source.whileDecrementing (reg r) q) := by
   intro s t out h
-  generalize eq : Turing.Compiler.Source.whileDecrementing (reg r) q = tree at h
+  generalize eq : OpenTuring.Compiler.Source.whileDecrementing (reg r) q = tree at h
   induction h with
   | instruction =>
     cases eq
   | @leftExit left s t right out flow first exit ih =>
     cases eq
     by_cases z : s (reg r) = 0
-    · obtain ⟨rfl,rfl⟩ := first.deterministic (Turing.Compiler.Source.dec_zero z)
+    · obtain ⟨rfl,rfl⟩ := first.deterministic (OpenTuring.Compiler.Source.dec_zero z)
       cases exit
       exact ⟨rfl,.loopZero _ z⟩
-    · rw [(first.deterministic (Turing.Compiler.Source.dec_pos z)).1] at exit
+    · rw [(first.deterministic (OpenTuring.Compiler.Source.dec_pos z)).1] at exit
       contradiction
   | rightExit first second exit _ _ =>
     cases eq
     cases second with
     | leftExit body inner => rw [(hp body).1] at inner; contradiction
     | rightExit body cont inner =>
-      have hc := cont.deterministic (Turing.Compiler.Source.run_continue 1 _)
+      have hc := cont.deterministic (OpenTuring.Compiler.Source.run_continue 1 _)
       rw [hc.1] at inner
       cases inner
       contradiction
-    | reenter body cont _ => cases (cont.deterministic (Turing.Compiler.Source.run_continue 1 _)).1
+    | reenter body cont _ => cases (cont.deterministic (OpenTuring.Compiler.Source.run_continue 1 _)).1
   | @reenter a s mid b t out u first second again _ _ ih =>
     cases eq
     by_cases z : s (reg r) = 0
-    · cases (first.deterministic (Turing.Compiler.Source.dec_zero z)).1
-    · obtain ⟨_,rfl⟩ := first.deterministic (Turing.Compiler.Source.dec_pos z)
+    · cases (first.deterministic (OpenTuring.Compiler.Source.dec_zero z)).1
+    · obtain ⟨_,rfl⟩ := first.deterministic (OpenTuring.Compiler.Source.dec_pos z)
       obtain ⟨finish,tail⟩ := ih rfl
       refine ⟨finish,.loopPos z ?_ tail⟩
       cases second with
       | leftExit body inner => rw [(hp body).1] at inner; contradiction
       | rightExit body cont inner =>
-        obtain ⟨_,rfl⟩ := cont.deterministic (Turing.Compiler.Source.run_continue 1 _)
+        obtain ⟨_,rfl⟩ := cont.deterministic (OpenTuring.Compiler.Source.run_continue 1 _)
         exact (hp body).2
-      | reenter body cont _ => cases (cont.deterministic (Turing.Compiler.Source.run_continue 1 _)).1
+      | reenter body cont _ => cases (cont.deterministic (OpenTuring.Compiler.Source.run_continue 1 _)).1
 
 
-open Turing.Compiler
+open OpenTuring.Compiler
 
 
 theorem single_replay {p q} (h : Replays p q) : Replays (.seq [p]) q :=
@@ -158,7 +158,7 @@ theorem replayRules : MacroRules Replays where
   ifZeroElseDecrement := ifZeroElseDecrement_replay
   decrementIfPositive := decrementIfPositive_replay
 
-open Turing.Equational.SearchProgram (Scratch scanLoopEffect scanBodyEffect run_scanBody run_scanLoop scanBody_clean)
+open OpenTuring.Equational.SearchProgram (Scratch scanLoopEffect scanBodyEffect run_scanBody run_scanLoop scanBody_clean)
 
 theorem run_post_scan (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch s) :
     Runs (.loop goal true (scanBody slot)) s .normal
@@ -169,14 +169,14 @@ theorem run_post_scan (slot : Fin 4) (s : (Store Nat (Fin 12))) (clean : Scratch
   have tail := run_scanLoop slot middle (scanBody_clean slot s clean)
   have forward := (loop_replay (r := goal) (replayRules.scanBody slot) tail).2
   have clean' : Scratch raised := ⟨
-    by simpa [raised,Store.set,reg,goal,Turing.Equational.SearchProgram.expected] using clean.expectedEmpty,
-    by simpa [raised,Store.set,reg,goal,Turing.Equational.SearchProgram.tok] using clean.tokenEmpty,
-    by simpa [raised,Store.set,reg,goal,Turing.Equational.SearchProgram.u] using clean.auxiliaryEmpty⟩
+    by simpa [raised,Store.set,reg,goal,OpenTuring.Equational.SearchProgram.expected] using clean.expectedEmpty,
+    by simpa [raised,Store.set,reg,goal,OpenTuring.Equational.SearchProgram.tok] using clean.tokenEmpty,
+    by simpa [raised,Store.set,reg,goal,OpenTuring.Equational.SearchProgram.u] using clean.auxiliaryEmpty⟩
   have full := run_scanLoop slot raised clean'
   have pos : raised (reg goal) ≠ 0 := by simp [raised]
   have cancel : raised.set (reg goal) (raised (reg goal) - 1) = s := by
     simp [raised,Store.set_set,Store.set_same]
-  have body' : Executes (Turing.Equational.SearchProgram.scanBody slot)
+  have body' : Executes (OpenTuring.Equational.SearchProgram.scanBody slot)
       (raised.set (reg goal) (raised (reg goal) - 1)) .normal middle := by rwa [cancel]
   have fromRaised := Source.whileDecrementing_pos pos body' tail
   have finish := (fromRaised.deterministic full).2

@@ -2,7 +2,7 @@ module
 
 public import ZF171.Internal.PAImplication
 public import ZF171.Internal.CEnumSoundnessArith
-public import Turing.Theory.ZF.ORear.Internal.StagesAndHull
+public import OpenTuring.Theory.ZF.ORear.Internal.StagesAndHull
 
 /-!
 # The exact ZF171 equivalence as a theorem of Peano arithmetic
@@ -17,10 +17,10 @@ models, including nonstandard models. Completeness yields a PA derivation.
 namespace ZF171.Internal
 
 open FirstOrder FirstOrder.Language
-open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
-open Turing.Theory.ZF.ORear.Internal Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model
-open Turing.Arithmetic.Model.BinaryHistory
+open OpenTuring.ClassicalProof OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Translation
+open OpenTuring.Theory.ZF.ORear.Internal OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.Model.BinaryHistory
 open ZF171.Verification
 
 theorem pa_proves_halting_iff_inconsistent :

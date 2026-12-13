@@ -1,10 +1,10 @@
 module
-import Turing.Machine.ListWindow.Soundness
+import OpenTuring.Machine.ListWindow.Soundness
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.Arithmetic.Basic
 
-open Turing.Machine.ListWindow
+open OpenTuring.Machine.ListWindow
 
 -- State false writes a mark and moves right. State true terminates.
 private def transition (state _ : Bool) : Bool × Bool × Option Bool :=
@@ -38,12 +38,12 @@ private theorem interior : InteriorStep transition config fullStep := by
     rfl
 
 example : ∃ k, 0 < k ∧ k ≤ 1 ∧ stop true [true] = true ∧
-    Turing.PartialRun.advance fullStep false k = some true :=
+    OpenTuring.PartialRun.advance fullStep false k = some true :=
   run1_sound (config := config) (next := fullStep) interior
     (show run1 transition stop 1 false [] [false, false] = some (true, [true], [false]) from rfl)
 
 example : ∃ k < 2, ∃ finish,
-    Turing.PartialRun.advance fullStep false k = some finish ∧ finish = true := by
+    OpenTuring.PartialRun.advance fullStep false k = some finish ∧ finish = true := by
   apply runHalt_sound (config := config) (next := fullStep) (terminal := (· = true)) interior
   · intro q left bit rest left' right' moved
     cases q

@@ -8,7 +8,7 @@ Missing address bits read as zero. The new word uses disjoint local program
 counters. Word exits enter the next operator, or resume the source dispatcher. -/
 @[expose] public section
 namespace I0_387.SourceControl
-open Turing.RegisterMachine.Observable SourceData
+open OpenTuring.RegisterMachine.Observable SourceData
 
 /-- Return the complete path and its terminal instruction. -/
 def decode (path : Nat) : Option (Nat × Nat) :=

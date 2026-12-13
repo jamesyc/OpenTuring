@@ -1,11 +1,11 @@
 module
-import Turing.Theory.I0.Pointed
+import OpenTuring.Theory.I0.Pointed
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Choice.DependentChoice
+assert_not_imported OpenTuring.SetTheory.Choice.DependentChoice
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Choice Turing.Theory.I0
+open OpenTuring.SetTheory.Choice OpenTuring.Theory.I0
 
 example {V : Type} [SetStructure V] [Nonempty V] :
     V↓[ℒₛₑₜ] ⊧* zfPointedDCI0 ↔

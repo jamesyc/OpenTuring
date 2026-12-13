@@ -1,19 +1,19 @@
 module
-public import Turing.Calculus.GuardedEquations.Search.Model.CodedTermSyntax
-public import Turing.Arithmetic.SchedulerMeasure
-public import Turing.Calculus.GuardedEquations.Search.Model.ModelScanConsume
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.CodedTermSyntax
+public import OpenTuring.Arithmetic.SchedulerMeasure
+public import OpenTuring.Calculus.GuardedEquations.Search.Model.ModelScanConsume
 
-open Turing.Arithmetic.CodedVector (appendVector_cons appendVector_nil)
+open OpenTuring.Arithmetic.CodedVector (appendVector_cons appendVector_nil)
 @[expose] public section
 
-open Turing
+open OpenTuring
 
 namespace I3_276.InternalDictionary
 
-open Turing.Calculus.RelationEquations Turing.Equational.SearchProgram
-open Turing.Compiler.Source (definableAllCons)
-open Turing.Arithmetic.Machine.SourceCantor
-open Turing.Arithmetic.Machine.SourceWords
+open OpenTuring.Calculus.RelationEquations OpenTuring.Equational.SearchProgram
+open OpenTuring.Compiler.Source (definableAllCons)
+open OpenTuring.Arithmetic.Machine.SourceCantor
+open OpenTuring.Arithmetic.Machine.SourceWords
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

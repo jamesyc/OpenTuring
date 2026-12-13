@@ -1,10 +1,10 @@
 module
-import Turing.Compiler.LexicalPlacement
+import OpenTuring.Compiler.LexicalPlacement
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.Arithmetic.Basic I3_276.Search.Compile
 
-open Turing.Compiler Turing.Compiler.Lexical
+open OpenTuring.Compiler OpenTuring.Compiler.Lexical
 
 private def rows : Rows Nat
   | 0 => some (.decNZ 2 3 1)

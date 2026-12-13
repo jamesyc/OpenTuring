@@ -1,8 +1,8 @@
 module
 
-public import Turing.Theory.ZF.ORear.Internal.ZFToCGB2
+public import OpenTuring.Theory.ZF.ORear.Internal.ZFToCGB2
 public import ZF171.Internal.CEnumSimArith
-public import Turing.ClassicalProof.Arithmetic.Completeness
+public import OpenTuring.ClassicalProof.Arithmetic.Completeness
 
 /-!
 # Object-theory proof in first-order Peano arithmetic
@@ -16,10 +16,10 @@ translation of the exact table's finite-history sentence into the same language.
 namespace ZF171.Internal
 
 open FirstOrder FirstOrder.Language
-open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Translation
-open Turing.Theory.ZF.ORear.Internal Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model
-open Turing.Arithmetic.Model.BinaryHistory
+open OpenTuring.ClassicalProof OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Translation
+open OpenTuring.Theory.ZF.ORear.Internal OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model
+open OpenTuring.Arithmetic.Model.BinaryHistory
 open ZF171.Verification
 
 def arithmeticHaltingSentence : PAFormula := bfToPA (sigma1Halts candidate)

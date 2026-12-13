@@ -6,10 +6,10 @@ public import I0_387.Source.AxiomOrder
 
 /-! AX evaluation with arbitrary internal label values. Formula constructors
 are kept symbolic, including the reordered conjunction in the 387 source. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.Program
 open I0_387.Source
-open Turing.Search.CounterExpressions (modelTag)
+open OpenTuring.Search.CounterExpressions (modelTag)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]

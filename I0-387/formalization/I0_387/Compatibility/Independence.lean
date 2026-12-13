@@ -1,18 +1,18 @@
 module
-public import Turing.Theory.I0.ZFC
+public import OpenTuring.Theory.I0.ZFC
 public import I0_387.Statement
 public import I0_387.Compatibility.Model
-public import Turing.SetTheory.Omega.ProofTransport
+public import OpenTuring.SetTheory.Omega.ProofTransport
 
 /-! Interpret the exact public claim in Foundation's models of ZFC + I₀. -/
 @[expose] public section
 namespace I0_387.Standalone
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
 open scoped FFL.FirstOrder.Arithmetic
-open Turing.Theory.I0 (zfcI0 properUltrapowerSentence)
+open OpenTuring.Theory.I0 (zfcI0 properUltrapowerSentence)
 open I0451.Logic (NamedFormula)
 open I0451.Standalone
-open Turing.OmegaInterpretation
+open OpenTuring.OmegaInterpretation
 
 attribute [local irreducible] properUltrapowerSentence
 
@@ -72,7 +72,7 @@ theorem halting_representation :
   letI : Nonempty V := ne
   letI : SetStructure V := ⟨fun a b => E b a⟩
   letI : V↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := zf_of_model model
-  have read := Turing.FirstOrder.DirectTranslation.Model.translate_iff
+  have read := OpenTuring.FirstOrder.DirectTranslation.Model.translate_iff
     (π := arithmeticTranslation) (M := V) (σ := arithmeticHalting.val)
   rw [interpreted_structure_eq_standard (V := V)] at read
   refine (ofFoundationSentence_eval _ env).trans (read.trans ?_)

@@ -17,7 +17,7 @@ class DistributionTests(unittest.TestCase):
         temp_root = Path(tempfile.gettempdir()).resolve()
         if temp_root.is_relative_to(ROOT):
             temp_root = ROOT.parent
-        workspace = tempfile.TemporaryDirectory(prefix="turing-distribution-", dir=temp_root)
+        workspace = tempfile.TemporaryDirectory(prefix="openturing-distribution-", dir=temp_root)
         self.addCleanup(workspace.cleanup)
         self.work = Path(workspace.name)
 
@@ -30,17 +30,17 @@ class DistributionTests(unittest.TestCase):
 
     def test_library_export_is_self_contained(self):
         export = self.work / "library"
-        subprocess.run(["bash", str(ROOT / "Turing/export.sh"), "--library", str(export)],
+        subprocess.run(["bash", str(ROOT / "OpenTuring/export.sh"), "--library", str(export)],
                        capture_output=True, text=True, check=True)
         self.assertGreater(check_document_links(export), 0)
         self.assertTrue((export / "Vendor/Foundation").is_dir())
-        (export / "Turing/README.md").write_text("[missing](missing.lean)")
+        (export / "OpenTuring/README.md").write_text("[missing](missing.lean)")
         with self.assertRaisesRegex(ValueError, "missing.lean"):
             check_document_links(export)
 
     def test_consumer_cannot_pass_with_missing_source_or_build_roots(self):
         directories = {}
-        for package in ("Consumer", "Turing"):
+        for package in ("Consumer", "OpenTuring"):
             root = self.work / package
             root.mkdir()
             build = root / "build"
@@ -48,12 +48,12 @@ class DistributionTests(unittest.TestCase):
             directories[package] = (str(root), str(build))
         packages = json.dumps([[pkg, *paths] for pkg, paths in directories.items()])
         source = self.work / "Consumer/Consumer.lean"
-        source.write_text("module\nimport Turing.Calculus.CGB2.Codes\n")
+        source.write_text("module\nimport OpenTuring.Calculus.CGB2.Codes\n")
         (self.work / "Consumer/build/Consumer.olean").touch()
         with mock.patch.object(consumers.subprocess, "check_output", return_value=packages):
-            with self.assertRaisesRegex(RuntimeError, "no Turing source modules"):
+            with self.assertRaisesRegex(RuntimeError, "no OpenTuring source modules"):
                 consumers.check_artifacts(self.work, source, "library", "CGB2", {})
-            (self.work / "Turing/build").rmdir()
+            (self.work / "OpenTuring/build").rmdir()
             with self.assertRaisesRegex(RuntimeError, "missing source or build root"):
                 consumers.check_artifacts(self.work, source, "library", "CGB2", {})
 

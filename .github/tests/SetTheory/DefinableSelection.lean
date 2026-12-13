@@ -1,8 +1,8 @@
 module
-import Turing.SetTheory.Recursion.DefinableSelection
+import OpenTuring.SetTheory.Recursion.DefinableSelection
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory FFL.FirstOrder.SetTheory.Replacement
-open Turing.SetTheory.Recursion
+open OpenTuring.SetTheory.Recursion
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     (allowed : V → V → Prop) (select : V → V) (defined : ℒₛₑₜ-function₁ select)

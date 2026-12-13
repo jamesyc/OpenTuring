@@ -7,23 +7,23 @@ public import Berkeley_279.Search.ArithmeticEmitter
 public import Berkeley_279.Search.Simulation
 
 @[expose] public section
-open Turing.Calculus.CGB2
+open OpenTuring.Calculus.CGB2
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
 
 namespace Berkeley_279.Search.ArithmeticTree
-open Turing.FirstOrder
-open Turing.Calculus.CGB2
+open OpenTuring.FirstOrder
+open OpenTuring.Calculus.CGB2
 open _root_.FirstOrder _root_.FirstOrder.Language
-open Turing.RegisterMachine (ProgramTree DAGPrim)
-open Turing.RegisterMachine.ModelReachability
-open Turing.RegisterMachine.ModelTree
-open Turing.Arithmetic.Model
+open OpenTuring.RegisterMachine (ProgramTree DAGPrim)
+open OpenTuring.RegisterMachine.ModelReachability
+open OpenTuring.RegisterMachine.ModelTree
+open OpenTuring.Arithmetic.Model
 open Berkeley_279.Search.TreeData
 
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
 include hPA
-open Turing.Calculus.CGB2.BeforeAX.Internal
+open OpenTuring.Calculus.CGB2.BeforeAX.Internal
 
 open Classical in
 theorem modifiedAX_runsA (np t w a d h pl : A) :
@@ -124,13 +124,13 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
         (registers np' st.mem.h st.mem.w (zeroA A) st.mem.d (addA A st.mem.t st.mem.h)
           (ofNatA A 1) (zeroA A) (sndC A code)) := by
       dsimp only [Berkeley_279.Search.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np', st.mem.h, st.mem.w, (zeroA A), st.mem.d, (addA A st.mem.t st.mem.h), (zeroA A), (zeroA A), (sndC A code)⟩ (ofNatA A 1))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np', st.mem.h, st.mem.w, (zeroA A), st.mem.d, (addA A st.mem.t st.mem.h), (zeroA A), (zeroA A), (sndC A code)⟩ (ofNatA A 1))]
       exact subExecA_incContinue (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨6, by decide⟩ 2 _
     rcases h36 [true, true] ⟨7331, by decide⟩ hsub_36 hloc_36 ⟨0, by decide⟩ htgt_36_cont with
       ⟨l36, a36, b36, hr36⟩
-    rcases Turing.Arithmetic.BetaTraces.trans hPA hr50_0 hr181 with ⟨aa1, bb1, hra1⟩
-    rcases Turing.Arithmetic.BetaTraces.trans hPA hra1 hr182 with ⟨aa2, bb2, hra2⟩
-    rcases Turing.Arithmetic.BetaTraces.trans hPA hra2 hr36 with ⟨aa3, bb3, hra3⟩
+    rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hr50_0 hr181 with ⟨aa1, bb1, hra1⟩
+    rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hra1 hr182 with ⟨aa2, bb2, hra2⟩
+    rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hra2 hr36 with ⟨aa3, bb3, hra3⟩
     have h31 := dagNd_30_runsA hPA np' st.mem.h st.mem.w (zeroA A) st.mem.d
       (addA A st.mem.t st.mem.h) (ofNatA A 1) (sndC A code)
     by_cases hsum : addA A st.mem.t st.mem.h = ofNatA A 1
@@ -143,7 +143,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
         simp [stepCommand, shiftMemory, axOutput, stepCommand, shiftMemory, axOutput, hsum]
       rw [hcstep]
       rcases h31.1 hsum [false] ⟨0, by decide⟩ hsub_31 hloc_31 with ⟨l31, a31, b31, sk, hr31, hhalt⟩
-      rcases Turing.Arithmetic.BetaTraces.trans hPA hra3 hr31 with ⟨aa4, bb4, hra4⟩
+      rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hra3 hr31 with ⟨aa4, bb4, hra4⟩
       exact ⟨_, aa4, bb4, sk, hra4, hhalt⟩
     · have hcstep : (stepEnumerator (arithmeticOperations A)) Source.extraAxiomsA st = some ⟨np', sndC A code,
           ⟨st.mem.h, sndC A st.mem.w, st.mem.d, fstC A st.mem.w⟩⟩ := by
@@ -156,7 +156,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
       rw [hcstep]
       rcases h31.2 hsum [false] ⟨0, by decide⟩ hsub_31 hloc_31 ⟨21, by decide⟩ htgt_31 with
         ⟨l31, a31, b31, hr31⟩
-      rcases Turing.Arithmetic.BetaTraces.trans hPA hra3 hr31 with ⟨aa4, bb4, hra4⟩
+      rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hra3 hr31 with ⟨aa4, bb4, hra4⟩
       exact ⟨_, aa4, bb4, hra4⟩
   · rcases pa_cases hPA k with rfl | ⟨a, rfl⟩
     · have hfc1 : fstC A code = ofNatA A 1 := hck
@@ -172,7 +172,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
           (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code)) := by
         dsimp only [Berkeley_279.Search.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (ofNatA A 1), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (zeroA A))]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (ofNatA A 1), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (zeroA A))]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
       have h175 : SubExecA registerDAG (fun _ => .halt) A registerNode_165
           (registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
@@ -208,7 +208,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
       rcases h181 [true, false, true,
         false] ⟨38, by decide⟩ hsub_181 hloc_181 ⟨21, by decide⟩ htgt_181_cont with
         ⟨l181, a181, b181, hr181⟩
-      rcases Turing.Arithmetic.BetaTraces.trans hPA hr50_1 hr181 with ⟨aa, bb, hra⟩
+      rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hr50_1 hr181 with ⟨aa, bb, hra⟩
       have hmp : (stepEnumerator (arithmeticOperations A)) Source.extraAxiomsA st = some ⟨np', sndC A (sndC A code), mem_mp⟩ := by
         have hdec : (decodeStep (arithmeticOperations A)) code = (.mp (fstC A (sndC A code)), sndC A (sndC A code)) := by
           have hfc0 : fstC A code ≠ zeroA A := by
@@ -238,7 +238,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
           (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)) := by
         dsimp only [Berkeley_279.Search.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A (succA A a)), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (succA A a))]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A (succA A a)), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (succA A a))]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
       have hdec3b : SubExecA registerDAG (fun _ => .halt) A registerNode_50
           (registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
@@ -247,7 +247,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
           (registers np' st.mem.t st.mem.w a st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)) := by
         dsimp only [Berkeley_279.Search.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A a), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ a)]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A a), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ a)]
         exact subExecA_decSucc (root := registerDAG) (wellFormed := registerDAG_wellFormed) (depths := registerDAG_depths) hPA rfl
       set mem_ax :=
         ((stepCommand (arithmeticOperations A)) Source.extraAxiomsA (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code))) st.mem).getD
@@ -316,7 +316,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
         rcases h181 [true, false, true,
           false] ⟨38, by decide⟩ hsub_181 hloc_181 ⟨21, by decide⟩ htgt_181_cont with
           ⟨l181, a181, b181, hr181⟩
-        rcases Turing.Arithmetic.BetaTraces.trans hPA hr50_a hr181 with ⟨aa, bb, hra⟩
+        rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hr50_a hr181 with ⟨aa, bb, hra⟩
         have hax : (stepEnumerator (arithmeticOperations A)) Source.extraAxiomsA st = some ⟨np', sndC A rest, ⟨zeroA A, mem_ax.w, fstC A rest,
           zeroA A⟩⟩ := by
           change ((stepWord (arithmeticOperations A)) Source.extraAxiomsA code st.mem).map (fun p => (⟨np', p.1, p.2⟩ : EnumeratorState A)) = _
@@ -368,7 +368,7 @@ theorem enumStep_sim_registerProgram (st : EnumeratorState A) :
         rcases h181 [true, false, true,
           false] ⟨38, by decide⟩ hsub_181 hloc_181 ⟨21, by decide⟩ htgt_181_cont with
           ⟨l181, a181, b181, hr181⟩
-        rcases Turing.Arithmetic.BetaTraces.trans hPA hr50_a hr181 with ⟨aa, bb, hra⟩
+        rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hr50_a hr181 with ⟨aa, bb, hra⟩
         have hax : (stepEnumerator (arithmeticOperations A)) Source.extraAxiomsA st = some ⟨np', rest, mem_ax⟩ := by
           change ((stepWord (arithmeticOperations A)) Source.extraAxiomsA code st.mem).map (fun p => (⟨np', p.1, p.2⟩ : EnumeratorState A)) = _
           unfold stepWord
@@ -420,7 +420,7 @@ theorem arithRMHalts_of_halting (hc : Halts (Source.extraAxiomsA (A := A))) :
     have hst_code : FiniteDefinableFunction L_arith A (fun arguments : Fin 1 → A => ((fun i =>
         cPairA A (ofNatA A 21) (packFinA A (storeToRegsA A (decodeEnumeratorState A (betaA A a b i)))))) (arguments 0)) := by
       apply (pa_definableFun2_cPair hPA).app₂ (FiniteDefinableFunction.const _)
-      apply Turing.Arithmetic.RegisterDefinability.pack hPA
+      apply OpenTuring.Arithmetic.RegisterDefinability.pack hPA
       intro r
       match r with
       | ⟨0, _⟩ => exact hnp
@@ -462,14 +462,14 @@ theorem arithRMHalts_of_halting (hc : Halts (Source.extraAxiomsA (A := A))) :
         exact hstep
       rw [hce] at hsim
       rcases hsim with ⟨l2, a2, b2, hr2⟩
-      rcases Turing.Arithmetic.BetaTraces.trans hPA hr1 hr2 with ⟨aa, bb, hra⟩
+      rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hr1 hr2 with ⟨aa, bb, hra⟩
       exact (subReaches22_iff hPA ((initialState (arithmeticOperations A))) (decodeEnumeratorState A (betaA A a b (succA A m)))).mpr
         ⟨addA A l1 l2, aa, bb, hra⟩
   rcases (subReaches22_iff hPA ((initialState (arithmeticOperations A))) stₖ).mp hreach_k with ⟨l_all, a_all, b_all, hr_all⟩
   have hsim_none := enumStep_sim_registerProgram hPA stₖ
   rw [hnone] at hsim_none
   rcases hsim_none with ⟨l_end, a_end, b_end, sk, hr_end, hhalt⟩
-  rcases Turing.Arithmetic.BetaTraces.trans hPA hr_all hr_end with ⟨aa, bb, hfin⟩
+  rcases OpenTuring.Arithmetic.BetaTraces.trans hPA hr_all hr_end with ⟨aa, bb, hfin⟩
   exact ⟨addA A l_all l_end, aa, bb, sk, hfin, hhalt⟩
 
 end Berkeley_279.Search.ArithmeticTree

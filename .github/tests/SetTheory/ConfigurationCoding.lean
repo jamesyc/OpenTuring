@@ -1,11 +1,11 @@
 module
-import Turing.SetTheory.ConfigurationCoding
+import OpenTuring.SetTheory.ConfigurationCoding
 
 set_option warningAsError true
 
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Theory.ZF.Basic
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.Theory.ZF.Basic
 
-open Turing.SetTheory.Arithmetic
+open OpenTuring.SetTheory.Arithmetic
 
-example {V : Type} (E : V → V → Prop) (s : Turing.Logic.FirstOrder.Internal.Configuration V) :
+example {V : Type} (E : V → V → Prop) (s : OpenTuring.Logic.FirstOrder.Internal.Configuration V) :
     Valid E s ↔ NatObject E s.state ∧ NatObject E s.left ∧ NatObject E s.right := Iff.rfl

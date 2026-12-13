@@ -1,10 +1,10 @@
 module
-import Turing.Rewriting.Encoded
+import OpenTuring.Rewriting.Encoded
 
 set_option warningAsError true in
-assert_not_imported Turing.Calculus.RelationEquations Turing.Calculus.RelationEquations.Guarded.Signature Turing.Search.Scheduler
+assert_not_imported OpenTuring.Calculus.RelationEquations OpenTuring.Calculus.RelationEquations.Guarded.Signature OpenTuring.Search.Scheduler
 
-open Turing.Rewriting Turing.Encoding.Words.Cantor in
+open OpenTuring.Rewriting OpenTuring.Encoding.Words.Cantor in
 example (t : RawTerm) :
     readTreePrefix (encodeTokens t.tokens 1) = some (t, 1) ∧
       decodeTree (encodeTokens t.tokens 1) = none ∧ decodeTree t.encode = some t := by

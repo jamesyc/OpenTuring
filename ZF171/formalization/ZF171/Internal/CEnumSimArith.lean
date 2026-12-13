@@ -1,23 +1,23 @@
 /-
 Copyright (c) 2026 Google LLC. All rights reserved.
-Adapted under the Apache License, Version 2.0. See Turing/NOTICE.md.
+Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 
 public import ZF171.Internal.RecordAxioms
 public import ZF171.Internal.ArithVM
-public import Turing.Calculus.CGB2.BeforeAX.Internal.Empty
+public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Empty
 
 /-! Full arithmetic simulation of the concrete ZF171 enumerator. -/
 
 @[expose] public section
 
 namespace ZF171.Internal
-open Turing.Arithmetic.Model.BinaryHistory ZF171.Verification
-open Turing.Calculus.CGB2.BeforeAX.Internal
-open Turing.Calculus.CGB2 Turing.Arithmetic.Model Turing.RegisterMachine.ModelReachability Turing.FirstOrder
+open OpenTuring.Arithmetic.Model.BinaryHistory ZF171.Verification
+open OpenTuring.Calculus.CGB2.BeforeAX.Internal
+open OpenTuring.Calculus.CGB2 OpenTuring.Arithmetic.Model OpenTuring.RegisterMachine.ModelReachability OpenTuring.FirstOrder
 
-open Turing.RegisterMachine (ProgramTree)
+open OpenTuring.RegisterMachine (ProgramTree)
 open ZF171.VM.TreeData
 
 open _root_.FirstOrder _root_.FirstOrder.Language
@@ -100,7 +100,7 @@ theorem cEnumStep_sim_recordProgA (st : EnumeratorState A) :
         (ZF171.VM.registers np' st.mem.h st.mem.w (zeroA A) st.mem.d (addA A st.mem.t st.mem.h)
           (ofNatA A 1) (zeroA A) (sndC A code)) := by
       dsimp only [ZF171.VM.registers]
-      rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np', st.mem.h, st.mem.w, (zeroA A), st.mem.d, (addA A st.mem.t st.mem.h), (zeroA A), (zeroA A), (sndC A code)⟩ (ofNatA A 1))]
+      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .scratch₁ ⟨np', st.mem.h, st.mem.w, (zeroA A), st.mem.d, (addA A st.mem.t st.mem.h), (zeroA A), (zeroA A), (sndC A code)⟩ (ofNatA A 1))]
       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
     rcases h36 [true, true] ⟨2625, by decide⟩ hsub_36 hloc_36 ⟨0, by decide⟩ htgt_36_cont with
       ⟨l36, a36, b36, hr36⟩
@@ -148,7 +148,7 @@ theorem cEnumStep_sim_recordProgA (st : EnumeratorState A) :
           (ZF171.VM.registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
             (sndC A code)) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (ofNatA A 1), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (zeroA A))]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (ofNatA A 1), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (zeroA A))]
         exact subExecA_decSucc hPA rfl
       have h175 : SubExecA A registerNode_165
           (ZF171.VM.registers np' st.mem.t st.mem.w (zeroA A) st.mem.d st.mem.h (zeroA A) (zeroA A)
@@ -213,7 +213,7 @@ theorem cEnumStep_sim_recordProgA (st : EnumeratorState A) :
           (ZF171.VM.registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A (succA A a)), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (succA A a))]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A (succA A a)), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ (succA A a))]
         exact subExecA_decSucc hPA rfl
       have hdec3b : SubExecA A registerNode_50
           (ZF171.VM.registers np' st.mem.t st.mem.w (succA A a) st.mem.d st.mem.h
@@ -222,7 +222,7 @@ theorem cEnumStep_sim_recordProgA (st : EnumeratorState A) :
           (ZF171.VM.registers np' st.mem.t st.mem.w a st.mem.d st.mem.h
             (zeroA A) (zeroA A) (sndC A code)) := by
         dsimp only [ZF171.VM.registers]
-        rw [← (Turing.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A a), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ a)]
+        rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set ZF171.VM.registerPlacement ZF171.VM.registerPlacement_covers .parameter ⟨np', st.mem.t, st.mem.w, (succA A a), st.mem.d, st.mem.h, (zeroA A), (zeroA A), (sndC A code)⟩ a)]
         exact subExecA_decSucc hPA rfl
       set mem_ax :=
         (stepCommand (arithmeticOperations A) ⟨[]⟩ (.ax a (fstC A (sndC A (sndC A code))) (fstC A (sndC A code))) st.mem).getD
@@ -371,7 +371,7 @@ private theorem subReaches22_iff (st₁ st₂ : EnumeratorState A) :
 
 set_option maxHeartbeats 600000 in
 -- large proof term elaboration
-theorem arithRMHalts_of_cEnumHaltsA (hc : Turing.Calculus.CGB2.BeforeAX.Internal.Halts (A := A) ⟨[]⟩) :
+theorem arithRMHalts_of_cEnumHaltsA (hc : OpenTuring.Calculus.CGB2.BeforeAX.Internal.Halts (A := A) ⟨[]⟩) :
     ArithRMHalts A nativeLogicalRegisterProgram (arithRecordCanonicalState A) := by
   rcases hc with ⟨k, a, b, stₖ, ⟨h0, hsteps, hk⟩, hnone⟩
   have hP : Definable1 A (fun i => leA A i k →

@@ -1,4 +1,4 @@
-/- Adapted from I3-276 at Turing commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
+/- Adapted from I3-276 at OpenTuring commit ef71a41a8fa406b5a0379bd6edfa68f98d7cc468.
    Original project license and notices are preserved in the package. -/
 module
 public import Berkeley_279.Machine.Frame
@@ -12,13 +12,13 @@ inductive Mode | inc | zero | pos deriving DecidableEq
 def input (m : Mode) (r : Nat) : Registers :=
   match m with
   | .inc => variables
-  | .zero => Turing.Store.set variables r []
-  | .pos => Turing.Store.set variables r [.bit true,.rep r]
+  | .zero => OpenTuring.Store.set variables r []
+  | .pos => OpenTuring.Store.set variables r [.bit true,.rep r]
 
 def output (m : Mode) (r : Nat) : Registers :=
   match m with
-  | .inc => Turing.Store.set variables r [.bit true,.rep r]
-  | .zero => Turing.Store.set variables r []
+  | .inc => OpenTuring.Store.set variables r [.bit true,.rep r]
+  | .zero => OpenTuring.Store.set variables r []
   | .pos => variables
 
 def growth : Mode → Nat | .zero => 0 | _ => 1

@@ -1,18 +1,18 @@
 module
-public import Turing.Calculus.RelationEquations.Guarded.Relabel
-public import Turing.Theory.I3.GuardedConsistency
+public import OpenTuring.Calculus.RelationEquations.Guarded.Relabel
+public import OpenTuring.Theory.I3.GuardedConsistency
 @[expose] public section
 
-open Turing.Theory.I3
+open OpenTuring.Theory.I3
 
-open Turing
+open OpenTuring
 
-open Turing.Rewriting
-open Turing.Encoding.Words
+open OpenTuring.Rewriting
+open OpenTuring.Encoding.Words
 
 namespace I3_276.Calculus
 
-open Turing.Calculus.RelationEquations.Guarded.Templates
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates
 
 /-- A permutation on the entire signature, including unused symbols. -/
 def tag (arity k : Nat) : Nat :=
@@ -29,7 +29,7 @@ theorem tag_guard (a k : Nat) : 3 ≤ tag a k ↔ 3 ≤ k := by
   by_cases h : a = 0 <;> by_cases j : a = 1 <;> by_cases k5 : k = 5 <;>
     by_cases k4 : k = 4 <;> by_cases k1 : k = 1 <;> by_cases k0 : k = 0 <;> simp_all
 
-open Turing.Calculus.RelationEquations.Guarded
+open OpenTuring.Calculus.RelationEquations.Guarded
 
 abbrev term := Relabel.term tag
 abbrev pattern := Relabel.pattern tag
@@ -50,16 +50,16 @@ def permutation (arity : Nat) : Equiv.Perm Nat :=
 def relabeledEquations := equations.map (Relabel.equation tag)
 
 theorem relabeled_derivation_iff (s t : RawTerm) :
-    Turing.Calculus.RelationEquations.Guarded.DerivesFrom relabeledEquations (term s) (term t) ↔
-      Turing.Equational.Derives s t :=
+    OpenTuring.Calculus.RelationEquations.Guarded.DerivesFrom relabeledEquations (term s) (term t) ↔
+      OpenTuring.Equational.Derives s t :=
   Relabel.derives_iff permutation tag_guard equations s t
 
 /-- Calibration of the relabeled ten-equation calculus when its variables
 are independently instantiable. -/
 theorem relabeled_underivability_iff_consistency :
-    (¬ Turing.Calculus.RelationEquations.Guarded.DerivesFrom relabeledEquations (.app 1 []) (.app 0 [])) ↔
-      Turing.Theory.I3.ZFCI3Consistent := by
+    (¬ OpenTuring.Calculus.RelationEquations.Guarded.DerivesFrom relabeledEquations (.app 1 []) (.app 0 [])) ↔
+      OpenTuring.Theory.I3.ZFCI3Consistent := by
   simpa [tag] using (not_congr (relabeled_derivation_iff (.app 1 []) (.app 0 []))).trans
-    Turing.Equational.guarded_underivability_iff_consistency
+    OpenTuring.Equational.guarded_underivability_iff_consistency
 
 end I3_276.Calculus

@@ -4,16 +4,16 @@ The AX branch now executes the exact Berkeley literal prefix before the inherite
 module
 public import Berkeley_279.Search.EmitterSimulation
 import Mathlib.Tactic.Set
-open Turing.Encoding.Pairing
+open OpenTuring.Encoding.Pairing
 
 @[expose] public section
 set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000
 
 namespace Berkeley_279.Search
-open Turing Turing.RegisterMachine
-open Turing.Calculus.CGB2
-open Turing.Calculus.CGB2.BeforeAX (enumStep_decode_nonAx enumStep_decode_ax)
+open OpenTuring OpenTuring.RegisterMachine
+open OpenTuring.Calculus.CGB2
+open OpenTuring.Calculus.CGB2.BeforeAX (enumStep_decode_nonAx enumStep_decode_ax)
 open TreeData
 
 abbrev modifiedStepCmd := (stepCommand nativeOperations) Source.extraAxioms
@@ -54,7 +54,7 @@ def storeToRegs (st : (EnumeratorState Nat)) : Fin registerCount → ℕ :=
 
 theorem modifiedEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
     match modifiedEnumStep st with
-    | none => Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨⟨21, by decide⟩, storeToRegs st⟩
+    | none => OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) ⟨⟨21, by decide⟩, storeToRegs st⟩
     | some st' =>
       RMReachesPos ⟨⟨21, by decide⟩, storeToRegs st⟩ ⟨⟨21, by decide⟩, storeToRegs st'⟩ := by
   have hsub_31 : ProgramTree.subtree registerDAG [false] = some registerNode_30 := rfl
@@ -95,7 +95,7 @@ theorem modifiedEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
     have h36_sub : SubExecNat registerNode_21
         (Berkeley_279.Search.registers np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 0 0 (Cantor.unpairRight code)) (.cont 2)
         (Berkeley_279.Search.registers np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 1 0 (Cantor.unpairRight code)) := by
-      exact subExecNat_incContinue_eq (d := 2) ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
+      exact subExecNat_incContinue_eq (d := 2) ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
     have h36 := h36_sub [true, true] ⟨7331, by decide⟩ hsub_36 hloc_36 ⟨0, by decide⟩ htgt_36_cont
     have hra3 := rmReachesPos_trans (rmReachesPos_trans (rmReachesPos_trans hr50 h181) h182) h36
     have h31 := registerNode_30_runs np' st.mem.h st.mem.w 0 st.mem.d (st.mem.t + st.mem.h) 1 (Cantor.unpairRight code)
@@ -120,7 +120,7 @@ theorem modifiedEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
       have hdec3a : SubExecNat registerNode_50
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w 1 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) := by
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have h173 : SubExecNat registerNode_165
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w 0 st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) :=
@@ -144,11 +144,11 @@ theorem modifiedEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
       have hdec3a : SubExecNat registerNode_50
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w (a + 2) st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w (a + 1) st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) := by
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
       have hdec3b : SubExecNat registerNode_50
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w (a + 1) st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) .norm
           (Berkeley_279.Search.registers np' st.mem.t st.mem.w a st.mem.d st.mem.h 0 0 (Cantor.unpairRight code)) := by
-        exact subExecNat_decSucc_eq rfl ((Turing.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
+        exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .parameter ⟨_, _, _, _, _, _, _, _, _⟩ _))
       set mem_ax := (modifiedStepCmd (.ax a (Cantor.unpairLeft (Cantor.unpairRight (Cantor.unpairRight code))) (Cantor.unpairLeft (Cantor.unpairRight code))) st.mem).getD ⟨0,
         0, 0, 0⟩
       set rest := Cantor.unpairRight (Cantor.unpairRight (Cantor.unpairRight code))
@@ -227,7 +227,7 @@ theorem modifiedEnumStep_sim_recordProgNat (st : (EnumeratorState Nat)) :
 def enumeratorFrame (st : (EnumeratorState Nat)) : RegisterMachine.State (Fin registerCount) (Fin registerDAG.size) :=
   ⟨⟨21, by decide⟩, storeToRegs st⟩
 
-theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
+theorem enumeratorSimulation : OpenTuring.Machine.Simulation.SegmentSimulation
     modifiedEnumStep (RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt)))
     (fun st s => s = enumeratorFrame st) where
   halt := by
@@ -241,9 +241,9 @@ theorem enumeratorSimulation : Turing.Machine.Simulation.SegmentSimulation
     exact ⟨k, enumeratorFrame st', positive, run, rfl⟩
 
 theorem logicalHalts_iff_enumerator (st : (EnumeratorState Nat)) :
-    Turing.PartialRun.Halts (Turing.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) (enumeratorFrame st) ↔
-      Turing.Machine.Simulation.Terminates modifiedEnumStep st :=
+    OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (registerDAG.programWithFallback id (fun _ => .halt))) (enumeratorFrame st) ↔
+      OpenTuring.Machine.Simulation.Terminates modifiedEnumStep st :=
   (enumeratorSimulation.halts_iff (s := st) rfl).trans
-    (Turing.Machine.Simulation.Terminates.iff_halts _ _).symm
+    (OpenTuring.Machine.Simulation.Terminates.iff_halts _ _).symm
 
 end Berkeley_279.Search

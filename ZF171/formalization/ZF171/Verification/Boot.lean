@@ -6,7 +6,7 @@ public import ZF171.Verification.Model
 
 namespace ZF171.Verification
 
-open Turing.Machine.Binary.Terminal Turing.RegisterMachine
+open OpenTuring.Machine.Binary.Terminal OpenTuring.RegisterMachine
 
 private def point_256 : ZConfig 171 :=
   ⟨some 32, -4, ⟨[true, true, false, false, true, false, false, false, true, false, true, true, true, false, false, false, false, true, false, false, false, true, true, true, false], true, [true, true, true, false]⟩⟩

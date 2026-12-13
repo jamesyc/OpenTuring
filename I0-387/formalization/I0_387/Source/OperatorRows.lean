@@ -9,7 +9,7 @@ all 17 applicable concrete operator templates. Exit 63 is a continuation,
 so the results apply before it is linked to an arbitrary next operator. -/
 @[expose] public section
 namespace I0_387.Source.CounterMacros
-open Turing.RegisterMachine.Observable Turing.Encoding.Pairing.Cantor
+open OpenTuring.RegisterMachine.Observable OpenTuring.Encoding.Pairing.Cantor
 
 def code (c : Char) : Program Nat Nat := fun pc => do
   let (_,rows) ← MacroProgram.compile c
@@ -62,7 +62,7 @@ theorem concrete_split_rows : ∀ i : Fin 4, splitRows (splitSite i).1 (splitSit
 
 theorem concrete_split (i : Fin 4) (n b c : Nat) :
     let t := splitSite i
-    let v := Turing.Encoding.Pairing.Cantor.unpair (pair b c+n)
+    let v := OpenTuring.Encoding.Pairing.Cantor.unpair (pair b c+n)
     Moves (code t.1) splitSlots t.2 ⟨n,b,c⟩ (t.2-2) ⟨0,v.1,v.2⟩ := by
   let h := (splitSite i).2
   obtain ⟨r₀,r₁,r₂,r₃,r₄⟩ := concrete_split_rows i

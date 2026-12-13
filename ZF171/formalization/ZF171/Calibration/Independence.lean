@@ -10,7 +10,7 @@ of the fixed membership-language sentence for ZF171. -/
 @[expose] public section
 namespace ZF171.Logic
 
-open Turing.Theory.ZF
+open OpenTuring.Theory.ZF
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 
@@ -26,8 +26,8 @@ theorem checker_comparison : CraigCalibration.CheckerComparison := by
   simpa [models_iff] using semantic
 
 /-- A consistent ordinary ZF cannot prove nonhalting of the specified machine. -/
-theorem negative_of_consistent (hcon : Turing.Theory.ZF.Consistent) :
-    ¬ Turing.Theory.ZF.Provable (Turing.Logic.Membership.Neg H171) :=
+theorem negative_of_consistent (hcon : OpenTuring.Theory.ZF.Consistent) :
+    ¬ OpenTuring.Theory.ZF.Provable (OpenTuring.Logic.Membership.Neg H171) :=
   CraigCalibration.negative_of_old_refutation
     (CraigCalibration.internalHalts_of_comparison checker_comparison) hcon
 

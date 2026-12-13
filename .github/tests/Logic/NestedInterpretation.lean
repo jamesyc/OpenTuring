@@ -1,7 +1,7 @@
 module
-import Turing.FirstOrder.DirectTranslation.Composition
+import OpenTuring.FirstOrder.DirectTranslation.Composition
 
-open FFL FFL.FirstOrder Turing.FirstOrder
+open FFL FFL.FirstOrder OpenTuring.FirstOrder
 
 example {Host Intermediate Guest : Language} [Host.Eq] [Intermediate.Eq] [Guest.Eq]
     {T : Theory Host} {U : Theory Intermediate} [𝗘𝗤 Host ⪯ T] [𝗘𝗤 Intermediate ⪯ U]

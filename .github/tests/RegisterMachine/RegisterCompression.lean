@@ -1,13 +1,13 @@
 module
-import Turing.RegisterMachine.Compression
-import Turing.RegisterMachine.Restriction
-import Turing.Machine.Reach
-meta import Turing.RegisterMachine.Basic
-meta import Turing.RegisterMachine.Compression
+import OpenTuring.RegisterMachine.Compression
+import OpenTuring.RegisterMachine.Restriction
+import OpenTuring.Machine.Reach
+meta import OpenTuring.RegisterMachine.Basic
+meta import OpenTuring.RegisterMachine.Compression
 
 namespace RegisterCompression
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 inductive Label where
   | entry | middle | update | stop | dead
@@ -24,10 +24,10 @@ def original : Program (Fin 1) Label
 #guard compressJumps original 20 .dead == .jmp .dead
 #guard compressJumps original 1 .entry == original .entry
 
-example (s : State (Fin 1) Label) : Turing.PartialRun.Halts (Turing.RegisterMachine.step (compressJumps original 2)) s ↔ Turing.PartialRun.Halts (Turing.RegisterMachine.step original) s :=
+example (s : State (Fin 1) Label) : OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (compressJumps original 2)) s ↔ OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step original) s :=
   halts_compressJumps_iff original 2 s
 
-example (regs : Fin 1 → Nat) : ¬ Turing.PartialRun.Halts (Turing.RegisterMachine.step (compressJumps original 20)) ⟨.dead, regs⟩ := by
+example (regs : Fin 1 → Nat) : ¬ OpenTuring.PartialRun.Halts (OpenTuring.RegisterMachine.step (compressJumps original 20)) ⟨.dead, regs⟩ := by
   intro halted
   apply not_halts_on_jump_region original (· = .dead) _ ⟨.dead, regs⟩ rfl
     ((halts_compressJumps_iff original 20 _).mp halted)
@@ -55,12 +55,12 @@ def reorder : Live ≃ Live where
   right_inv := by rintro ⟨q, h⟩; cases q <;> rfl
 
 example (s : State (Fin 1) Live) (n : Nat) :
-    (Turing.PartialRun.advance (Turing.RegisterMachine.step (original.compact closed reorder)) (s.rename (Equiv.refl _) reorder) n).map
-      (fun t => (t.rename (Equiv.refl _) reorder.symm).forgetLabel) = Turing.PartialRun.advance (Turing.RegisterMachine.step original) s.forgetLabel n :=
+    (OpenTuring.PartialRun.advance (OpenTuring.RegisterMachine.step (original.compact closed reorder)) (s.rename (Equiv.refl _) reorder) n).map
+      (fun t => (t.rename (Equiv.refl _) reorder.symm).forgetLabel) = OpenTuring.PartialRun.advance (OpenTuring.RegisterMachine.step original) s.forgetLabel n :=
   advance_compact original closed reorder s n
 
 example (regs : Fin 1 → Nat) :
-    Turing.PartialRun.Positive (step original) ⟨.entry, regs⟩ ⟨.update, regs⟩ :=
-  Turing.PartialRun.Positive.iff_advance.mpr ⟨2, by decide, rfl⟩
+    OpenTuring.PartialRun.Positive (step original) ⟨.entry, regs⟩ ⟨.update, regs⟩ :=
+  OpenTuring.PartialRun.Positive.iff_advance.mpr ⟨2, by decide, rfl⟩
 
 end RegisterCompression

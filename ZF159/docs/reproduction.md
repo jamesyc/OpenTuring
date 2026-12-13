@@ -13,7 +13,7 @@ build in parallel.
 
 For an isolated package, run `bash ZF159/scripts/export.sh NEW_DIRECTORY`
 and run both checks from the exported root. The exporter copies the local
-Turing package, vendored Foundation source, pinned Lake manifests, and notices.
+OpenTuring package, vendored Foundation source, pinned Lake manifests, and notices.
 The original checkout can be removed from the import path.
 
 ## What Comparator checks
@@ -43,8 +43,8 @@ are `propext`, `Classical.choice`, and `Quot.sound`.
 The set-model comparison uses the pure membership language with equality,
 the ordinary closed ZF rows, and pure parameterized Separation and
 Replacement. The internal model argument needs neither global choice nor
-an assumption that the model is transitive. See Turing's
-[assumption guide](../../Turing/Assumptions.md) for the distinction between
+an assumption that the model is transitive. See OpenTuring's
+[assumption guide](../../OpenTuring/Assumptions.md) for the distinction between
 the object-theory and Lean axioms.
 
 ## Verification record

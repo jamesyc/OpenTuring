@@ -1,6 +1,6 @@
 module
-import Turing.Logic.ProofTransfer
-open Turing.Logic.ProofTransfer
+import OpenTuring.Logic.ProofTransfer
+open OpenTuring.Logic.ProofTransfer
 
 example (P : Nat → Nat → Prop) : ProofCompiler P P where
   sentence := id

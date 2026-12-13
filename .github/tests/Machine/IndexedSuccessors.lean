@@ -1,7 +1,7 @@
 module
-import Turing.Verification.IndexedSuccessors
+import OpenTuring.Verification.IndexedSuccessors
 
-open Turing.Verification IndexedSuccessors
+open OpenTuring.Verification IndexedSuccessors
 
 private def row (i : Nat) : Option (List Nat) :=
   if i = 0 then some [1, 2] else some []

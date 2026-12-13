@@ -10,7 +10,7 @@
     "Berkeley_279.haltingSentence",
     "Berkeley_279.MachineConsistencyGoal",
     "Berkeley_279.IndependenceChallenge",
-    "Turing.Theory.Berkeley.berkeleyAxiom",
+    "OpenTuring.Theory.Berkeley.berkeleyAxiom",
     "Berkeley_279.Theory.ArithmeticSigma1Sound"
   ],
   "permitted_axioms": [

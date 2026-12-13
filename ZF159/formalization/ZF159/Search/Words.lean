@@ -1,25 +1,25 @@
 module
 public import ZF159.Search.Dispatch
-public import Turing.RegisterMachine.Blocks.Arithmetic
-public import Turing.Search.StackWords
+public import OpenTuring.RegisterMachine.Blocks.Arithmetic
+public import OpenTuring.Search.StackWords
 
 @[expose] public section
 namespace ZF159.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
-open Turing.RegisterMachine Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull
-open Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-open Turing.ClassicalProof.Arithmetic.Internal
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.Internal OpenTuring.ArithmeticModel
+open OpenTuring.RegisterMachine OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull
+open OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+open OpenTuring.ClassicalProof.Arithmetic.Internal
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-local instance : Turing.ClassicalProof.Arithmetic.PAModel V := model
+local instance : OpenTuring.ClassicalProof.Arithmetic.PAModel V := model
 noncomputable section
 open scoped Classical
 
-export Turing.Search.StackWords (skipWord pushed nonzero_top stack stack_ne shifts)
+export OpenTuring.Search.StackWords (skipWord pushed nonzero_top stack stack_ne shifts)
 
 abbrev stops (f : Frame V) := Arithmetic.Stops program 18 f.bank
 abbrev Walk (f g : Frame V) := stops g → stops f
@@ -81,7 +81,7 @@ theorem reset (w t p d h : V) (nz : w ≠ 0) :
 private def observed (w t p d : V) : Prop :=
   stops ⟨cantorRight w,t,p,d,cantorLeft w⟩
 
-private theorem canSkip : Turing.Search.StackWords.CanSkip (observed (V := V)) := by
+private theorem canSkip : OpenTuring.Search.StackWords.CanSkip (observed (V := V)) := by
   intro w t p d h nz
   unfold observed
   rw [cantorRight_pair, cantorLeft_pair]
@@ -90,7 +90,7 @@ private theorem canSkip : Turing.Search.StackWords.CanSkip (observed (V := V)) :
 /-- Pop a fixed prefix, leaving the selected formula in H. -/
 theorem select (xs : List V) (w t p d h : V) (nz : w ≠ 0) :
     ∃ u, Walk ⟨stack xs (cantor h w),t,shifts (xs.length+1) p,d,0⟩ ⟨w,u,p,d,h⟩ := by
-  obtain ⟨u,run⟩ := Turing.Search.StackWords.select canSkip (0::xs) w t p d h nz
+  obtain ⟨u,run⟩ := OpenTuring.Search.StackWords.select canSkip (0::xs) w t p d h nz
   exact ⟨u,by simpa only [observed, stack, List.length_cons, List.foldr_cons, cantorRight_pair,
     cantorLeft_pair] using run⟩
 

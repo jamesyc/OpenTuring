@@ -1,24 +1,24 @@
 module
-public import Turing.SetTheory.Rank.FoundationRankMap
+public import OpenTuring.SetTheory.Rank.FoundationRankMap
 public import I0_387.Source.RankLayerTruth
 public import I0_387.Source.RankHighPoint
-public import Turing.SetTheory.Classes.ArityPromotion
-public import Turing.SetTheory.Rank.StageFinite
-public import Turing.SetTheory.Coding.FormulaArguments
-public import Turing.SetTheory.Coding.SetSatisfaction
-public import Turing.SetTheory.Omega.NaturalBounds
+public import OpenTuring.SetTheory.Classes.ArityPromotion
+public import OpenTuring.SetTheory.Rank.StageFinite
+public import OpenTuring.SetTheory.Coding.FormulaArguments
+public import OpenTuring.SetTheory.Coding.SetSatisfaction
+public import OpenTuring.SetTheory.Omega.NaturalBounds
 
 @[expose] public section
 
-open Turing.SetTheory.Rank (cumulativeLevel)
+open OpenTuring.SetTheory.Rank (cumulativeLevel)
 
 namespace I0_387.Source
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.SetTheory.Rank Turing.SetTheory.Choice
-open Turing.SetTheory.Classes.FiniteGame
-open Turing.SetTheory.Coding.FormulaWords (StagePoint IsFormulaWord matching_arguments_exist Satisfies)
-open Turing.OmegaInterpretation (mem_ofNat_iff ofNat_mem_of_lt)
+open OpenTuring.SetTheory.Classes OpenTuring.SetTheory.Rank OpenTuring.SetTheory.Choice
+open OpenTuring.SetTheory.Classes.FiniteGame
+open OpenTuring.SetTheory.Coding.FormulaWords (StagePoint IsFormulaWord matching_arguments_exist Satisfies)
+open OpenTuring.OmegaInterpretation (mem_ofNat_iff ofNat_mem_of_lt)
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 local notation "E" => (fun x y : V => x ∈ y)

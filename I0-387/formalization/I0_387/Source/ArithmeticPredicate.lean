@@ -1,5 +1,5 @@
 module
-public import Turing.Calculus.SevenHead.Books.Arithmetic
+public import OpenTuring.Calculus.SevenHead.Books.Arithmetic
 public import I0_387.Arithmetic.SymbolicCodes
 public import I0_387.Source.CodedAX
 public import I0_387.Source.NativeRules
@@ -8,14 +8,14 @@ public import I0_387.Source.NativeRules
 
 /-! Explicit small arithmetic definitions for the parametric native calculus.
 Axiom codes are parameters; every proof index belongs to the model. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native.ArithmeticPredicate
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open I0_387 I0_387.Source Turing.Calculus.SevenHead.Books
-open Turing.Calculus.TaggedExpressions
-open Turing.ArithmeticSequence
-open Turing.Calculus.SevenHead.Books.Arithmetic (sequences)
+open I0_387 I0_387.Source OpenTuring.Calculus.SevenHead.Books
+open OpenTuring.Calculus.TaggedExpressions
+open OpenTuring.ArithmeticSequence
+open OpenTuring.Calculus.SevenHead.Books.Arithmetic (sequences)
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable abbrev constructors : AX.Constructors V := NativeRules.constructors (modelCodes 4)
@@ -135,7 +135,7 @@ theorem book_eval (order : Bool) (f choice rank : V) :
       Line sequences (CodedAX.operators constructors) (CodedAX.presentation constructors order choice rank) book line f := by
     simpa only [Matrix.vec_single_eq_const] using line_eval order f book line choice rank
   unfold Prov CodedAX.Prov
-  rw [Turing.Calculus.SevenHead.Books.Arithmetic.proves_iff]
+  rw [OpenTuring.Calculus.SevenHead.Books.Arithmetic.proves_iff]
   simp [bookDef, lh_defined.iff, znth_defined.iff, read, Matrix.comp_vecCons', Function.comp_def, eq_comm, and_comm]
 
 theorem prov_relation (order : Bool) :

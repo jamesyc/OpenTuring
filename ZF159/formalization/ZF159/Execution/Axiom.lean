@@ -5,9 +5,9 @@ public import ZF159.Execution.Commands
 namespace ZF159
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.ArithmeticModel Turing.Internal
-open Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull
+open OpenTuring.ArithmeticModel OpenTuring.Internal
+open OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 variable (E : Execution program V)

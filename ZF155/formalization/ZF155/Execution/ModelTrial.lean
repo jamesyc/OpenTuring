@@ -5,14 +5,14 @@ public import ZF155.Execution.ModelWalk
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 
 open scoped Classical
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 local instance : PAModel V := model
 
 theorem eight (s : Bank V) : Stops 8 s :=
@@ -40,7 +40,7 @@ theorem shift_check (w t p d h : V) :
     have k : decAt 2307 6 2308 2310 := by decide +kernel
     have l : incAt 2308 2 2309 := by decide +kernel
     have m : incAt 2309 7 2307 := by decide +kernel
-    induction x using Turing.ArithmeticModel.induction generalizing y z with
+    induction x using OpenTuring.ArithmeticModel.induction generalizing y z with
     | defined => model_loop
     | zero => simp only [add_zero]; exact Walk.zero k _ rfl
     | succ x ih =>
@@ -94,7 +94,7 @@ theorem apply_rule (w t p d h : V) :
   · have extract (x y : V) : Walk 2301 (clean w 0 q 0 x y) 2305 (clean w 0 q 0 0 (y+x)) := by
       have k : decAt 2301 5 2303 2305 := by decide +kernel
       have l : incAt 2303 6 2301 := by decide +kernel
-      induction x using Turing.ArithmeticModel.induction generalizing y with
+      induction x using OpenTuring.ArithmeticModel.induction generalizing y with
       | defined => model_loop
       | zero => simp only [add_zero]; exact Walk.zero k _ rfl
       | succ x ih =>

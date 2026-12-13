@@ -1,11 +1,11 @@
 module
 public import Berkeley_279.Machine.Reflection
-public import Turing.Arithmetic.StateMorphism
+public import OpenTuring.Arithmetic.StateMorphism
 @[expose] public section
 set_option maxRecDepth 4096
 
 namespace Berkeley_279.Machine.Model
-open Turing.Machine.Packed Turing.Arithmetic.Machine
+open OpenTuring.Machine.Packed OpenTuring.Arithmetic.Machine
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 

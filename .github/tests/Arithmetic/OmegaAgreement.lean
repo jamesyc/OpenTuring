@@ -1,9 +1,9 @@
 module
-public import Turing.Arithmetic.OmegaZF
-import Turing.SetTheory.Arithmetic.OmegaAgreement
+public import OpenTuring.Arithmetic.OmegaZF
+import OpenTuring.SetTheory.Arithmetic.OmegaAgreement
 
-open Turing.Arithmetic.Syntax
-open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory Turing.Logic.FirstOrder Turing.OmegaInterpretation
+open OpenTuring.Arithmetic.Syntax
+open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory OpenTuring.Logic.FirstOrder OpenTuring.OmegaInterpretation
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {G : V → V → Prop} {base : Prop}

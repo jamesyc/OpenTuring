@@ -1,14 +1,14 @@
 module
 public import Berkeley_279.Theory.Axiom
-public import Turing.Logic.Membership.SigmaReading
+public import OpenTuring.Logic.Membership.SigmaReading
 @[expose] public section
 
 namespace Berkeley_279.Theory
-open Turing.Logic.Membership Turing.Logic.FirstOrder Turing.Arithmetic.Syntax
+open OpenTuring.Logic.Membership OpenTuring.Logic.FirstOrder OpenTuring.Arithmetic.Syntax
 
 def RepresentsArithmetic (phi : SigmaFormula) (sentence : Formula) : Prop :=
   Closed sentence ∧ ∀ (V : Type) (E : V → V → Prop), Nonempty V → Model E →
-    ∀ s env, (∀ i, Turing.SetTheory.Arithmetic.NatObject E (env i)) →
+    ∀ s env, (∀ i, OpenTuring.SetTheory.Arithmetic.NatObject E (env i)) →
       (eval E sentence s ↔ phi.internalEval E env)
 
 /-- The arithmetic soundness hypothesis of the published machine statement. -/
@@ -25,7 +25,7 @@ theorem sharedSoundness (sound : ArithmeticSigma1Sound) : sigmaReading.{0}.Sound
 
 theorem provable_valid {V : Type} {mem : V → V → Prop} (model : Model mem)
     {p : Formula} (proved : Provable p) (env : Nat → V) : eval mem p env :=
-  Turing.Logic.Membership.Theory.provable_valid mem model proved env
+  OpenTuring.Logic.Membership.Theory.provable_valid mem model proved env
 
 theorem consistent_of_arithmetic_soundness (sound : ArithmeticSigma1Sound) : Consistent :=
   sigmaReading.consistent_of_soundness Axiom (sharedSoundness sound)

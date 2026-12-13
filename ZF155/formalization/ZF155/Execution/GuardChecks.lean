@@ -1,17 +1,17 @@
 module
 public import ZF155.Execution.Blocks
-public import Turing.Calculus.GuardedHull.Emitter.Guard
-public import Turing.Calculus.GuardedHull.Transfer
+public import OpenTuring.Calculus.GuardedHull.Emitter.Guard
+public import OpenTuring.Calculus.GuardedHull.Transfer
 
 @[expose] public section
 namespace ZF155.GuardChecks
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-open Turing.RegisterMachine.Blocks
-open scoped Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull Turing.Calculus.GuardedHull.Emitter
+open OpenTuring.RegisterMachine.Blocks
+open scoped OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull OpenTuring.Calculus.GuardedHull.Emitter
 variable (E : Eight.Execution program V)
 noncomputable section
 
@@ -54,7 +54,7 @@ def entries (a d h : V) : List V :=
   (if a ≠ d ∧ a ≠ h then [gate a d h,vacuity a d h] else []) ++
     [congruence a d h,distribution a d h]
 
-open Turing.Calculus.GuardedHull (left_lt right_lt)
+open OpenTuring.Calculus.GuardedHull (left_lt right_lt)
 
 def survivors (a d h : V) : List V :=
   let v := vacuity a d h

@@ -1,12 +1,12 @@
 module
-import Turing.Machine.Tape.ModelReplay
-import Turing.Machine.Tape.StandardReplay
-import Turing.Machine.Tape.SymbolicRun
-meta import Turing.Machine.Packed
+import OpenTuring.Machine.Tape.ModelReplay
+import OpenTuring.Machine.Tape.StandardReplay
+import OpenTuring.Machine.Tape.SymbolicRun
+meta import OpenTuring.Machine.Packed
 
-open Turing.Arithmetic.Machine (replay_of_run)
+open OpenTuring.Arithmetic.Machine (replay_of_run)
 
-open Turing.Machine.Packed Turing.Machine.Tape Turing.Arithmetic.Machine
+open OpenTuring.Machine.Packed OpenTuring.Machine.Tape OpenTuring.Arithmetic.Machine
 
 private def start : WordConfig := ⟨0, true, [], [.rep 0]⟩
 private def finish : WordConfig := ⟨0, true, [.rep 0], []⟩
@@ -33,7 +33,7 @@ private theorem replay {format : RowFormat} (m : Machine format)
   have straight {q : Nat} {dir : Bool} (h : (q, dir) ∈ rows) : Slides m q dir id 1 := by
     obtain ⟨rfl, rfl⟩ := listed h
     exact straight_slide (machine := m) (d := true) active row
-  have literal : Turing.PartialRun.advance (step m) (start.decode value) 2 = some (finish.decode value) :=
+  have literal : OpenTuring.PartialRun.advance (step m) (start.decode value) 2 = some (finish.decode value) :=
     symStep_run_cost (machine := m) (straightRows := rows) (carryStates := [])
       (carryTicks := fun _ => 0) straight (by intro q absent; simp at absent) edge value
   refine ⟨Model.trace_model (machine := m) modelStep (.step edge), ?_⟩
@@ -42,5 +42,5 @@ private theorem replay {format : RowFormat} (m : Machine format)
 example : ReplayChecks (Machine.ofLiteral ⟨3⟩ 1 96) := replay _ (by decide) (by decide)
 example : ReplayChecks (Machine.ofLiteral ⟨12⟩ 1 49152) := replay _ (by decide) (by decide)
 
-#guard Turing.PartialRun.advance (step (Machine.ofLiteral ⟨3⟩ 1 96)) ⟨0, 0, 3⟩ 2 == some ⟨0, 3, 0⟩
-#guard Turing.PartialRun.advance (step (Machine.ofLiteral ⟨12⟩ 1 49152)) ⟨0, 0, 3⟩ 2 == some ⟨0, 3, 0⟩
+#guard OpenTuring.PartialRun.advance (step (Machine.ofLiteral ⟨3⟩ 1 96)) ⟨0, 0, 3⟩ 2 == some ⟨0, 3, 0⟩
+#guard OpenTuring.PartialRun.advance (step (Machine.ofLiteral ⟨12⟩ 1 49152)) ⟨0, 0, 3⟩ 2 == some ⟨0, 3, 0⟩

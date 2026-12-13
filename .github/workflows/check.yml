@@ -84,8 +84,8 @@ jobs:
       - name: Build the public library
         shell: bash
         run: |
-          lake build Turing 2>&1 | tee "$RUNNER_TEMP/turing-build.log"
-          python3 .github/ci/check_library.py --build-log "$RUNNER_TEMP/turing-build.log"
+          lake build OpenTuring 2>&1 | tee "$RUNNER_TEMP/openturing-build.log"
+          python3 .github/ci/check_library.py --build-log "$RUNNER_TEMP/openturing-build.log"
 
   audits:
     needs: [package, public-library]

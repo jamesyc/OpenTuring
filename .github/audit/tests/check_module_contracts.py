@@ -11,8 +11,8 @@ with tempfile.TemporaryDirectory(prefix="contract-audit-", dir=ROOT / ".lake") a
     work = Path(temporary)
     (work / "ContractFixtures").mkdir()
     fixtures = {
-        "Good": "public theorem Turing.ContractTest.reflexive (n : Nat) : n = n := rfl\n",
-        "Bad": "public axiom Turing.ContractTest.untrusted : False\n",
+        "Good": "public theorem OpenTuring.ContractTest.reflexive (n : Nat) : n = n := rfl\n",
+        "Bad": "public axiom OpenTuring.ContractTest.untrusted : False\n",
     }
     for name, declaration in fixtures.items():
         source = work / "ContractFixtures" / (name + ".lean")
@@ -35,20 +35,20 @@ print("Public contract audit accepts an ordinary proof and rejects an added axio
 
 # Every variant has the SAME module name and declaration bodies. Only exported
 # metadata differs, so a signature-only audit cannot distinguish these contracts.
-base = """public class Turing.ContractTest.Chosen where
+base = """public class OpenTuring.ContractTest.Chosen where
   value : Nat
-@[expose, instance_reducible] public def Turing.ContractTest.chosen : Turing.ContractTest.Chosen := ⟨7⟩
-@[expose] public def Turing.ContractTest.same (n : Nat) := n
-public theorem Turing.ContractTest.same_eq (n : Nat) : Turing.ContractTest.same n = n := rfl
+@[expose, instance_reducible] public def OpenTuring.ContractTest.chosen : OpenTuring.ContractTest.Chosen := ⟨7⟩
+@[expose] public def OpenTuring.ContractTest.same (n : Nat) := n
+public theorem OpenTuring.ContractTest.same_eq (n : Nat) : OpenTuring.ContractTest.same n = n := rfl
 """
 variants = {
     "plain": "",
-    "instance": "attribute [instance] Turing.ContractTest.chosen\n",
-    "priority": "attribute [instance 200] Turing.ContractTest.chosen\n",
-    "scoped": "namespace Turing.ContractTest\nattribute [scoped instance] chosen\nend Turing.ContractTest\n",
-    "simp": "attribute [simp] Turing.ContractTest.same_eq\n",
-    "reducible": "attribute [reducible] Turing.ContractTest.same\n",
-    "notation": 'namespace Turing.ContractTest\nscoped notation "contractSeven" => Turing.ContractTest.same 7\nend Turing.ContractTest\n',
+    "instance": "attribute [instance] OpenTuring.ContractTest.chosen\n",
+    "priority": "attribute [instance 200] OpenTuring.ContractTest.chosen\n",
+    "scoped": "namespace OpenTuring.ContractTest\nattribute [scoped instance] chosen\nend OpenTuring.ContractTest\n",
+    "simp": "attribute [simp] OpenTuring.ContractTest.same_eq\n",
+    "reducible": "attribute [reducible] OpenTuring.ContractTest.same\n",
+    "notation": 'namespace OpenTuring.ContractTest\nscoped notation "contractSeven" => OpenTuring.ContractTest.same 7\nend OpenTuring.ContractTest\n',
 }
 reports = {}
 with tempfile.TemporaryDirectory(prefix="contract-metadata-", dir=ROOT / ".lake") as temporary:
@@ -65,20 +65,20 @@ with tempfile.TemporaryDirectory(prefix="contract-metadata-", dir=ROOT / ".lake"
         reports[variant] = json.loads(result.stdout)
         consumer = work / "Consumer.lean"
         consumer.write_text("module\nimport ContractFixtures.Metadata\n" +
-                            "example : Turing.ContractTest.Chosen := inferInstance\n")
+                            "example : OpenTuring.ContractTest.Chosen := inferInstance\n")
         result = subprocess.run(["lean", str(consumer)], env=env, text=True, capture_output=True)
         if (result.returncode == 0) != (variant in {"instance", "priority"}):
             raise SystemExit(f"Unexpected instance consumer result for {variant}: {result.stdout}{result.stderr}")
         if variant == "scoped":
-            consumer.write_text("module\nimport ContractFixtures.Metadata\nopen scoped Turing.ContractTest\n" +
-                                "example : Turing.ContractTest.Chosen := inferInstance\n")
+            consumer.write_text("module\nimport ContractFixtures.Metadata\nopen scoped OpenTuring.ContractTest\n" +
+                                "example : OpenTuring.ContractTest.Chosen := inferInstance\n")
             subprocess.run(["lean", str(consumer)], env=env, check=True)
     # An attribute exported by another module belongs to that module, even when
     # both modules are imported in one audit process.
     work = Path(temporary) / "plain"
     registration = work / "ContractFixtures" / "Registration.lean"
     registration.write_text("module\npublic import ContractFixtures.Metadata\n" +
-                            "attribute [instance] Turing.ContractTest.chosen\n")
+                            "attribute [instance] OpenTuring.ContractTest.chosen\n")
     env = os.environ.copy()
     env["LEAN_PATH"] = str(work) + (os.pathsep + env["LEAN_PATH"] if env.get("LEAN_PATH") else "")
     subprocess.run(["lean", "-R", str(work), "-o", str(registration.with_suffix(".olean")), str(registration)], env=env, check=True)

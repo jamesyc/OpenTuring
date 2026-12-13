@@ -1,10 +1,10 @@
 module
-import Turing.RegisterMachine.Tree.NormalizeNop
+import OpenTuring.RegisterMachine.Tree.NormalizeNop
 
 set_option warningAsError true in
-assert_not_imported Turing.RegisterMachine.ModelArithmetic
+assert_not_imported OpenTuring.RegisterMachine.ModelArithmetic
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 private def safe : ProgramTree 2 :=
   .branch (.leaf (.breakTo 0)) (.branch (.leaf (.inc 0)) (.leaf .halt))

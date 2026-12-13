@@ -1,8 +1,8 @@
 module
 public import I3_276.Machine.Frame
 public import I3_276.Machine.DecoderTable
-public import Turing.RegisterMachine.Renaming
-public import Turing.RegisterMachine.Decoder
+public import OpenTuring.RegisterMachine.Renaming
+public import OpenTuring.RegisterMachine.Decoder
 @[expose] public section
 
 open I3_276.Shared
@@ -60,7 +60,7 @@ def target (i field : Nat) : Nat :=
   (if field % 2 = 0 then i + mag else i - mag) % count
 
 /-- The first packed target is the positive branch of a counter test. -/
-def cmd (i : Nat) : Turing.RegisterMachine.Instruction Nat Nat :=
+def cmd (i : Nat) : OpenTuring.RegisterMachine.Instruction Nat Nat :=
   let pattern := operation ((edges i).2.2 % 512)
   let reg := ((pattern >>> 2) % 16) % 11
   let dst := target i (pattern >>> 6)
@@ -70,20 +70,20 @@ def cmd (i : Nat) : Turing.RegisterMachine.Instruction Nat Nat :=
   | 3 => .decNZ reg (target i (pattern >>> 22)) dst
   | _ => .halt
 
-abbrev program : Turing.RegisterMachine.Program Nat Nat := cmd
+abbrev program : OpenTuring.RegisterMachine.Program Nat Nat := cmd
 
-def decode : Turing.RegisterMachine.Instruction Nat Nat → Instruction :=
-  Turing.RegisterMachine.Instruction.map id addr
+def decode : OpenTuring.RegisterMachine.Instruction Nat Nat → Instruction :=
+  OpenTuring.RegisterMachine.Instruction.map id addr
 
 def raw (i : Nat) : Option (String × Instruction) :=
   if i < count then some (addr i, decode (cmd i)) else none
 
 theorem targets_valid (i : Nat) :
-    Turing.RegisterMachine.SuccessorsSatisfy (· < count) (cmd i) := by
+    OpenTuring.RegisterMachine.SuccessorsSatisfy (· < count) (cmd i) := by
   have bound (w s : Nat) : target w s < count := Nat.mod_lt _ (by decide)
   unfold cmd
   dsimp only
-  split <;> simp [Turing.RegisterMachine.SuccessorsSatisfy, bound]
+  split <;> simp [OpenTuring.RegisterMachine.SuccessorsSatisfy, bound]
 
 -- The reference entry row has distinct positive and zero destinations.
 example : decode (cmd 0) = .decNZ 8 "110" "1110" := by decide +kernel

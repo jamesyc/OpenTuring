@@ -1,9 +1,9 @@
 module
-import Turing.SetTheory.Square.FromClassModel
+import OpenTuring.SetTheory.Square.FromClassModel
 
-assert_not_imported Foundation Turing.Theory.ZF.Axioms Turing.SetTheory.Membership.ZFC
+assert_not_imported Foundation OpenTuring.Theory.ZF.Axioms OpenTuring.SetTheory.Membership.ZFC
 
-open Turing.Logic.FirstOrder.Expanded Turing.SetTheory.Membership Turing.SquareRepresentation
+open OpenTuring.Logic.FirstOrder.Expanded OpenTuring.SetTheory.Membership OpenTuring.SquareRepresentation
 
 universe u v
 noncomputable section
@@ -14,6 +14,6 @@ example {V : Type u} {E G : V → V → Prop} (operations : Operations E)
     SquareContext (ClassRelation.algebra E G) V := squareContext operations schemas
 
 -- Algebra labels and represented points are independent universe parameters.
-example {A : Type u} {Point : Type v} (M : Turing.Calculus.RelationEquations.Algebra A)
-    (S : Turing.SquareRepresentation M Point) :
+example {A : Type u} {Point : Type v} (M : OpenTuring.Calculus.RelationEquations.Algebra A)
+    (S : OpenTuring.SquareRepresentation M Point) :
     A → Point → Point → Prop := S.rel

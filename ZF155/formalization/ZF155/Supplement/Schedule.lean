@@ -1,14 +1,14 @@
 module
 public import ZF155.Search.Nonhalting
-public import Turing.Search.Coverage.FixedConsumption
+public import OpenTuring.Search.Coverage.FixedConsumption
 
 /-! The trial counter is added to the unread input. A sufficiently padded
 prefix cannot be skipped by this addition, even when some input is left.
 All runs here are ordinary natural-number runs. -/
 @[expose] public section
 namespace ZF155.Schedule
-open Turing.Search.Coverage Turing.Calculus.GuardedHull.Native
-open Turing.Encoding.Pairing.Cantor
+open OpenTuring.Search.Coverage OpenTuring.Calculus.GuardedHull.Native
+open OpenTuring.Encoding.Pairing.Cantor
 
 /-- Reachable at the dispatch label, with the next trial number, stack
 height and unread input tracked independently. -/
@@ -22,8 +22,8 @@ private theorem advance {k n p : Nat} (lower : 2 ≤ k) (atPC : At k n p) :
   obtain ⟨i,s,first,m,w',t',q,d',h',last,ready,post⟩ := cycle p d lower ok
   have one : Walk 20 (clean w t p 0 d h) i s :=
     ⟨1, by
-      simpa [Turing.PartialRun.advance, ZF155.state,
-        Turing.RegisterMachine.Blocks.Eight.Native.state] using first⟩
+      simpa [OpenTuring.PartialRun.advance, ZF155.state,
+        OpenTuring.RegisterMachine.Blocks.Eight.Native.state] using first⟩
   exact ⟨m,q,⟨_,_,_,_,run.trans (one.trans last),ready⟩,post⟩
 
 private theorem natLE (a b : Nat) :
@@ -40,15 +40,15 @@ theorem laws : FixedConsumption.Laws At where
     change 2 ≤ m ∧ q = dropFour (p+k) at post
     obtain ⟨hm,rfl⟩ := post
     refine ⟨m,(natLE _ _).mpr hm,?_⟩
-    simp only [FixedConsumption.dropFour,Turing.Encoding.Pairing.Cursor.tail,Turing.Internal.cantorRight,
-      Turing.Internal.cantorDecode_nat]
+    simp only [FixedConsumption.dropFour,OpenTuring.Encoding.Pairing.Cursor.tail,OpenTuring.Internal.cantorRight,
+      OpenTuring.Internal.cantorDecode_nat]
     exact (show At (k+1) m (dropFour (p+k)) from run')
   step k n p lower pos run := by
     obtain ⟨m,q,run',post⟩ := advance ((natLE _ _).mp lower) run
     rw [ite_eq_right (Nat.ne_of_gt pos)] at run' post
     refine ⟨m,q,run',?_⟩
-    simp only [natLE, FixedConsumption.dropFour,Turing.Encoding.Pairing.Cursor.tail,Turing.Internal.cantorRight,
-      Turing.Internal.cantorLeft,Turing.Internal.cantorDecode_nat]
+    simp only [natLE, FixedConsumption.dropFour,OpenTuring.Encoding.Pairing.Cursor.tail,OpenTuring.Internal.cantorRight,
+      OpenTuring.Internal.cantorLeft,OpenTuring.Internal.cantorDecode_nat]
     exact (show Next n p m q from post)
 
 /-- Every input occurs at the actual dispatch label with stack space to spare. -/

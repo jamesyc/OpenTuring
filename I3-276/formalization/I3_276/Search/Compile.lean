@@ -1,6 +1,6 @@
 module
 public import I3_276.Search.Program
-public import Turing.RegisterMachine.Basic
+public import OpenTuring.RegisterMachine.Basic
 @[expose] public section
 
 namespace I3_276.Search
@@ -8,19 +8,19 @@ namespace I3_276.Search
 structure Code where
   entry : Nat
   size : Nat
-  row : Nat → Option (Turing.RegisterMachine.Instruction Nat Nat)
+  row : Nat → Option (OpenTuring.RegisterMachine.Instruction Nat Nat)
   deriving Inhabited
 
 /-- The scheduler uses the native register state in its own register numbering. -/
-abbrev State := Turing.RegisterMachine.State Nat Nat
+abbrev State := OpenTuring.RegisterMachine.State Nat Nat
 
 def State.write (s : State) (next r value : Nat) : State :=
-  ⟨next, Turing.Store.set s.regs r value⟩
+  ⟨next, OpenTuring.Store.set s.regs r value⟩
 
 /-- A missing encoded row ends the run. A present row executes as a native instruction. -/
 def sourceStep (c : Code) (s : State) : Option State := do
   let row ← c.row s.pc
-  Turing.RegisterMachine.step (fun _ => row) s
+  OpenTuring.RegisterMachine.step (fun _ => row) s
 
 theorem sourceStep_eq (c : Code) (s : State) :
     sourceStep c s = (do
@@ -39,6 +39,6 @@ theorem sourceStep_eq (c : Code) (s : State) :
     | inc | jmp | halt => rfl
     | decNZ r zeroTarget positive =>
       cases value : s.regs r <;>
-        simp [Bind.bind, Option.bind, Turing.RegisterMachine.step, value, State.write]
+        simp [Bind.bind, Option.bind, OpenTuring.RegisterMachine.step, value, State.write]
 
 end I3_276.Search

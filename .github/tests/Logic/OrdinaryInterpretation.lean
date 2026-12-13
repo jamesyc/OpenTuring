@@ -1,15 +1,15 @@
 module
-import Turing.FirstOrder.DirectTranslation.Templates
-import Turing.Arithmetic.Interpretation.OrdinarySyntax
-import Turing.Logic.ProofTransfer.Contracts
+import OpenTuring.FirstOrder.DirectTranslation.Templates
+import OpenTuring.Arithmetic.Interpretation.OrdinarySyntax
+import OpenTuring.Logic.ProofTransfer.Contracts
 
 set_option warningAsError true in
 assert_not_imported Foundation.FirstOrder.LK.Completeness.CounterModel
   Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Coding
-  Turing.Arithmetic.Interpretation.CodedRelational
+  OpenTuring.Arithmetic.Interpretation.CodedRelational
 
 open FFL FFL.FirstOrder
-open Turing.FirstOrder Turing.Arithmetic.Interpretation
+open OpenTuring.FirstOrder OpenTuring.Arithmetic.Interpretation
 
 example {L : Language} [L.Eq] (p : Sentence L) :
     (DirectTemplates.identity L).translate (∼p) = ∼(DirectTemplates.identity L).translate p :=

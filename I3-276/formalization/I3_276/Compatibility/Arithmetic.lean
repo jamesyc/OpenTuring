@@ -1,19 +1,19 @@
 module
 public import I3_276.Compatibility.Logic
-public import Turing.Theory.I3.ArithmeticSoundness
+public import OpenTuring.Theory.I3.ArithmeticSoundness
 
-open Turing.Logic.Membership
+open OpenTuring.Logic.Membership
 @[expose] public section
 
 namespace I3_276.Compatibility.toStatement
 
-open Turing.Arithmetic.Syntax (ArithTerm SigmaFormula)
+open OpenTuring.Arithmetic.Syntax (ArithTerm SigmaFormula)
 
 def term : ArithTerm → PalomarI3380.Logic.ArithTerm :=
-  Turing.Arithmetic.Syntax.ArithTerm.fold ⟨.zero, .one, .var, .add, .mul⟩
+  OpenTuring.Arithmetic.Syntax.ArithTerm.fold ⟨.zero, .one, .var, .add, .mul⟩
 
 def sigma : SigmaFormula → PalomarI3380.Logic.SigmaFormula :=
-  Turing.Arithmetic.Syntax.SigmaFormula.fold term ⟨.atom, .conj, .disj, .exists_, .forallLt⟩
+  OpenTuring.Arithmetic.Syntax.SigmaFormula.fold term ⟨.atom, .conj, .disj, .exists_, .forallLt⟩
 
 @[simp] theorem term_bound (t : ArithTerm) (n : Nat) : (term t).bound n ↔ t.bound n := by
   induction t <;> simp_all only [term, ArithTerm.fold, ArithTerm.bound, PalomarI3380.Logic.ArithTerm.bound]
@@ -47,7 +47,7 @@ def sigma : SigmaFormula → PalomarI3380.Logic.SigmaFormula :=
   all_goals rfl
 
 theorem arithmeticSound (h : PalomarI3380.Logic.ArithmeticSigma1Sound) :
-    Turing.Theory.I3.ArithmeticSigma1Sound.{0} := by
+    OpenTuring.Theory.I3.ArithmeticSigma1Sound.{0} := by
   intro φ hφ ψ meaning hψ env
   apply (sigma_value φ env).mp
   apply h (sigma φ) ((sigma_bound φ 0).mpr hφ) (formula ψ) ?_ (provable hψ)

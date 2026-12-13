@@ -1,11 +1,11 @@
 module
-import Turing.SetTheory.Classes.RelativeConstructibleModel
+import OpenTuring.SetTheory.Classes.RelativeConstructibleModel
 
 set_option warningAsError true in
-assert_not_imported Turing.SetTheory.Classes.Coded.Sequences Turing.Theory.I0.UltrapowerSemantics
+assert_not_imported OpenTuring.SetTheory.Classes.Coded.Sequences OpenTuring.Theory.I0.UltrapowerSemantics
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes
+open OpenTuring.SetTheory.Classes
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -14,10 +14,10 @@ example (X : V) : (ConstructiblePoint X)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := class
 
 example (X : V) : (basePoint X).val = X := rfl
 
-example (X : V) {n : Nat} (φ : Turing.FirstOrder.MembershipFragment.Formula n)
+example (X : V) {n : Nat} (φ : OpenTuring.FirstOrder.MembershipFragment.Formula n)
     (args : Fin n → ConstructiblePoint X) :
-    (Turing.FirstOrder.MembershipFragment.toFormula φ).Evalb args ↔ φ.eval (· ∈ ·) args :=
-  Turing.FirstOrder.MembershipFragment.toFormula_eval φ args
+    (OpenTuring.FirstOrder.MembershipFragment.toFormula φ).Evalb args ↔ φ.eval (· ∈ ·) args :=
+  OpenTuring.FirstOrder.MembershipFragment.toFormula_eval φ args
 
 -- Generic class operations keep their individual theory requirements.
 example {P : V → Prop} [TransitiveClass P] [Nonempty (Subtype P)]

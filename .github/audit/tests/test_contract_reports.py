@@ -23,7 +23,7 @@ def report():
         "format": FORMAT,
         "coverage": "complete",
         "lean_toolchain": "leanprover/lean4:v4.36.0",
-        "modules": {"Turing.Example": {
+        "modules": {"OpenTuring.Example": {
             "imports": [], "declarations": {}, "aliases": [], "instances": [],
             "simp_sets": [], "reducibility": [], "reducibility_overrides": [], "syntax": [],
         }},
@@ -37,17 +37,17 @@ class ContractReportTests(unittest.TestCase):
                            universes=[], axioms=[], private_type_dependencies=[],
                            type_sha256="0" * 64, exposed_definition_sha256=None,
                            type_text="Nat → Nat")
-        before["modules"]["Turing.Example"]["declarations"]["Turing.example"] = declaration
+        before["modules"]["OpenTuring.Example"]["declarations"]["OpenTuring.example"] = declaration
         after = copy.deepcopy(before)
-        after["modules"]["Turing.Example"]["declarations"]["Turing.example"].update(
+        after["modules"]["OpenTuring.Example"]["declarations"]["OpenTuring.example"].update(
             type_sha256="1" * 64, type_text="Bool → Nat")
         diff = driver.compare(before, after)
-        detail = diff["modules"]["Turing.Example"]["readable_changes"]["Turing.example"]
+        detail = diff["modules"]["OpenTuring.Example"]["readable_changes"]["OpenTuring.example"]
         self.assertEqual(detail["before"], "Nat → Nat")
         self.assertEqual(detail["after"], "Bool → Nat")
         self.assertIn("Nat → Nat", driver.summary(diff))
         self.assertIn("Bool → Nat", driver.summary(diff))
-        self.assertIn("Turing.example", driver.catalog(after))
+        self.assertIn("OpenTuring.example", driver.catalog(after))
         self.assertEqual(detail["fields"], ["type_sha256"])
 
         current = copy.deepcopy(before)
@@ -57,16 +57,16 @@ class ContractReportTests(unittest.TestCase):
         self.assertEqual(before["format"], 4)
         self.assertEqual(driver.compare(before, current)["modules"], {})
         declaration["axioms"] = ["Classical.choice"]
-        change = driver.compare(before, current)["modules"]["Turing.Example"]
-        self.assertEqual(change["changed_declarations"], {"Turing.example": ["axioms"]})
-        self.assertIsNone(change["readable_changes"]["Turing.example"]["before"])
-        self.assertEqual(driver.compare(current, report())["modules"]["Turing.Example"]["removed_declarations"],
-                         ["Turing.example"])
+        change = driver.compare(before, current)["modules"]["OpenTuring.Example"]
+        self.assertEqual(change["changed_declarations"], {"OpenTuring.example": ["axioms"]})
+        self.assertIsNone(change["readable_changes"]["OpenTuring.example"]["before"])
+        self.assertEqual(driver.compare(current, report())["modules"]["OpenTuring.Example"]["removed_declarations"],
+                         ["OpenTuring.example"])
         self.assertTrue(driver.compare(current, dict(current, lean_toolchain="other"))["toolchain_changed"])
 
     def test_catalog_is_opt_in(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory), \
-                mock.patch.object(driver, "modules", return_value={"Turing.Example"}), \
+                mock.patch.object(driver, "modules", return_value={"OpenTuring.Example"}), \
                 mock.patch.object(driver, "audit", return_value=report()), \
                 contextlib.redirect_stdout(io.StringIO()):
             existing = Path(".lake/reports/component-contracts.md")
@@ -95,19 +95,19 @@ class ContractReportTests(unittest.TestCase):
             "type_sha256": "0" * 64, "exposed_definition_sha256": "1" * 64,
             "type_text": "Nat → Nat",
         }
-        current["modules"]["Turing.Example"]["declarations"]["Turing.example"] = declaration
+        current["modules"]["OpenTuring.Example"]["declarations"]["OpenTuring.example"] = declaration
         validate_report(current)
         for field, value in [("kind", []), ("unsafe", 0), ("universes", {}),
                              ("type_sha256", "invalid"), ("type_text", 42), ("exposed_definition_sha256", [])]:
             with self.subTest(field=field):
                 malformed = copy.deepcopy(current)
-                malformed["modules"]["Turing.Example"]["declarations"]["Turing.example"][field] = value
+                malformed["modules"]["OpenTuring.Example"]["declarations"]["OpenTuring.example"][field] = value
                 with self.assertRaises(ValueError):
                     validate_report(malformed)
         for field in ("declarations", "instances"):
             with self.subTest(module_field=field):
                 malformed = report()
-                malformed["modules"]["Turing.Example"][field] = None
+                malformed["modules"]["OpenTuring.Example"][field] = None
                 with self.assertRaises(ValueError):
                     validate_report(malformed)
 
@@ -118,6 +118,29 @@ class ContractReportTests(unittest.TestCase):
                 driver.main([])
             audit.assert_not_called()
 
+    def test_complete_audit_requires_declarations_but_allows_empty_facades(self):
+        empty = dict(report()["modules"]["OpenTuring.Example"],
+                     module="OpenTuring.Facade", declarations=[])
+        exported = dict(empty, module="OpenTuring.Example", declarations=[{
+            "name": "OpenTuring.example", "kind": "theorem", "unsafe": False,
+            "partial": False, "exposed_body": False, "universes": [],
+            "type": [["const", "True", []]], "type_text": "True",
+            "exposed_definition": None, "axioms": [], "private_type_dependencies": [],
+        }])
+        with mock.patch.object(driver.subprocess, "run") as run, \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.return_value = mock.Mock(stdout=json.dumps(empty) + "\n")
+            with self.assertRaisesRegex(RuntimeError, "no public declarations"):
+                driver.audit(["OpenTuring.Facade"], 24, 3072, coverage="complete")
+            selected = driver.audit(["OpenTuring.Facade"], 24, 3072)
+            self.assertEqual(selected["modules"]["OpenTuring.Facade"]["declarations"], {})
+            run.return_value = mock.Mock(stdout="\n".join(map(json.dumps, [empty, exported])) + "\n")
+            complete = driver.audit(["OpenTuring.Facade", "OpenTuring.Example"],
+                                    24, 3072, coverage="complete")
+            validate_report(complete)
+            self.assertEqual(complete["modules"]["OpenTuring.Facade"]["declarations"], {})
+            self.assertIn("OpenTuring.example", complete["modules"]["OpenTuring.Example"]["declarations"])
+
     def test_empty_inventory_and_invalid_export_rows_are_rejected(self):
         empty = report()
         empty["modules"] = {}
@@ -127,7 +150,7 @@ class ContractReportTests(unittest.TestCase):
                       "reducibility_overrides", "syntax"):
             with self.subTest(field=field):
                 malformed = report()
-                malformed["modules"]["Turing.Example"][field] = [None]
+                malformed["modules"]["OpenTuring.Example"][field] = [None]
                 self.assertEqual(driver.compare(malformed, malformed)["status"], "invalid_baseline")
 
     def test_nested_exports(self):
@@ -135,7 +158,7 @@ class ContractReportTests(unittest.TestCase):
             return {"scope": None, "value": value}
 
         current = report()
-        module = current["modules"]["Turing.Example"]
+        module = current["modules"]["OpenTuring.Example"]
         module.update(
             imports=[dict(module="Std", importAll=False, isExported=True, isMeta=False)],
             aliases=[dict(name="short", target="full")],
@@ -195,23 +218,23 @@ class ContractReportTests(unittest.TestCase):
 
     def test_selected_coverage_does_not_claim_unobserved_changes(self):
         complete = report()
-        complete["modules"]["Turing.Other"] = copy.deepcopy(complete["modules"]["Turing.Example"])
+        complete["modules"]["OpenTuring.Other"] = copy.deepcopy(complete["modules"]["OpenTuring.Example"])
         selected = report()
         selected["coverage"] = "selected"
         difference = driver.compare(complete, selected)
         self.assertEqual(difference["modules"], {})
         self.assertEqual(difference["compared_module_count"], 1)
-        self.assertEqual(difference["excluded_baseline_modules"], ["Turing.Other"])
+        self.assertEqual(difference["excluded_baseline_modules"], ["OpenTuring.Other"])
         self.assertEqual(difference["unbaselined_current_modules"], [])
         difference = driver.compare(selected, complete)
         self.assertEqual(difference["modules"], {})
-        self.assertEqual(difference["unbaselined_current_modules"], ["Turing.Other"])
+        self.assertEqual(difference["unbaselined_current_modules"], ["OpenTuring.Other"])
         self.assertEqual(difference["excluded_baseline_modules"], [])
         # Complete reports still establish genuine additions and removals.
         self.assertEqual(driver.compare(complete, report())["modules"], {
-            "Turing.Other": {"status": "removed"}})
+            "OpenTuring.Other": {"status": "removed"}})
         self.assertEqual(driver.compare(report(), complete)["modules"], {
-            "Turing.Other": {"status": "added"}})
+            "OpenTuring.Other": {"status": "added"}})
         self.assertEqual(driver.compare(selected, selected)["modules"], {})
 
     def test_strict_selected_baseline_reports_missing_coverage(self):
@@ -219,20 +242,20 @@ class ContractReportTests(unittest.TestCase):
             work = Path(directory)
             selected = report()
             selected["coverage"] = "selected"
-            selected["modules"]["Turing.Other"] = selected["modules"].pop("Turing.Example")
+            selected["modules"]["OpenTuring.Other"] = selected["modules"].pop("OpenTuring.Example")
             baseline = work / "baseline.json"
             baseline.write_text(json.dumps(selected))
             args = ["--baseline", str(baseline), "--output", str(work / "current.json"),
                     "--diff-output", str(work / "diff.json"), "--summary", str(work / "diff.md")]
-            with mock.patch.object(driver, "modules", return_value={"Turing.Example"}), \
+            with mock.patch.object(driver, "modules", return_value={"OpenTuring.Example"}), \
                     mock.patch.object(driver, "audit", return_value=report()), \
                     contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaises(SystemExit):
                     driver.main(args)
                 self.assertEqual(driver.main(args + ["--report-only-diff"]), 0)
                 difference = json.loads((work / "diff.json").read_text())
-                self.assertEqual(difference["unbaselined_current_modules"], ["Turing.Example"])
-                self.assertEqual(difference["modules"], {"Turing.Other": {"status": "removed"}})
+                self.assertEqual(difference["unbaselined_current_modules"], ["OpenTuring.Example"])
+                self.assertEqual(difference["modules"], {"OpenTuring.Other": {"status": "removed"}})
 
     def test_missing_artifact_fallback_checks_out_the_exact_base(self):
         with tempfile.TemporaryDirectory(prefix="exact-contract-base-") as directory:
@@ -259,7 +282,7 @@ class ContractReportTests(unittest.TestCase):
             (work / "snapshot").write_text("current")
             lake = root / "lake"
             lake.write_text("#!/bin/sh\n"
-                            "if [ \"$1\" = build ]; then test \"$(cat snapshot)\" = base; "
+                            "if [ \"$1\" = build ]; then test \"$#\" = 1 && test \"$(cat snapshot)\" = base; "
                             "else shift; exec \"$@\"; fi\n")
             lake.chmod(0o755)
             with mock.patch.dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"]):
@@ -301,7 +324,7 @@ class ContractReportTests(unittest.TestCase):
             output, difference, summary = (work / name for name in ("current.json", "diff.json", "diff.md"))
             args = ["--baseline-if-available", str(baseline), "--output", str(output),
                     "--diff-output", str(difference), "--summary", str(summary)]
-            with mock.patch.object(driver, "modules", return_value={"Turing.Example"}), \
+            with mock.patch.object(driver, "modules", return_value={"OpenTuring.Example"}), \
                     mock.patch.object(driver, "audit", return_value=report()), \
                     contextlib.redirect_stdout(io.StringIO()):
                 for content in (b"7", b"[]", b"{}", b"not JSON", b"\xff"):

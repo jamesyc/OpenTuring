@@ -5,11 +5,11 @@ public import ZF155.Search.Words
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 
-open scoped Classical Turing.RegisterMachine.Blocks.Eight
+open scoped Classical OpenTuring.RegisterMachine.Blocks.Eight
 
 /-- Save one result and clear both argument registers. The first move
 leaves T zero, so the second one also clears H. -/
@@ -32,10 +32,10 @@ theorem set_depth (w t p d : V) (nz : w ≠ 0) :
   exact (save_top _ _ _ _ nz).trans r
 
 def result (w t p : V) := Stops 20 (clean w t p 0 0 0)
-abbrev Produces := Turing.Search.StackWords.Produces (result (V := V))
+abbrev Produces := OpenTuring.Search.StackWords.Produces (result (V := V))
 
 theorem produces_defined : ℒₒᵣ-predicate (Produces (V := V)) := by
-  unfold Produces Turing.Search.StackWords.Produces
+  unfold Produces OpenTuring.Search.StackWords.Produces
   apply Language.Definable.all
   apply Language.Definable.exs
   apply Language.Definable.all
@@ -46,7 +46,7 @@ theorem produces_defined : ℒₒᵣ-predicate (Produces (V := V)) := by
 
 omit [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] in
 theorem produces_zero : Produces (0 : V) :=
-  Turing.Search.StackWords.Produces.zero
+  OpenTuring.Search.StackWords.Produces.zero
 
 /-- Store a zero sentinel, then the implication. The antecedent compiler
 preserves both. Retrieve the implication without disturbing the antecedent. -/

@@ -1,7 +1,7 @@
 module
-import Turing.Logic.Membership.SentenceTheory
+import OpenTuring.Logic.Membership.SentenceTheory
 
-open Turing.Logic Turing.Logic.Membership
+open OpenTuring.Logic OpenTuring.Logic.Membership
 
 -- Falsity is false even when no total assignment exists.
 example (E : Empty → Empty → Prop) :

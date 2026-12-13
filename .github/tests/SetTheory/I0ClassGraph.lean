@@ -1,8 +1,8 @@
 module
-import Turing.Theory.I0.ClassGraph
+import OpenTuring.Theory.I0.ClassGraph
 
 open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
-open Turing.SetTheory.Classes Turing.Theory.I0
+open OpenTuring.SetTheory.Classes OpenTuring.Theory.I0
 
 example {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
     {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :

@@ -11,16 +11,16 @@ public import I0_387.Source.WordLink
 The resulting arithmetic execution works for every model-valued store. -/
 namespace I0_387Native.Program
 open I0_387
-open Turing.RegisterMachine.Observable (Program)
+open OpenTuring.RegisterMachine.Observable (Program)
 open I0_387.Source.CounterMacros (start glyph alphabet membership_properties checks)
 open I0_387Native.Physical
 
 theorem return_relation {p q : Program Nat Nat} {exit finish first entry fuel}
     (boundary : p exit = none)
-    (checked : Turing.Verification.Worklist.check (returnEdges p q exit finish) fuel (entry,first) = true) :
+    (checked : OpenTuring.Verification.Worklist.check (returnEdges p q exit finish) fuel (entry,first) = true) :
     ∃ ns : List (Nat × Nat), StepClosed p q (fun n => n ∈ ns) ∧ (entry,first) ∈ ns ∧
       ∀ last, (exit,last) ∈ ns → q last = q finish := by
-  obtain ⟨ns,closed,initial⟩ := Turing.Verification.Worklist.check_sound checked
+  obtain ⟨ns,closed,initial⟩ := OpenTuring.Verification.Worklist.check_sound checked
   refine ⟨ns,?_,initial,?_⟩
   · rintro ⟨a,b⟩ member op row live
     have before : a ≠ exit := by

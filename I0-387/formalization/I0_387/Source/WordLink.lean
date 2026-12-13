@@ -6,7 +6,7 @@ public import I0_387.SourceControl
 
 /-! Relocation of a local operator trace to the shared source interpreter. -/
 namespace I0_387.Source.CounterMacros
-open Turing.RegisterMachine.Observable SourceControl
+open OpenTuring.RegisterMachine.Observable SourceControl
 
 def located (i next pc : Nat) : Nat :=
   if pc = MacroProgram.exit then next else base+64*i+pc

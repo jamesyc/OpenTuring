@@ -2,18 +2,18 @@ module
 public import I0_387.Source.WellFoundedGame
 public import I0_387.Source.Collection
 public import I0_387.Source.SearchAxioms
-public import Turing.Arithmetic.Interpretation.CompanionSemantics
-public import Turing.SetTheory.Omega.WellFoundedReader
-public import Turing.SetTheory.Omega.ProofTransport
-public import Turing.SetTheory.Rank.FoundationRankChoice
+public import OpenTuring.Arithmetic.Interpretation.CompanionSemantics
+public import OpenTuring.SetTheory.Omega.WellFoundedReader
+public import OpenTuring.SetTheory.Omega.ProofTransport
+public import OpenTuring.SetTheory.Rank.FoundationRankChoice
 
 /-! Arithmetic consequences of the rank theory hold in the well-founded part
 of every model of the proof search. -/
 @[expose] public section
 namespace I0_387.Source.RankModels
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory
-open I0_387Native Turing.GateModel Turing.SetTheory.Rank Turing.SetTheory.Choice
-open Turing.OmegaInterpretation Turing.Arithmetic.Interpretation
+open I0_387Native OpenTuring.GateModel OpenTuring.SetTheory.Rank OpenTuring.SetTheory.Choice
+open OpenTuring.OmegaInterpretation OpenTuring.Arithmetic.Interpretation
 local notation "native" => CalculusConfig.revised
 local notation "U" => CalculusConfig.revised.searchedTheory
 
@@ -58,7 +58,7 @@ theorem admits_rank_arithmetic {σ : ArithmeticSentence}
   letI := models_of_subtheory (T := NativeTheory.theory native) model
   letI : ZFWithoutFoundationWithTransitiveSupersets V := Collection.nativeZFMinus native
   have translated := models_of_provable (wellFounded_model (V := V)) proof
-  have read := Turing.FirstOrder.DirectTranslation.Model.translate_iff
+  have read := OpenTuring.FirstOrder.DirectTranslation.Model.translate_iff
     (π := arithmeticTranslation) (M := WFPart V) (σ := σ)
   rw [interpreted_structure_eq_standard] at read
   apply (Companion.models_translated WellFoundedReader.number _ (fun e _ => WellFoundedReader.reads e) σ).mpr

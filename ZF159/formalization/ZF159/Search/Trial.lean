@@ -1,20 +1,20 @@
 module
 public import ZF159.Search.Growth
 public import ZF159.Search.Words
-public import Turing.Search.StackTrials
+public import OpenTuring.Search.StackTrials
 
 @[expose] public section
 namespace ZF159.Model
-open Turing.Encoding.Pairing.Cursor
+open OpenTuring.Encoding.Pairing.Cursor
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel Turing.Search.StackTrials
-open Turing.RegisterMachine Turing.RegisterMachine.Blocks.Eight
-open Turing.Calculus.GuardedHull
-open Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.Internal OpenTuring.ArithmeticModel OpenTuring.Search.StackTrials
+open OpenTuring.RegisterMachine OpenTuring.RegisterMachine.Blocks.Eight
+open OpenTuring.Calculus.GuardedHull
+open OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 local instance : PAModel V := model
@@ -108,7 +108,7 @@ theorem advance {k n p : V} (hk : 2 ≤ k) (hn : 0 < n) (run : Avoids k n p) :
     have run := skip w t s d h nz
     unfold skipWord at run
     rw [←eq, decode] at run
-    refine ⟨n,s,⟨_,_,_,_,Turing.Search.StackTrials.pop sw, fun h => alive (run h)⟩,diagonalEnd_right_le p,le_rfl,
+    refine ⟨n,s,⟨_,_,_,_,OpenTuring.Search.StackTrials.pop sw, fun h => alive (run h)⟩,diagonalEnd_right_le p,le_rfl,
       fun _ => rfl,fun no => ?_⟩
     change 2 ≤ j at no
     rw [eq] at no
@@ -134,7 +134,7 @@ theorem advance {k n p : V} (hk : 2 ≤ k) (hn : 0 < n) (run : Avoids k n p) :
     · refine ⟨n+1+1,_,⟨_,_,_,_, push (by simp) sw 0 _,stay⟩,cost,level _ (by simp), ?_, ?_⟩
       · exact fun e => (nonzero e).elim
       · exact fun no => (lower no).elim
-    · refine ⟨n,_,⟨_,_,_,_, Turing.Search.StackTrials.pop sw,stay⟩,cost,le_rfl,fun _ => rfl,fun no => (lower no).elim⟩
+    · refine ⟨n,_,⟨_,_,_,_, OpenTuring.Search.StackTrials.pop sw,stay⟩,cost,le_rfl,fun _ => rfl,fun no => (lower no).elim⟩
   · rw [succ] at hAlive
     have next := f.axiom_run (Arithmetic.execution program) a
     have stay : ¬ stops (f.axiomNext a) := fun h => hAlive (next h)

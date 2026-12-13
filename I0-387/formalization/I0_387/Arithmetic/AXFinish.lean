@@ -20,7 +20,7 @@ attribute [local irreducible] Seen At sourceStep
 private def address (xs : List Nat) (i : Nat) := xs[i]?.getD 0
 private def clearSite (site : Nat → Nat) (i : Nat) := if i = 0 then site 6 else site 7
 private noncomputable def guardedFields (s : Store V) :=
-  if s 5 = s 6 then Turing.Store.set (equalityClear 5 6 s) 1 0 else equalityClear 5 6 s
+  if s 5 = s 6 then OpenTuring.Store.set (equalityClear 5 6 s) 1 0 else equalityClear 5 6 s
 
 private theorem Seen.discard {nodes site start s}
     (here : Seen sourceStep nodes start (site 0) (s : Store V))
@@ -52,16 +52,16 @@ theorem Seen.ax_finish {nodes : List (Nat × Nat)} {begin : V} (base : Store V) 
     (closed : StepClosed sourceStep physicalStep (fun n => n ∈ nodes)) :
     Seen sourceStep nodes begin 16 (bank base (if c = a ∨ c = b then 0 else top) stack 0 0 0) := by
   let s := bank base top stack a b c
-  let copied := Turing.Store.set (Turing.Store.set (Turing.Store.set s 3 0) 6 (s 6+s 3)) 7 (s 7+s 3)
+  let copied := OpenTuring.Store.set (OpenTuring.Store.set (OpenTuring.Store.set s 3 0) 6 (s 6+s 3)) 7 (s 7+s 3)
   have copy : Seen sourceStep nodes begin (firstGate 0) copied :=
     here.copy closed (site := address [2827452,5654906,5654907,45239264])
       (by decide +kernel) (by decide) (by decide) (by decide)
   have tested := copy.discard closed first_rows.1 first_rows.2
   let t := guardedFields copied
-  let moved := Turing.Store.set (Turing.Store.set t 7 0) 6 (t 6+t 7)
+  let moved := OpenTuring.Store.set (OpenTuring.Store.set t 7 0) 6 (t 6+t 7)
   have move : Seen sourceStep nodes begin 11309820 moved :=
     tested.move closed (site := address [11309818,11309819,11309820]) (by decide +kernel) (by decide)
-  let shifted := Turing.Store.set (Turing.Store.set moved 4 0) 5 (moved 5+moved 4)
+  let shifted := OpenTuring.Store.set (OpenTuring.Store.set moved 4 0) 5 (moved 5+moved 4)
   have shift : Seen sourceStep nodes begin (secondGate 0) shifted :=
     move.move closed (site := address [11309820,11309821,45239288]) (by decide +kernel) (by decide)
   have done := shift.discard closed second_rows.1 second_rows.2
@@ -69,7 +69,7 @@ theorem Seen.ax_finish {nodes : List (Nat × Nat)} {begin : V} (base : Store V) 
     funext i
     by_cases first : b = c <;> by_cases second : a = c <;>
       rcases i with _|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|⟨_|i⟩⟩⟩⟩⟩⟩⟩ <;>
-      simp [guardedFields,shifted,moved,t,copied,s,equalityClear,Turing.Store.set,bank,first,second,eq_comm]
+      simp [guardedFields,shifted,moved,t,copied,s,equalityClear,OpenTuring.Store.set,bank,first,second,eq_comm]
   exact output ▸ done
 
 end I0_387Native.Program

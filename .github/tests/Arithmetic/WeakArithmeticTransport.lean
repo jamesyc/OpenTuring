@@ -1,11 +1,11 @@
 module
-import Turing.ClassicalProof.Arithmetic.Transport
+import OpenTuring.ClassicalProof.Arithmetic.Transport
 
 set_option warningAsError true in
-assert_not_imported Turing.ClassicalProof.Arithmetic.Models
-  Turing.Arithmetic.Model.PA.Axioms Turing.Theory.ZF.Axioms
+assert_not_imported OpenTuring.ClassicalProof.Arithmetic.Models
+  OpenTuring.Arithmetic.Model.PA.Axioms OpenTuring.Theory.ZF.Axioms
 
-open Turing.ClassicalProof Turing.ClassicalProof.Arithmetic
+open OpenTuring.ClassicalProof OpenTuring.ClassicalProof.Arithmetic
 universe u
 
 example {M : Type u} [PAStructure M] [ArithmeticLaws M] (a : PAM M) :

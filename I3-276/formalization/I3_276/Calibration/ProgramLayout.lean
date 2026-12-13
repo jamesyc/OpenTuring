@@ -3,14 +3,14 @@ public import I3_276.Calibration.StructuredLayout
 public import I3_276.Search.OuterOutput
 @[expose] public section
 
-open Turing
+open OpenTuring
 
-open Turing.Encoding.Words
+open OpenTuring.Encoding.Words
 
 namespace I3_276.Lexical
 
-open Turing.Compiler
-open Turing.Equational
+open OpenTuring.Compiler
+open OpenTuring.Equational
 open Search (reg)
 namespace Lowers
 
@@ -36,7 +36,7 @@ theorem capture (i : Fin 4) : Lowers (Search.capture i) (ModelSearch.scan i) := 
   · exact base placement
   · exact cons (clear Search.goal) (cons (clear Search.tmp) (pair (placementRules.copy Search.dc Search.tmp) (fun h => base h))) placement
 
-theorem emit (i : Turing.Calculus.RelationEquations.Guarded.Templates.Instruction) :
+theorem emit (i : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Instruction) :
     Lowers (Search.emit i) (ModelSearch.instruction i) := by
   cases i with
   | capture i => exact capture i

@@ -1,8 +1,8 @@
 module
-import Turing.Theory.ZF.ORear.Equiconsistency
+import OpenTuring.Theory.ZF.ORear.Equiconsistency
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.ORear.Internal.Refutation Turing.Theory.ZF.ORear.StandardSoundness
+assert_not_imported OpenTuring.Theory.ZF.ORear.Internal.Refutation OpenTuring.Theory.ZF.ORear.StandardSoundness
 
-example : Turing.Calculus.CGB2.CGB2Inconsistent ↔ Turing.Calculus.ORear.ZFInconsistent :=
-  Turing.Theory.ZF.ORear.nativeInconsistent_iff_zfInconsistent
+example : OpenTuring.Calculus.CGB2.CGB2Inconsistent ↔ OpenTuring.Calculus.ORear.ZFInconsistent :=
+  OpenTuring.Theory.ZF.ORear.nativeInconsistent_iff_zfInconsistent

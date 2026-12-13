@@ -1,12 +1,12 @@
 module
 public import Berkeley_279.Source.Data
-public import Turing.Calculus.CGB2.BeforeAX.Completeness
-open Turing.Encoding.Pairing
+public import OpenTuring.Calculus.CGB2.BeforeAX.Completeness
+open OpenTuring.Encoding.Pairing
 
 @[expose] public section
 
 namespace Berkeley_279.Source
-open Turing.Calculus.CGB2 Turing.Calculus.CGB2.Emitter
+open OpenTuring.Calculus.CGB2 OpenTuring.Calculus.CGB2.Emitter
 
 set_option maxRecDepth 32768
 set_option maxHeartbeats 3000000

@@ -1,12 +1,12 @@
 module
 public import I0_387.Source.NativeRules
-public import Turing.Calculus.SevenHead.Generic.Logic
+public import OpenTuring.Calculus.SevenHead.Generic.Logic
 
 /-! The logical fragment of the emitted AX rule with native equality. -/
 @[expose] public section
 namespace I0_387Native.NativeHilbert.Rules
-open Turing.Calculus.SevenHead.Generic I0_387.Source I0_387Native.NativeRules
-open Turing.Calculus.SevenHead
+open OpenTuring.Calculus.SevenHead.Generic I0_387.Source I0_387Native.NativeRules
+open OpenTuring.Calculus.SevenHead
 variable {X : Type}
 
 variable {codes : Codes X} (rules : Rules codes)

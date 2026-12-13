@@ -1,9 +1,9 @@
 module
-import Turing.SetTheory.SetModel
+import OpenTuring.SetTheory.SetModel
 
-assert_not_imported Foundation Turing.SetTheory.Classes.ActiveDomain Turing.SetTheory.Rank.StageGrowth
+assert_not_imported Foundation OpenTuring.SetTheory.Classes.ActiveDomain OpenTuring.SetTheory.Rank.StageGrowth
 
-open Turing.Calculus.RelationEquations Turing.SquareRepresentation
+open OpenTuring.Calculus.RelationEquations OpenTuring.SquareRepresentation
 universe u v
 
 -- Building formulas and set operations preserves independent carrier universes.

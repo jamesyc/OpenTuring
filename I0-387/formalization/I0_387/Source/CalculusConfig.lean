@@ -5,11 +5,11 @@ public import I0_387.Source.ArithmeticCalculus
 
 /-! A proof-search calculus specified by two closed expression trees and
 one AX ordering. Arithmetic formulas retain the expression trees. -/
-open Turing.Search.CounterExpressions
+open OpenTuring.Search.CounterExpressions
 namespace I0_387Native
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Calculus.TaggedExpressions
+open OpenTuring.Calculus.TaggedExpressions
 
 structure CalculusConfig where
   order : Bool
@@ -81,7 +81,7 @@ theorem prov_iff_finite_derivation (C : CalculusConfig)
       induction i using wellFounded.induction with
       | h i ih =>
         have earlier := checked i inside
-        change Turing.Calculus.SevenHead.Books.Line _ _ _ book i (znth book i) at earlier
+        change OpenTuring.Calculus.SevenHead.Books.Line _ _ _ book i (znth book i) at earlier
         rw [ArithmeticPredicate.line_iff] at earlier
         rcases earlier with h | h | h | ⟨a,b,c,x,h⟩ | ⟨a,b,c,ha,hb,h⟩ |
           ⟨label,j,hj,h⟩ | ⟨j,hj,k,hk,h⟩

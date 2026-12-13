@@ -1,14 +1,14 @@
 module
-import Turing.Arithmetic.GuardedArithmetic
-import Turing.Arithmetic.OmegaInduction
+import OpenTuring.Arithmetic.GuardedArithmetic
+import OpenTuring.Arithmetic.OmegaInduction
 
 /-! Guarded arithmetic admits a carrier above Type and independent parameter universes. -/
 
 set_option warningAsError true in
-assert_not_imported Turing.Theory.ZF.Axioms Turing.Arithmetic.OmegaZF
-  Turing.Arithmetic.OmegaZFC
+assert_not_imported OpenTuring.Theory.ZF.Axioms OpenTuring.Arithmetic.OmegaZF
+  OpenTuring.Arithmetic.OmegaZFC
 
-open Turing.Logic.FirstOrder Turing.Logic.FirstOrder.Expanded
+open OpenTuring.Logic.FirstOrder OpenTuring.Logic.FirstOrder.Expanded
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 
 universe u v

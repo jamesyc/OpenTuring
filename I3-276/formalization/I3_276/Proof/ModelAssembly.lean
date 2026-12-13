@@ -8,11 +8,11 @@ public import I3_276.Search.SourceCode
 
 open I3_276.Shared
 
-open Turing
+open OpenTuring
 namespace I3_276
 
-open Turing.Calculus.RelationEquations Turing.Machine.Packed Turing.Compiler
-open Turing.Equational.SearchProgram (schedulerCode)
+open OpenTuring.Calculus.RelationEquations OpenTuring.Machine.Packed OpenTuring.Compiler
+open OpenTuring.Equational.SearchProgram (schedulerCode)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 

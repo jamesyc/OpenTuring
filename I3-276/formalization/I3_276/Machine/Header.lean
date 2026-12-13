@@ -1,12 +1,12 @@
 module
 public import I3_276.Machine.LocalTrace
-public import Turing.Machine.Tape.PackedHeader
+public import OpenTuring.Machine.Tape.PackedHeader
 @[expose] public section
 
 namespace I3_276.VM.Header
 
 open I3_276.VM
-open Turing.Machine.Tape
+open OpenTuring.Machine.Tape
 
 export PackedHeader (State State.window push bits packBits pack_pos bits_pack)
 

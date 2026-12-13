@@ -1,7 +1,7 @@
 module
-import Turing.RegisterMachine.Tree.Checked
+import OpenTuring.RegisterMachine.Tree.Checked
 
-open Turing.RegisterMachine
+open OpenTuring.RegisterMachine
 
 private def rootHalt : ProgramTree 1 := .leaf .halt
 
@@ -32,7 +32,7 @@ private def reached : ProgramTree.CheckedFrom reachableTree live id (fun _ => .h
 example : reachableTree.resolutionError? = some (.unresolved 2 [true]) := rfl
 
 example (regs : Fin 1 → Nat) {n : Nat} {out : State (Fin 1) (Fin reachableTree.size)}
-    (ran : Turing.PartialRun.advance (step (reachableTree.programWithFallback id (fun _ => .halt))) ⟨entryPC, regs⟩ n = some out) :
+    (ran : OpenTuring.PartialRun.advance (step (reachableTree.programWithFallback id (fun _ => .halt))) ⟨entryPC, regs⟩ n = some out) :
     reachableTree.instruction? id out.pc.val = some (reachableTree.programWithFallback id (fun _ => .halt) out.pc) :=
   reached.run_resolves regs ran
 

@@ -33,26 +33,26 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
 
 ## Shared library and dependencies
 
-- The repository root is the `Turing` Lake package. Migrated machines require `../..` from `formalization/`
-  and import `Turing.*`. Consult the [Turing library guide](Turing/README.md) before writing a proof and
+- The repository root is the `OpenTuring` Lake package. Migrated machines require `../..` from `formalization/`
+  and import `OpenTuring.*`. Consult the [OpenTuring library guide](OpenTuring/README.md) before writing a proof and
   update it when public imports, obligations, or workflows change.
-- Prefer existing mathlib, Foundation, and Turing results. Organize project-owned proofs by mathematical
-  object or operation under `Turing.*`. One machine is enough to justify an extraction when a related
+- Prefer existing mathlib, Foundation, and OpenTuring results. Organize project-owned proofs by mathematical
+  object or operation under `OpenTuring.*`. One machine is enough to justify an extraction when a related
   machine could reuse the proof with different data or semantics.
 - Keep machine and Palomar names out of the library, including imports and comments. Machines own their
   literal inputs, decoder certificates and leaf bounds, startup replays, compatibility with historical
   statements, and final theorem assembly.
 - For set-model proofs, state the membership operations, admitted schema language, and choice principle
   the proof uses. Keep pure schemas available when a model carries an order or embedding. Update the
-  [object-theory and Lean axiom reports](Turing/Assumptions.md) and their audit when assumptions change.
-- Import Foundation under its own name and publish local declarations under Turing. Check public
+  [object-theory and Lean axiom reports](OpenTuring/Assumptions.md) and their audit when assumptions change.
+- Import Foundation under its own name and publish local declarations under OpenTuring. Check public
   declarations and aliases with `lake env lean --run .github/audit/NamespaceOwnership.lean`. Compile
   public consumer examples with their actual imports. Put Lean examples under `.github/tests/<area>/`.
   CI runs each file in a separate Lean process. Register isolated package builds in
   `.github/ci/check_consumers.py`.
 - Keep the pinned Foundation sources, validation records, and license in `Vendor/`. When changing
   the pin, update the provenance, source hashes, and patch notes. Preserve upstream notices on
-  adapted code and record the revision and license in `Turing/NOTICE.md`.
+  adapted code and record the revision and license in `OpenTuring/NOTICE.md`.
 - Reuse the native terminal machine, register simulation, CGB2, and O’Rear APIs. Keep published
   namespaces and frozen statement definitions in the machine package. Check both the standard
   and model-internal proof translations when changing a code convention.
@@ -61,7 +61,7 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
 
 - Keep one maintained source copy. Pin externally fetched dependencies to immutable revisions. For
   unpublished work, document the standalone export via the machine’s `scripts/export.sh` and the common
-  `Turing/export.sh`. Include root Lake files, library sources, dependencies selected by the manifest, and
+  `OpenTuring/export.sh`. Include root Lake files, library sources, dependencies selected by the manifest, and
   their notices. Build it in a fresh directory with the original checkout and removed providers off the
   import path.
 - Start every Lean file with a module header, including scripts, benchmarks and import fixtures.

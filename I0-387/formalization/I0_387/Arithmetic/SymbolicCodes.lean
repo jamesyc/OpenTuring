@@ -1,6 +1,6 @@
 module
 public import I0_387.Source.NativeRules
-public import Turing.Calculus.TaggedExpressions.Arithmetic
+public import OpenTuring.Calculus.TaggedExpressions.Arithmetic
 
 @[expose] public section
 
@@ -11,8 +11,8 @@ namespace I0_387Native.SymbolicCodes
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open I0_387.Source
-open Turing.Calculus.TaggedExpressions
-open Turing.Search.CounterExpressions
+open OpenTuring.Calculus.TaggedExpressions
+open OpenTuring.Search.CounterExpressions
 
 def expression : Named → (CounterExpr 9)
   | .truth => .number 0
@@ -25,7 +25,7 @@ theorem expression_closed (p : Named) : (expression p).closed = true := by
   induction p <;> simp_all [expression, CounterExpr.closed]
 
 theorem tagged_eq (tag a b : Nat) :
-    Turing.Search.CounterExpressions.taggedNat 4 tag a b = I0_387.Source.taggedNat tag a b := rfl
+    OpenTuring.Search.CounterExpressions.taggedNat 4 tag a b = I0_387.Source.taggedNat tag a b := rfl
 
 theorem expression_nat (p : Named) (s : Fin 9 → Nat) :
     (expression p).eval s = p.code nativeOps := by

@@ -6,13 +6,13 @@ public import ZF155.Search.Dispatch
 namespace ZF155.Model
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
-open Turing.Internal Turing.ArithmeticModel
+open OpenTuring.Internal OpenTuring.ArithmeticModel
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 noncomputable section
 
-open Turing.ClassicalProof.Arithmetic Turing.ClassicalProof.Arithmetic.Internal
-open Turing.Arithmetic.Model Turing.Arithmetic.NativePA Turing.RegisterMachine.ModelTransfer
-attribute [local instance] Turing.Arithmetic.NativePA.arithmeticStructure
+open OpenTuring.ClassicalProof.Arithmetic OpenTuring.ClassicalProof.Arithmetic.Internal
+open OpenTuring.Arithmetic.Model OpenTuring.Arithmetic.NativePA OpenTuring.RegisterMachine.ModelTransfer
+attribute [local instance] OpenTuring.Arithmetic.NativePA.arithmeticStructure
 local instance : PAModel V := model
 
 set_option maxHeartbeats 1400000
@@ -22,7 +22,7 @@ theorem restart (t p a d h : V) :
   have first : decAt 20 0 25 26 := by decide +kernel
   have clear (x : V) : Walk 26 (clean 0 x p a d h) 27 (clean 0 0 p a d h) := by
     have test : decAt 26 2 26 27 := by decide +kernel
-    induction x using Turing.ArithmeticModel.induction with
+    induction x using OpenTuring.ArithmeticModel.induction with
     | defined => model_loop
     | zero => exact Walk.zero test _ rfl
     | succ x ih => exact (Walk.dec test _ x rfl).trans ih
@@ -31,7 +31,7 @@ theorem restart (t p a d h : V) :
     have l : incAt 21 2 28 := by decide +kernel
     have k : decAt 28 6 22 23 := by decide +kernel
     have m : incAt 22 7 27 := by decide +kernel
-    induction x using Turing.ArithmeticModel.induction generalizing y f with
+    induction x using OpenTuring.ArithmeticModel.induction generalizing y f with
     | defined => model_loop
     | zero => simp only [add_zero]; exact (Walk.jump j _).trans ((Walk.inc l _).trans (Walk.zero k _ rfl))
     | succ x ih =>
@@ -44,7 +44,7 @@ theorem restart (t p a d h : V) :
     have l : incAt 30 3 24 := by decide +kernel
     have m : incAt 24 5 29 := by decide +kernel
     have n : incAt 29 4 23 := by decide +kernel
-    induction x using Turing.ArithmeticModel.induction generalizing u v z with
+    induction x using OpenTuring.ArithmeticModel.induction generalizing u v z with
     | defined => model_loop
     | zero => simp only [add_zero]; exact Walk.zero k _ rfl
     | succ x ih =>

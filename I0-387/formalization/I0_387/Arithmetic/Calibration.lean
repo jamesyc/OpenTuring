@@ -1,14 +1,14 @@
 module
 public import I0_387.Arithmetic.Search387
 public import I0_387.Arithmetic.SearchCalibration
-public import Turing.Arithmetic.Offset.StandardRun
+public import OpenTuring.Arithmetic.Offset.StandardRun
 
 @[expose] public section
 
 namespace I0_387Native
 
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
-open Turing.Arithmetic.Machine.Offset
+open OpenTuring.Arithmetic.Machine.Offset
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 /-- The literal machine searches the revised proof calculus in every model of PA. -/
