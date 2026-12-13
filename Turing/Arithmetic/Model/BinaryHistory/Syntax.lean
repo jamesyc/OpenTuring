@@ -69,8 +69,8 @@ def fStep {N : ℕ} (M : TM N) {n : ℕ} (z z' : L_arith.Term (Empty ⊕ Fin n))
   BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex
     (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex body)))))))
 
-/-- Closed `Σ₁` sentence in `L_arith` expressing that `M` has a `β`-coded halting history. -/
-def sigma1Halts {N : ℕ} [NeZero N] (M : TM N) : L_arith.Sentence :=
+/-- A halting history with its length supplied as bound variable zero. -/
+def haltingHistoryAt {N : ℕ} [NeZero N] (M : TM N) : L_arith.BoundedFormula Empty 1 :=
   -- Bound vars: k (0), a (1), b (2)
   let k : L_arith.Term (Empty ⊕ Fin 3) := bvarA 0
   let a : L_arith.Term (Empty ⊕ Fin 3) := bvarA 1
@@ -103,6 +103,14 @@ def sigma1Halts {N : ℕ} [NeZero N] (M : TM N) : L_arith.Sentence :=
        fBeta (liftT (by omega) a) (liftT (by omega) b) (liftT (by omega) k) zk ⊓
        fUnpack zk q L c R ⊓
        eqFA q tZero)))))
-  BoundedFormula.ex (BoundedFormula.ex (BoundedFormula.ex (fInit ⊓ fAllSteps ⊓ fHalt)))
+  BoundedFormula.ex (BoundedFormula.ex (fInit ⊓ fAllSteps ⊓ fHalt))
+
+/-- Closed `Σ₁` sentence asserting the existence of a `β`-coded halting history. -/
+def sigma1Halts {N : ℕ} [NeZero N] (M : TM N) : L_arith.Sentence :=
+  (haltingHistoryAt M).ex
+
+/-- The time includes the transition into the terminal state. -/
+def haltsWithin {N : Nat} [NeZero N] (M : TM N) (b : Nat) : L_arith.Sentence :=
+  (fLt (bvarA 0) (numTerm (b+1)) ⊓ haltingHistoryAt M).ex
 
 end Turing.Arithmetic.Model.BinaryHistory

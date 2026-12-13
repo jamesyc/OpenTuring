@@ -647,7 +647,7 @@ end InternalSets
 end Turing.Logic.FirstOrder.Internal
 end
 
--- Turing/SetTheory/BinaryHistory.lean
+-- Turing/SetTheory/BinaryHistory/Basic.lean
 section
 namespace Turing.SetTheory.Arithmetic
 open Turing.Logic.FirstOrder
@@ -661,27 +661,6 @@ def TapeMove (read write : Bool) (direction : Turing.Machine.Binary.Direction) (
     | .right => BitCons E write l l' ∧ r' = t
     | .left => ∃ bit : Bool, ∃ middle,
         BitCons E bit l' l ∧ BitCons E write t middle ∧ BitCons E bit middle r'
-
-theorem move_iff (read write : Bool) (direction : Turing.Machine.Binary.Direction) (next : Nat)
-    (s t : Internal.Configuration V) :
-    Internal.Move E read write (match direction with | .right => true | .left => false) next s t ↔
-      Numeral E next t.state ∧ TapeMove E read write direction s.left s.right t.left t.right := by
-  cases direction with
-  | right =>
-    simp only [Internal.Move, TapeMove, ite_true]
-    constructor
-    · rintro ⟨tail, readOk, stateOk, rest⟩
-      exact ⟨stateOk, tail, readOk, rest⟩
-    · rintro ⟨stateOk, tail, readOk, rest⟩
-      exact ⟨tail, readOk, stateOk, rest⟩
-  | left =>
-    simp only [Internal.Move, TapeMove, Bool.false_eq_true, ite_false]
-    constructor
-    · rintro ⟨tail, readOk, stateOk, left, bit, middle, leftOk, eq, rest⟩
-      subst left
-      exact ⟨stateOk, tail, readOk, bit, middle, leftOk, rest⟩
-    · rintro ⟨stateOk, tail, readOk, bit, middle, leftOk, rest⟩
-      exact ⟨tail, readOk, stateOk, t.left, bit, middle, leftOk, rfl, rest⟩
 
 def BinaryStep {Q : Type v} (code : Q → Nat) (table : Transition Q)
     (s t : Internal.Configuration V) : Prop :=
@@ -705,40 +684,6 @@ def HaltingHistory (step : Internal.Configuration V → Internal.Configuration V
     (∃ q l r, At E qs z q ∧ At E ls z l ∧ At E rs z r ∧ initial z ⟨q, l, r⟩) ∧
     (∀ i, E i k → ∃ j, Succ E i j ∧ EdgeAt E step qs ls rs i j) ∧
     ∃ q l r, At E qs k q ∧ At E ls k l ∧ At E rs k r ∧ terminal ⟨q, l, r⟩
-
-theorem haltingHistory_congr
-    {step : Internal.Configuration V → Internal.Configuration V → Prop}
-    {initial initial' : V → Internal.Configuration V → Prop}
-    {terminal terminal' : Internal.Configuration V → Prop}
-    (starts : ∀ z c, Empty E z → (initial z c ↔ initial' z c))
-    (stops : ∀ c, terminal c ↔ terminal' c) :
-    HaltingHistory E step initial terminal ↔ HaltingHistory E step initial' terminal' := by
-  constructor
-  · rintro ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr, beginRun, edges, endRun⟩
-    obtain ⟨q, l, r, aq, al, ar, first⟩ := beginRun
-    obtain ⟨q', l', r', aq', al', ar', last⟩ := endRun
-    exact ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr,
-      ⟨q, l, r, aq, al, ar, (starts _ _ hz).mp first⟩, edges,
-      ⟨q', l', r', aq', al', ar', (stops _).mp last⟩⟩
-  · rintro ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr, beginRun, edges, endRun⟩
-    obtain ⟨q, l, r, aq, al, ar, first⟩ := beginRun
-    obtain ⟨q', l', r', aq', al', ar', last⟩ := endRun
-    exact ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr,
-      ⟨q, l, r, aq, al, ar, (starts _ _ hz).mpr first⟩, edges,
-      ⟨q', l', r', aq', al', ar', (stops _).mpr last⟩⟩
-
-end Turing.SetTheory.Arithmetic
-end
-
--- Turing/Logic/BinaryHaltingFormula.lean
-section
-open Turing.Logic.Membership
-namespace Turing.SetTheory.Arithmetic
-
-open Turing.Logic.FirstOrder
-open Turing.Machine.Binary (Transition)
-
-variable {V : Type u} (E : V → V → Prop)
 
 def BlankStart (start : Nat) (zero : V) (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
   (if start = 0 then c.state = zero else Numeral E start c.state) ∧

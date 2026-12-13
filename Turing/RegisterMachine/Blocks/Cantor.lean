@@ -63,9 +63,11 @@ theorem pair_block {i : Nat} {r : Reg} (code : PairBlock program i r)
   exact accumulate _ _
 
 set_option maxHeartbeats 600000 in
-theorem unpair_block {i : Nat} {r : Reg} (code : UnpairBlock program i r)
-    (f : V → V → V → Bank V) (v : Triple f r 7 1) (w : V) :
-    E.run i (f w 0 0) (i+8) (f (cantorRight w) (cantorLeft w) 0) := by
+/-- Resume the inverse-pair loop from an arbitrary diagonal coordinate. -/
+theorem unpair_offset_block {i : Nat} {r : Reg} (code : UnpairBlock program i r)
+    (f : V → V → V → Bank V) (v : Triple f r 7 1) (n x y : V) :
+    E.run i (f n x y) (i+8)
+      (f (cantorRight (cantor x y+n)) (cantorLeft (cantor x y+n)) 0) := by
   obtain ⟨a,b,c,d,e,g,h,l⟩ := code
   have move (y x z : V) : E.run (i+3) (f x z y) i (f x (z+y+1) 0) := by
     induction y using E.induction generalizing z with
@@ -89,28 +91,30 @@ theorem unpair_block {i : Nat} {r : Reg} (code : UnpairBlock program i r)
       refine (E.inc l _).trans ?_
       rw [v.get1, v.put1]
       simpa only [add_assoc, add_comm 1 y] using ih (x+1)
-  have loop (n x y : V) :
-      E.run i (f n x y) (i+8) (f (cantorRight (cantor x y+n)) (cantorLeft (cantor x y+n)) 0) := by
-    induction n using E.induction generalizing x y with
-    | defined => defined_triple v
-    | zero =>
-      refine (E.zero a _ (v.get1 ..)).trans ?_
-      simpa only [add_zero, cantorLeft_pair, cantorRight_pair, zero_add] using finish y 0 x
-    | succ n ih =>
-      refine (E.dec a _ n (v.get1 ..)).trans ?_
-      rw [v.put1]
-      rcases zero_or_succ x with rfl | ⟨x,rfl⟩
-      · rw [← add_assoc, add_right_comm (cantor 0 y), ← cantor_wrap]
-        refine (E.zero b _ (v.get2 ..)).trans ((move y n 0).trans ?_)
-        rw [zero_add]
-        exact ih (y+1) 0
-      · rw [← add_assoc, add_right_comm (cantor (x+1) y), ← cantor_next]
-        refine (E.dec b _ x (v.get2 ..)).trans ?_
-        rw [v.put2]
-        refine (E.inc c _).trans ?_
-        rw [v.get3, v.put3]
-        exact ih x (y+1)
-  simpa only [cantor_zero, zero_add] using loop w 0 0
+  induction n using E.induction generalizing x y with
+  | defined => defined_triple v
+  | zero =>
+    refine (E.zero a _ (v.get1 ..)).trans ?_
+    simpa only [add_zero, cantorLeft_pair, cantorRight_pair, zero_add] using finish y 0 x
+  | succ n ih =>
+    refine (E.dec a _ n (v.get1 ..)).trans ?_
+    rw [v.put1]
+    rcases zero_or_succ x with rfl | ⟨x,rfl⟩
+    · rw [← add_assoc, add_right_comm (cantor 0 y), ← cantor_wrap]
+      refine (E.zero b _ (v.get2 ..)).trans ((move y n 0).trans ?_)
+      rw [zero_add]
+      exact ih (y+1) 0
+    · rw [← add_assoc, add_right_comm (cantor (x+1) y), ← cantor_next]
+      refine (E.dec b _ x (v.get2 ..)).trans ?_
+      rw [v.put2]
+      refine (E.inc c _).trans ?_
+      rw [v.get3, v.put3]
+      exact ih x (y+1)
+
+theorem unpair_block {i : Nat} {r : Reg} (code : UnpairBlock program i r)
+    (f : V → V → V → Bank V) (v : Triple f r 7 1) (w : V) :
+    E.run i (f w 0 0) (i+8) (f (cantorRight w) (cantorLeft w) 0) := by
+  simpa only [cantor_zero, zero_add] using unpair_offset_block E code f v w 0 0
 
 end
 

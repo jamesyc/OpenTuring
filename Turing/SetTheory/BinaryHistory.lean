@@ -1,12 +1,5 @@
 module
-public import Turing.Logic.History
-public import Turing.Machine.Binary.Transition
-public import Turing.SetTheory.Arithmetic.Internal
-
-
-/-! A binary run is recorded by three function graphs in the membership
-structure. They share the model's successor of the final time as their domain,
-so the initial square, tape stacks, and number of steps are all internal. -/
+public import Turing.SetTheory.BinaryHistory.Basic
 
 @[expose] public section
 namespace Turing.SetTheory.Arithmetic
@@ -14,13 +7,6 @@ open Turing.Logic.FirstOrder
 open Turing.Machine.Binary (Transition)
 
 variable {V : Type u} (E : V → V → Prop)
-
-def TapeMove (read write : Bool) (direction : Turing.Machine.Binary.Direction) (l r l' r' : V) : Prop :=
-  ∃ t, BitCons E read t r ∧
-    match direction with
-    | .right => BitCons E write l l' ∧ r' = t
-    | .left => ∃ bit : Bool, ∃ middle,
-        BitCons E bit l' l ∧ BitCons E write t middle ∧ BitCons E bit middle r'
 
 theorem move_iff (read write : Bool) (direction : Turing.Machine.Binary.Direction) (next : Nat)
     (s t : Internal.Configuration V) :
@@ -43,28 +29,26 @@ theorem move_iff (read write : Bool) (direction : Turing.Machine.Binary.Directio
     · rintro ⟨stateOk, tail, readOk, bit, middle, leftOk, rest⟩
       exact ⟨tail, readOk, stateOk, t.left, bit, middle, leftOk, rfl, rest⟩
 
-def BinaryStep {Q : Type v} (code : Q → Nat) (table : Transition Q)
-    (s t : Internal.Configuration V) : Prop :=
-  ∃ q : Q, ∃ b : Bool, ∃ action, table q b = some action ∧ Numeral E (code q) s.state ∧
-    Internal.Move E b action.write
-      (match action.direction with | .right => true | .left => false) (code action.next) s t
-
-def EdgeAt (step : Internal.Configuration V → Internal.Configuration V → Prop)
-    (qs ls rs i j : V) : Prop :=
-  ∃ q l r q' l' r', At E qs i q ∧ At E ls i l ∧ At E rs i r ∧
-    At E qs j q' ∧ At E ls j l' ∧ At E rs j r' ∧ step ⟨q, l, r⟩ ⟨q', l', r'⟩
-
-/-- The graphs record an initial configuration, a sequence of successful
-transitions, and a terminal configuration. The initial predicate can also
-refer to the model object chosen as time zero. -/
-def HaltingHistory (step : Internal.Configuration V → Internal.Configuration V → Prop)
-    (initial : V → Internal.Configuration V → Prop)
-    (terminal : Internal.Configuration V → Prop) : Prop :=
-  ∃ k dom z qs ls rs, NatObject E k ∧ Succ E k dom ∧ Empty E z ∧
-    FunctionOn E qs dom ∧ FunctionOn E ls dom ∧ FunctionOn E rs dom ∧
-    (∃ q l r, At E qs z q ∧ At E ls z l ∧ At E rs z r ∧ initial z ⟨q, l, r⟩) ∧
-    (∀ i, E i k → ∃ j, Succ E i j ∧ EdgeAt E step qs ls rs i j) ∧
-    ∃ q l r, At E qs k q ∧ At E ls k l ∧ At E rs k r ∧ terminal ⟨q, l, r⟩
+/-- Reuse the same internal time and graphs when the three local predicates
+transport. The zero witness is available to the initial-state adapter. -/
+theorem HaltingHistory.map
+    {step step' : Internal.Configuration V → Internal.Configuration V → Prop}
+    {initial initial' : V → Internal.Configuration V → Prop}
+    {terminal terminal' : Internal.Configuration V → Prop}
+    (edges : ∀ s t, step s t → step' s t)
+    (starts : ∀ z c, Empty E z → initial z c → initial' z c)
+    (stops : ∀ c, terminal c → terminal' c)
+    (history : HaltingHistory E step initial terminal) :
+    HaltingHistory E step' initial' terminal' := by
+  obtain ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr, first, steps, last⟩ := history
+  obtain ⟨q, l, r, aq, al, ar, beginRun⟩ := first
+  obtain ⟨q', l', r', aq', al', ar', endRun⟩ := last
+  refine ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr,
+    ⟨q, l, r, aq, al, ar, starts _ _ hz beginRun⟩, ?_,
+    ⟨q', l', r', aq', al', ar', stops _ endRun⟩⟩
+  intro i hi
+  obtain ⟨j,hj,u,v,w,x,y,z',hu,hv,hw,hx,hy,hz',move⟩ := steps i hi
+  exact ⟨j,hj,u,v,w,x,y,z',hu,hv,hw,hx,hy,hz',edges _ _ move⟩
 
 theorem haltingHistory_congr
     {step : Internal.Configuration V → Internal.Configuration V → Prop}
@@ -72,19 +56,29 @@ theorem haltingHistory_congr
     {terminal terminal' : Internal.Configuration V → Prop}
     (starts : ∀ z c, Empty E z → (initial z c ↔ initial' z c))
     (stops : ∀ c, terminal c ↔ terminal' c) :
-    HaltingHistory E step initial terminal ↔ HaltingHistory E step initial' terminal' := by
-  constructor
-  · rintro ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr, beginRun, edges, endRun⟩
-    obtain ⟨q, l, r, aq, al, ar, first⟩ := beginRun
-    obtain ⟨q', l', r', aq', al', ar', last⟩ := endRun
-    exact ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr,
-      ⟨q, l, r, aq, al, ar, (starts _ _ hz).mp first⟩, edges,
-      ⟨q', l', r', aq', al', ar', (stops _).mp last⟩⟩
-  · rintro ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr, beginRun, edges, endRun⟩
-    obtain ⟨q, l, r, aq, al, ar, first⟩ := beginRun
-    obtain ⟨q', l', r', aq', al', ar', last⟩ := endRun
-    exact ⟨k, dom, z, qs, ls, rs, hk, hd, hz, hq, hl, hr,
-      ⟨q, l, r, aq, al, ar, (starts _ _ hz).mpr first⟩, edges,
-      ⟨q', l', r', aq', al', ar', (stops _).mpr last⟩⟩
+    HaltingHistory E step initial terminal ↔ HaltingHistory E step initial' terminal' :=
+  ⟨HaltingHistory.map E (fun _ _ => id) (fun z c hz => (starts z c hz).mp) (fun c => (stops c).mp),
+   HaltingHistory.map E (fun _ _ => id) (fun z c hz => (starts z c hz).mpr) (fun c => (stops c).mpr)⟩
+
+/-- State relabeling which leaves numeric codes and every original row intact.
+No condition on the new rows is needed for forward transport. -/
+theorem history_of_table_map {Q : Type v} {R : Type w}
+    {code : Q → Nat} {code' : R → Nat} {table : Transition Q} {table' : Transition R}
+    {initial : V → Internal.Configuration V → Prop}
+    (f : Q → R) (codes : ∀ q, code' (f q) = code q)
+    (rows : ∀ q b, table' (f q) b =
+      (table q b).map (fun a => ⟨a.write,a.direction,f a.next⟩)) :
+    HaltingHistory E (BinaryStep E code table) initial (MissingBinaryRow E code table) →
+    HaltingHistory E (BinaryStep E code' table') initial (MissingBinaryRow E code' table') := by
+  refine HaltingHistory.map E ?_ (fun _ _ _ => id) ?_
+  · rintro s t ⟨q,b,a,row,state,move⟩
+    refine ⟨f q,b,⟨a.write,a.direction,f a.next⟩,?_,?_,?_⟩
+    · rw [rows, row]; rfl
+    · rw [codes]; exact state
+    · simpa only [codes] using move
+  · rintro c ⟨q,b,tail,row,state,read⟩
+    refine ⟨f q,b,tail,?_,?_,read⟩
+    · rw [rows, row]; rfl
+    · rw [codes]; exact state
 
 end Turing.SetTheory.Arithmetic

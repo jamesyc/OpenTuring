@@ -25,10 +25,10 @@ theorem step {N : ℕ} (M : TM N) : IsSigmaOne (fStep M a b) := by
   refine .conj (.conj (.conj (.eq ..) (.eq ..)) (.eq ..)) ?_
   split <;> repeat' first | apply conj | apply disj | apply eq
 
-
-theorem sigma1Halts_isSigmaOne {N : ℕ} [NeZero N] (M : TM N) : IsSigmaOne (sigma1Halts M) := by
-  unfold sigma1Halts
-  refine .existsVar (.existsVar (.existsVar (.conj (.conj ?_ (.boundedAll (bvarA 0) ?_)) ?_)))
+theorem haltingHistoryAt_isSigmaOne {N : ℕ} [NeZero N] (M : TM N) :
+    IsSigmaOne (haltingHistoryAt M) := by
+  unfold haltingHistoryAt
+  refine .existsVar (.existsVar (.conj (.conj ?_ (.boundedAll (bvarA 0) ?_)) ?_))
   all_goals
     repeat' first
       | apply step
@@ -37,5 +37,12 @@ theorem sigma1Halts_isSigmaOne {N : ℕ} [NeZero N] (M : TM N) : IsSigmaOne (sig
       | apply IsSigmaOne.existsVar
       | apply IsSigmaOne.conj
       | apply IsSigmaOne.eq
+
+theorem sigma1Halts_isSigmaOne {N : ℕ} [NeZero N] (M : TM N) : IsSigmaOne (sigma1Halts M) :=
+  .existsVar (haltingHistoryAt_isSigmaOne M)
+
+theorem haltsWithin_isSigmaOne {N : ℕ} [NeZero N] (M : TM N) (b : Nat) :
+    IsSigmaOne (haltsWithin M b) :=
+  .existsVar (.conj (.existsVar (.eq ..)) (haltingHistoryAt_isSigmaOne M))
 
 end Turing.Arithmetic.Model.BinaryHistory

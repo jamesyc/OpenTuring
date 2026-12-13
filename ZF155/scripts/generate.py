@@ -272,17 +272,13 @@ def challenge_source(literal):
         library / (name + ".lean") for name in (
             "Logic/AxiomSet", "Logic/Membership", "Logic/Membership/Equality",
             "SetTheory/Axioms", "Theory/ZF/Axioms", "Machine/Binary/Transition",
-            "SetTheory/Arithmetic/Internal", "Logic/History", "SetTheory/BinaryHistory",
-            "Logic/BinaryHaltingFormula",
+            "SetTheory/Arithmetic/Internal", "Logic/History", "SetTheory/BinaryHistory/Basic",
         )
     ]
     parts = ["module\npublic import Std\n\n@[expose] public section", literal.split("@[expose] public section")[1].strip()]
     # Preserve file-local opens and variables when combining the modules.
     for path in [*sources, SOURCE / "Statement.lean"]:
         text = path.read_text()
-        if path.name == "BinaryHaltingFormula.lean":
-            # Only the start and terminal predicates belong to the statement.
-            text = text.split("namespace Turing.Logic.Membership.UncheckedSetFormula")[0]
         header, body = text.split("@[expose] public section", 1)
         opens = [line for line in header.splitlines() if line.startswith("open ")]
         body = "\n".join([*opens, body.strip()])

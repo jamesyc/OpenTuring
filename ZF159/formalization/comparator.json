@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["ZF159.startup_control", "ZF159.blank_tape_nonhalting", "ZF159.independent"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

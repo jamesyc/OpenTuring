@@ -44,9 +44,10 @@ simulation. The only permitted Lean axioms are
 Lean 4.36.0 built the proof and all 53 axiom reports matched
 `axioms.txt`. The source checks verified 310 table cells and 2,313
 decoder addresses in the checkout and in a fresh standalone export.
-Comparator matched both declarations in the following Linux exports.
+
+The Linux exports for Comparator have the following hashes.
 
 | Export | SHA-256 |
 | --- | --- |
-| Challenge | `951807255881e9d89a9bbc1ed394330cdfb3db1aa896151c5d56a81c64745f51` |
-| Solution | `5cc48440b1e8785ab7f5c0c26fa331a553bf4cdaebe3cd620ad72b3b48396551` |
+| Challenge | `31e2bd3d2f37f998620a2eeb5187a23ad035a9de51bd165e840d5b9c939f42ff` |
+| Solution | `a2d0819d36295dcdcfd460c144db66da541770b2cc6ff00018b5aebd8ab47622` |

@@ -98,6 +98,30 @@ without that option.
 
 The returned `Membership.Sentence` carries its scope proof. Apply [`eval_binaryHalting_iff_execute`](SetTheory/BinaryHalting.lean) to its `.formula` to relate truth in Mathlib’s cumulative hierarchy to execution. The [walkthrough](../.github/tests/Machine/NewMachine.lean) uses `⟨3, rfl⟩` for two transitions followed by an undefined row. Provability in a theory requires a separate argument.
 
+**Numerical time bounds.** [History syntax](Arithmetic/Model/BinaryHistory/Syntax.lean)
+constructs `haltsWithin M b` without importing PA proofs. The bound includes
+the terminal move. For example, a machine that halts on its first row takes one
+tick. [`haltsWithin_iff`](Arithmetic/Model/BinaryHistory/Bounded.lean) proves
+that the sentence holds in any PA model exactly when the native machine halts
+within the external numeral `b`. Use `standard_prefix` to read a standard index
+of a possibly nonstandard trace.
+
+For a closed membership sentence, [BinaryBounds](SetTheory/BinaryBounds.lean)
+offers `machineBound M b` for one table and `upperBound n b` for every table
+with `n` working states. Apply `reads_upperBound` to select a table without
+expanding the [finite enumeration](Machine/Binary/Terminal/Enumeration.lean).
+[`OmegaPresentation.eval_boundedHalt`](SetTheory/Arithmetic/BoundedHistory.lean)
+interprets the bound in a set model's arithmetic. If you have native
+nonhalting and ZF cannot prove the negation of the blank-tape halting sentence,
+[`numerical_bound_of_unprovable_nonhalting`](Theory/ZF/Independence/NumericalBounds.lean)
+rules out provable numerical bounds at every larger or equal state count.
+
+[Padding](Machine/Binary/Terminal/Padding.lean) preserves the native trace.
+For arbitrary membership structures, [BinaryPadding](SetTheory/BinaryPadding.lean)
+transports histories forward. For another code-preserving relabeling use
+[`history_of_table_map`](SetTheory/BinaryHistory.lean), or supply step, initial
+and terminal implications directly to `HaltingHistory.map`.
+
 **Custom input and observations.** Import [observation syntax](Logic/BinaryEndpoints/Syntax.lean)
 for a scope-checked test such as `Observation.atConfiguration labels q left right`.
 For execution semantics, give `binaryObservationSentence` an initial zipper and a test of type `Observation`. It receives three bounded levels. Combine `Observation.atState` and `ScopedFormula.numeral` with `.both`, then combine their evaluation lemmas with `Observation.Reads.both`. [The endpoint example](../.github/tests/Machine/Observation.lean) proves exact reachability of a state and a left stack. The observed state can still have outgoing transitions. [Endpoint builders](Logic/BinaryEndpoints.lean) · [Execution theorem](SetTheory/BinaryObservation.lean)
@@ -185,6 +209,9 @@ length back to native execution, even with a nonstandard trace code. The
 [forward](RegisterMachine/Tape/UnaryDecoderArithmetic.lean) and
 [reverse](RegisterMachine/Tape/UnaryDecoderReflection.lean) simulation proofs
 connect the register program to the tape in that same model.
+Given a native startup reaching a live frame, apply
+[`internal_halts_iff_register`](RegisterMachine/Tape/UnaryBoot.lean) with the
+hardware and site checks. Only the startup needs a standard length.
 
 For a loop whose counter can be nonstandard, prove that each register is
 definable in the parameters. [Register halting](Arithmetic/RegisterHalting.lean)
@@ -306,10 +333,20 @@ produces the internal CGB2 premise in the same arithmetic model.
 **Checking a register program.** [Tagged](RegisterMachine/Decoder/Tagged.lean)
 checks numeric opcodes and successor slots for a given register and label
 count. Prove that every row decodes before constructing the total program.
+Use [`checkImageSite`](RegisterMachine/Decoder/Image.lean) for interval checks
+on raw instructions. `checkLiveSite_of_image` turns coverage of the full
+index range into a theorem about the checked program.
 The eight-register [layout](RegisterMachine/Blocks/Eight.lean) and
 [patterns](RegisterMachine/Blocks/Patterns.lean) cover programs using a
 Cantor stack, cursor and scratch registers. Label checks include both
 branches. Supply the program and a proof of each local pattern.
+
+For a biased read, [unpair_offset_block](RegisterMachine/Blocks/Cantor.lean) starts the inverse-pair loop at a supplied Cantor coordinate and advances it by the input cursor. Its zero-offset specialization handles ordinary reads.
+[Cursor](Encoding/Pairing/Cursor.lean) bounds the resulting coordinate in
+models of IΣ₁. [`move_double_block`](RegisterMachine/Blocks/Transfer.lean)
+drains one register into two destinations. For a destructive equality test,
+supply the control labels to [`Comparison.run`](RegisterMachine/Blocks/Comparison.lean).
+Use `runOn` for a different pair of operands, or `compare_block` for contiguous code.
 
 Use [native runs](RegisterMachine/Blocks/Native.lean) for counted steps or
 [arithmetic runs](RegisterMachine/Blocks/Arithmetic.lean) to transport
@@ -489,7 +526,7 @@ For a different representation, `Membership.ArithmeticReading S` takes a caller-
 
 | Task | Smallest relevant component |
 | --- | --- |
-| Construct the binary history sentence | [Syntax](Arithmetic/Model/BinaryHistory/Syntax.lean) gives `sigma1Halts`. [Complexity](Arithmetic/Model/BinaryHistory/Complexity.lean) proves that it belongs to a positive Σ₁ grammar with bounded universal quantification. |
+| Construct the binary history sentence | [Syntax](Arithmetic/Model/BinaryHistory/Syntax.lean) gives `haltingHistoryAt`, `sigma1Halts` and `haltsWithin`. [Complexity](Arithmetic/Model/BinaryHistory/Complexity.lean) proves that each belongs to a positive Σ₁ grammar with bounded universal quantification. |
 | Interpret that sentence | [BinaryHistory](Arithmetic/Model/BinaryHistory.lean) proves the PA interpretation and standard truth theorem. [BetaTraces](Arithmetic/BetaTraces.lean) works with arbitrary coded edges. |
 | Encode arithmetic data | [Division](Arithmetic/Model/PA/Division.lean), [pairing](Arithmetic/Model/PA/Pairing.lean), [finite tuples](Arithmetic/Model/PA/Tuples.lean) and [Gödel β](Arithmetic/Model/PA/Coding.lean) are separate imports. Tuple projections and round trips require no register program. |
 | Reuse a tape code | [Bits](Encoding/Bits.lean) provides the least-significant-bit-first encoding, append, head, tail and length bounds. [Tape encoding](Machine/Tape/Encoding.lean) connects the tape representations. |

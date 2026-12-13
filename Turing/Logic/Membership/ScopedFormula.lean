@@ -72,6 +72,10 @@ def neg (p : ScopedFormula d) : ScopedFormula d := implies p falsity
 def any (xs : List α) (f : α → ScopedFormula d) : ScopedFormula d :=
   xs.foldr (fun a p => either (f a) p) falsity
 
+/-- A finite conjunction. The empty conjunction is true. -/
+def everyOf (xs : List α) (f : α → ScopedFormula d) : ScopedFormula d :=
+  xs.foldr (fun a p => both (f a) p) (implies falsity falsity)
+
 def someIn (domain : Level d) (body : Level (d + 1) → ScopedFormula (d + 1)) : ScopedFormula d :=
   someSet fun x => both (mem x domain.weaken) (body x)
 
@@ -143,6 +147,14 @@ variable {V : Type u} {E : V → V → Prop} {s : Nat → V}
     Membership.eval E (all p).formula s ↔ ∀ x, Membership.eval E p.formula (pushValue s x) := Iff.rfl
 @[simp] theorem eval_formula_ex (p : ScopedFormula (n+1)) :
     Membership.eval E (ex p).formula s ↔ ∃ x, Membership.eval E p.formula (pushValue s x) := Iff.rfl
+
+@[simp] theorem eval_formula_everyOf (xs : List α) (f : α → ScopedFormula n) :
+    Membership.eval E (everyOf xs f).formula s ↔ ∀ a ∈ xs, Membership.eval E (f a).formula s := by
+  induction xs with
+  | nil => simp [everyOf]
+  | cons x xs ih =>
+    change Membership.eval E (both (f x) (everyOf xs f)).formula s ↔ _
+    simp [ih]
 
 @[simp] theorem eval_formula_any (xs : List α) (f : α → ScopedFormula n) :
     Membership.eval E (any xs f).formula s ↔ ∃ a ∈ xs, Membership.eval E (f a).formula s := by

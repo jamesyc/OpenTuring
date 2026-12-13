@@ -2,6 +2,7 @@ module
 import Lean
 import Turing.SetTheory.Classes.MembershipClosed
 import Turing.Arithmetic.Model.BinaryHistory.Complexity
+import Turing.Theory.ZF.Independence.NumericalBounds
 import Turing.SetTheory.Membership.ZFRank
 import Turing.SetTheory.Order.Cardinal
 import Turing.SetTheory.Recursion.BoundedSelection
@@ -30,7 +31,12 @@ run_cmd do
       `Turing.Logic.Membership.ArithmeticReading.Represents.extension]),
     ([`Classical.choice], [`Turing.SetTheory.Membership.Pairing.mem_pair, `Turing.SetTheory.Membership.Unions.mem_union]),
     (kernel, [`Turing.Logic.FirstOrder.ZFModel.pureSchemas,
-      `Turing.Arithmetic.Model.BinaryHistory.sigma1Halts_isSigmaOne]),
+      `Turing.Arithmetic.Model.BinaryHistory.haltingHistoryAt_isSigmaOne,
+      `Turing.Arithmetic.Model.BinaryHistory.sigma1Halts_isSigmaOne,
+      `Turing.Arithmetic.Model.BinaryHistory.haltsWithin_isSigmaOne]),
+    (classical, [`Turing.Arithmetic.Model.BinaryHistory.haltsWithin_iff,
+      `Turing.SetTheory.Arithmetic.eval_finBinaryHalting_pad,
+      `Turing.Theory.ZF.numerical_bound_of_unprovable_nonhalting]),
     (classical, [`Turing.SquareRepresentation.SquareContext.rank_exists,
       `Turing.SquareRepresentation.SquareContext.cardinal_exists_of_wellOrder,
       `Turing.SquareRepresentation.SquareContext.ClassUpdate.class_recursion_of_wellOrdering,

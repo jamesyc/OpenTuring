@@ -20,7 +20,7 @@
                "Turing.Logic.PackedHaltingFormula", "Turing.Logic.BinaryEndpoints.Syntax",
                "Turing.Logic.GroupedBinaryStep.Syntax"],
       "forbid": ["Mathlib*", "Foundation*", "Turing.Machine.Binary",
-                 "Turing.SetTheory.BinaryHistory", "Turing.Theory.*"],
+                 "Turing.SetTheory.BinaryHistory*", "Turing.Theory.*"],
       "transitive": true
     },
     {
@@ -46,6 +46,13 @@
       "from": ["Turing.Arithmetic.Model.BinaryHistory.Syntax", "Turing.Arithmetic.Model.BinaryHistory.Complexity"],
       "forbid": ["Turing.Arithmetic.Model.PA*", "Turing.Arithmetic.BetaTraces", "Turing.Theory.*", "Foundation*",
                  "Turing.Machine.Binary.Terminal.Execution", "Turing.Machine.Tape.*"],
+      "transitive": true
+    },
+    {
+      "name": "Membership bounds and arithmetic translation syntax need no PA execution or named theory",
+      "from": ["Turing.SetTheory.BinaryBounds", "Turing.SetTheory.Arithmetic.OmegaPresentation.Syntax"],
+      "forbid": ["Turing.Arithmetic.Model.PA*", "Turing.Arithmetic.BetaTraces",
+                 "Turing.Arithmetic.Model.BinaryHistory", "Turing.Theory.*", "Foundation*"],
       "transitive": true
     },
     {

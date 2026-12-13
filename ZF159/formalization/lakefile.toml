@@ -1,0 +1,17 @@
+name = "ZF159"
+version = "0.1.0"
+weakLeanArgs = ["-M4096"]
+defaultTargets = ["ZF159", "Challenge", "Solution", "ZF159.Supplement.NumericalBounds"]
+
+[[require]]
+name = "Turing"
+path = "../.."
+
+[[lean_lib]]
+name = "ZF159"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

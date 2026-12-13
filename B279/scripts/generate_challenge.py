@@ -108,6 +108,11 @@ def project_section(source: Path, module: str, names: str) -> str:
         text = text.replace("direction : Direction", "direction : Turing.Dir")
     else:
         text = (source / f"{module}.lean").read_text()
+    if module == "Turing/Logic/BinaryHaltingFormula":
+        # The frozen section includes the scope of the history predicates,
+        # now defined separately from the sentence interpretation.
+        predicates = (source / "Turing/SetTheory/BinaryHistory/Basic.lean").read_text()
+        text = text.replace("@[expose] public section", predicates, 1)
     if module in {"Turing/Logic/BinaryHistoryFormula", "Turing/Logic/BinaryHaltingFormula"}:
         syntax = (source / module / "Syntax.lean").read_text()
         anchor = "open Turing.Machine.Binary (Transition" + (" StateEncoding)" if "Halting" in module else ")")

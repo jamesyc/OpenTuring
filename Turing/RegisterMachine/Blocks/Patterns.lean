@@ -40,10 +40,36 @@ abbrev ImpBlock (i : Nat) :=
 
 abbrev ReadBlock (i : Nat) (r : Reg) := UnpairBlock program i 3 ∧ MoveBlock program (i+8) 7 r
 
+/-- Addresses of a destructive equality test. The two failure drains may be shared. -/
+structure Comparison where
+  entry : Nat
+  testH : Nat
+  positiveH : Nat
+  zeroH : Nat
+  failed : Nat
+  drainX : Nat
+  drainH : Nat
+  checkH : Nat
+  impossible : Nat
+  equal : Nat
+  unequal : Nat
+
+abbrev Comparison.checked (c : Comparison) (left right : Reg) : Prop :=
+  jumpAt program c.entry c.testH ∧
+  decAt program c.testH left c.positiveH c.zeroH ∧
+  decAt program c.positiveH right c.testH c.failed ∧
+  decAt program c.zeroH right c.failed c.equal ∧
+  jumpAt program c.failed c.drainX ∧
+  decAt program c.drainX right c.drainX c.drainH ∧
+  decAt program c.drainH left c.drainH c.checkH ∧
+  decAt program c.checkH left c.impossible c.unequal
+
+/-- Contiguous layout with fall-through on equality. -/
+def Comparison.contiguous (i dead diff : Nat) : Comparison :=
+  ⟨i, i+3, i+1, i+2, i+4, i+5, i+6, i+7, dead, i+8, diff⟩
+
 abbrev Compare (i dead diff : Nat) :=
-  jumpAt program i (i+3) ∧ decAt program (i+1) 7 (i+3) (i+4) ∧ decAt program (i+2) 7 (i+4) (i+8) ∧
-  decAt program (i+3) 6 (i+1) (i+2) ∧ jumpAt program (i+4) (i+5) ∧ decAt program (i+5) 7 (i+5) (i+6) ∧
-  decAt program (i+6) 6 (i+6) (i+7) ∧ decAt program (i+7) 6 dead diff
+  Comparison.checked program (.contiguous i dead diff) 6 7
 
 set_option synthInstance.maxSize 1024 in
 instance (i : Nat) : Decidable (ImpBlock program i) := by

@@ -33,23 +33,30 @@ theorem move_block {i : Nat} {r s : Reg} (code : MoveBlock program i r s)
     rw [rd', wr']
     simpa only [add_assoc, add_comm 1 x] using ih (y+1)
 
+/-- Drain one register, adding its value to each of two destinations. -/
+theorem move_double_block {i : Nat} {r s t : Reg}
+    (test : decAt program i r (i+1) (i+3))
+    (first : incAt program (i+1) s (i+2)) (second : incAt program (i+2) t i)
+    (frame : V → V → V → Bank V) (view : Triple frame r s t) (x y z : V) :
+    E.run i (frame x y z) (i+3) (frame 0 (y+x) (z+x)) := by
+  induction x using E.induction generalizing y z with
+  | defined => defined_triple view
+  | zero => simpa only [add_zero] using E.zero test (frame 0 y z) (view.get1 ..)
+  | succ x ih =>
+    refine (E.dec test _ x (view.get1 ..)).trans ?_
+    rw [view.put1]
+    refine (E.inc first _).trans ?_
+    rw [view.get2, view.put2]
+    refine (E.inc second _).trans ?_
+    rw [view.get3, view.put3, ← add_assoc y x 1, add_right_comm y x 1,
+      ← add_assoc z x 1, add_right_comm z x 1]
+    exact ih _ _
+
 theorem copy_block {i : Nat} {r : Reg} (code : CopyBlock program i r)
     (f : V → V → V → Bank V) (v : Triple f r 2 7) (x t : V) :
     E.run i (f x t 0) (i+5) (f x (t+x) 0) := by
   obtain ⟨a,b,c,d⟩ := code
-  have first (x t y : V) : E.run i (f x t y) (i+3) (f 0 (t+x) (y+x)) := by
-    induction x using E.induction generalizing t y with
-    | defined => defined_triple v
-    | zero => simp only [add_zero]; exact E.zero a _ (v.get1 ..)
-    | succ x ih =>
-      refine (E.dec a _ x (v.get1 ..)).trans ?_
-      rw [v.put1]
-      refine (E.inc b _).trans ?_
-      rw [v.get2, v.put2]
-      refine (E.inc c _).trans ?_
-      rw [v.get3, v.put3]
-      simpa only [add_assoc, add_comm 1 x] using ih (t+1) (y+1)
-  refine (first x t 0).trans ?_
+  refine (move_double_block E a b c f v x t 0).trans ?_
   simpa only [zero_add] using move_block E d (fun z u => f u (t+x) z)
     (fun _ _ => v.get3 ..) (fun _ _ _ => v.put3 ..)
     (fun _ _ => v.get1 ..) (fun _ _ _ => v.put1 ..) x 0

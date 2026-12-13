@@ -1,7 +1,7 @@
 module
 public import ZF155.Literal
 public import Turing.Theory.ZF.Axioms
-public import Turing.Logic.BinaryHaltingFormula
+public import Turing.SetTheory.BinaryHistory.Basic
 
 @[expose] public section
 namespace ZF155

@@ -10,7 +10,8 @@ The table records the exact transitive Lean axiom dependencies expected by the r
 | `Pairing.mem_pair`, `Unions.mem_union` | `Classical.choice` |
 | `SquareContext.rank_exists`, `SquareContext.cardinal_exists_of_wellOrder`, `ClassUpdate.class_recursion_of_wellOrdering` | `propext`, `Classical.choice`, `Quot.sound` |
 | `TransitiveClass.subset_iff`, `TransitiveClass.transitive_iff` | None |
-| `BinaryHistory.sigma1Halts_isSigmaOne`, `ZFModel.pureSchemas` | `propext`, `Quot.sound` |
+| `BinaryHistory.haltingHistoryAt_isSigmaOne`, `sigma1Halts_isSigmaOne`, `haltsWithin_isSigmaOne`, `ZFModel.pureSchemas` | `propext`, `Quot.sound` |
+| `BinaryHistory.haltsWithin_iff`, `eval_finBinaryHalting_pad`, `ZF.numerical_bound_of_unprovable_nonhalting` | `propext`, `Classical.choice`, `Quot.sound` |
 | `Membership.allPowers_exists`, `Membership.hierarchy_agreement`, `ZFModel.rank_exists`, `ZFModel.rank_unique` | `propext`, `Classical.choice`, `Quot.sound` |
 | `initialOrdinal_of_wellOrder`, `recursion_of_definable_selector` | `propext`, `Classical.choice`, `Quot.sound` |
 | `I3.Membership.models_withI3_iff`, `I0.models_properUltrapower_iff`, `ArithmeticCalibration.neg_unprovable` | `propext`, `Classical.choice`, `Quot.sound` |
@@ -318,6 +319,15 @@ consistency nor the existence of a ZF model.
 transitivity equivalences from closure under membership alone. Neither nonemptiness
 nor a model of ZF is needed. The [history complexity proof](Arithmetic/Model/BinaryHistory/Complexity.lean)
 checks a syntactic grammar, independently of any model or induction scheme.
+
+[Bounded execution](Arithmetic/Model/BinaryHistory/Bounded.lean) assumes a PA
+model and an external natural number as the time bound. The model can have
+nonstandard numbers. [History transport](SetTheory/BinaryHistory.lean) needs
+only a membership relation and preservation of the local predicates.
+[The numerical-bound theorem](Theory/ZF/Independence/NumericalBounds.lean)
+uses completeness for ordinary ZF, a native proof of nonhalting and the
+unprovability of the corresponding nonhalting sentence in ZF. It requires no
+object-language Choice or separate soundness assumption.
 
 `Membership.Subset.refl`, `Membership.Subset.trans`, `WellOrderOn.restrict`,
 `WellOrderOn.asymm`, and the value/function/nesting laws of `Membership.Restricts`

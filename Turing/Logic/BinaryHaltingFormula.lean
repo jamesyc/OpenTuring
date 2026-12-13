@@ -9,24 +9,6 @@ open Turing.Logic.Membership
 
 @[expose] public section
 
-namespace Turing.SetTheory.Arithmetic
-
-open Turing.Logic.FirstOrder
-open Turing.Machine.Binary (Transition)
-
-variable {V : Type u} (E : V → V → Prop)
-
-def BlankStart (start : Nat) (zero : V) (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
-  (if start = 0 then c.state = zero else Numeral E start c.state) ∧
-    c.left = zero ∧ c.right = zero
-
-/-- The current state and scanned bit select an undefined entry. -/
-def MissingBinaryRow {Q : Type v} (code : Q → Nat) (table : Transition Q)
-    (c : Turing.Logic.FirstOrder.Internal.Configuration V) : Prop :=
-  ∃ q b tail, table q b = none ∧ Numeral E (code q) c.state ∧ BitCons E b tail c.right
-
-end Turing.SetTheory.Arithmetic
-
 namespace Turing.Logic.Membership.UncheckedSetFormula
 
 open Turing.SetTheory.Arithmetic

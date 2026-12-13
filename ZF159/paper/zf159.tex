@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\title{A Lean formalization of ZF159}
+\author{James Chang}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lean verifies blank-tape nonhalting and two-sided independence from
+ordinary first-order ZF for the archived 159-state machine. The proof
+uses Glazer's guarded proof calculus and renewal argument. Its internal
+simulation and proof compiler apply to nonstandard codes in models of
+ZF. It also excludes each standard numeral upper bound provable in
+ZF for the step-counting Busy Beaver function at each standard size
+of at least 159 working states.
+\end{abstract}
+
+\section*{The literal machine}
+
+The working states are numbered 0 through 158. The initial head is at
+position zero on a two-sided all-zero tape. State 101 on a zero writes
+zero, moves right and enters the terminal state. The entering move
+counts. The separate membership-language halting sentence describes
+the finite history ending immediately before that transition.
+
+The checked startup reaches state 88, head position \(-8\), after
+42,726 moves. The eight-register file has only \(H=2\) nonzero.
+The decoder checks all 2,283 control windows, including five reached
+through the returns omitted from the archived reference graph.
+Turing's unary register simulation handles arbitrary register lengths
+in both the native and model-internal executions. Removing the two
+deleted instructions from each shortened push makes it an instance of
+the shared Cantor stack block.
+
+\section*{Proof extraction and validity}
+
+Write \(C(x,y)=\tfrac{(x+y)(x+y+1)}{2}+y\), \(S(y)=C(0,y)\), and
+\(I(x,y)=4C(y,x)+4\). The postfix emitter checks the archived formula
+word. The guards allow the bundled witness axiom exactly when the
+parameter differs from both witness-variable labels. Equality with the
+second label takes priority at a collision and adds \(S(a)\) before the
+extra inverse projection. The Turing library proves the guarded
+witness axiom by closing a set under least-rank bad witnesses, with a
+separate argument for coincident witness-variable labels.
+
+At a trial boundary, the bottom entry is a positive counter and all
+entries above it are valid under every assignment. A detachment hit is
+modus ponens. The unconditional rows and generalizations preserve
+validity. The machine exposes the next counter before it can use it as
+a proof. A detector hit would put code 1 in a valid slot since the two
+tested values sum to 1. Code 1 reads as falsity. Every continuing
+command takes positive time, so induction on a proposed finite
+register halt rules it out. Soundness in Lean's standard cumulative
+set model then excludes a ZF proof of the closed halting sentence.
+
+\section*{The reverse direction inside ZF}
+
+Turing translates the compact refutation checker through CGB2 to the
+bundled guarded calculus. Its arithmetic is the internal arithmetic of
+the given model and admits proofs of nonstandard length. The compiler
+builds a cursor that forces a halt from every ordinary dispatch with a
+hidden bottom. The local programs for selection, detachment and
+generalization are checked against the register program.
+
+At an exposure let \(e\) be the counter and \(m\) the residual cursor.
+The invariant \(m\leq e+1\), together with the first three clean
+exposures, removes the possible bias from the first command. That
+command consumes three or four inverse projections of \(m+e\).
+Let \(B(x)=C(3,x)\). A full triple of threes always misses both guards
+and adds five entries. The proof builds padded cursors in pairs, one
+for each possible number of exposure fields.
+
+For a cursor at distance \(j\) below a padded value, a triple whose
+fields all fit consumes the triple and retains distance \(j\). An
+incomplete triple is bounded before its command, because the collision
+read may change the remaining cursor. Each continuing command with
+input \(p\) and output \(q\) satisfies \(S(q)\leq p\) and removes at
+most one entry. Together with \(B(x)\leq S(S(x))\) for \(x\geq4\),
+this bounds the residual at the next exposure strictly below \(j\).
+The renewal induction stays at or below the padded target, which
+forces a halt. These inductions use first-order definable predicates
+in the model's arithmetic.
+
+The internal tape simulation reifies the resulting halt as a set
+history. A ZF proof of nonhalting would therefore prove consistency in
+the calibrated arithmetic comparison theory, contrary to G\"odel's
+second incompleteness theorem. The Lean axiom audit allows
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\section*{Numerical bounds}
+
+For a fixed standard state count, the bound sentence is a finite
+conjunction over write, direction and successor tables. Each conjunct
+says that the table's halting sentence implies a history of length at
+most the stated numeral. In an arbitrary ZF model every arithmetic
+history length below a standard numeral is standard. Determinism
+identifies the bounded history with the corresponding ordinary run.
+Consequently the conjunct for this machine would, by completeness,
+give a ZF proof of its nonhalting sentence. Appending unreachable
+working states transports the history and preserves the native run,
+so the same argument applies at each larger standard size.
+
+\section*{Sources}
+
+Elliot Glazer, \href{https://github.com/elliotglazer/busy-beaver/blob/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/December-11-bounds.md\#zf159}{\emph{Numerical Busy Beaver bounds for NF132, ZF159 and PA141}},
+December 11, 2026, with the accompanying
+\href{https://github.com/elliotglazer/busy-beaver/tree/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/zf159-20261210}{ZF159 archive}.
+The archive credits GPT-6.3-Astra for the AI-led ZF159 construction and
+draft and records the contributions to the earlier proof and machine.
+\clearpage
+\section*{Literal transition table}
+
+Each entry gives the write bit, move direction and destination.
+Destination 159 is the terminal state.
+
+\begin{center}
+\small
+\input{machine-table.tex}
+\end{center}
+\end{document}

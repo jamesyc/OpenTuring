@@ -314,13 +314,21 @@ theorem zstep_arithStepA {N : ℕ} (M : TM N) (zc : ZConfig N) :
     ArithStepA A M (ofNatA A (zConfigToNat zc)) (ofNatA A (zConfigToNat (M.zstep zc))) :=
   arithStepA_ofNat hPA M (arithStepA_nat_zstep M zc)
 
-theorem zsteps_arithReachA {N : ℕ} (M : TM N) (k : ℕ) (zc : ZConfig N) :
-    ArithReach A M (ofNatA A (zConfigToNat zc)) (ofNatA A (zConfigToNat (M.zsteps k zc))) := by
-  induction k generalizing zc with
-  | zero => exact arithReach_refl hPA M _
+/-- A native run embeds with exactly its standard number of transitions. -/
+theorem zsteps_trace {N : ℕ} (M : TM N) (k : ℕ) (zc : ZConfig N) :
+    ∃ a b, ArithReachesA A M (ofNatA A k) a b (ofNatA A (zConfigToNat zc))
+      (ofNatA A (zConfigToNat (M.zsteps k zc))) := by
+  induction k with
+  | zero => exact BetaTraces.refl hPA _
   | succ k ih =>
-    rw [TM.zsteps_succ]
-    exact arithReach_trans hPA (arithReach_single hPA (zstep_arithStepA hPA M zc)) (ih (M.zstep zc))
+    obtain ⟨_, _, prior⟩ := ih
+    obtain ⟨_, _, last⟩ := BetaTraces.single hPA (zstep_arithStepA hPA M (M.zsteps k zc))
+    rw [TM.zsteps_succ', ← pa_ofNat_add hPA k 1]
+    exact BetaTraces.trans hPA prior last
+
+theorem zsteps_arithReachA {N : ℕ} (M : TM N) (k : ℕ) (zc : ZConfig N) :
+    ArithReach A M (ofNatA A (zConfigToNat zc)) (ofNatA A (zConfigToNat (M.zsteps k zc))) :=
+  ⟨_, zsteps_trace hPA M k zc⟩
 
 theorem reaches_arithReachA {N : ℕ} {M : TM N} {z₁ z₂ : ZConfig N}
     (h : M.Reaches z₁.toConfig z₂.toConfig) :

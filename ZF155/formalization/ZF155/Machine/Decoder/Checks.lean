@@ -1,6 +1,7 @@
 module
 public import ZF155.Machine.Program
 public import ZF155.Machine.Table
+public import Turing.RegisterMachine.Decoder.Image
 public import Turing.RegisterMachine.Tape.UnaryDecoder
 
 @[expose] public section
@@ -29,12 +30,7 @@ theorem hardware_valid : hardware.checkArithHW machine = true := by decide +kern
 def live (_ : PC) := true
 
 /-- Check the decoded instruction before constructing the total program. -/
-def siteCheck (i : Nat) : Bool :=
-  if h : i < 2313 then
-    match instruction? ⟨i, h⟩ with
-    | some instruction =>
-      (hardware.decoderChecks machine 169 path).checkLiveSite (fun _ => instruction) live ⟨i, h⟩
-    | none => false
-  else false
+def siteCheck : Nat → Bool :=
+  (hardware.decoderChecks machine 169 path).checkImageSite instruction? live
 
 end ZF155

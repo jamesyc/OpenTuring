@@ -590,10 +590,11 @@ theorem realize_fStep {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA) {N : ℕ
               Term.realize_var, Sum.elim_inr, hv1, hv3, hv5, hv6, hv7, realize_numTerm,
               hdm.1, hdm.2, hL'_eq, and_self]
 
-theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
-    {N : ℕ} [NeZero N] (M : TM N) :
-    (A ⊨ sigma1Halts M) ↔ ∃ k a b : A, IsHaltingHistoryA A M k a b := by
-  simp only [Sentence.Realize, Formula.Realize, sigma1Halts,
+theorem realize_haltingHistoryAt {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+    {N : ℕ} [NeZero N] (M : TM N) (k : A) :
+    (haltingHistoryAt M).Realize default (Fin.snoc default k) ↔
+      ∃ a b : A, IsHaltingHistoryA A M k a b := by
+  simp only [haltingHistoryAt,
     BoundedFormula.realize_ex, BoundedFormula.realize_inf,
     BoundedFormula.realize_all, BoundedFormula.realize_imp, realize_fLt,
     realize_fBeta hPA, realize_fUnpack hPA, realize_fStep hPA, BoundedFormula.realize_bdEqual]
@@ -647,7 +648,7 @@ theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
     (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc (Fin.snoc xs z) q) L) c) R : Fin 8 → A) 7 = R :=
     fun _ _ _ _ _ _ => by dsimp [Fin.snoc]
   constructor
-  · rintro ⟨k, a, b, ⟨hinit, hsteps⟩, hhalt⟩
+  · rintro ⟨a, b, ⟨hinit, hsteps⟩, hhalt⟩
     rcases hinit with ⟨z0, q0, L0, c0, R0, ⟨⟨⟨⟨⟨hb0, hu0⟩, hq0⟩, hL0⟩, hc0⟩, hR0⟩⟩
     rcases hhalt with ⟨zk, qk, Lk, ck, Rk, ⟨⟨hbk, huk⟩, hqk⟩⟩
     simp only [bvarA, hsnoc38, Term.realize_var, realize_tZero, realize_numTerm, Sum.elim_inr,
@@ -659,7 +660,7 @@ theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
           simp only [pa_cPair_cUnpair hPA]
         rw [h1, hq0, hL0, hc0, hR0]; rfl
       exact hb0.trans hz0'
-    refine ⟨k, a, b, zk, ⟨hinit_eq, ?_, hbk⟩, ?_⟩
+    refine ⟨a, b, zk, ⟨hinit_eq, ?_, hbk⟩, ?_⟩
     · intro i hi
       have hi' : ltA A i k := by
         simpa only [bvarA, hsnoc34, Term.realize_var, Sum.elim_inr, h3_0, h4_3] using hi
@@ -670,8 +671,8 @@ theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
         h3_1, h3_2, h4_3, h6_4, h6_5] at hb1 hb2 hs12
       rw [hb1, hb2]; exact hs12
     · exact huk.1.trans hqk
-  · rintro ⟨k, a, b, zk, ⟨hinit, hsteps, hbk⟩, hhalted⟩
-    refine ⟨k, a, b, ⟨?_, ?_⟩, ?_⟩
+  · rintro ⟨a, b, zk, ⟨hinit, hsteps, hbk⟩, hhalted⟩
+    refine ⟨a, b, ⟨?_, ?_⟩, ?_⟩
     · refine ⟨initZConfigA A, ofNatA A 1, zeroA A, zeroA A, zeroA A, ?_⟩
       have hup_init :
           cFstA A (initZConfigA A) = ofNatA A 1 ∧
@@ -700,6 +701,13 @@ theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
       simp only [bvarA, hsnoc38, Term.realize_var, realize_tZero, Sum.elim_inr,
         h3_0, h3_1, h3_2, h8_3, h8_4, h8_5, h8_6, h8_7]
       exact ⟨⟨hbk, ⟨hhalted, trivial, trivial, trivial⟩⟩, trivial⟩
+
+
+theorem realize_sigma1Halts {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
+    {N : ℕ} [NeZero N] (M : TM N) :
+    (A ⊨ sigma1Halts M) ↔ ∃ k a b : A, IsHaltingHistoryA A M k a b := by
+  simp only [Sentence.Realize, Formula.Realize, sigma1Halts, BoundedFormula.realize_ex,
+    realize_haltingHistoryAt hPA]
 
 theorem nat_models_sigma1Halts_iff {N : ℕ} [NeZero N] (M : TM N) :
     (ℕ ⊨ sigma1Halts M) ↔ M.Halts :=

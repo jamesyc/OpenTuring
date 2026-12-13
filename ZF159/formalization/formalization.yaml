@@ -1,0 +1,45 @@
+version: "v0.4"
+project:
+  name: "Independence of ZF159 from first-order ZF"
+  description: >-
+    The archived 159-state binary machine never halts on a blank tape.
+    Neither its closed halting sentence nor its negation is provable in ZF.
+  authors: ["James Chang"]
+  responsible_maintainers: ["James Chang"]
+  license: MIT
+classification:
+  arxiv: [math.LO, cs.LO]
+  msc2020: ["03F30", "03D10"]
+status:
+  scope: >-
+    Literal startup, blank-tape nonhalting, and two-sided ZF independence
+    of the closed sentence representing the literal transition table.
+    The Lean audit also checks standard-numeral ZF bounds for all sizes
+    at or above 159 working states.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: ChatGPT
+      tool_setup: Lean 4.36.0, Turing and Python.
+alignment:
+  namespace: ZF159
+  statements:
+    - source: "The 42,726-step blank run reaches state 88 with head at -8"
+      lean: ZF159.startup_control
+      module: Solution
+      status: proved
+    - source: "The blank-tape machine never halts"
+      lean: ZF159.blank_tape_nonhalting
+      module: Solution
+      status: proved
+    - source: "The literal machine has a halting sentence independent of ZF"
+      lean: ZF159.independent
+      module: Solution
+      status: proved
+    - source: "ZF proves no standard numeral upper bound at any size at least 159"
+      lean: ZF159.numerical_bound_unprovable
+      module: ZF159.Supplement.NumericalBounds
+      status: proved

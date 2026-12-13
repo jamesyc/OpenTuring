@@ -5,3 +5,13 @@ open Turing.Arithmetic.Model Turing.Arithmetic.Model.BinaryHistory Turing.Machin
 
 example {n : Nat} [NeZero n] (m : TM n) : IsSigmaOne (sigma1Halts m) :=
   sigma1Halts_isSigmaOne m
+
+set_option warningAsError true in
+assert_not_imported Turing.Arithmetic.Model.BinaryHistory
+  Turing.Arithmetic.Model.PA.Axioms Turing.Arithmetic.Model.BinaryHistory.Progress
+
+example {n : Nat} [NeZero n] (M : TM n) : IsSigmaOne (haltingHistoryAt M) :=
+  haltingHistoryAt_isSigmaOne M
+
+example {n : Nat} [NeZero n] (M : TM n) (b : Nat) : IsSigmaOne (haltsWithin M b) :=
+  haltsWithin_isSigmaOne M b

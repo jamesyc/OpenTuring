@@ -1,7 +1,7 @@
 module
 
 public import Turing.SetTheory.Membership.Formulas
-public import Turing.Logic.SetScope
+public import Turing.SetTheory.Arithmetic.OmegaPresentation.Syntax
 public import Turing.Arithmetic.Model.Curried
 
 open Turing.Logic.Membership
@@ -33,14 +33,7 @@ namespace OmegaPresentation
 open ScopedFormula
 open UncheckedSetFormula (eval_levels)
 
-def level {n : Nat} (i : Fin n) := n - (i.val + 1)
-theorem lt_depth {n : Nat} (i : Fin n) : level i < n := by unfold level; omega
 private theorem lookup {n : Nat} (i : Fin n) : n - (level i + 1) = i := by unfold level; omega
-
-
-def emptyF {n : Nat} (a : Fin n) : ScopedFormula n :=
-  ⟨UncheckedSetFormula.empty (level a) n,
-    UncheckedSetFormula.scope_empty (lt_depth a)⟩
 
 @[simp] theorem holds_emptyF {V : Type u} {E : V → V → Prop} {s : Nat → V} (a : Fin n) :
     eval E (emptyF a).formula s ↔ Turing.SetTheory.Arithmetic.Empty E (s a) := by
@@ -48,19 +41,11 @@ def emptyF {n : Nat} (a : Fin n) : ScopedFormula n :=
   rw [UncheckedSetFormula.holds_empty (lt_depth a)]
   simp only [lookup]
 
-def succF {n : Nat} (a b : Fin n) : ScopedFormula n :=
-  ⟨UncheckedSetFormula.successor (level a) (level b) n,
-    UncheckedSetFormula.scope_successor (lt_depth a) (lt_depth b)⟩
-
 @[simp] theorem holds_succF {V : Type u} {E : V → V → Prop} {s : Nat → V} (a b : Fin n) :
     eval E (succF a b).formula s ↔ Turing.SetTheory.Arithmetic.Succ E (s a) (s b) := by
   refine (eval_levels (d := n) (default := s 0) (UncheckedSetFormula.successor (level a) (level b)) (succF a b).bound).trans ?_
   rw [UncheckedSetFormula.holds_successor (lt_depth a) (lt_depth b)]
   simp only [lookup]
-
-def natF {n : Nat} (a : Fin n) : ScopedFormula n :=
-  ⟨UncheckedSetFormula.natObject (level a) n,
-    UncheckedSetFormula.scope_natObject (lt_depth a)⟩
 
 @[simp] theorem holds_natF {V : Type u} {E : V → V → Prop} {s : Nat → V} (a : Fin n) :
     eval E (natF a).formula s ↔ Turing.SetTheory.Arithmetic.NatObject E (s a) := by
@@ -68,34 +53,17 @@ def natF {n : Nat} (a : Fin n) : ScopedFormula n :=
   rw [UncheckedSetFormula.holds_natObject (lt_depth a)]
   simp only [lookup]
 
-def addF {n : Nat} (a b c : Fin n) : ScopedFormula n :=
-  ⟨UncheckedSetFormula.addition (level a) (level b) (level c) n,
-    UncheckedSetFormula.scope_addition (lt_depth a) (lt_depth b) (lt_depth c)⟩
-
 @[simp] theorem holds_addF {V : Type u} {E : V → V → Prop} {s : Nat → V} (a b c : Fin n) :
     eval E (addF a b c).formula s ↔ Turing.SetTheory.Arithmetic.Add E (s a) (s b) (s c) := by
   refine (eval_levels (d := n) (default := s 0) (UncheckedSetFormula.addition (level a) (level b) (level c)) (addF a b c).bound).trans ?_
   rw [UncheckedSetFormula.holds_addition (lt_depth a) (lt_depth b) (lt_depth c)]
   simp only [lookup]
 
-def mulF {n : Nat} (a b c : Fin n) : ScopedFormula n :=
-  ⟨UncheckedSetFormula.multiplication (level a) (level b) (level c) n,
-    UncheckedSetFormula.scope_multiplication (lt_depth a) (lt_depth b) (lt_depth c)⟩
-
 @[simp] theorem holds_mulF {V : Type u} {E : V → V → Prop} {s : Nat → V} (a b c : Fin n) :
     eval E (mulF a b c).formula s ↔ Turing.SetTheory.Arithmetic.Mul E (s a) (s b) (s c) := by
   refine (eval_levels (d := n) (default := s 0) (UncheckedSetFormula.multiplication (level a) (level b) (level c)) (mulF a b c).bound).trans ?_
   rw [UncheckedSetFormula.holds_multiplication (lt_depth a) (lt_depth b) (lt_depth c)]
   simp only [lookup]
-
-def termGraph {α : Type} : {n : Nat} → (α → Fin n) → Fin n → L_arith.Term α → ScopedFormula n
-  | _, ρ, y, .var x => eqAt y (ρ x)
-  | _, _, y, .func .zero _ => emptyF y
-  | _, ρ, y, .func .succ ts => ex (both (termGraph (fun i => (ρ i).succ) 0 (ts 0)) (succF 0 y.succ))
-  | _, ρ, y, .func .add ts => ex (ex (both (termGraph (fun i => (ρ i).succ.succ) 1 (ts 0))
-      (both (termGraph (fun i => (ρ i).succ.succ) 0 (ts 1)) (addF 1 0 y.succ.succ))))
-  | _, ρ, y, .func .mul ts => ex (ex (both (termGraph (fun i => (ρ i).succ.succ) 1 (ts 0))
-      (both (termGraph (fun i => (ρ i).succ.succ) 0 (ts 1)) (mulF 1 0 y.succ.succ))))
 
 variable {A : Type} [L_arith.Structure A] {V : Type u} {E : V → V → Prop}
 variable (I : OmegaPresentation A E)
@@ -131,14 +99,6 @@ theorem termGraph_correct {α : Type} (t : L_arith.Term α) (v : α → A)
         funext i; rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> rfl
       simp [I.add,I.mul,Term.realize,addA,mulA,e]
 
-def formulaGraph : {k n : Nat} → (Fin k → Fin n) → L_arith.BoundedFormula _root_.Empty k → ScopedFormula n
-  | _, _, _, .falsum => falsity
-  | _, _, _, .rel r _ => _root_.Empty.elim r
-  | _, _, ρ, .equal t u => ex (both (termGraph (Sum.elim _root_.Empty.elim (fun i => (ρ i).succ)) 0 t)
-      (termGraph (Sum.elim _root_.Empty.elim (fun i => (ρ i).succ)) 0 u))
-  | _, _, ρ, .imp p q => implies (formulaGraph ρ p) (formulaGraph ρ q)
-  | _, _, ρ, .all p => all (implies (natF 0) (formulaGraph (Fin.snoc (fun i => (ρ i).succ) 0) p))
-
 theorem formulaGraph_correct {k : Nat} (p : L_arith.BoundedFormula _root_.Empty k)
     {n : Nat} (ρ : Fin k → Fin n) (v : Fin k → A) (s : Nat → V)
     (hv : ∀ i, s (ρ i) = I.val (v i)) : Turing.Logic.Membership.eval E (formulaGraph ρ p).formula s ↔ p.Realize default v := by
@@ -172,6 +132,13 @@ theorem formulaGraph_correct {k : Nat} (p : L_arith.BoundedFormula _root_.Empty 
     · intro h w hw
       obtain ⟨x,rfl⟩ := (I.naturals _).mp hw
       exact (ih _ _ _ (env x)).mpr (h x)
+
+include I in
+/-- A sentence has no free variables, so no valuation compatibility
+obligation remains in the interpretation theorem. -/
+theorem sentenceGraph_correct (p : L_arith.Sentence) (s : Nat → V) :
+    Turing.Logic.Membership.eval E (formulaGraph (n := 0) Fin.elim0 p).formula s ↔ A ⊨ p :=
+  I.formulaGraph_correct p Fin.elim0 default s (fun i => Fin.elim0 i)
 
 /-- Lift a definable PA function graph to the finite-parameter set language. -/
 theorem lift_definable {f : A → A} (df : DefinableFun1 A f) :
