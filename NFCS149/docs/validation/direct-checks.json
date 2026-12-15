@@ -1,0 +1,278 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "scope": "Direct final source checks; distinct from cold package verification.",
+  "checks": [
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "NFCS149/Independence.lean",
+        "-o",
+        ".lake/build/lib/lean/NFCS149/Independence.olean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:48:57.886030+00:00",
+      "elapsed_seconds": 3.2133548759993573,
+      "exit_code": 0,
+      "max_child_rss_kib": 1506772,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2334860,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "NFCS149/Independence.lean",
+          "peak_rss_kib": 1490196
+        },
+        {
+          "process_name": "lake",
+          "source": "NFCS149/Independence.lean",
+          "peak_rss_kib": 844664
+        },
+        {
+          "process_name": "lake",
+          "source": null,
+          "peak_rss_kib": 8
+        }
+      ],
+      "label": "nfcs149-final-independence-direct",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "NFCS149/IndependenceAudit.lean",
+        "-o",
+        ".lake/build/lib/lean/NFCS149/IndependenceAudit.olean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:49:19.549432+00:00",
+      "elapsed_seconds": 2.2161644250008976,
+      "exit_code": 0,
+      "max_child_rss_kib": 1574836,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2397976,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "NFCS149/IndependenceAudit.lean",
+          "peak_rss_kib": 1553376
+        },
+        {
+          "process_name": "lake",
+          "source": "NFCS149/IndependenceAudit.lean",
+          "peak_rss_kib": 844600
+        },
+        {
+          "process_name": "git",
+          "source": null,
+          "peak_rss_kib": 2292
+        }
+      ],
+      "label": "nfcs149-final-independence-audit",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "tests/IndependenceConsumer.lean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:49:21.797340+00:00",
+      "elapsed_seconds": 1.8069605809996574,
+      "exit_code": 0,
+      "max_child_rss_kib": 1574836,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2325416,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "tests/IndependenceConsumer.lean",
+          "peak_rss_kib": 1480812
+        },
+        {
+          "process_name": "lake",
+          "source": "tests/IndependenceConsumer.lean",
+          "peak_rss_kib": 844604
+        },
+        {
+          "process_name": "lake",
+          "source": null,
+          "peak_rss_kib": 0
+        }
+      ],
+      "label": "nfcs149-final-independence-consumer",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "NFCS149.lean",
+        "-o",
+        ".lake/build/lib/lean/NFCS149.olean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:50:41.953960+00:00",
+      "elapsed_seconds": 2.618958675999238,
+      "exit_code": 0,
+      "max_child_rss_kib": 1515076,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2329544,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "NFCS149.lean",
+          "peak_rss_kib": 1484888
+        },
+        {
+          "process_name": "lake",
+          "source": "NFCS149.lean",
+          "peak_rss_kib": 844656
+        },
+        {
+          "process_name": "lean",
+          "source": null,
+          "peak_rss_kib": 0
+        }
+      ],
+      "label": "nfcs149-final-umbrella-direct",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "Challenge.lean",
+        "-o",
+        ".lake/build/lib/lean/Challenge.olean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:50:44.601180+00:00",
+      "elapsed_seconds": 2.0123458449997997,
+      "exit_code": 0,
+      "max_child_rss_kib": 1522072,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2346552,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "Challenge.lean",
+          "peak_rss_kib": 1501960
+        },
+        {
+          "process_name": "lake",
+          "source": "Challenge.lean",
+          "peak_rss_kib": 844592
+        },
+        {
+          "process_name": "lake",
+          "source": null,
+          "peak_rss_kib": 8
+        }
+      ],
+      "label": "nfcs149-final-challenge-direct",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "Solution.lean",
+        "-o",
+        ".lake/build/lib/lean/Solution.olean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:50:46.645743+00:00",
+      "elapsed_seconds": 1.8157651749988872,
+      "exit_code": 0,
+      "max_child_rss_kib": 1522896,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2353428,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "Solution.lean",
+          "peak_rss_kib": 1508772
+        },
+        {
+          "process_name": "lake",
+          "source": "Solution.lean",
+          "peak_rss_kib": 845524
+        }
+      ],
+      "label": "nfcs149-final-solution-direct",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-j1",
+        "-M2048",
+        "Audit.lean",
+        "-o",
+        ".lake/build/lib/lean/Audit.olean"
+      ],
+      "cwd": "NFCS149/formalization",
+      "started_utc": "2026-12-14T23:50:48.490969+00:00",
+      "elapsed_seconds": 2.2178923189985653,
+      "exit_code": 0,
+      "max_child_rss_kib": 1584944,
+      "rss_meaning": "max_child_rss_kib is getrusage(RUSAGE_CHILDREN).ru_maxrss: largest waited child-process peak, not total concurrent memory.",
+      "sampled_aggregate_rss_peak_kib": 2421340,
+      "sample_note": "Per-process/aggregate RSS sampled every 0.2 s; sampling can miss peaks, and aggregate RSS double-counts shared pages.",
+      "sampled_process_peaks": [
+        {
+          "process_name": "lean",
+          "source": "Audit.lean",
+          "peak_rss_kib": 1576672
+        },
+        {
+          "process_name": "lake",
+          "source": "Audit.lean",
+          "peak_rss_kib": 844668
+        },
+        {
+          "process_name": "git",
+          "source": null,
+          "peak_rss_kib": 1532
+        },
+        {
+          "process_name": "lake",
+          "source": null,
+          "peak_rss_kib": 8
+        }
+      ],
+      "label": "nfcs149-final-audit-direct",
+      "log_sha256": "e72389153bef8fe0484be6cdf347e8583f9599e960a7f890d3c4d4e67ef527f1"
+    }
+  ],
+  "printed_axioms_fixture_sha256": "e72389153bef8fe0484be6cdf347e8583f9599e960a7f890d3c4d4e67ef527f1"
+}

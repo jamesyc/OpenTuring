@@ -85,6 +85,23 @@ class InventoryDiff(unittest.TestCase):
                 self.assertLessEqual(set(GUARDED), set(selected["fixtures"]))
         self.assertEqual(ci.route({Path(GUARDED[0])})["fixtures"], [GUARDED[0]])
 
+    def test_historical_core_registration_needs_dispatcher(self):
+        files = {"NF130/scripts/check-partial.sh", "NF130/formalization/lakefile.toml",
+                 ".github/ci/check_consumers.py", ".github/ci/test_catalog.py"}
+
+        def read(command, *args):
+            if command == "ls-tree":
+                return "\0".join(sorted(files)).encode()
+            if args[0].endswith("check_consumers.py"):
+                return b"CASES = {}"
+            return b"GIT_CASES = ()\nTOOLS = {}\nAUDITS = {}\nCI_ONLY = {}\nMEASUREMENTS = {}"
+
+        ids = {"machine:NF130", "source:NF130"}
+        with patch.object(ci, "git", side_effect=read):
+            self.assertTrue(ids.isdisjoint(ci.historical_ids("a" * 40)))
+            files.add("NF130/scripts/check.sh")
+            self.assertTrue(ids <= ci.historical_ids("b" * 40))
+
     def test_legacy_git_selector_is_read_not_guessed(self):
         self.assertEqual(ci.legacy_git_cases(
             'def consumer_shards(cases):\n return [name for name in cases if name in ("old",)]'), ("old",))

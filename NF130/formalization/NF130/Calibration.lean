@@ -1,0 +1,14 @@
+module
+public import NF130.PhysicalStartup
+public import NF130.RegisterEpoch
+
+/-! Complete standard-natural calibration of the literal blank-start machine.
+Startup, missing-register installation, every native command, and the actual
+refill scheduler are proved before this final composition. -/
+@[expose] public section
+namespace NF130
+
+theorem halts_iff_generated_two : machine.Halts ↔ Calculus.Generated 2 :=
+  PhysicalStartup.halts_iff_epoch.trans RegisterEpoch.native_halts_iff
+
+end NF130

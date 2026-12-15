@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\usepackage[T1]{fontenc}
+\title{NFCS149: exact consistency calibration
+and two-sided independence on Lean 4.36.0}
+\author{Lean 4.36.0 formalization using OpenTuring}
+\date{December 14, 2026}
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The development formalizes the literal blank-start 149-state machine using
+the OpenTuring library. It proves that literal halting is equivalent to
+refutability of the displayed NF theory with full Cantorian Sets, and that
+literal nonhalting is equivalent to consistency of that theory. Consistency
+implies unprovability of the fixed interpreted nonhalting sentence. Under the
+explicit arithmetic $\Sigma_1$-soundness assumption, neither that sentence nor
+its negation is derivable, and both corresponding extensions are consistent.
+The formerly outstanding finite-bank source theorem is proved by actual
+internally coded evaluation, finite supports, rigidity, sample homogeneity,
+and bounded satisfaction of all forty clauses. The proof ranges over the
+whole internal omega of its source models. The final theorem has no separate
+finite-bank premise. Consistency and arithmetic soundness of NF+CS remain
+explicit assumptions where required; neither is asserted unconditionally.
+\end{abstract}
+
+\section{The checked machine theorem}
+The calibration declarations are in \src{formalization/NFCS149/Calibration.lean}
+and \src{formalization/NFCS149/Independence.lean}:
+\[
+ \text{\src{machine.Halts}}\ \longleftrightarrow\
+ \text{\src{Calculus.Generated 2}},
+\]
+\[
+ \operatorname{Con}(\mathrm{NF+CS})\ \longleftrightarrow\
+ \neg\text{\src{machine.Halts}}.
+\]
+Here consistency means absence of a derivation of contradiction in the exact
+membership-language theory \src{OpenTuring.Theory.NF.withCS}. The equivalence
+does not assert consistency of this theory; the later unprovability statements
+keep their precise consistency or soundness assumptions explicit. The halting proposition
+uses the actual all-blank initial tape and the literal transition table.
+
+Gutin's machine \cite{nfcs149} has working labels $0,\ldots,148$ and terminal label $149$.
+Its sole terminal arm is $(44,0)\mapsto(0,L,149)$, including that final write and
+head motion. \src{Machine.lean}, \src{Table.lean}, and the data hashes in
+\src{docs/provenance.md} identify the particular table.
+
+Kernel-checked finite segments reach the displayed packed configuration after
+$431118$ transitions. \src{BootFrame.lean} identifies this endpoint with the
+seven-register tape frame. \src{PhysicalStartup.lean} then proves the remaining
+register installation, the cold command execution, and entry into the first
+ordinary scheduler epoch. The proof therefore does not assume that the
+physical tape was initially supplied with an already initialized register
+program.
+
+\src{RegisterCommand.lean} and its supporting modules prove the native
+register implementations of every source-command branch. Controller segment
+and wire certificates connect those implementations to the literal machine.
+The generic framed command-plan and Cantor-epoch results are instantiated in
+\src{RegisterEpoch.lean}. Composing those results with physical startup proves
+the unbounded standard-natural equivalence in \src{Calibration.lean}.
+
+\section{Numerical calculus and source commands}
+The encoding conventions are
+\[
+ I(a,b)=2\operatorname{pair}(b,a),\qquad
+ E(a,b)=I(a,b)+1,\qquad H(c)=E(0,c).
+\]
+\src{Calculus.lean} defines the seven literal postfix rows. The calculus contains
+$0$, admits each row instance with a positive cache argument, imposes the
+additional positive-rank guard on the seventh row, and has detachment from
+$E(a,b)$ and $a$ to $b$. These definitions, rather than a paraphrase of the
+source machine, determine \src{Calculus.Generated}.
+
+The source-command compiler follows the reset, sweep, and promotion mechanism
+of the NF132 predecessor notes \cite{nf132}. It preserves arbitrary
+incoming stack tails and treats administrative cache headers explicitly. The
+unbounded physical calibration above discharges the additional work needed to
+relate these abstract commands to NFCS149's actual tape execution.
+
+\section{Separate NF and Cantorian components}
+The reusable pure NF theory is in \src{OpenTuring/Theory/NF}. It has
+extensionality and every parameterized stratified comprehension instance,
+with the equality laws needed by the chosen deduction syntax. Integer type
+levels require equal levels for equality and a one-level increase across
+membership. Bound variables have independently certified levels.
+
+The neutral definitions of Cantorianity and strong Cantorianity are in
+\src{OpenTuring/SetTheory/Cantorian}. A set is Cantorian when a set-coded
+bijection connects it with its singleton image. It is strongly Cantorian when
+the restricted singleton map itself is a set-coded function. Full CS states
+that every Cantorian set is strongly Cantorian. No well-orderability
+restriction or Axiom of Counting is substituted for this statement.
+\src{Theory/NF/CantorianSets.lean} composes the independent components.
+
+Pure NF alone supplies the homogeneous applicative chart and its internal
+finite-cardinal natural numbers. The chart construction and Infinity argument
+are in \src{Theory/NF/FiniteCardinal}; addition, multiplication, and all named
+first-order PA induction instances are constructed by the arithmetic and
+\src{PAInduction.lean} modules. These results do not take CS as a hypothesis.
+
+\section{Forward and reverse interpretations}
+The forward interpretation is constructed from an actual NF+CS model in
+\src{Interpretation/NFModel.lean}. Typed application graphs provide the
+ordinary combinators, separating witnesses, and the seventh-row diagonal
+witness. In the successful diagonal case the proof first constructs an
+internal bijection between the singleton image of a selector range and the
+range itself. CS supplies its restricted singleton graph, which allows the
+required homogeneous readback graph. The numerical evaluation theorem then
+checks all seven literal rows. The existing completeness construction supplies
+a model from consistency of the exact theory. It follows that generation of
+$2$ entails a derivation of contradiction, yielding conditional nonhalting.
+
+In the reverse direction, finite splitting, a countable increasing union, and
+a quotient construct an applicative algebra from failure to generate $2$.
+Finite typed abstraction gives a Boolean membership interpretation with an
+explicit set predicate. Extensionality is imposed on sets, so memberless
+nonsets are not silently identified with the empty set. The resulting
+\src{Interpretation/NFUCSModel.lean} theorem constructs core NFU, internal
+adjunction Infinity, and full CS. It retains NFU's explicit set predicate.
+
+The twenty-two finite core clauses and eighteen Cantorian clauses are also
+represented as forty literal Foundation sentences. Equality remains an
+explicit predicate. Singleton and unordered pairing descend to the quotient
+by their proved congruence laws; congruence of the other witness functions is
+not assumed. The finite-basis compiler constructs every stratified
+comprehension instance from thirteen elementary set operations. The external derivation transfer uses the existing completeness theorem.
+The explicit scoped comprehension term is proved correct separately. Actual
+internal refutations are normalized and transported through the finite
+bounded-satisfaction stock described below.
+
+\section{The constructed fixed graph-type universe}
+The NFU graph-type development uses internal well-foundedness. It never
+assumes that a model's membership relation is externally well founded.
+Stratified graph constructions establish internal bisimulation classes,
+type-raising, rank comparison, collections, gluing, projection, and initiality.
+A generic finite Cantorian cycle and canonical singleton lifting construct the
+graph needed to prove that a represented transitive family stable under
+raising consists of fixed graph types. These are proofs of the needed
+properties, not additional fields of the NFU model interface.
+
+The fixed carrier then has actual empty, pair, union, and power-set objects,
+Foundation, and every ordinary Separation and Replacement instance. Infinity
+is obtained from the given adjunction family by finite supported graph
+extensions and stratified induction. \src{Theory/NFU/FixedZF.lean} composes these
+constructions into an ordinary ZF model. \src{Interpretation/FixedZF.lean}
+therefore proves, in the external metatheory, that nonhalting of the literal
+machine implies existence of a nonempty ZF model and hence ZF consistency.
+
+Class parameters are handled by actual homogeneous trace representations.
+The class representative may be a nonfixed raw graph type, which permits
+proper classes. The existing square-context interface is instantiated with
+these traces and class-parameter Separation and Replacement. The optional
+\src{Theory/NFU/FoundationZF.lean} adapter exposes the constructed fixed
+universe through OpenTuring's existing Foundation ZF interface.
+
+\section{Actual finite satisfaction and the source bank}
+Let $T$ be the displayed NF+CS theory and let $\widehat H$ be the fixed
+membership-language sentence \src{NFCS149.haltingSentence}. Its interpretation
+is proved in \src{ArithmeticSentence.lean}; \src{ModelCompleteness.lean}
+calibrates the literal machine against internally coded numerical proofs in
+every PA model. Put $S=\mathrm{NFU+Infinity+CS}$.
+
+The shared theorem
+\src{OpenTuring.Theory.NFU.Foundation.FiniteBank.proves_bank} proves $S\vdash B$,
+where $B$ is the exact source sentence \src{FiniteSatisfaction.bankSentence}.
+For a cutoff in the fixed ZF universe's internal natural numbers, $B$ asserts
+that the displayed class partition at height $10q+16$ supplies a represented
+truth set satisfying all forty clauses whose atom codes are below the
+cutoff. The source formula contains the actual partition and
+bounded-satisfaction predicates.
+
+The construction works in the constructible inner host of the fixed-point
+ZF model. Its definable global order supplies uniformly definable bounded
+selections and canonical increasing enumerations. The full inner omega and
+full fixed-point omega are identified by the arithmetic end-embedding
+interface. Consequently the proof covers all internal cutoffs, not only
+external standard numerals. Bounded satisfaction transfers to the fixed-point
+model through the actual inclusion.
+
+The operation table is concrete. Neutral supported-object modules construct
+unordered and Kuratowski pairs, intersection, complement, relation cylinders,
+converse, singleton classes and images, projections, and bounded failure
+witnesses. The theory-specific selectors combine these into all thirty-two
+symbols. The recursive evaluator and its type and locality laws use
+represented internal codes and positions. A coherent failure witness is
+selected as one tuple, and its four components are then read from that tuple.
+No clause behavior or equivariance of the selection order is assumed.
+
+For $R=5q+6$, actual sample graphs record bounded atom truth and marker bits,
+and canonical indices of bounded evaluated members. The class preparation
+construction supplies the required homogeneous samples and admitted index
+agreement. Internally finite supports and represented rigidity descent
+eliminate the relevant marked support parts. Index agreement is invoked
+under the actual three flag conditions and their numerical bounds. Increasing
+sequence concatenation and literal window readbacks connect the prepared
+samples to the final evaluation placement.
+
+The twenty-two core clauses and fifteen local Cantorian clauses follow from
+their concrete typed and witness laws and the common bounded truth predicate.
+The three mixed clauses additionally use the constructed member supports and
+flag-conditioned canonical-index agreement. \src{Window.satisfied} assembles
+all forty cases. \src{PreparedSatisfaction.lean} supplies its geometric
+premises; \src{FiniteEvaluationSatisfaction.lean} transfers the resulting
+actual truth set to the source model. Exact source semantics and the existing
+completeness theorem then yield the ordinary derivation $S\vdash B$.
+
+\section{Internal transport and both unprovability directions}
+The finite source stock uses the actual bank derivation together with its
+proved arithmetic and clause-reading sentences. Arbitrary internally coded
+refutations of the literal finite NF+CS presentation are transported to
+refutations of the applicative readback theory. The numerical interpretation
+and the literal-machine calibration force the arithmetic halting sentence in
+the same PA model. The arithmetic companion's internal refutations pass
+through this same translation.
+
+The standard instance proves that an ordinary NF+CS refutation yields a halt
+of the actual blank run. Together with the forward interpretation, it gives
+\[
+ \text{\src{machine.Halts}}\ \longleftrightarrow\ T\vdash\bot,
+ \qquad
+ \neg\text{\src{machine.Halts}}\ \longleftrightarrow\ \operatorname{Con}(T).
+\]
+The companion's consistency transfer and refutation-forcing theorem yield
+\[
+ \operatorname{Con}(T)\ \Longrightarrow\ T\nvdash\neg\widehat H
+ \quad\text{and}\quad
+ \operatorname{Con}(T)\ \Longrightarrow\ \operatorname{Con}(T+\widehat H).
+\]
+Here the second-incompleteness argument uses the existing effective companion,
+its PA extension, and absorption of proofs of the fixed negated sentence.
+The final assembly does not add a derivability-condition premise.
+
+\src{PositiveUnprovability.lean} proves $T\nvdash\widehat H$ from the displayed
+arithmetic $\Sigma_1$-soundness assumption. That assumption states standard
+truth for every arithmetic sentence certified by the library's positive
+syntactic \src{IsSigmaOne} grammar whose fixed finite-cardinal translation
+is derivable in $T$. The grammar is a sufficient syntactic criterion, not
+a normalizer for arbitrary equivalent presentations. The soundness
+assumption also implies consistency. The resulting
+\src{NFCS149.two_sided_independence} and \src{NFCS149.consistent_extensions}
+therefore establish both directions and both consistent extensions under
+that explicit soundness assumption. The weaker negative direction retains
+only consistency. The final machine declarations supply the proved bank
+internally and have no extra source-bank argument.
+
+The original six comparison contracts are preserved, and five final
+contracts record the exact consistency/refutation equivalences, negative
+unprovability, two-sided independence, and both consistent extensions.
+The package \src{README.md} links the Lean modules for each stage.
+See \src{formalization/Challenge.lean} for the exact statements and hypotheses.
+
+\section{Reproduction and trust}
+The repository pins Lean 4.36.0 and Mathlib commit
+\src{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. The machine package is laid out
+with data, documentation, scripts, paper source, and a formalization using the
+shared OpenTuring library. See \src{docs/reproduction.md} for exact commands.
+The axiom allowlist is \src{propext}, \src{Classical.choice}, and
+\src{Quot.sound}. The recorded principal theorem audits contain no
+\src{sorryAx}, custom axiom, or native-decision proof oracle. The finite replay
+tactic proposes segment endpoints by native computation and proves each
+segment by kernel reduction. Audit scope and build results are recorded in
+\src{docs/verification.md} and \src{docs/axioms.txt}; historical checks are
+explicitly distinguished from checks of the current source tree.
+
+\begin{thebibliography}{9}
+\bibitem{nf132} NF132 research notes and predecessor dynamics, pinned at
+\src{0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b}.
+\url{https://github.com/elliotglazer/busy-beaver/tree/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/nf132-20261210}
+\bibitem{nfcs149} R. Gutin, \emph{NF + Cantorian Sets: 149-state blank-tape machine},
+13 December 2026.
+\url{https://github.com/wlad-svennik/notes/tree/20aa5950fc7b6d01b722f1284019f2c3eae1e1a8/nf-cs-bb149}
+\bibitem{openturing} OpenTuring library, starting commit
+\src{2911906ce9e7adcb4682e62960ae45641beaf5e2}.
+\url{https://github.com/jamesyc/OpenTuring}
+\end{thebibliography}
+\end{document}

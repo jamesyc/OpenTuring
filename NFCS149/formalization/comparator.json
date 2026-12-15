@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "NFCS149.verified_prefix",
+    "NFCS149.verified_source_search",
+    "NFCS149.verified_calibration",
+    "NFCS149.verified_nonhalting",
+    "NFCS149.verified_positive_unprovability",
+    "NFCS149.verified_internal_calibration",
+    "NFCS149.verified_consistency_calibration",
+    "NFCS149.verified_refutation_calibration",
+    "NFCS149.verified_negative_unprovability",
+    "NFCS149.verified_independence",
+    "NFCS149.verified_consistent_extensions"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

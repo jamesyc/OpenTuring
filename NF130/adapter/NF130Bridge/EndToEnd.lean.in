@@ -1,0 +1,15 @@
+-- The optional Reverse import depends on the upstream non-module NFUTerm.
+import NF130Bridge.Reverse
+import NF130.Calibration
+
+/-! The standard blank-tape equivalence for the published table. -/
+namespace NF130
+open OpenTuring.Theory.NF
+
+theorem halting_iff_refutable : machine.Halts ↔ Axiom.Derives .bot :=
+  halts_iff_generated_two.trans NF130Bridge.generated_iff_refutable
+
+theorem nonhalting_iff_consistent : ¬ machine.Halts ↔ Consistent :=
+  not_congr halting_iff_refutable
+
+end NF130

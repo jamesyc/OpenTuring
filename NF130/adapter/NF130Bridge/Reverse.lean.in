@@ -1,0 +1,28 @@
+-- NFUTerm is an upstream non-module file; this adapter uses matching imports.
+import NF130Bridge.Input
+import NF130Bridge.Output
+import NF130.Interpretation.NFUModel
+import NF130.Interpretation.NFModel
+import NFUTerm
+
+/-! The term-model interpretation is a real change of domain. The Boolean
+membership relation of the intermediate model is *not* NF membership. -/
+namespace NF130Bridge
+open NF130
+open OpenTuring.Theory.NF
+
+theorem consistent_of_not_generated (no : ¬ Calculus.Generated 2) : Consistent := by
+  obtain ⟨V,S,E,hV,model,inf⟩ := Interpretation.nfu_infinity_of_not_generated no
+  let M := asCut model
+  have : Fact M.Infinity := ⟨infinity_of_adjunction M inf⟩
+  have : Nonempty M.NV := ⟨M.nmk ⟨0,M.i_zero⟩⟩
+  exact (of_conNF M.termModel_isNF).consistent
+
+theorem generated_of_refutation (refutation : Axiom.Derives .bot) :
+    Calculus.Generated 2 :=
+  Classical.byContradiction (fun no => consistent_of_not_generated no refutation)
+
+theorem generated_iff_refutable : Calculus.Generated 2 ↔ Axiom.Derives .bot :=
+  ⟨Interpretation.refutation_of_generated_two, generated_of_refutation⟩
+
+end NF130Bridge

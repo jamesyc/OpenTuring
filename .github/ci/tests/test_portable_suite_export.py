@@ -21,7 +21,7 @@ class PortableSuiteExport(unittest.TestCase):
                 (bin_dir / name).symlink_to(sys.executable if name == "python3" else shutil.which(name))
             env = {"PATH": str(bin_dir), "PYTHONDONTWRITEBYTECODE": "1"}
             cases = inventory()
-            for machine in (None, "ZF155"):
+            for machine in (None, "ZF155", "NF130"):
                 with self.subTest(machine=machine):
                     dest = Path(work) / (machine or "library")
                     script = [f"{machine}/scripts/export.sh"] if machine else ["OpenTuring/export.sh", "--library"]

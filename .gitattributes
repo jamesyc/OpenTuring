@@ -2,5 +2,7 @@
 # Keep text LF even with core.autocrlf=true; never translate literal inputs.
 * text=auto eol=lf
 *.tm -text
+/NFCS149/data/rows.txt -text
+/NF130/data/rows.txt -text
 *.pdf binary
 *.zip binary

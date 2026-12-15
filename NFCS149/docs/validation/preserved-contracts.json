@@ -1,0 +1,78 @@
+{
+  "baseline_commit": "e1df51c4418700b01b90e3a96979c2eded057c02",
+  "comparison": "Exact source theorem header and type, up to the definition marker; imported shared definitions separately covered by source/build audits.",
+  "statements": [
+    {
+      "module": "Challenge",
+      "theorem": "NFCS149.verified_prefix",
+      "statement_sha256": "288d02939f4a4a5aa0e850f8b21074636af050a937508b482b98c8d01b006050",
+      "unchanged": true
+    },
+    {
+      "module": "Challenge",
+      "theorem": "NFCS149.verified_source_search",
+      "statement_sha256": "c571c4b5aaf394ddb2e712abe8524454ab58af25c3b67d9df2da77eb4615ca30",
+      "unchanged": true
+    },
+    {
+      "module": "Challenge",
+      "theorem": "NFCS149.verified_calibration",
+      "statement_sha256": "990dce328065bb6b63b14c9d538db80ee4c696fca91da4067265d4ec0e3917ba",
+      "unchanged": true
+    },
+    {
+      "module": "Challenge",
+      "theorem": "NFCS149.verified_nonhalting",
+      "statement_sha256": "885e57ce432e38a0771303583290ecbf226baeddd0e5d940c8455d1a5b628c9c",
+      "unchanged": true
+    },
+    {
+      "module": "Challenge",
+      "theorem": "NFCS149.verified_positive_unprovability",
+      "statement_sha256": "2aaff5b873e94c8d034a08d7a1ee99316cdd7451e6506235ab12c95eb9dad482",
+      "unchanged": true
+    },
+    {
+      "module": "Challenge",
+      "theorem": "NFCS149.verified_internal_calibration",
+      "statement_sha256": "f3a0cfb24123a3fc1eabc9493a5b2e1645f95ca09b0512c90785adf77e5d117d",
+      "unchanged": true
+    },
+    {
+      "module": "Solution",
+      "theorem": "NFCS149.verified_prefix",
+      "statement_sha256": "288d02939f4a4a5aa0e850f8b21074636af050a937508b482b98c8d01b006050",
+      "unchanged": true
+    },
+    {
+      "module": "Solution",
+      "theorem": "NFCS149.verified_source_search",
+      "statement_sha256": "c571c4b5aaf394ddb2e712abe8524454ab58af25c3b67d9df2da77eb4615ca30",
+      "unchanged": true
+    },
+    {
+      "module": "Solution",
+      "theorem": "NFCS149.verified_calibration",
+      "statement_sha256": "990dce328065bb6b63b14c9d538db80ee4c696fca91da4067265d4ec0e3917ba",
+      "unchanged": true
+    },
+    {
+      "module": "Solution",
+      "theorem": "NFCS149.verified_nonhalting",
+      "statement_sha256": "885e57ce432e38a0771303583290ecbf226baeddd0e5d940c8455d1a5b628c9c",
+      "unchanged": true
+    },
+    {
+      "module": "Solution",
+      "theorem": "NFCS149.verified_positive_unprovability",
+      "statement_sha256": "2aaff5b873e94c8d034a08d7a1ee99316cdd7451e6506235ab12c95eb9dad482",
+      "unchanged": true
+    },
+    {
+      "module": "Solution",
+      "theorem": "NFCS149.verified_internal_calibration",
+      "statement_sha256": "f3a0cfb24123a3fc1eabc9493a5b2e1645f95ca09b0512c90785adf77e5d117d",
+      "unchanged": true
+    }
+  ]
+}

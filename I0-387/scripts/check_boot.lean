@@ -1,3 +1,4 @@
+module
 import I0_387.SourceBoot
 
 /-! Regression only: the physical proof enters at the joined frame directly. -/

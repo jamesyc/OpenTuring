@@ -1,0 +1,11 @@
+name = "NF130"
+version = "0.1.0"
+weakLeanArgs = ["-j1", "-M2900"]
+defaultTargets = ["NF130"]
+
+[[require]]
+name = "OpenTuring"
+path = "../.."
+
+[[lean_lib]]
+name = "NF130"

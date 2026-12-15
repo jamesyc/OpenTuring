@@ -172,7 +172,7 @@ class PublicationRouting(unittest.TestCase):
         plan = {key: json.loads(value) for key, value in
                 (line.split("=", 1) for line in output.getvalue().splitlines())}
         self.assertCountEqual([m["name"] for m in plan["machines"]],
-                              ["B279", "I0-387", "I3-276", "ZF155", "ZF159", "ZF171"])
+                              ["B279", "I0-387", "I3-276", "NF130", "NFCS149", "ZF155", "ZF159", "ZF171"])
 
         shards = plan["consumer_shards"]
         self.assertGreater(len(shards), 1)
@@ -181,6 +181,15 @@ class PublicationRouting(unittest.TestCase):
         self.assertCountEqual([c for shard in shards for c in shard["git_cases"]], ["run", "nf", "nf-cs"])
         for shard in shards:
             self.assertLessEqual(set(shard["git_cases"]), set(shard["cases"]))
+
+    def test_nf130_is_a_core_job_not_a_comparator_project(self):
+        for path in ("NF130/scripts/replay.py",
+                     "OpenTuring/RegisterMachine/CantorStack/Postfix.lean"):
+            with self.subTest(path=path):
+                machines = {row["name"]: row["project"] for row in ci.route({Path(path)})["machines"]}
+                self.assertEqual(machines.get("NF130"), "NF130/formalization")
+                self.assertNotIn("PA196", machines)
+        self.assertFalse((ci.ROOT / "NF130/formalization/comparator.json").exists())
 
     def test_unknown_input_and_dispatch(self):
         result = ci.route(None)

@@ -194,7 +194,9 @@ class DistributionTests(unittest.TestCase):
         repo, checkout = self.work / "repo", self.work / "checkout"
         repo.mkdir()
         checkout.mkdir()
-        paths = [".gitattributes", "ZF186/data/zf186.tm",
+        paths = [".gitattributes", "NFCS149/data/nfcs149.tm", "NFCS149/data/rows.txt",
+                 "ZF186/data/zf186.tm", "NFCS149/formalization/NFCS149/Calculus.lean",
+                 "NFCS149/scripts/machine_data.py", "NFCS149/docs/source-manifest.sha256",
                  "OpenTuring/export.sh", "Vendor/FOUNDATION_LICENSE",
                  "Vendor/Foundation/FirstOrder/Arithmetic/Basic.lean"]
         for name in paths:
@@ -206,6 +208,39 @@ class DistributionTests(unittest.TestCase):
         for name in paths:
             with self.subTest(name=name):
                 self.assertEqual((checkout / name).read_bytes(), (ROOT / name).read_bytes())
+
+    def test_machine_data_checks_row_order_by_name_not_arm_position(self):
+        machine = self.work / "NFCS149"
+        tools = Path("OpenTuring/scripts/postfix_machine")
+        shutil.copytree(ROOT / tools, self.work / tools)
+        for name in ("scripts/machine_data.py", "data/nfcs149.tm", "data/rows.txt",
+                     "formalization/NFCS149/Calculus.lean", "formalization/NFCS149/Table.lean",
+                     "formalization/NFCS149/Packed.lean"):
+            (machine / name).parent.mkdir(parents=True, exist_ok=True)
+            (machine / name).write_bytes((ROOT / "NFCS149" / name).read_bytes())
+        calculus = machine / "formalization/NFCS149/Calculus.lean"
+        source = calculus.read_text()
+        cmd = ["python3", "scripts/machine_data.py"]
+        calculus.write_text(source.replace("[.konst, .tester,", "[.tester, .konst,"))
+        result = subprocess.run(cmd, cwd=machine, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("rowOrder.map word differs", result.stderr)
+        # Swapping only two word equations leaves the mapping unchanged.
+        lines = source.splitlines(keepends=True)
+        i = lines.index("def word : Row → String\n") + 1
+        lines[i], lines[i + 1] = lines[i + 1], lines[i]
+        calculus.write_text("".join(lines))
+        subprocess.run(cmd, cwd=machine, capture_output=True, check=True)
+
+    def test_machine_source_check_rejects_stale_macro_certificates(self):
+        export = self.work / "machine"
+        subprocess.run(["bash", str(ROOT / "NFCS149/scripts/export.sh"), str(export)], check=True)
+        machine = export / "NFCS149"
+        certificate = machine / "formalization/NFCS149/MacroCertificate.lean"
+        certificate.write_text(certificate.read_text() + "\n-- stale\n")
+        result = subprocess.run(["bash", "scripts/check.sh"], cwd=machine, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Generated file differs: MacroCertificate.lean", result.stderr)
 
     def test_postfix_controller_rejects_cyclic_forced_zero_routes(self):
         import sys
@@ -231,6 +266,24 @@ class DistributionTests(unittest.TestCase):
         with mock.patch.object(controller, "address", bounded_address):
             with self.assertRaisesRegex(ValueError, "Cyclic forced-zero controller route"):
                 controller.certify(table, assemble(["A"]).code, 130)
+
+    def test_exported_postfix_machines_check_without_the_checkout(self):
+        for name in ("NF130", "NFCS149"):
+            with self.subTest(machine=name):
+                export = self.work / name
+                subprocess.run(["bash", str(ROOT / name / "scripts/export.sh"), str(export)], check=True)
+                machine = export / name
+                if name == "NF130":
+                    self.assertTrue((machine / "adapter/NF130Bridge/EndToEnd.lean.in").is_file())
+                env = dict(os.environ, PYTHONPATH="", PYTHONDONTWRITEBYTECODE="1")
+                subprocess.run(["bash", "scripts/check.sh"], cwd=machine, env=env,
+                               capture_output=True, text=True, check=True)
+                chunks = machine / "formalization" / name / "Controller/Data.lean"
+                chunks.write_text(chunks.read_text().replace("⟨127, 39, 598,", "⟨127, 39, 599,", 1))
+                result = subprocess.run(["python3", "scripts/controller_certificate.py"],
+                                        cwd=machine, env=env, text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Controller/Data.lean", result.stderr)
 
     def test_consumer_cannot_pass_with_missing_source_or_build_roots(self):
         directories = {}

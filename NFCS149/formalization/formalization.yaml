@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: NFCS149 consistency calibration and two-sided independence
+  description: Lean 4.36.0 formalization of the literal 149-state machine, complete blank-tape startup,
+    unbounded native execution and residual refill scheduler. Literal halting is equivalent to numerical
+    derivability in the standard natural numbers and in every PA model. The constructed finite satisfaction
+    bank in NFU plus Infinity and full Cantorian Sets supplies the internal reverse refutation transport.
+    The final theorems identify literal nonhalting with consistency of the displayed NF+CS theory, prove
+    unprovability of the fixed nonhalting sentence under consistency, and prove both unprovability directions
+    and both consistent extensions under the explicit arithmetic Sigma-One soundness assumption.
+  authors:
+  - ChatGPT
+  license: MIT
+classification:
+  arxiv:
+  - math.LO
+  - cs.LO
+  msc2020:
+  - 03F30
+  - 03D10
+  - 03B35
+sources:
+- title: "NF + Cantorian Sets: 149-state blank-tape machine"
+  authors:
+  - R. Gutin
+  type: other
+  id: https://github.com/wlad-svennik/notes/tree/20aa5950fc7b6d01b722f1284019f2c3eae1e1a8/nf-cs-bb149
+  relationship: adapts
+- title: Pinned NF132 research note and predecessor dynamics
+  type: other
+  id: https://github.com/elliotglazer/busy-beaver/tree/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/nf132-20261210
+  relationship: adapts
+- title: Foundations of Mathematics in Polymorphic Type Theory
+  authors:
+  - Randall Holmes
+  type: paper
+  id: https://randall-holmes.github.io/Papers/foundations3.pdf
+  relationship: background
+status:
+  scope: All six original comparison contracts are preserved. Five additional contracts state exact NF+CS
+    consistency and refutation calibration, negative unprovability under consistency, two-sided independence
+    under SigmaOneSound withCS, and consistency of both extensions under that same soundness assumption.
+    The final machine theorems supply the proved ordinary source-bank derivation and take no extra finite-bank
+    premise. All forty literal finite clauses are proved for arbitrary internal assignments and cutoffs
+    through the actual supported-tower evaluation and prepared sample geometry. Exact completed verification
+    commands and source identities are recorded in ../docs/verification.md.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: ChatGPT
+    tool_setup: Fresh development using OpenTuring, official Lean 4.36.0, pinned Mathlib, kernel-checked
+      finite certificates, symbolic unbounded macro proofs, independent consumers, and exact transitive
+      kernel-axiom audits.
+fidelity:
+  divergences: NF132 concerns pure NF. The target's seventh row is interpreted using the separately developed
+    full Cantorian Sets component and pure-NF internal finite-cardinal chart. The architecture keeps NF
+    independent of that extension. CS means that every Cantorian set is strongly Cantorian, without an
+    added choice or well-orderability hypothesis. The absent W block is installed by its actual exceptional
+    decrement and S borrow; it is never identified with an already present encoded zero.
+review:
+  status: agent-reviewed
+  notes: Lean 4.36.0 built the package and the axiom report matched its fixture. Local Linux
+    Comparator checked all eleven statements using the default Lean kernel. See ../docs/verification.md.
+    No external Palomar validation is claimed.
+alignment:
+  namespace: NFCS149
+  statements:
+  - source: No halting event through the certified finite prefix
+    lean: NFCS149.verified_prefix
+    module: Solution
+    status: proved
+  - source: Numerical derivation iff universally detecting source command word
+    lean: NFCS149.verified_source_search
+    module: Solution
+    status: proved
+  - source: Literal blank-start halting iff numerical derivation of the alarm
+    lean: NFCS149.verified_calibration
+    module: Solution
+    status: proved
+  - source: Consistency of the exact NF+CS theory implies literal nonhalting
+    lean: NFCS149.verified_nonhalting
+    module: Solution
+    status: proved
+  - source: Arithmetic Sigma-One soundness implies unprovability of the fixed halting sentence
+    lean: NFCS149.verified_positive_unprovability
+    module: Solution
+    status: proved
+  - source: Literal arithmetic halting iff internal register halting in every PA model
+    lean: NFCS149.ModelPhysicalStartup.internal_halts_iff_epoch
+    module: NFCS149.ModelPhysicalStartup
+    status: proved
+  - source: Literal arithmetic halting iff internal source alarm in every PA model
+    lean: NFCS149.internal_halts_iff_source
+    module: NFCS149.ModelCalibration
+    status: proved
+  - source: Every internal literal halting history yields an internal numerical derivation
+    lean: NFCS149.internal_generated_two_of_halting
+    module: NFCS149.ModelSourceSafety
+    status: proved
+  - source: Literal halting iff independent internal numerical derivability in every PA model
+    lean: NFCS149.verified_internal_calibration
+    module: Solution
+    status: proved
+  - source: Every internally coded numerical proof compiles to a uniform halting word
+    lean: NFCS149.ModelCompiler.halting_word
+    module: NFCS149.ModelCompiler.Proofs
+    status: proved
+  - source: Exact semantic reduction of the seventh literal row
+    lean: NFCS149.Interpretation.Diagonal.TermInterpretation.row_equation_iff
+    module: NFCS149.Interpretation.Diagonal
+    status: proved
+  - source: Internal finite core refutations yield actual numerical proof books in every PA model
+    lean: NFCS149.Interpretation.InternalNumerical.model_generated_two_of_core_refutation
+    module: NFCS149.Interpretation.InternalNumericalCore
+    status: proved
+  - source: Internal finite readback refutations yield literal arithmetic halting in every PA model
+    lean: NFCS149.internal_halting_of_readback_refutation
+    module: NFCS149.InternalRefutationCalibration
+    status: proved
+  - source: Internal arithmetic-companion refutations transport to the actual finite NF+CS presentation
+    lean: NFCS149.ArithmeticCompanion.internal_refutation_to_wk
+    module: NFCS149.ArithmeticCompanion
+    status: proved
+  - source: Literal nonhalting iff consistency of the exact NF+CS theory
+    lean: NFCS149.verified_consistency_calibration
+    module: Solution
+    status: proved
+  - source: Literal halting iff refutation in the exact NF+CS theory
+    lean: NFCS149.verified_refutation_calibration
+    module: Solution
+    status: proved
+  - source: Consistency implies unprovability of the fixed nonhalting sentence
+    lean: NFCS149.verified_negative_unprovability
+    module: Solution
+    status: proved
+  - source: Arithmetic Sigma-One soundness implies two-sided independence of the fixed halting sentence
+    lean: NFCS149.verified_independence
+    module: Solution
+    status: proved
+  - source: Arithmetic Sigma-One soundness implies consistency of both fixed-sentence extensions
+    lean: NFCS149.verified_consistent_extensions
+    module: Solution
+    status: proved
+  - source: The exact ordinary finite-bank source sentence is proved in NFU plus Infinity and full CS
+    lean: OpenTuring.Theory.NFU.Foundation.FiniteBank.proves_bank
+    module: OpenTuring.Theory.NFU.Foundation.FiniteBank
+    status: proved

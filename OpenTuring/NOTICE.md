@@ -17,6 +17,8 @@ Files marked MIT retain their original notices.
 [quotient](Calculus/Applicative/SplittingQuotient.lean) adapt, respectively,
 `Rising.lean` and `RisingQuot.lean` from the authorized
 [NF132 predecessor](https://github.com/elliotglazer/busy-beaver/tree/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/nf132-20261210/predecessor/lean)
-at revision `0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b`.
+at revision `0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b`. The seven-row
+NFCS149 instance was constructed separately, without consulting another
+NFCS149 formalization.
 
 The repository’s [MIT license](../LICENSE) applies to the original OpenTuring code.
