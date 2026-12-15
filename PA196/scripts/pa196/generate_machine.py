@@ -50,17 +50,23 @@ def step(rows, c):
 
 def generate():
     raw = (ROOT / 'data/pa196.tm').read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == SHA256
+    if hashlib.sha256(raw).hexdigest() != SHA256:
+        raise ValueError("Frozen PA196 table SHA-256 mismatch")
     rows = {}
     for line in raw.decode().splitlines():
         q, b, w, d, n = line.split()
         q, b, w, n = map(int, (q,b,w,n))
-        assert b in (0,1) and w in (0,1) and d in ('L','R')
-        assert (q,b) not in rows
+        if not (b in (0,1) and w in (0,1) and d in ('L','R')):
+            raise ValueError(f"Invalid PA196 transition: state {q}, read {b}, write {w}, direction {d!r}")
+        if (q,b) in rows:
+            raise ValueError(f"Repeated PA196 transition for state {q} reading {b}")
         rows[q,b] = (w, d == 'R', n)
-    assert set(rows) == {(q,b) for q in range(196) for b in range(2)}
-    assert all(0 <= n <= 196 for w,d,n in rows.values())
-    assert [(q,b,w,d,n) for (q,b),(w,d,n) in rows.items() if n == 196] == [(63,1,1,True,196)]
+    if set(rows) != {(q,b) for q in range(196) for b in range(2)}:
+        raise ValueError("PA196 table must cover both actions of all 196 working states")
+    if not all(0 <= n <= 196 for w,d,n in rows.values()):
+        raise ValueError("PA196 table has a target outside 0–196")
+    if [(q,b,w,d,n) for (q,b),(w,d,n) in rows.items() if n == 196] != [(63,1,1,True,196)]:
+        raise ValueError("PA196 table has a different halting transition")
     out = {}
     literal = '''module
 public import PA196.Engine.Zip
@@ -142,7 +148,8 @@ end PA196.Literal
     physical = [0,0,0,0,0,0,2,0,0] + [1]*26
     seps = [bit for v in physical for bit in [False]+[True]*(v+1)]
     expected = (75,[True],[True]+[False]*47+[True]+seps)
-    assert cur == expected
+    if cur != expected:
+        raise ValueError(f"PA196 replay expected {expected}, got {cur}")
     data = '''module
 public import PA196.Literal
 @[expose] public section

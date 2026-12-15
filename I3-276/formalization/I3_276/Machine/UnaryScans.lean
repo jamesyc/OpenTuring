@@ -1,7 +1,6 @@
 module
 public import I3_276.Literal
-public import OpenTuring.Machine.Tape.UnaryScan
-public import OpenTuring.Machine.DecoderWindow
+public import OpenTuring.Machine.Tape.CarrySlide
 @[expose] public section
 
 open I3_276.Shared
@@ -32,20 +31,7 @@ theorem straight_slide {q : Nat} {d : Bool} (listed : (q,d) ∈ straightRows) :
   exact OpenTuring.Machine.Tape.straight_slide lt row
 
 theorem carry_slide : Slides 76 false (fun rear => 2*rear) 5 := by
-  let src (b : Nat) : DecoderWindow := ⟨⟨76, b, 1⟩, 1, 2⟩
-  let dst (b : Nat) : DecoderWindow := ⟨⟨76, 0, 4+b⟩, 0, 3⟩
-  have checked (b : Fin 2) :
-      DecoderWindow.runToMatch machine (dst b) 5 (src b) = some 5 := by
-    revert b
-    decide +kernel
-  intro rear front
-  let b : Fin 2 := ⟨front % 2, Nat.mod_lt _ (by decide)⟩
-  have h := DecoderWindow.runToMatch_sound (checked b) (front / 2) rear
-  have start : facing 76 false (2 * rear) (2 * front + 1) = (src b).embed (front / 2) rear := by
-    simp [facing, DecoderWindow.embed, src, b] <;> omega
-  have stop : facing 76 false (2 * (2 * rear + 1)) front = (dst b).embed (front / 2) rear := by
-    simp [facing, DecoderWindow.embed, dst, b] <;> omega
-  rw [start, stop]
-  exact h
+  apply OpenTuring.Machine.Tape.carry_slide
+  decide +kernel
 
 end I3_276.VM

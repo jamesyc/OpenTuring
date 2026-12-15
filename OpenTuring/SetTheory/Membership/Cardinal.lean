@@ -1,5 +1,6 @@
 module
 public import OpenTuring.SetTheory.Membership.Formulas
+public import OpenTuring.SetTheory.Membership.Bijection
 public import OpenTuring.Logic.RankSemantics
 
 open OpenTuring.Logic.Membership
@@ -10,13 +11,6 @@ namespace OpenTuring.SetTheory.Membership
 open OpenTuring.Logic.FirstOrder
 
 variable {V : Type u} {E : V → V → Prop}
-
-structure Injection (E : V → V → Prop) (source target graph : V) : Prop where
-  functionOn : OpenTuring.SetTheory.Arithmetic.FunctionOn E graph source
-  into : ∀ x y, OpenTuring.SetTheory.Arithmetic.At E graph x y → E y target
-  unique : ∀ x y z, OpenTuring.SetTheory.Arithmetic.At E graph x z → OpenTuring.SetTheory.Arithmetic.At E graph y z → x = y
-
-def Injects (E : V → V → Prop) (a b : V) : Prop := ∃ graph, Injection E a b graph
 
 /-- Size comparison by an internal injection in each direction. -/
 def MutuallyEmbeddable (E : V → V → Prop) (a b : V) : Prop := Injects E a b ∧ Injects E b a
@@ -57,7 +51,7 @@ structure OrdinalRepresentative (E : V → V → Prop) (a o : V) : Prop where
   ordered : WellOrderOn E E o
   size : MutuallyEmbeddable E o a
 
-structure InitialOrdinal (E : V → V → Prop) (a o : V) extends OrdinalRepresentative E a o : Prop where
+structure InitialOrdinal (E : V → V → Prop) (a o : V) : Prop extends OrdinalRepresentative E a o where
   minimal : ∀ x, E x o → ¬MutuallyEmbeddable E x a
 
 /-- Minimize below the supplied representative by pure Separation. -/

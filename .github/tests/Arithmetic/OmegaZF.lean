@@ -1,6 +1,7 @@
 module
 import OpenTuring.Arithmetic.OmegaZF
 
+set_option warningAsError true in
 assert_not_imported OpenTuring.Arithmetic.OmegaZFC OpenTuring.SetTheory.ExpandedZFCContext
   OpenTuring.SetTheory.Membership.ZFC
 

@@ -1,32 +1,15 @@
 # Replay and formula measurements
 
-These runs used Lean 4.36.0 on an Apple M1 Max with one Lean worker and
-`-M1536`. Peak RSS includes imported libraries. The timings are local
-measurements, separate from the Linux machine submission checks.
+Use Lean 4.36.0 with one worker and `-M1536`. These are local measurements,
+not machine submission checks. Peak RSS includes imports.
 
 ## Packed replay
 
-The machine writes a one and moves right at every step. Both strategies checked
-the same 4,096 steps in 256 chunks of 16 against the same final tape. Lean
-verified each chunk by reduction. Only the order of run-composition theorem applications
-changed. These measurements predate consolidation under `PartialRun.advance`;
-they are retained as historical measurements, not timings of the current source.
-
-| Median of three processes | Linear | Balanced |
-| --- | ---: | ---: |
-| Lean elaboration profiler | 3.42 ms | 3.31 ms |
-| Tactic execution | 72.8 ms | 72.9 ms |
-| Kernel type checking | 495 ms | 522 ms |
-| Wall time | 1.40 s | 1.41 s |
-| Peak RSS | 1,174,159,360 B | 1,173,635,072 B |
-| Output `.olean` before module headers | 330,640 B | 300,856 B |
-
-Linear remains the default. The balanced tree saved about 9% of the compiled
-artifact in this run. The timing difference is too small to justify changing the
-default. To compare on another machine, build the tactic, copy the fixture to a
-temporary file **inside the repository**, and compile the same module path twice.
-The module path is recorded in the artifact and can affect its size. In a module
-build, the `.olean.private` slice contains the proof bodies.
+[Replay.lean](Replay.lean) writes 4,096 ones in 256 chunks of 16. Only the
+order of composition changes. Before `PartialRun.advance`, balanced saved
+about 9% of artifact size without improving wall time on an M1 Max. Linear
+is still the default. Compare on the same module path (part of the artifact)
+in separate processes; proof bodies live in `.olean.private`.
 
 ```sh
 lake build OpenTuring.Verification.PackedReplay
@@ -41,11 +24,11 @@ wc -c "$dir/Sample.olean.private"
 ```
 
 Lean's profiler reports elaboration, tactic execution, and kernel type checking
-separately. Use your platform's time utility for process RSS. The benchmark ran
-the modes in linear, balanced, balanced, linear, linear, balanced order.
+separately. For timings, alternate run order and compare medians.
 
-## Membership transition formulas
+## Membership transition formulas (unary rows)
 
+The raw `binaryStep` and `groupedBinaryStep` builders here retain unary labels.
 The sample has dense state numbers, two defined rows per state, and right-moving
 self-loops. Grouping the two reads shares the source numeral. Expanded nodes
 count constructors with multiplicity. Distinct nodes count structurally unique
@@ -62,11 +45,8 @@ LEB128 variable indices.
 | 128 | Rows | 1,579,521 | 2,575 | 2,805,761 |
 | 128 | Grouped | 1,465,089 | 2,447 | 2,593,537 |
 
-For 32 states, independent `decide +kernel` proofs of the two expanded counts
-both used 232 milliseconds of kernel type checking. Peak RSS was 1,491,746,816
-bytes for rows and 1,492,172,800 for grouped. This table exercises a dense
-encoding. Grouping can add a redundant numeral test for a state with two
-missing transitions. Existing published sentences still use the row encoding.
+These are dense tables. Grouping can add a redundant numeral test for
+states missing both transitions. Published sentences still use row encoding.
 
 ```sh
 lake build OpenTuring.Logic.FormulaSize OpenTuring.Logic.GroupedBinaryStep
@@ -80,4 +60,35 @@ of the fixture, enable `profiler`, and run `lake env lean -j1 -M1536` on it.
 ```lean
 example : (sample 32 false).nodes = 308865 := by decide +kernel
 example : (sample 32 true).nodes = 301761 := by decide +kernel
+```
+
+## Complete membership histories with a sparse state code
+
+[CompactHistory.lean](CompactHistory.lean) builds a closed blank-tape sentence
+for a single state numbered `2^k - 1`. One row loops and one is missing. The
+label occurs four times: initial state, source, destination and missing row.
+The other 7,772 constructors are fixed. The benchmark checks the actual tree
+against `7772 + 4 * C`, where `C` is `14 * (2^k - 1) + 4` in unary and
+`18 + 25 * (k - 1)` for guarded doubling on this all-ones input.
+At 24 bits the unary prediction is 939,531,828 nodes. **That tree was not
+built.** The benchmark limits unary input to ten bits.
+
+The expected counts below measure syntax, not evaluation in a model.
+
+```sh
+lake build OpenTuring.Logic.FormulaSize OpenTuring.Logic.BinaryHaltingFormula.Syntax
+sample=.github/benchmarks/CompactHistory.lean
+lake env lean -j1 -M1536 --run "$sample" unary 10
+lake env lean -j1 -M1536 --run "$sample" compact 10
+lake env lean -j1 -M1536 --run "$sample" compact 24
+```
+
+For the kernel check, append `set_option profiler true` and **one** example
+to a temporary copy of the fixture. Compile with `lake env lean -j1 -M1536`
+and measure peak RSS of the Lean process.
+
+```lean
+example : (sample true (2^10 - 1)).formula.nodes = 65076 := by decide +kernel
+example : (sample false (2^10 - 1)).formula.nodes = 8744 := by decide +kernel
+example : (sample false (2^24 - 1)).formula.nodes = 10144 := by decide +kernel
 ```

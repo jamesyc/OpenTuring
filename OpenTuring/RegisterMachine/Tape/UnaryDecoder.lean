@@ -175,6 +175,39 @@ def backTo {N R P : ℕ} (M : TM N) (hw : LeftShiftArithHW N R) (f : ℕ)
     | none => false
   | _ => false
 
+/-- Turn a successful return check into its exact root-frame replay.
+A matching frame has a scanned cell, so the input after the marked gate does too. -/
+theorem backTo_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R) (f : Nat)
+    (sitePath : Fin P → List Bool) (q : Fin N) {wr : List Bool} (tgt : Fin P)
+    (checked : hw.backTo M f sitePath q wr tgt = true) :
+    ∃ bit tail, wr = true :: bit :: tail ∧
+      twRun M hw.atRoot f q [true] (bit :: tail) =
+        some (hw.root, treeWinL hw.winWidth (sitePath tgt), treeWinR hw.homeGuard (sitePath tgt)) := by
+  cases wr with
+  | nil => simp [backTo] at checked
+  | cons marked rest =>
+    cases marked with
+    | false => simp [backTo] at checked
+    | true =>
+      simp only [backTo, hw.runReturn_eq M f q [true] rest] at checked
+      cases ran : twRun M hw.atRoot f q [true] rest with
+      | none => simp [ran] at checked
+      | some result =>
+        obtain ⟨state, left, right⟩ := result
+        simp only [ran, frameIs, Bool.and_eq_true, beq_iff_eq] at checked
+        obtain ⟨sameLeft, sameRight⟩ := checked
+        have stopped := OpenTuring.Machine.ListWindow.run_stop (transition := transition M) ran
+        simp only [atRoot, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at stopped
+        have sameState := stopped.1
+        subst state
+        subst left
+        subst right
+        cases rest with
+        | nil =>
+          exact False.elim (OpenTuring.Machine.ListWindow.run_empty_ne_cons
+            (transition M) hw.atRoot f q [true] ran)
+        | cons bit tail => exact ⟨bit, tail, rfl, ran⟩
+
 /-- The physical observations used by the native register instruction checker. -/
 def decoderChecks {N R P : Nat} (hw : LeftShiftArithHW N R) (M : TM N) (fuel : Nat)
     (sitePath : Fin P → List Bool) : OpenTuring.RegisterMachine.DecoderChecks (Fin R) (Fin P) (Fin N) (List Bool) where
@@ -294,23 +327,23 @@ theorem decoder_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R)
     (hhw : hw.checkArithHW M = true) :
     (hw.decoderChecks M f sitePath).Sound (runningStep M) (hw.Rep sitePath base ρ) := by
   have checkedRows := hw.checked M hhw
-  have hchI0 := checkedRows.chainIBase
-  have hchD0 := checkedRows.chainDBase
-  have hchStep := checkedRows.chainRows
-  have hcopy0_0 := checkedRows.copy0Off
-  have hcopy0_1 := checkedRows.copy0On
-  have hcopy1_0 := checkedRows.copy1Off
-  have hcopy1_1 := checkedRows.copy1On
-  have hdelB0 := checkedRows.delBeginOff
-  have hdelB1 := checkedRows.delBeginOn
-  have hdelT0 := checkedRows.delTestOff
-  have hdelT1 := checkedRows.delTestOn
-  have hgate0 := checkedRows.gateOff
-  have hgate1 := checkedRows.gateOn
-  have hretS0 := checkedRows.returnSuccessOff
-  have hretS1 := checkedRows.returnSuccessOn
-  have hretZ0 := checkedRows.returnZeroOff
-  have hretZ1 := checkedRows.returnZeroOn
+  have hchI0 := checkedRows.chains.chainIBase
+  have hchD0 := checkedRows.chains.chainDBase
+  have hchStep := checkedRows.chains.chainRows
+  have hcopy0_0 := checkedRows.core.copy0Off
+  have hcopy0_1 := checkedRows.core.copy0On
+  have hcopy1_0 := checkedRows.core.copy1Off
+  have hcopy1_1 := checkedRows.core.copy1On
+  have hdelB0 := checkedRows.core.delBeginOff
+  have hdelB1 := checkedRows.core.delBeginOn
+  have hdelT0 := checkedRows.core.delTestOff
+  have hdelT1 := checkedRows.core.delTestOn
+  have hgate0 := checkedRows.core.gateOff
+  have hgate1 := checkedRows.core.gateOn
+  have hretS0 := checkedRows.core.returnSuccessOff
+  have hretS1 := checkedRows.core.returnSuccessOn
+  have hretZ0 := checkedRows.core.returnZeroOff
+  have hretZ1 := checkedRows.core.returnZeroOn
   have hreadS1 := checkedRows.readSuccessOn
   have hreadZ1 := checkedRows.readZeroOn
   have decSound (st : State (Fin R) (Fin P)) (kReg : Fin R) (zNxt nzNxt : Fin P)
@@ -337,355 +370,265 @@ theorem decoder_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R)
       rcases hsc with ⟨⟨hqG, hbackZ⟩, hbackNZ⟩
       subst hqG
       have hwlG : wlG = [] := by
-        have hstop_at : ∀ f0 q0 wl0 wr0,
-          twRun M atGate f0 q0 wl0 wr0 = some (hw.chainD (kReg.val + 2), wlG, wrG) →
-            atGate (hw.chainD (kReg.val + 2)) wlG = true := by
-          intro f0
-          induction f0 with
-          | zero => intro _ _ _ h; simp [twRun_zero] at h
-          | succ f0 ih =>
-            intro q0 wl0 wr0 h
-            unfold twRun OpenTuring.Machine.ListWindow.run at h
-            split at h
-            · rename_i hs
-              simp only [Option.some.injEq, Prod.mk.injEq] at h
-              rcases h with ⟨_, rfl, _⟩
-              exact hs
-            · cases hst0 : twStep M q0 wl0 wr0 with
-              | none => simp [hst0] at h
-              | some res0 =>
-                rcases res0 with ⟨oq, w1, r1⟩
-                cases oq with
-                | none => simp [hst0] at h
-                | some q1 => simp only [hst0] at h; exact ih q1 w1 r1 h
-        unfold twRun1 OpenTuring.Machine.ListWindow.run1 at hrunG
-        cases hst0 : twStep M hw.root (treeWinL hw.winWidth (sitePath st.pc))
-            (treeWinR hw.homeGuard (sitePath st.pc)) with
-        | none => simp [hst0] at hrunG
-        | some res0 =>
-          rcases res0 with ⟨oq, w1, r1⟩
-          cases oq with
-          | none => simp [hst0] at hrunG
-          | some q1 =>
-            simp only [hst0] at hrunG
-            have hat := hstop_at f q1 w1 r1 hrunG
-            simpa [atGate, List.isEmpty_iff] using hat
+        simpa [atGate] using
+          (OpenTuring.Machine.ListWindow.run1_stop (transition := transition M) hrunG)
       subst hwlG
-      unfold backTo at hbackZ hbackNZ
-      cases wrG with
-      | nil => simp at hbackZ
-      | cons bG rest =>
-        cases bG with
-        | false => simp at hbackZ
-        | true =>
-          dsimp only at hbackZ hbackNZ
-          rw [hw.runReturn_eq M f hw.readZero [true] rest] at hbackZ
-          rw [hw.runReturn_eq M f hw.readSuccess [true] rest] at hbackNZ
-          cases hrest_eq : rest with
-          | nil =>
-            cases f with
-            | zero => simp [twRun_zero] at hbackZ
-            | succ f' =>
-              rw [hrest_eq] at hbackZ
-              unfold twRun OpenTuring.Machine.ListWindow.run at hbackZ
-              by_cases hat : hw.atRoot hw.readZero [true] = true
-              · simp [hat, frameIs, treeWinR] at hbackZ
-              · simp [hat, OpenTuring.Machine.ListWindow.step] at hbackZ
-          | cons cRest rsRest =>
-            rw [hrest_eq] at hrunG hbackZ hbackNZ
-            rcases twRun1_sound M hw.winWidth base Lout ρ atGate f hrunG with ⟨kG, hkGpos, hzG⟩
-            let pre := regPrefix st.regs kReg
-            let post := regSuffix st.regs kReg
-            have hpre_len : pre.length = kReg.val := regPrefix_length st.regs kReg
-            have hsplit := ofFn_split st.regs kReg
-            have hk_bound : kReg.val + 2 ≤ R + 1 := by omega
-            have hchD_top1 := (hchStep (kReg.val + 2) (by omega) hk_bound).2.2.2
-            have hchD_top0 := (hchStep (kReg.val + 2) (by omega) hk_bound).2.2.1
-            have hB1 :=
-              TM.zsteps_scanLeft_replicate M (hw.chainD (kReg.val + 2)) true true (n + 1)
-              (cRest :: rsRest ++ ρ) (false :: registerBits (List.ofFn st.regs) []) false
-              (base - (hw.winWidth : ℤ)) hchD_top1
-            have hzG' : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
-                ⟨some (hw.chainD (kReg.val + 2)), base - (hw.winWidth : ℤ),
-                  Zipper.withLeftPrefix (cRest :: rsRest ++ ρ) (List.replicate (n + 1) true) false
-                    (false :: registerBits (List.ofFn st.regs) [])⟩ := by
-              have hzG0 : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
-                  ⟨some (hw.chainD (kReg.val + 2)), base + (0 : ℤ) - (hw.winWidth : ℤ),
-                    ⟨Lout, true, cRest :: (rsRest ++ ρ)⟩⟩ := by
-                simpa [frameZConfig, Lout, hlenW, List.append_assoc] using hzG
-              rw [hzG0]
-              exact ZConfig.ext rfl (by dsimp only; omega)
-                (by
-                  simp [Lout, List.replicate_succ, Zipper.withLeftPrefix_cons, List.append_assoc])
-            -- Helper to extract `q = hw.root` from `twRun M hw.atRoot`
-            have hstop_root : ∀ (q0 : Fin N) (qR : Fin N) (wlR wrR : List Bool),
-                twRun M hw.atRoot f q0 [true] (cRest :: rsRest) = some (qR, wlR, wrR) →
-                qR = hw.root := by
-              intro q0 qR wlR wrR hrun
-              have haux : ∀ f0 q1 wl1 wr1, twRun M hw.atRoot f0 q1 wl1 wr1 = some (qR, wlR, wrR) →
-                  hw.atRoot qR wlR = true := by
-                intro f0
-                induction f0 with
-                | zero => intro _ _ _ h; simp [twRun_zero] at h
-                | succ f0 ih =>
-                  intro q1 wl1 wr1 h
-                  unfold twRun OpenTuring.Machine.ListWindow.run at h
-                  split at h
-                  · rename_i hs
-                    simp only [Option.some.injEq, Prod.mk.injEq] at h
-                    rcases h with ⟨rfl, rfl, rfl⟩; exact hs
-                  · cases hst0 : twStep M q1 wl1 wr1 with
-                    | none => simp [hst0] at h
-                    | some res0 =>
-                      rcases res0 with ⟨oq, w2, r2⟩
-                      cases oq with
-                      | none => simp [hst0] at h
-                      | some q2 => simp only [hst0] at h; exact ih q2 w2 r2 h
-              have hat := haux f q0 [true] (cRest :: rsRest) hrun
-              simp only [atRoot, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
-              exact hat.1
-            -- Case split on `st.regs kReg` (`0` vs `r + 1`)!
-            cases hrk : st.regs kReg with
-            | zero =>
-              cases hrunZ : twRun M hw.atRoot f hw.readZero [true] (cRest :: rsRest) with
-              | none => simp [hrunZ] at hbackZ
-              | some resZ =>
-                rcases resZ with ⟨qZ, wlZ, wrZ⟩
-                have hqZ := hstop_root hw.readZero qZ wlZ wrZ hrunZ
-                simp only [hrunZ, frameIs, Bool.and_eq_true, beq_iff_eq] at hbackZ
-                rcases hbackZ with ⟨hwlZ, hwrZ⟩
-                subst hqZ; subst hwlZ; subst hwrZ
-                have hfile_split :
-                    registerBits (List.ofFn st.regs) [] =
-                      registerBits pre (true :: false :: registerBits post []) := by
-                  rw [hsplit, hrk, registerBits_append, registerBits_cons]
-                  rfl
-                have hB2 :
-                    M.zstep ⟨some (hw.chainD (kReg.val + 2)), base - hw.winWidth - (n + 1 : ℕ),
-                      ⟨false :: registerBits (List.ofFn st.regs) [], false,
-                        List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ)⟩⟩ =
-                    ⟨some (hw.chainD (pre.length + 1)), base - hw.winWidth - (n + 1 : ℕ) - 1,
-                      ⟨registerBits pre (true :: false :: registerBits post []), false,
-                        false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))⟩⟩ := by
-                  rw [hfile_split]
-                  simp only [TM.zstep, hchD_top0, Zipper.step, Zipper.write, Zipper.move,
-                    Zipper.moveLeft,
-                    List.headD_cons, List.tail_cons, displacement]
-                  have hsub : kReg.val + 2 - 1 = pre.length + 1 := by omega
-                  rw [hsub]
-                  exact ZConfig.ext rfl (by dsimp only; omega) rfl
-                rcases zsteps_chainScan M hw.chainD (R + 1)
-                    (fun j h1 h2 => (hchStep j h1 h2).2.2.1) (fun j h1 h2 =>
-                      (hchStep j h1 h2).2.2.2)
-                    pre (by omega) (false :: registerBits post [])
-                    (false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))) true
-                    (base - hw.winWidth - (n + 1 : ℕ) - 1) with ⟨kCh, _, hB3⟩
-                rw [hchD0] at hB3
-                -- 2 steps: `delBegin(1->1,L,delTest)` -> `delTest(0->0,R,retZ)`!
-                have hC1 :
-                    M.zsteps 2 ⟨some hw.delBegin,
-                      base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
-                      ⟨false :: registerBits post [], true,
-                        (registerBits pre []).reverse ++
-                          false :: false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++
-                          ρ))⟩⟩ =
-                    ⟨some hw.retZ,
-                      base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
-                      Zipper.withRightPrefix (false :: registerBits post [])
-                        (true :: (registerBits pre []).reverse) false
-                        (false :: true :: (List.replicate n true ++ (cRest :: rsRest ++ ρ)))⟩ :=
-                          by
-                  simp only [TM.zsteps_succ, TM.zsteps_zero, TM.zstep, hdelB1, hdelT0,
-                    Zipper.step, Zipper.write, Zipper.move, Zipper.moveLeft, Zipper.moveRight,
-                    List.headD_cons, List.tail_cons, displacement, Zipper.withRightPrefix_cons,
-                    List.replicate_succ, List.cons_append]
-                  exact ZConfig.ext rfl (by dsimp only; omega) rfl
-                -- `zsteps_decZeroReturn` returns right across `true :: (registerBits pre []).reverse` to
-                -- `readZero`!
-                have hsafe_z : SafeRight (true :: (registerBits pre []).reverse) :=
-                  .cons_true (.registerBits_reverse pre)
-                rcases zsteps_decZeroReturn M hw.retZ hw.delBegin hw.delTest hw.readZero
-                    hretZ0 hretZ1 hdelB0 hdelB1 hdelT0 hsafe_z (false :: registerBits post [])
-                    (List.replicate n true ++ (cRest :: rsRest ++ ρ)) true
-                    (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length) with ⟨kRZ,
-                      _, hC2⟩
-                have hD := TM.zsteps_scanRight_replicate M hw.readZero true true (n + 1)
-                  (false :: false :: registerBits (List.ofFn st.regs) [])
-                  (rsRest ++ ρ) cRest (base - hw.winWidth - (n : ℤ)) hreadZ1
-                rcases twRun_sound M hw.winWidth base Lout ρ hw.atRoot f hrunZ with ⟨kR, hE⟩
-                refine ⟨kG + ((n + 1) + (1 + (kCh + (2 + (kRZ + ((n + 1) + kR)))))), by omega,
-                  n, ?_⟩
-                rw [TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add,
-                  TM.steps_add, TM.steps_add, TM.steps_add]
-                rw [← TM.zsteps_toConfig, hzG', ← TM.zsteps_toConfig, hB1,
-                  TM.steps_one, ← TM.zstep_toConfig, hB2, ← TM.zsteps_toConfig, hB3,
-                  ← TM.zsteps_toConfig, hC1, ← TM.zsteps_toConfig, hC2]
-                have hC2_to_D :
-                    (⟨some hw.readZero,
-                      base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length +
-                        ((true :: (registerBits pre []).reverse).length : ℤ) + 2,
-                      ⟨false :: false :: ((true :: (registerBits pre []).reverse).reverse ++
-                        false :: registerBits post []),
-                        true, List.replicate n true ++ (cRest :: rsRest ++ ρ)⟩⟩ : ZConfig N) =
-                    ⟨some hw.readZero, base - hw.winWidth - (n : ℤ),
-                      Zipper.withRightPrefix (false :: false :: registerBits (List.ofFn st.regs) [])
-                        (List.replicate (n + 1) true) cRest (rsRest ++ ρ)⟩ := by
-                  refine ZConfig.ext rfl ?_ ?_
-                  · dsimp only; simp only [List.length_cons, List.length_reverse]; omega
-                  · rw [hfile_split, registerBits_eq_append pre (true :: false :: registerBits post [])]
-                    simp [List.replicate_succ, Zipper.withRightPrefix_cons]
-                rw [hC2_to_D, ← TM.zsteps_toConfig, hD]
-                have hD_to_E :
-                    (⟨some hw.readZero, base - hw.winWidth - (n : ℤ) + ((n + 1 : ℕ) : ℤ),
-                      ⟨List.replicate (n + 1) true ++
-                        (false :: false :: registerBits (List.ofFn st.regs) []),
-                        cRest, rsRest ++ ρ⟩⟩ : ZConfig N) =
-                    ⟨some hw.readZero,
-                      base + (([true] : List Bool).length : ℤ) - (hw.winWidth : ℤ),
-                      ⟨[true] ++ Lout, cRest, rsRest ++ ρ⟩⟩ := by
-                  refine ZConfig.ext rfl (by dsimp only; simp; omega) (Zipper.ext ?_ rfl rfl)
-                  simp [Lout, List.replicate_succ, List.append_assoc]
-                rw [hD_to_E, ← TM.zsteps_toConfig, hE]
-                have hlenZ : (treeWinL hw.winWidth (sitePath zNxt)).length = hw.winWidth :=
-                  treeWinL_length hw.winWidth (sitePath zNxt)
-                congr 1
-                simp [frameZConfig, Lout, hlenZ]
-            | succ r =>
-              cases hrunNZ : twRun M hw.atRoot f hw.readSuccess [true] (cRest :: rsRest) with
-              | none => simp [hrunNZ] at hbackNZ
-              | some resNZ =>
-                rcases resNZ with ⟨qNZ, wlNZ, wrNZ⟩
-                have hqNZ := hstop_root hw.readSuccess qNZ wlNZ wrNZ hrunNZ
-                simp only [hrunNZ, frameIs, Bool.and_eq_true, beq_iff_eq] at hbackNZ
-                rcases hbackNZ with ⟨hwlNZ, hwrNZ⟩
-                subst hqNZ; subst hwlNZ; subst hwrNZ
-                have hfile_split :
-                    registerBits (List.ofFn st.regs) [] =
-                      registerBits pre (true :: true :: (List.replicate r true ++
-                        false :: registerBits post [])) := by
-                  rw [hsplit, hrk, registerBits_append, registerBits_cons, List.replicate_succ,
-                    List.replicate_succ]
-                  dsimp only [pre, post]
-                  simp
-                have hB2 :
-                    M.zstep ⟨some (hw.chainD (kReg.val + 2)), base - hw.winWidth - (n + 1 : ℕ),
-                      ⟨false :: registerBits (List.ofFn st.regs) [], false,
-                        List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ)⟩⟩ =
-                    ⟨some (hw.chainD (pre.length + 1)), base - hw.winWidth - (n + 1 : ℕ) - 1,
-                      ⟨registerBits pre (true :: true :: (List.replicate r true ++
-                        false :: registerBits post [])), false,
-                        false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))⟩⟩ := by
-                  rw [hfile_split]
-                  simp only [TM.zstep, hchD_top0, Zipper.step, Zipper.write, Zipper.move,
-                    Zipper.moveLeft,
-                    List.headD_cons, List.tail_cons, displacement]
-                  have hsub : kReg.val + 2 - 1 = pre.length + 1 := by omega
-                  rw [hsub]
-                  exact ZConfig.ext rfl (by dsimp only; omega) rfl
-                rcases zsteps_chainScan M hw.chainD (R + 1)
-                    (fun j h1 h2 => (hchStep j h1 h2).2.2.1) (fun j h1 h2 =>
-                      (hchStep j h1 h2).2.2.2)
-                    pre (by omega) (true :: (List.replicate r true ++ false :: registerBits post []))
-                    (false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))) true
-                    (base - hw.winWidth - (n + 1 : ℕ) - 1) with ⟨kCh, _, hB3⟩
-                rw [hchD0] at hB3
-                -- 2 steps: `delBegin(1->1,L,delTest)` -> `delTest(1->0,R,retS)`!
-                have hC1 :
-                    M.zsteps 2 ⟨some hw.delBegin,
-                      base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
-                      ⟨true :: (List.replicate r true ++ false :: registerBits post []), true,
-                        (registerBits pre []).reverse ++
-                          false :: false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++
-                          ρ))⟩⟩ =
-                    ⟨some hw.retS,
-                      base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
-                      Zipper.withRightPrefix (false :: (List.replicate r true ++
-                        false :: registerBits post []))
-                        (true :: (registerBits pre []).reverse) false
-                        (false :: true :: (List.replicate n true ++ (cRest :: rsRest ++ ρ)))⟩ :=
-                          by
-                  simp only [TM.zsteps_succ, TM.zsteps_zero, TM.zstep, hdelB1, hdelT1,
-                    Zipper.step, Zipper.write, Zipper.move, Zipper.moveLeft, Zipper.moveRight,
-                    List.headD_cons, List.tail_cons, displacement, Zipper.withRightPrefix_cons,
-                    List.replicate_succ, List.cons_append]
-                  exact ZConfig.ext rfl (by dsimp only; omega) rfl
-                -- `zsteps_bubbleZeroRight` bubbles the `0` hole across `true :: (registerBits pre
-                -- []).reverse` to `readSuccess`!
-                have hsafe_nz : SafeRight (true :: (registerBits pre []).reverse) :=
-                  .cons_true (.registerBits_reverse pre)
-                rcases zsteps_bubbleZeroRight M hw.retS hw.gateArith hw.copy1 hw.delTest
-                  hw.readSuccess
-                    hretS0 hretS1 hgate0 hgate1 hcopy1_0 hdelT1 hsafe_nz
-                    (List.replicate r true ++ false :: registerBits post [])
-                    (List.replicate n true ++ (cRest :: rsRest ++ ρ)) true
-                    (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length) with ⟨kB,
-                      _, hC2⟩
-                have hupd := ofFn_updateReg st.regs kReg r
-                have hnew_file :
-                    (true :: (registerBits pre []).reverse).reverse ++ (List.replicate r true ++
-                      false :: registerBits post []) =
-                      registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) [] := by
-                  rw [hupd, registerBits_append, registerBits_cons, List.replicate_succ,
-                    registerBits_eq_append (regPrefix st.regs kReg)
-                      ((true :: List.replicate r true) ++
-                        false :: registerBits (regSuffix st.regs kReg) [])]
-                  dsimp only [pre, post]
-                  simp
-                have hD := TM.zsteps_scanRight_replicate M hw.readSuccess true true (n + 1)
-                  (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) [])
-                  (rsRest ++ ρ) cRest (base - hw.winWidth - (n : ℤ)) hreadS1
-                let Lout' := List.replicate (n + 1) true ++ [false, false] ++
-                  registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []
-                rcases twRun_sound M hw.winWidth base Lout' ρ hw.atRoot f hrunNZ with ⟨kR, hE⟩
-                refine ⟨kG + ((n + 1) + (1 + (kCh + (2 + (kB + ((n + 1) + kR)))))), by omega,
-                  n + 1, ?_⟩
-                rw [TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add,
-                  TM.steps_add, TM.steps_add, TM.steps_add]
-                rw [← TM.zsteps_toConfig, hzG', ← TM.zsteps_toConfig, hB1,
-                  TM.steps_one, ← TM.zstep_toConfig, hB2, ← TM.zsteps_toConfig, hB3,
-                  ← TM.zsteps_toConfig, hC1, ← TM.zsteps_toConfig, hC2]
-                have hC2_to_D :
-                    (⟨some hw.readSuccess,
-                      base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length +
-                        ((true :: (registerBits pre []).reverse).length : ℤ) + 2,
-                      ⟨true :: false :: false :: ((true :: (registerBits pre []).reverse).reverse ++
-                          (List.replicate r true ++ false :: registerBits post [])),
-                        true, List.replicate n true ++ (cRest :: rsRest ++ ρ)⟩⟩ : ZConfig N) =
-                    ⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ),
-                      Zipper.withRightPrefix
-                        (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r))
-                          [])
-                        (List.replicate (n + 1) true) cRest (rsRest ++ ρ)⟩ := by
-                  refine ZConfig.ext rfl ?_ ?_
-                  · dsimp only; simp only [List.length_cons, List.length_reverse]; omega
-                  · rw [hnew_file]; simp [List.replicate_succ, Zipper.withRightPrefix_cons]
-                rw [hC2_to_D, ← TM.zsteps_toConfig, hD]
-                have hD_to_E :
-                    (⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ) + ((n + 1 : ℕ) : ℤ),
-                      ⟨List.replicate (n + 1) true ++ (true :: false :: false ::
-                          registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []),
-                        cRest, rsRest ++ ρ⟩⟩ : ZConfig N) =
-                    ⟨some hw.readSuccess,
-                      base + (([true] : List Bool).length : ℤ) - (hw.winWidth : ℤ),
-                      ⟨[true] ++ Lout', cRest, rsRest ++ ρ⟩⟩ := by
-                  refine ZConfig.ext rfl (by dsimp only; simp; omega) (Zipper.ext ?_ rfl rfl)
-                  dsimp only [Lout']
-                  have h1 : List.replicate (n + 1) true ++
-                    [true] = true :: List.replicate (n + 1) true := by
-                    rw [← List.replicate_succ', List.replicate_succ]
-                  calc List.replicate (n + 1) true ++
-                    (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) [])
-                      = (List.replicate (n + 1) true ++ [true]) ++ ([false,
-                        false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []) := by
-                          simp [List.append_assoc]
-                    _ = [true] ++ (List.replicate (n + 1) true ++ [false,
-                      false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []) := by
-                          rw [h1]; simp [List.append_assoc]
-                rw [hD_to_E, ← TM.zsteps_toConfig, hE]
-                have hlenNZ : (treeWinL hw.winWidth (sitePath nzNxt)).length = hw.winWidth :=
-                  treeWinL_length hw.winWidth (sitePath nzNxt)
-                simp [frameZConfig, Lout', hlenNZ]
-  constructor
+      obtain ⟨cRest, rsRest, rfl, hrunZ⟩ := hw.backTo_sound M f sitePath hw.readZero zNxt hbackZ
+      obtain ⟨otherBit, otherTail, sameWindow, hrunNZ⟩ :=
+        hw.backTo_sound M f sitePath hw.readSuccess nzNxt hbackNZ
+      obtain ⟨sameBit, sameTail⟩ := List.cons.inj (List.cons.inj sameWindow).2
+      subst otherBit
+      subst otherTail
+      rcases twRun1_sound M hw.winWidth base Lout ρ atGate f hrunG with ⟨kG, hkGpos, hzG⟩
+      let pre := regPrefix st.regs kReg
+      let post := regSuffix st.regs kReg
+      have hpre_len : pre.length = kReg.val := regPrefix_length st.regs kReg
+      have hsplit := ofFn_split st.regs kReg
+      have hk_bound : kReg.val + 2 ≤ R + 1 := by omega
+      have hchD_top1 := (hchStep (kReg.val + 2) (by omega) hk_bound).2.2.2
+      have hchD_top0 := (hchStep (kReg.val + 2) (by omega) hk_bound).2.2.1
+      have hB1 :=
+        TM.zsteps_scanLeft_replicate M (hw.chainD (kReg.val + 2)) true true (n + 1)
+        (cRest :: rsRest ++ ρ) (false :: registerBits (List.ofFn st.regs) []) false
+        (base - (hw.winWidth : ℤ)) hchD_top1
+      have hzG' : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
+          ⟨some (hw.chainD (kReg.val + 2)), base - (hw.winWidth : ℤ),
+            Zipper.withLeftPrefix (cRest :: rsRest ++ ρ) (List.replicate (n + 1) true) false
+              (false :: registerBits (List.ofFn st.regs) [])⟩ := by
+        have hzG0 : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
+            ⟨some (hw.chainD (kReg.val + 2)), base + (0 : ℤ) - (hw.winWidth : ℤ),
+              ⟨Lout, true, cRest :: (rsRest ++ ρ)⟩⟩ := by
+          simpa [frameZConfig, Lout, hlenW, List.append_assoc] using hzG
+        rw [hzG0]
+        exact ZConfig.ext rfl (by dsimp only; omega)
+          (by
+            simp [Lout, List.replicate_succ, Zipper.withLeftPrefix_cons, List.append_assoc])
+      -- Case split on `st.regs kReg` (`0` vs `r + 1`)!
+      cases hrk : st.regs kReg with
+      | zero =>
+        have hfile_split :
+            registerBits (List.ofFn st.regs) [] =
+              registerBits pre (true :: false :: registerBits post []) := by
+          rw [hsplit, hrk, registerBits_append, registerBits_cons]
+          rfl
+        have hB2 :
+            M.zstep ⟨some (hw.chainD (kReg.val + 2)), base - hw.winWidth - (n + 1 : ℕ),
+              ⟨false :: registerBits (List.ofFn st.regs) [], false,
+                List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ)⟩⟩ =
+            ⟨some (hw.chainD (pre.length + 1)), base - hw.winWidth - (n + 1 : ℕ) - 1,
+              ⟨registerBits pre (true :: false :: registerBits post []), false,
+                false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))⟩⟩ := by
+          rw [hfile_split]
+          simp only [TM.zstep, hchD_top0, Zipper.step, Zipper.write, Zipper.move,
+            Zipper.moveLeft,
+            List.headD_cons, List.tail_cons, displacement]
+          have hsub : kReg.val + 2 - 1 = pre.length + 1 := by omega
+          rw [hsub]
+          exact ZConfig.ext rfl (by dsimp only; omega) rfl
+        rcases zsteps_chainScan M hw.chainD (R + 1)
+            (fun j h1 h2 => (hchStep j h1 h2).2.2.1) (fun j h1 h2 =>
+              (hchStep j h1 h2).2.2.2)
+            pre (by omega) (false :: registerBits post [])
+            (false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))) true
+            (base - hw.winWidth - (n + 1 : ℕ) - 1) with ⟨kCh, _, hB3⟩
+        rw [hchD0] at hB3
+        -- 2 steps: `delBegin(1->1,L,delTest)` -> `delTest(0->0,R,retZ)`!
+        have hC1 :
+            M.zsteps 2 ⟨some hw.delBegin,
+              base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
+              ⟨false :: registerBits post [], true,
+                (registerBits pre []).reverse ++
+                  false :: false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++
+                  ρ))⟩⟩ =
+            ⟨some hw.retZ,
+              base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
+              Zipper.withRightPrefix (false :: registerBits post [])
+                (true :: (registerBits pre []).reverse) false
+                (false :: true :: (List.replicate n true ++ (cRest :: rsRest ++ ρ)))⟩ :=
+                  by
+          simp only [TM.zsteps_succ, TM.zsteps_zero, TM.zstep, hdelB1, hdelT0,
+            Zipper.step, Zipper.write, Zipper.move, Zipper.moveLeft, Zipper.moveRight,
+            List.headD_cons, List.tail_cons, displacement, Zipper.withRightPrefix_cons,
+            List.replicate_succ, List.cons_append]
+          exact ZConfig.ext rfl (by dsimp only; omega) rfl
+        -- `zsteps_decZeroReturn` returns right across `true :: (registerBits pre []).reverse` to
+        -- `readZero`!
+        have hsafe_z : SafeRight (true :: (registerBits pre []).reverse) :=
+          .cons_true (.registerBits_reverse pre)
+        rcases zsteps_decZeroReturn M hw.retZ hw.delBegin hw.delTest hw.readZero
+            hretZ0 hretZ1 hdelB0 hdelB1 hdelT0 hsafe_z (false :: registerBits post [])
+            (List.replicate n true ++ (cRest :: rsRest ++ ρ)) true
+            (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length) with ⟨kRZ,
+              _, hC2⟩
+        have hD := TM.zsteps_scanRight_replicate M hw.readZero true true (n + 1)
+          (false :: false :: registerBits (List.ofFn st.regs) [])
+          (rsRest ++ ρ) cRest (base - hw.winWidth - (n : ℤ)) hreadZ1
+        rcases twRun_sound M hw.winWidth base Lout ρ hw.atRoot f hrunZ with ⟨kR, hE⟩
+        refine ⟨kG + ((n + 1) + (1 + (kCh + (2 + (kRZ + ((n + 1) + kR)))))), by omega,
+          n, ?_⟩
+        rw [TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add,
+          TM.steps_add, TM.steps_add, TM.steps_add]
+        rw [← TM.zsteps_toConfig, hzG', ← TM.zsteps_toConfig, hB1,
+          TM.steps_one, ← TM.zstep_toConfig, hB2, ← TM.zsteps_toConfig, hB3,
+          ← TM.zsteps_toConfig, hC1, ← TM.zsteps_toConfig, hC2]
+        have hC2_to_D :
+            (⟨some hw.readZero,
+              base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length +
+                ((true :: (registerBits pre []).reverse).length : ℤ) + 2,
+              ⟨false :: false :: ((true :: (registerBits pre []).reverse).reverse ++
+                false :: registerBits post []),
+                true, List.replicate n true ++ (cRest :: rsRest ++ ρ)⟩⟩ : ZConfig N) =
+            ⟨some hw.readZero, base - hw.winWidth - (n : ℤ),
+              Zipper.withRightPrefix (false :: false :: registerBits (List.ofFn st.regs) [])
+                (List.replicate (n + 1) true) cRest (rsRest ++ ρ)⟩ := by
+          refine ZConfig.ext rfl ?_ ?_
+          · dsimp only; simp only [List.length_cons, List.length_reverse]; omega
+          · rw [hfile_split, registerBits_eq_append pre (true :: false :: registerBits post [])]
+            simp [List.replicate_succ, Zipper.withRightPrefix_cons]
+        rw [hC2_to_D, ← TM.zsteps_toConfig, hD]
+        have hD_to_E :
+            (⟨some hw.readZero, base - hw.winWidth - (n : ℤ) + ((n + 1 : ℕ) : ℤ),
+              ⟨List.replicate (n + 1) true ++
+                (false :: false :: registerBits (List.ofFn st.regs) []),
+                cRest, rsRest ++ ρ⟩⟩ : ZConfig N) =
+            ⟨some hw.readZero,
+              base + (([true] : List Bool).length : ℤ) - (hw.winWidth : ℤ),
+              ⟨[true] ++ Lout, cRest, rsRest ++ ρ⟩⟩ := by
+          refine ZConfig.ext rfl (by dsimp only; simp; omega) (Zipper.ext ?_ rfl rfl)
+          simp [Lout, List.replicate_succ, List.append_assoc]
+        rw [hD_to_E, ← TM.zsteps_toConfig, hE]
+        have hlenZ : (treeWinL hw.winWidth (sitePath zNxt)).length = hw.winWidth :=
+          treeWinL_length hw.winWidth (sitePath zNxt)
+        congr 1
+        simp [frameZConfig, Lout, hlenZ]
+      | succ r =>
+        have hfile_split :
+            registerBits (List.ofFn st.regs) [] =
+              registerBits pre (true :: true :: (List.replicate r true ++
+                false :: registerBits post [])) := by
+          rw [hsplit, hrk, registerBits_append, registerBits_cons, List.replicate_succ,
+            List.replicate_succ]
+          dsimp only [pre, post]
+          simp
+        have hB2 :
+            M.zstep ⟨some (hw.chainD (kReg.val + 2)), base - hw.winWidth - (n + 1 : ℕ),
+              ⟨false :: registerBits (List.ofFn st.regs) [], false,
+                List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ)⟩⟩ =
+            ⟨some (hw.chainD (pre.length + 1)), base - hw.winWidth - (n + 1 : ℕ) - 1,
+              ⟨registerBits pre (true :: true :: (List.replicate r true ++
+                false :: registerBits post [])), false,
+                false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))⟩⟩ := by
+          rw [hfile_split]
+          simp only [TM.zstep, hchD_top0, Zipper.step, Zipper.write, Zipper.move,
+            Zipper.moveLeft,
+            List.headD_cons, List.tail_cons, displacement]
+          have hsub : kReg.val + 2 - 1 = pre.length + 1 := by omega
+          rw [hsub]
+          exact ZConfig.ext rfl (by dsimp only; omega) rfl
+        rcases zsteps_chainScan M hw.chainD (R + 1)
+            (fun j h1 h2 => (hchStep j h1 h2).2.2.1) (fun j h1 h2 =>
+              (hchStep j h1 h2).2.2.2)
+            pre (by omega) (true :: (List.replicate r true ++ false :: registerBits post []))
+            (false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))) true
+            (base - hw.winWidth - (n + 1 : ℕ) - 1) with ⟨kCh, _, hB3⟩
+        rw [hchD0] at hB3
+        -- 2 steps: `delBegin(1->1,L,delTest)` -> `delTest(1->0,R,retS)`!
+        have hC1 :
+            M.zsteps 2 ⟨some hw.delBegin,
+              base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
+              ⟨true :: (List.replicate r true ++ false :: registerBits post []), true,
+                (registerBits pre []).reverse ++
+                  false :: false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++
+                  ρ))⟩⟩ =
+            ⟨some hw.retS,
+              base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
+              Zipper.withRightPrefix (false :: (List.replicate r true ++
+                false :: registerBits post []))
+                (true :: (registerBits pre []).reverse) false
+                (false :: true :: (List.replicate n true ++ (cRest :: rsRest ++ ρ)))⟩ :=
+                  by
+          simp only [TM.zsteps_succ, TM.zsteps_zero, TM.zstep, hdelB1, hdelT1,
+            Zipper.step, Zipper.write, Zipper.move, Zipper.moveLeft, Zipper.moveRight,
+            List.headD_cons, List.tail_cons, displacement, Zipper.withRightPrefix_cons,
+            List.replicate_succ, List.cons_append]
+          exact ZConfig.ext rfl (by dsimp only; omega) rfl
+        -- `zsteps_bubbleZeroRight` bubbles the `0` hole across `true :: (registerBits pre
+        -- []).reverse` to `readSuccess`!
+        have hsafe_nz : SafeRight (true :: (registerBits pre []).reverse) :=
+          .cons_true (.registerBits_reverse pre)
+        rcases zsteps_bubbleZeroRight M hw.retS hw.gateArith hw.copy1 hw.delTest
+          hw.readSuccess
+            hretS0 hretS1 hgate0 hgate1 hcopy1_0 hdelT1 hsafe_nz
+            (List.replicate r true ++ false :: registerBits post [])
+            (List.replicate n true ++ (cRest :: rsRest ++ ρ)) true
+            (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length) with ⟨kB,
+              _, hC2⟩
+        have hupd := ofFn_updateReg st.regs kReg r
+        have hnew_file :
+            (true :: (registerBits pre []).reverse).reverse ++ (List.replicate r true ++
+              false :: registerBits post []) =
+              registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) [] := by
+          rw [hupd, registerBits_append, registerBits_cons, List.replicate_succ,
+            registerBits_eq_append (regPrefix st.regs kReg)
+              ((true :: List.replicate r true) ++
+                false :: registerBits (regSuffix st.regs kReg) [])]
+          dsimp only [pre, post]
+          simp
+        have hD := TM.zsteps_scanRight_replicate M hw.readSuccess true true (n + 1)
+          (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) [])
+          (rsRest ++ ρ) cRest (base - hw.winWidth - (n : ℤ)) hreadS1
+        let Lout' := List.replicate (n + 1) true ++ [false, false] ++
+          registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []
+        rcases twRun_sound M hw.winWidth base Lout' ρ hw.atRoot f hrunNZ with ⟨kR, hE⟩
+        refine ⟨kG + ((n + 1) + (1 + (kCh + (2 + (kB + ((n + 1) + kR)))))), by omega,
+          n + 1, ?_⟩
+        rw [TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add,
+          TM.steps_add, TM.steps_add, TM.steps_add]
+        rw [← TM.zsteps_toConfig, hzG', ← TM.zsteps_toConfig, hB1,
+          TM.steps_one, ← TM.zstep_toConfig, hB2, ← TM.zsteps_toConfig, hB3,
+          ← TM.zsteps_toConfig, hC1, ← TM.zsteps_toConfig, hC2]
+        have hC2_to_D :
+            (⟨some hw.readSuccess,
+              base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length +
+                ((true :: (registerBits pre []).reverse).length : ℤ) + 2,
+              ⟨true :: false :: false :: ((true :: (registerBits pre []).reverse).reverse ++
+                  (List.replicate r true ++ false :: registerBits post [])),
+                true, List.replicate n true ++ (cRest :: rsRest ++ ρ)⟩⟩ : ZConfig N) =
+            ⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ),
+              Zipper.withRightPrefix
+                (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r))
+                  [])
+                (List.replicate (n + 1) true) cRest (rsRest ++ ρ)⟩ := by
+          refine ZConfig.ext rfl ?_ ?_
+          · dsimp only; simp only [List.length_cons, List.length_reverse]; omega
+          · rw [hnew_file]; simp [List.replicate_succ, Zipper.withRightPrefix_cons]
+        rw [hC2_to_D, ← TM.zsteps_toConfig, hD]
+        have hD_to_E :
+            (⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ) + ((n + 1 : ℕ) : ℤ),
+              ⟨List.replicate (n + 1) true ++ (true :: false :: false ::
+                  registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []),
+                cRest, rsRest ++ ρ⟩⟩ : ZConfig N) =
+            ⟨some hw.readSuccess,
+              base + (([true] : List Bool).length : ℤ) - (hw.winWidth : ℤ),
+              ⟨[true] ++ Lout', cRest, rsRest ++ ρ⟩⟩ := by
+          refine ZConfig.ext rfl (by dsimp only; simp; omega) (Zipper.ext ?_ rfl rfl)
+          dsimp only [Lout']
+          have h1 : List.replicate (n + 1) true ++
+            [true] = true :: List.replicate (n + 1) true := by
+            rw [← List.replicate_succ', List.replicate_succ]
+          calc List.replicate (n + 1) true ++
+            (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) [])
+              = (List.replicate (n + 1) true ++ [true]) ++ ([false,
+                false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []) := by
+                  simp [List.append_assoc]
+            _ = [true] ++ (List.replicate (n + 1) true ++ [false,
+              false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg r)) []) := by
+                  rw [h1]; simp [List.append_assoc]
+        rw [hD_to_E, ← TM.zsteps_toConfig, hE]
+        have hlenNZ : (treeWinL hw.winWidth (sitePath nzNxt)).length = hw.winWidth :=
+          treeWinL_length hw.winWidth (sitePath nzNxt)
+        simp [frameZConfig, Lout', hlenNZ]
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · intro st c kReg nxt frame hsc
     obtain ⟨n, rfl⟩ := frame
     apply hw.reaches_frame M sitePath base ρ (s := st) ⟨n, rfl⟩
@@ -706,284 +649,197 @@ theorem decoder_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R)
       subst hqG
       -- `atGate` implies `wlG = []`!
       have hwlG : wlG = [] := by
-        have hstop_at : ∀ f0 q0 wl0 wr0,
-          twRun M atGate f0 q0 wl0 wr0 = some (hw.chainI (kReg.val + 2), wlG, wrG) →
-            atGate (hw.chainI (kReg.val + 2)) wlG = true := by
-          intro f0
-          induction f0 with
-          | zero => intro _ _ _ h; simp [twRun_zero] at h
-          | succ f0 ih =>
-            intro q0 wl0 wr0 h
-            unfold twRun OpenTuring.Machine.ListWindow.run at h
-            split at h
-            · rename_i hs
-              simp only [Option.some.injEq, Prod.mk.injEq] at h
-              rcases h with ⟨_, rfl, _⟩
-              exact hs
-            · cases hst0 : twStep M q0 wl0 wr0 with
-              | none => simp [hst0] at h
-              | some res0 =>
-                rcases res0 with ⟨oq, w1, r1⟩
-                cases oq with
-                | none => simp [hst0] at h
-                | some q1 => simp only [hst0] at h; exact ih q1 w1 r1 h
-        unfold twRun1 OpenTuring.Machine.ListWindow.run1 at hrunG
-        cases hst0 : twStep M hw.root (treeWinL hw.winWidth (sitePath st.pc))
-            (treeWinR hw.homeGuard (sitePath st.pc)) with
-        | none => simp [hst0] at hrunG
-        | some res0 =>
-          rcases res0 with ⟨oq, w1, r1⟩
-          cases oq with
-          | none => simp [hst0] at hrunG
-          | some q1 =>
-            simp only [hst0] at hrunG
-            have hat := hstop_at f q1 w1 r1 hrunG
-            simpa [atGate, List.isEmpty_iff] using hat
+        simpa [atGate] using
+          (OpenTuring.Machine.ListWindow.run1_stop (transition := transition M) hrunG)
       subst hwlG
-      -- Unpack `backTo`: `wrG = true :: rest` and `twRun M hw.atRoot f hw.readSuccess [true]
-      -- rest` reaches `nxt`!
-      unfold backTo at hback
-      cases wrG with
-      | nil => simp at hback
-      | cons bG rest =>
-        cases bG with
-        | false => simp at hback
-        | true =>
-          dsimp only at hback
-          rw [hw.runReturn_eq M f hw.readSuccess [true] rest] at hback
-          cases hrunR : twRun M hw.atRoot f hw.readSuccess [true] rest with
-          | none => simp [hrunR] at hback
-          | some resR =>
-            rcases resR with ⟨qR, wlR, wrR⟩
-            simp only [hrunR, frameIs, Bool.and_eq_true, beq_iff_eq] at hback
-            rcases hback with ⟨hwlR, hwrR⟩
-            have hqR : qR = hw.root := by
-              have hstop_at : ∀ f0 q0 wl0 wr0, twRun M hw.atRoot f0 q0 wl0 wr0 = some (qR, wlR,
-                wrR) →
-                  hw.atRoot qR wlR = true := by
-                intro f0
-                induction f0 with
-                | zero => intro _ _ _ h; simp [twRun_zero] at h
-                | succ f0 ih =>
-                  intro q0 wl0 wr0 h
-                  unfold twRun OpenTuring.Machine.ListWindow.run at h
-                  split at h
-                  · rename_i hs
-                    simp only [Option.some.injEq, Prod.mk.injEq] at h
-                    rcases h with ⟨rfl, rfl, rfl⟩
-                    exact hs
-                  · cases hst0 : twStep M q0 wl0 wr0 with
-                    | none => simp [hst0] at h
-                    | some res0 =>
-                      rcases res0 with ⟨oq, w1, r1⟩
-                      cases oq with
-                      | none => simp [hst0] at h
-                      | some q1 => simp only [hst0] at h; exact ih q1 w1 r1 h
-              have hat := hstop_at f hw.readSuccess [true] rest hrunR
-              simp only [atRoot, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
-              exact hat.1
-            subst hqR; subst hwlR; subst hwrR
-            -- Notice `rest` must be non-empty (`rest = cRest :: rsRest`) because `wrR = treeWinR
-            -- ...` is non-empty!
-            cases hrest_eq : rest with
-            | nil =>
-              cases f with
-              | zero => simp [twRun_zero] at hrunR
-              | succ f' =>
-                rw [hrest_eq] at hrunR
-                unfold twRun OpenTuring.Machine.ListWindow.run at hrunR
-                split at hrunR
-                · simp [treeWinR] at hrunR
-                · simp [OpenTuring.Machine.ListWindow.step] at hrunR
-            | cons cRest rsRest =>
-              rw [hrest_eq] at hrunG hrunR
-              -- Step A: window walk from root to left edge `wl = []` in `chainI (kReg + 2)`
-              rcases twRun1_sound M hw.winWidth base Lout ρ atGate f hrunG with ⟨kG, hkGpos, hzG⟩
-              -- Split registers at `kReg`
-              let pre := regPrefix st.regs kReg
-              let post := regSuffix st.regs kReg
-              let v := st.regs kReg
-              have hpre_len : pre.length = kReg.val := regPrefix_length st.regs kReg
-              have hsplit := ofFn_split st.regs kReg
-              have hupd := ofFn_updateReg st.regs kReg (v + 1)
-              have hfile_split :
-                  registerBits (List.ofFn st.regs) [] =
-                    registerBits pre (true :: (List.replicate v true ++ false :: registerBits post [])) := by
-                rw [hsplit, registerBits_append, registerBits_cons, List.replicate_succ, List.cons_append]
-              -- Step B1: `chainI (kReg + 2)` scans left across `n + 1` `true`s (`cell 0` + `1^n`)
-              -- onto `0_g1`
-              have hk_bound : kReg.val + 2 ≤ R + 1 := by omega
-              have hchI_top1 := (hchStep (kReg.val + 2) (by omega) hk_bound).2.1
-              have hchI_top0 := (hchStep (kReg.val + 2) (by omega) hk_bound).1
-              have hB1 :=
-                TM.zsteps_scanLeft_replicate M (hw.chainI (kReg.val + 2)) true true (n + 1)
-                (cRest :: rsRest ++ ρ) (false :: registerBits (List.ofFn st.regs) []) false
-                (base - (hw.winWidth : ℤ)) hchI_top1
-              -- Step B2: cross `0_g1` (`chainI (kReg + 2) -> chainI (kReg + 1)`)
-              have hB2 :
-                  M.zstep ⟨some (hw.chainI (kReg.val + 2)), base - hw.winWidth - (n + 1 : ℕ),
-                    ⟨false :: registerBits (List.ofFn st.regs) [], false,
-                      List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ)⟩⟩ =
-                  ⟨some (hw.chainI (pre.length + 1)), base - hw.winWidth - (n + 1 : ℕ) - 1,
-                    ⟨registerBits pre (true :: (List.replicate v true ++ false :: registerBits post [])), false,
-                      false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))⟩⟩ := by
-                rw [hfile_split]
-                simp only [TM.zstep, hchI_top0, Zipper.step, Zipper.write, Zipper.move,
-                  Zipper.moveLeft,
-                  List.headD_cons, List.tail_cons, displacement]
-                have hsub : kReg.val + 2 - 1 = pre.length + 1 := by omega
-                rw [hsub]
-                exact ZConfig.ext rfl (by dsimp only; omega) rfl
-              -- Step B3: `zsteps_chainScan` crosses `0_g2` and `pre` to land in `copy0` on first
-              -- `1` of `v`!
-              rcases zsteps_chainScan M hw.chainI (R + 1)
-                  (fun j h1 h2 => (hchStep j h1 h2).1) (fun j h1 h2 => (hchStep j h1 h2).2.1)
-                  pre (by omega) (List.replicate v true ++ false :: registerBits post [])
-                  (false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))) true
-                  (base - hw.winWidth - (n + 1 : ℕ) - 1) with ⟨kCh, _, hB3⟩
-              rw [hchI0] at hB3
-              -- Step C1: `copy0` scans left `v + 1` `true`s and crosses separator `false` into
-              -- `copy1`!
-              have hC1a := TM.zsteps_scanLeft_replicate M hw.copy0 true true (v + 1)
-                ((registerBits pre []).reverse ++ false :: false :: (List.replicate (n + 1) true ++
-                  (cRest :: rsRest ++ ρ)))
-                (registerBits post []) false
-                (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length) hcopy0_1
-              have hC1b :
-                  M.zstep ⟨some hw.copy0,
-                    base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
-                      (v + 1 : ℕ),
-                    ⟨registerBits post [], false,
-                      List.replicate (v + 1) true ++
-                        ((registerBits pre []).reverse ++
-                          false :: false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++
-                          ρ)))⟩⟩ =
-                  ⟨some hw.copy1,
-                    base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
-                      (v + 1 : ℕ) - 1,
-                    ⟨(registerBits post []).tail, (registerBits post []).headD false,
-                      true :: ((List.replicate (v + 1) true ++ (registerBits pre []).reverse) ++
-                        false :: false :: true :: (List.replicate n true ++ (cRest :: rsRest ++
-                          ρ)))⟩⟩ := by
-                simp only [TM.zstep, hcopy0_0, Zipper.step, Zipper.write, Zipper.move,
-                  Zipper.moveLeft,
-                  displacement, List.replicate_succ, List.cons_append, List.append_assoc]
-                exact ZConfig.ext rfl (by dsimp only; omega) rfl
-              -- Step C2: `zsteps_copyShiftAndReturn` shifts `post` left and bubbles back to
-              -- `readSuccess`!
-              have hsafe_inc : SafeRight (List.replicate (v + 1) true ++
-                (registerBits pre []).reverse) :=
-                .prepend_replicate_true (v + 1) (.registerBits_reverse pre)
-              rcases zsteps_copyShiftAndReturn M hw.copy0 hw.copy1 hw.delTest hw.retS hw.gateArith
-                hw.readSuccess
-                  hcopy0_0 hcopy0_1 hcopy1_0 hcopy1_1 hdelT1 hretS0 hretS1 hgate0 hgate1
-                  post hsafe_inc (List.replicate n true ++ (cRest :: rsRest ++ ρ)) true
-                  (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
-                    (v + 1 : ℕ) - 1) with
-                ⟨kCS, _, hC2⟩
-              -- Step D: `readSuccess` scans right across `n + 1` `true`s to cell 1 of window (`wl
-              -- = [true]`)!
-              have hnew_file :
-                  (List.replicate (v + 1) true ++ (registerBits pre []).reverse).reverse ++ [true,
-                    false] ++ registerBits post [] =
-                    registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) [] := by
-                rw [hupd, registerBits_append, registerBits_cons,
-                  registerBits_eq_append (regPrefix st.regs kReg)
-                    (List.replicate (v + 1 + 1) true ++
-                      false :: registerBits (regSuffix st.regs kReg) []),
-                  List.replicate_succ' (n := v + 1)]
-                dsimp only [pre, post]
-                simp
-              have hD := TM.zsteps_scanRight_replicate M hw.readSuccess true true (n + 1)
-                (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) [])
-                (rsRest ++ ρ) cRest (base - hw.winWidth - (n : ℤ)) hreadS1
-              -- Step E: window return from `[true]` to `nxt` root with new padding `n + 1`!
-              let Lout' := List.replicate (n + 1) true ++ [false, false] ++
-                registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []
-              rcases twRun_sound M hw.winWidth base Lout' ρ hw.atRoot f hrunR with ⟨kR, hE⟩
-              -- Chain A + B1 + B2 + B3 + C1a + C1b + C2 + D + E!
-              refine ⟨kG + ((n + 1) + (1 + (kCh + ((v + 1) + (1 + (kCS + ((n + 1) + kR))))))),
-                by omega, n + 1, ?_⟩
-              rw [TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add,
-                TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add]
-              rw [← TM.zsteps_toConfig]
-              have hzG' : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
-                  ⟨some (hw.chainI (kReg.val + 2)), base - (hw.winWidth : ℤ),
-                    Zipper.withLeftPrefix (cRest :: rsRest ++
-                      ρ) (List.replicate (n + 1) true) false
-                      (false :: registerBits (List.ofFn st.regs) [])⟩ := by
-                have hzG0 : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
-                    ⟨some (hw.chainI (kReg.val + 2)), base + (0 : ℤ) - (hw.winWidth : ℤ),
-                      ⟨Lout, true, cRest :: (rsRest ++ ρ)⟩⟩ := by
-                  simpa [frameZConfig, Lout, hlenW, List.append_assoc] using hzG
-                rw [hzG0]
-                exact ZConfig.ext rfl (by dsimp only; omega)
-                  (by
-                    simp [Lout, List.replicate_succ, Zipper.withLeftPrefix_cons,
-                      List.append_assoc])
-              rw [hzG', ← TM.zsteps_toConfig, hB1, ← TM.zsteps_toConfig, TM.zsteps_one, hB2,
-                ← TM.zsteps_toConfig, hB3]
-              have hC1_rew :
-                  (⟨some hw.copy0,
-                    base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
-                    ⟨List.replicate v true ++ false :: registerBits post [], true,
-                      (registerBits pre []).reverse ++ false :: false :: (List.replicate (n + 1) true ++
-                        (cRest :: rsRest ++ ρ))⟩⟩ : ZConfig N) =
-                  ⟨some hw.copy0,
-                    base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
-                    Zipper.withLeftPrefix
-                      ((registerBits pre []).reverse ++ false :: false :: (List.replicate (n + 1) true ++
-                        (cRest :: rsRest ++ ρ)))
-                      (List.replicate (v + 1) true) false (registerBits post [])⟩ := by
-                simp [List.replicate_succ, Zipper.withLeftPrefix_cons]
-              rw [hC1_rew, ← TM.zsteps_toConfig, hC1a, ← TM.zsteps_toConfig, TM.zsteps_one, hC1b,
-                ← TM.zsteps_toConfig, hC2]
-              have hC2_to_D :
-                  (⟨some hw.readSuccess,
-                    base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
-                      (v + 1 : ℕ) - 1 +
-                      ((List.replicate (v + 1) true ++ (registerBits pre []).reverse).length : ℤ) + 4,
-                    ⟨true :: false :: false ::
-                      ((List.replicate (v + 1) true ++ (registerBits pre []).reverse).reverse ++ [true,
-                        false] ++ registerBits post []),
-                      true, List.replicate n true ++ (cRest :: rsRest ++ ρ)⟩⟩ : ZConfig N) =
-                  ⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ),
-                    Zipper.withRightPrefix
-                      (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v +
-                        1))) [])
-                      (List.replicate (n + 1) true) cRest (rsRest ++ ρ)⟩ := by
-                refine ZConfig.ext rfl ?_
-                  (by rw [hnew_file]; simp [List.replicate_succ, Zipper.withRightPrefix_cons])
-                dsimp only
-                simp only [List.length_append, List.length_replicate, List.length_reverse]
-                omega
-              rw [hC2_to_D, ← TM.zsteps_toConfig, hD]
-              have hD_to_E :
-                  (⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ) + ((n + 1 : ℕ) : ℤ),
-                    ⟨List.replicate (n + 1) true ++ (true :: false :: false ::
-                        registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []),
-                      cRest, rsRest ++ ρ⟩⟩ : ZConfig N) =
-                  ⟨some hw.readSuccess,
-                    base + (([true] : List Bool).length : ℤ) - (hw.winWidth : ℤ),
-                    ⟨[true] ++ Lout', cRest, rsRest ++ ρ⟩⟩ := by
-                refine ZConfig.ext rfl (by dsimp only; simp; omega) (Zipper.ext ?_ rfl rfl)
-                dsimp only [Lout']
-                have h1 : List.replicate (n + 1) true ++
-                  [true] = true :: List.replicate (n + 1) true := by
-                  rw [← List.replicate_succ', List.replicate_succ]
-                calc List.replicate (n + 1) true ++
-                  (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v +
-                  1))) [])
-                    = (List.replicate (n + 1) true ++ [true]) ++ ([false,
-                      false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []) := by
-                        simp [List.append_assoc]
-                  _ = [true] ++ (List.replicate (n + 1) true ++ [false,
-                    false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []) := by
-                        rw [h1]; simp [List.append_assoc]
-              rw [hD_to_E, ← TM.zsteps_toConfig, hE]
-              have hlenN : (treeWinL hw.winWidth (sitePath nxt)).length = hw.winWidth :=
-                treeWinL_length hw.winWidth (sitePath nxt)
-              simp [frameZConfig, Lout', hlenN, v]
+      obtain ⟨cRest, rsRest, rfl, hrunR⟩ := hw.backTo_sound M f sitePath hw.readSuccess nxt hback
+      -- Step A: window walk from root to left edge `wl = []` in `chainI (kReg + 2)`
+      rcases twRun1_sound M hw.winWidth base Lout ρ atGate f hrunG with ⟨kG, hkGpos, hzG⟩
+      -- Split registers at `kReg`
+      let pre := regPrefix st.regs kReg
+      let post := regSuffix st.regs kReg
+      let v := st.regs kReg
+      have hpre_len : pre.length = kReg.val := regPrefix_length st.regs kReg
+      have hsplit := ofFn_split st.regs kReg
+      have hupd := ofFn_updateReg st.regs kReg (v + 1)
+      have hfile_split :
+          registerBits (List.ofFn st.regs) [] =
+            registerBits pre (true :: (List.replicate v true ++ false :: registerBits post [])) := by
+        rw [hsplit, registerBits_append, registerBits_cons, List.replicate_succ, List.cons_append]
+      -- Step B1: `chainI (kReg + 2)` scans left across `n + 1` `true`s (`cell 0` + `1^n`)
+      -- onto `0_g1`
+      have hk_bound : kReg.val + 2 ≤ R + 1 := by omega
+      have hchI_top1 := (hchStep (kReg.val + 2) (by omega) hk_bound).2.1
+      have hchI_top0 := (hchStep (kReg.val + 2) (by omega) hk_bound).1
+      have hB1 :=
+        TM.zsteps_scanLeft_replicate M (hw.chainI (kReg.val + 2)) true true (n + 1)
+        (cRest :: rsRest ++ ρ) (false :: registerBits (List.ofFn st.regs) []) false
+        (base - (hw.winWidth : ℤ)) hchI_top1
+      -- Step B2: cross `0_g1` (`chainI (kReg + 2) -> chainI (kReg + 1)`)
+      have hB2 :
+          M.zstep ⟨some (hw.chainI (kReg.val + 2)), base - hw.winWidth - (n + 1 : ℕ),
+            ⟨false :: registerBits (List.ofFn st.regs) [], false,
+              List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ)⟩⟩ =
+          ⟨some (hw.chainI (pre.length + 1)), base - hw.winWidth - (n + 1 : ℕ) - 1,
+            ⟨registerBits pre (true :: (List.replicate v true ++ false :: registerBits post [])), false,
+              false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))⟩⟩ := by
+        rw [hfile_split]
+        simp only [TM.zstep, hchI_top0, Zipper.step, Zipper.write, Zipper.move,
+          Zipper.moveLeft,
+          List.headD_cons, List.tail_cons, displacement]
+        have hsub : kReg.val + 2 - 1 = pre.length + 1 := by omega
+        rw [hsub]
+        exact ZConfig.ext rfl (by dsimp only; omega) rfl
+      -- Step B3: `zsteps_chainScan` crosses `0_g2` and `pre` to land in `copy0` on first
+      -- `1` of `v`!
+      rcases zsteps_chainScan M hw.chainI (R + 1)
+          (fun j h1 h2 => (hchStep j h1 h2).1) (fun j h1 h2 => (hchStep j h1 h2).2.1)
+          pre (by omega) (List.replicate v true ++ false :: registerBits post [])
+          (false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++ ρ))) true
+          (base - hw.winWidth - (n + 1 : ℕ) - 1) with ⟨kCh, _, hB3⟩
+      rw [hchI0] at hB3
+      -- Step C1: `copy0` scans left `v + 1` `true`s and crosses separator `false` into
+      -- `copy1`!
+      have hC1a := TM.zsteps_scanLeft_replicate M hw.copy0 true true (v + 1)
+        ((registerBits pre []).reverse ++ false :: false :: (List.replicate (n + 1) true ++
+          (cRest :: rsRest ++ ρ)))
+        (registerBits post []) false
+        (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length) hcopy0_1
+      have hC1b :
+          M.zstep ⟨some hw.copy0,
+            base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
+              (v + 1 : ℕ),
+            ⟨registerBits post [], false,
+              List.replicate (v + 1) true ++
+                ((registerBits pre []).reverse ++
+                  false :: false :: (List.replicate (n + 1) true ++ (cRest :: rsRest ++
+                  ρ)))⟩⟩ =
+          ⟨some hw.copy1,
+            base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
+              (v + 1 : ℕ) - 1,
+            ⟨(registerBits post []).tail, (registerBits post []).headD false,
+              true :: ((List.replicate (v + 1) true ++ (registerBits pre []).reverse) ++
+                false :: false :: true :: (List.replicate n true ++ (cRest :: rsRest ++
+                  ρ)))⟩⟩ := by
+        simp only [TM.zstep, hcopy0_0, Zipper.step, Zipper.write, Zipper.move,
+          Zipper.moveLeft,
+          displacement, List.replicate_succ, List.cons_append, List.append_assoc]
+        exact ZConfig.ext rfl (by dsimp only; omega) rfl
+      -- Step C2: `zsteps_copyShiftAndReturn` shifts `post` left and bubbles back to
+      -- `readSuccess`!
+      have hsafe_inc : SafeRight (List.replicate (v + 1) true ++
+        (registerBits pre []).reverse) :=
+        .prepend_replicate_true (v + 1) (.registerBits_reverse pre)
+      rcases zsteps_copyShiftAndReturn M hw.copy0 hw.copy1 hw.delTest hw.retS hw.gateArith
+        hw.readSuccess
+          hcopy0_0 hcopy0_1 hcopy1_0 hcopy1_1 hdelT1 hretS0 hretS1 hgate0 hgate1
+          post hsafe_inc (List.replicate n true ++ (cRest :: rsRest ++ ρ)) true
+          (base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
+            (v + 1 : ℕ) - 1) with
+        ⟨kCS, _, hC2⟩
+      -- Step D: `readSuccess` scans right across `n + 1` `true`s to cell 1 of window (`wl
+      -- = [true]`)!
+      have hnew_file :
+          (List.replicate (v + 1) true ++ (registerBits pre []).reverse).reverse ++ [true,
+            false] ++ registerBits post [] =
+            registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) [] := by
+        rw [hupd, registerBits_append, registerBits_cons,
+          registerBits_eq_append (regPrefix st.regs kReg)
+            (List.replicate (v + 1 + 1) true ++
+              false :: registerBits (regSuffix st.regs kReg) []),
+          List.replicate_succ' (n := v + 1)]
+        dsimp only [pre, post]
+        simp
+      have hD := TM.zsteps_scanRight_replicate M hw.readSuccess true true (n + 1)
+        (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) [])
+        (rsRest ++ ρ) cRest (base - hw.winWidth - (n : ℤ)) hreadS1
+      -- Step E: window return from `[true]` to `nxt` root with new padding `n + 1`!
+      let Lout' := List.replicate (n + 1) true ++ [false, false] ++
+        registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []
+      rcases twRun_sound M hw.winWidth base Lout' ρ hw.atRoot f hrunR with ⟨kR, hE⟩
+      -- Chain A + B1 + B2 + B3 + C1a + C1b + C2 + D + E!
+      refine ⟨kG + ((n + 1) + (1 + (kCh + ((v + 1) + (1 + (kCS + ((n + 1) + kR))))))),
+        by omega, n + 1, ?_⟩
+      rw [TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add,
+        TM.steps_add, TM.steps_add, TM.steps_add, TM.steps_add]
+      rw [← TM.zsteps_toConfig]
+      have hzG' : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
+          ⟨some (hw.chainI (kReg.val + 2)), base - (hw.winWidth : ℤ),
+            Zipper.withLeftPrefix (cRest :: rsRest ++
+              ρ) (List.replicate (n + 1) true) false
+              (false :: registerBits (List.ofFn st.regs) [])⟩ := by
+        have hzG0 : M.zsteps kG (hw.frameZConfig sitePath base ρ st.pc st.regs n) =
+            ⟨some (hw.chainI (kReg.val + 2)), base + (0 : ℤ) - (hw.winWidth : ℤ),
+              ⟨Lout, true, cRest :: (rsRest ++ ρ)⟩⟩ := by
+          simpa [frameZConfig, Lout, hlenW, List.append_assoc] using hzG
+        rw [hzG0]
+        exact ZConfig.ext rfl (by dsimp only; omega)
+          (by
+            simp [Lout, List.replicate_succ, Zipper.withLeftPrefix_cons,
+              List.append_assoc])
+      rw [hzG', ← TM.zsteps_toConfig, hB1, ← TM.zsteps_toConfig, TM.zsteps_one, hB2,
+        ← TM.zsteps_toConfig, hB3]
+      have hC1_rew :
+          (⟨some hw.copy0,
+            base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
+            ⟨List.replicate v true ++ false :: registerBits post [], true,
+              (registerBits pre []).reverse ++ false :: false :: (List.replicate (n + 1) true ++
+                (cRest :: rsRest ++ ρ))⟩⟩ : ZConfig N) =
+          ⟨some hw.copy0,
+            base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length,
+            Zipper.withLeftPrefix
+              ((registerBits pre []).reverse ++ false :: false :: (List.replicate (n + 1) true ++
+                (cRest :: rsRest ++ ρ)))
+              (List.replicate (v + 1) true) false (registerBits post [])⟩ := by
+        simp [List.replicate_succ, Zipper.withLeftPrefix_cons]
+      rw [hC1_rew, ← TM.zsteps_toConfig, hC1a, ← TM.zsteps_toConfig, TM.zsteps_one, hC1b,
+        ← TM.zsteps_toConfig, hC2]
+      have hC2_to_D :
+          (⟨some hw.readSuccess,
+            base - hw.winWidth - (n + 1 : ℕ) - 1 - 1 - (registerBits pre []).length -
+              (v + 1 : ℕ) - 1 +
+              ((List.replicate (v + 1) true ++ (registerBits pre []).reverse).length : ℤ) + 4,
+            ⟨true :: false :: false ::
+              ((List.replicate (v + 1) true ++ (registerBits pre []).reverse).reverse ++ [true,
+                false] ++ registerBits post []),
+              true, List.replicate n true ++ (cRest :: rsRest ++ ρ)⟩⟩ : ZConfig N) =
+          ⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ),
+            Zipper.withRightPrefix
+              (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v +
+                1))) [])
+              (List.replicate (n + 1) true) cRest (rsRest ++ ρ)⟩ := by
+        refine ZConfig.ext rfl ?_
+          (by rw [hnew_file]; simp [List.replicate_succ, Zipper.withRightPrefix_cons])
+        dsimp only
+        simp only [List.length_append, List.length_replicate, List.length_reverse]
+        omega
+      rw [hC2_to_D, ← TM.zsteps_toConfig, hD]
+      have hD_to_E :
+          (⟨some hw.readSuccess, base - hw.winWidth - (n : ℤ) + ((n + 1 : ℕ) : ℤ),
+            ⟨List.replicate (n + 1) true ++ (true :: false :: false ::
+                registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []),
+              cRest, rsRest ++ ρ⟩⟩ : ZConfig N) =
+          ⟨some hw.readSuccess,
+            base + (([true] : List Bool).length : ℤ) - (hw.winWidth : ℤ),
+            ⟨[true] ++ Lout', cRest, rsRest ++ ρ⟩⟩ := by
+        refine ZConfig.ext rfl (by dsimp only; simp; omega) (Zipper.ext ?_ rfl rfl)
+        dsimp only [Lout']
+        have h1 : List.replicate (n + 1) true ++
+          [true] = true :: List.replicate (n + 1) true := by
+          rw [← List.replicate_succ', List.replicate_succ]
+        calc List.replicate (n + 1) true ++
+          (true :: false :: false :: registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v +
+          1))) [])
+            = (List.replicate (n + 1) true ++ [true]) ++ ([false,
+              false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []) := by
+                simp [List.append_assoc]
+          _ = [true] ++ (List.replicate (n + 1) true ++ [false,
+            false] ++ registerBits (List.ofFn (OpenTuring.Store.set st.regs kReg (v + 1))) []) := by
+                rw [h1]; simp [List.append_assoc]
+      rw [hD_to_E, ← TM.zsteps_toConfig, hE]
+      have hlenN : (treeWinL hw.winWidth (sitePath nxt)).length = hw.winWidth :=
+        treeWinL_length hw.winWidth (sitePath nxt)
+      simp [frameZConfig, Lout', hlenN, v]
   · intro st c kReg zNxt nzNxt frame hsc value
     obtain ⟨n, rfl⟩ := frame
     apply hw.reaches_frame M sitePath base ρ (s := st) ⟨n, rfl⟩
@@ -1011,39 +867,9 @@ theorem decoder_sound {N R P : Nat} (M : TM N) (hw : LeftShiftArithHW N R)
       rcases hsc with ⟨hwl', hwr'⟩
       -- Notice `twRun1` stopped at `atRoot`, so `qOut = hw.root`!
       have hqOut : qOut = hw.root := by
-        have hstop_at : ∀ f0 q0 wl0 wr0, twRun M hw.atRoot f0 q0 wl0 wr0 = some (qOut, wl', wr') →
-            hw.atRoot qOut wl' = true := by
-          intro f0
-          induction f0 with
-          | zero => intro _ _ _ h; simp [twRun_zero] at h
-          | succ f0 ih =>
-            intro q0 wl0 wr0 h
-            unfold twRun OpenTuring.Machine.ListWindow.run at h
-            split at h
-            · rename_i hs
-              simp only [Option.some.injEq, Prod.mk.injEq] at h
-              rcases h with ⟨rfl, rfl, rfl⟩
-              exact hs
-            · cases hst0 : twStep M q0 wl0 wr0 with
-              | none => simp [hst0] at h
-              | some res0 =>
-                rcases res0 with ⟨oq, w1, r1⟩
-                cases oq with
-                | none => simp [hst0] at h
-                | some q1 => simp only [hst0] at h; exact ih q1 w1 r1 h
-        unfold twRun1 OpenTuring.Machine.ListWindow.run1 at hrun
-        cases hst0 : twStep M hw.root (treeWinL hw.winWidth (sitePath st.pc))
-            (treeWinR hw.homeGuard (sitePath st.pc)) with
-        | none => simp [hst0] at hrun
-        | some res0 =>
-          rcases res0 with ⟨oq, w1, r1⟩
-          cases oq with
-          | none => simp [hst0] at hrun
-          | some q1 =>
-            simp only [hst0] at hrun
-            have hat := hstop_at f q1 w1 r1 hrun
-            simp only [atRoot, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
-            exact hat.1
+        have hat := OpenTuring.Machine.ListWindow.run1_stop (transition := transition M) hrun
+        simp only [atRoot, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
+        exact hat.1
       subst hqOut; subst hwl'; subst hwr'
       rcases twRun1_sound M hw.winWidth base Lout ρ hw.atRoot f hrun with ⟨k, hkpos, hzk⟩
       have hlenT : (treeWinL hw.winWidth (sitePath tgt)).length = hw.winWidth :=

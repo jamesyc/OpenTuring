@@ -1,5 +1,5 @@
 module
-public import OpenTuring.SetTheory.Membership.ZF
+public import OpenTuring.Theory.ZF.Adapters.Membership
 public import OpenTuring.SetTheory.Membership.RankExistence
 
 open OpenTuring.Logic.Membership

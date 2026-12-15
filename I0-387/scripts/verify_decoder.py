@@ -28,9 +28,11 @@ def walk(state, head, tape, depart=False):
     for step in range(202):
         if not (depart and step == 0) and (state in (ROOT, 387) or head == WIDTH):
             return state, head, tape
-        assert LEFT <= head < WIDTH, (state, head)
+        if not LEFT <= head < WIDTH:
+            raise ValueError(f"Decoder state {state} moved the head outside the window: {head}")
         b = (tape >> (head - LEFT)) & 1
-        assert (state, b) not in ((182, 1), (112, 1)), 'reassigned startup arm used at runtime'
+        if (state, b) in ((182, 1), (112, 1)):
+            raise ValueError("Reassigned startup arm used at runtime")
         w, d, state = ROWS[state, b]
         tape ^= (w ^ b) << (head - LEFT)
         head += d
@@ -38,24 +40,28 @@ def walk(state, head, tape, depart=False):
 
 
 def address(state, head, tape):
-    assert state == ROOT and head == 0 and tape & GUARD_MASK == LEFT_MARKER
+    if not (state == ROOT and head == 0 and tape & GUARD_MASK == LEFT_MARKER):
+        raise ValueError("Decoder input did not reach the reference window origin")
     return (tape >> -LEFT) ^ PREFIX_MASK
 
 
 @cache
 def dispatch(a):
-    assert 0 <= a <= PREFIX_MASK
+    if not 0 <= a <= PREFIX_MASK:
+        raise ValueError(f"Decoder address does not fit the {WIDTH}-cell window: {a}")
     tape = ((PREFIX_MASK ^ a) << -LEFT) | LEFT_MARKER
     q, h, tape = walk(ROOT, 0, tape, depart=True)
     if q == 387:
         return 'h-1', ()
     if q == ROOT:
         return 'pure', (address(q, h, tape),)
-    assert h == WIDTH and (tape >> (WIDTH-1-LEFT)) & 1
+    if not (h == WIDTH and (tape >> (WIDTH-1-LEFT)) & 1):
+        raise ValueError("Decoder did not stop at the window end with the marker intact")
     positive = address(*walk(147, WIDTH - 1, tape))
     if q in INC:
         return '+' + str(SLOTS[INC.index(q)]), (positive,)
-    assert q in DEC
+    if q not in DEC:
+        raise ValueError(f"Unknown decrement state {q}")
     zero = address(*walk(109, WIDTH - 1, tape))
     return '-' + str(SLOTS[DEC.index(q)]), (positive, zero)
 
@@ -79,20 +85,27 @@ def verify_mapping(lines):
     rows = []
     for line in lines:
         index, source, address, operation, *edges = line.split()
-        assert int(index) == len(rows)
+        if int(index) != len(rows):
+            raise ValueError(f"Decoder map expected row index {len(rows)}, got {index}")
         rows.append((int(source), int(address), operation, tuple(map(int, edges))))
-    assert len(rows) == len({source for source, *_ in rows}) == 15103
-    assert rows[0][:2] == (1, 0) and any(row[:2] == (77, 44) for row in rows)
+    if len(rows) != 15103 or len({source for source, *_ in rows}) != 15103:
+        raise ValueError("Decoder map must contain 15,103 distinct source addresses")
+    if not (rows[0][:2] == (1, 0) and any(row[:2] == (77, 44) for row in rows)):
+        raise ValueError("Decoder map is missing the root or startup-edge witness")
 
     counts = Counter()
     for source, address, operation, edges in rows:
         actual, outputs = opcode(address)
-        assert actual == operation, (source, address, operation, actual)
+        if actual != operation:
+            raise ValueError(f"Map row {source} at {address}: expected {operation}, got {actual}")
         counts[operation[0]] += 1
         for target, index, physical in zip(edges[::2], edges[1::2], outputs, strict=True):
-            assert 0 <= index < len(rows) and rows[index][0] == target, (source, target, index)
-            assert observable_address(physical) == observable_address(rows[index][1]), (source, target)
-    assert counts == Counter({'+': 8040, '-': 7062, 'h': 1})
+            if not (0 <= index < len(rows) and rows[index][0] == target):
+                raise ValueError(f"Map row {source}: expected target {target} at index {index}")
+            if observable_address(physical) != observable_address(rows[index][1]):
+                raise ValueError(f"Map row {source}: physical edge does not lead to target {target}")
+    if counts != Counter({'+': 8040, '-': 7062, 'h': 1}):
+        raise ValueError(f"Unexpected opcode totals in the mapped decoder: {counts}")
     print(f"{len(rows)} source labels, {counts['+'] + 2*counts['-']} mapped edges")
 
 
@@ -109,8 +122,10 @@ def verify():
             if b not in seen:
                 seen.add(b)
                 work.append(b)
-    assert len(seen) == 15609 and max(a.bit_length() for a in seen) == 45
-    assert kinds == Counter({'+': 8039, '-': 5627, 'p': 1942, 'h': 1})
+    if not (len(seen) == 15609 and max(a.bit_length() for a in seen) == 45):
+        raise ValueError("Observable decoder has the wrong address count or maximum address width")
+    if kinds != Counter({'+': 8039, '-': 5627, 'p': 1942, 'h': 1}):
+        raise ValueError(f"Unexpected opcode totals in the observable decoder: {kinds}")
     # Repeated signature refinement produces the coarsest observable partition.
     color = {a: 0 for a in graph}
     count = 1
@@ -124,7 +139,8 @@ def verify():
         if count == len(classes):
             break
         color, count = new, len(classes)
-    assert count == 12880
+    if count != 12880:
+        raise ValueError(f"Expected 12,880 predecessor rows, found {count}")
     a = 0
     regs = [0] * 9
     for _ in range(557):
@@ -139,7 +155,8 @@ def verify():
         else:
             a = succ[1]
     # Logical address 001101 is written in reader order (least significant first).
-    assert a == 44 and regs == [6, 0, 0, 0, 2, 0, 0, 1, 6], (a, regs)
+    if not (a == 44 and regs == [6, 0, 0, 0, 2, 0, 0, 1, 6]):
+        raise ValueError(f"Startup replay reached the wrong address or registers: {a}, {regs}")
     print('15609 boundary addresses, maximum length 45, 12880 observable classes, one halt.')
     print('8039 increment, 5627 decrement and 1942 pure dispatches.')
     print('557 observable operations reach address 44 with logical registers', regs)

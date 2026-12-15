@@ -27,16 +27,20 @@ theorem advance_succ_left (next : α → Option α) (start : α) (n : Nat) :
   induction n generalizing start with
   | zero => simp [advance]
   | succ n ih =>
-    rw [advance_succ_left, advance_succ_left, Option.bind_assoc]
-    exact congrArg ((next start).bind) (funext fun state => ih state)
+    rw [advance_succ_left, advance_succ_left]
+    cases next start with
+    | none => rfl
+    | some state => exact ih state
 
 theorem advance_append (next : α → Option α) (start : α) (m n : Nat) :
     advance next start (m + n) = (advance next start m).bind (fun s => advance next s n) := by
-  induction n with
-  | zero => change advance next start m = (advance next start m).bind some; simp
-  | succ n ih =>
-    rw [Nat.add_succ, advance_succ, ih, Option.bind_assoc]
-    exact congrArg ((advance next start m).bind) (funext fun state => (advance_succ next state n).symm)
+  induction m generalizing start with
+  | zero => rw [Nat.zero_add]; rfl
+  | succ m ih =>
+    rw [Nat.succ_add, advance_succ_left, advance_succ_left]
+    cases next start with
+    | none => rfl
+    | some state => exact ih state
 
 theorem advance_join {next : α → Option α} {start middle finish : α} {m n : Nat}
     (first : advance next start m = some middle) (second : advance next middle n = some finish) :
@@ -49,7 +53,10 @@ theorem none_iff (next : α → Option α) (start : α) (n : Nat) :
     advance next start n = none ↔
       ∃ m < n, ∃ s, advance next start m = some s ∧ next s = none := by
   induction n with
-  | zero => change some start = none ↔ _; simp
+  | zero =>
+    constructor
+    · intro impossible; cases impossible
+    · rintro ⟨m, lt, _⟩; exact (Nat.not_lt_zero m lt).elim
   | succ n ih =>
     rw [advance_succ]
     constructor
@@ -184,6 +191,57 @@ theorem halts_iff_exists_none {next : α → Option α} {start : α} :
   · rintro ⟨n, stopped⟩
     obtain ⟨m, _, finish, ran, stop⟩ := (none_iff ..).mp stopped
     exact ⟨m, finish, ran, stop⟩
+
+/-- A total clock for a partial system: once no step is defined, the current
+state is retained. This does not execute an additional terminal action. -/
+def freeze (next : α → Option α) : Nat → α → α
+  | 0, x => x
+  | n + 1, x => freeze next n ((next x).getD x)
+
+theorem freeze_succ (next : α → Option α) (n : Nat) (x : α) :
+    freeze next (n + 1) x = (next (freeze next n x)).getD (freeze next n x) := by
+  induction n generalizing x with
+  | zero => rfl
+  | succ n ih => exact ih ((next x).getD x)
+
+/-- At time `n`, the frozen clock's next transition is exactly the result
+of trying to execute `n + 1` partial steps, including after a halt. -/
+theorem advance_freeze (next : α → Option α) (n : Nat) (x : α) :
+    advance next x (n + 1) = next (freeze next n x) := by
+  induction n with
+  | zero => simp [freeze]
+  | succ n ih =>
+    rw [advance_succ, ih, freeze_succ]
+    cases step : next (freeze next n x) <;> simp [step]
+
+theorem freeze_of_advance {next : α → Option α} {n : Nat} {x y : α}
+    (ran : advance next x n = some y) : freeze next n x = y := by
+  cases n with
+  | zero => exact Option.some.inj ran
+  | succ n => rw [freeze_succ, ← advance_freeze next n x, ran]; rfl
+
+/-- Recover the original step count only at an active endpoint. A frozen
+terminal state might already have been reached at an earlier time. -/
+theorem advance_of_freeze {next : α → Option α} {n : Nat} {x y : α}
+    (eq : freeze next n x = y) (active : next y ≠ none) :
+    advance next x n = some y := by
+  cases ran : advance next x n with
+  | none =>
+    apply False.elim
+    apply active
+    rw [← eq, ← advance_freeze next n x, advance_succ, ran]
+    rfl
+  | some z => rw [← freeze_of_advance ran, eq]
+
+theorem halts_iff_freeze (next : α → Option α) (x : α) :
+    Halts next x ↔ ∃ n, next (freeze next n x) = none := by
+  rw [halts_iff_exists_none]
+  constructor
+  · rintro ⟨_ | n, stop⟩
+    · cases stop
+    · exact ⟨n, (advance_freeze next n x).symm.trans stop⟩
+  · rintro ⟨n, stop⟩
+    exact ⟨n + 1, (advance_freeze next n x).trans stop⟩
 
 /-- A commuting step map preserves and reflects halting on each source state. -/
 theorem halts_map_iff {next : α → Option α} {step : β → Option β} (project : α → β)

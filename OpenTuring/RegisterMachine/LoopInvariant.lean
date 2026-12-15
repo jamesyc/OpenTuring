@@ -56,4 +56,24 @@ theorem cantor_unpair {S : Type u} (run : S → S → Prop) (state : Nat → Nat
       exact cross d 0 _ x y (by simpa only [Nat.add_zero] using ih (d + 1) (by omega))
   simpa only [triangle, Nat.sub_zero, paired] using loop (x + y) 0 (by omega)
 
+/-- A unit of fuel advances one Cantor edge. Only a stop, a wrap at the
+axis and a step along a diagonal depend on the concrete execution relation. -/
+theorem cantor_unpair_edges {S : Type u} (run : S → S → Prop) (state : Nat → Nat → Nat → S)
+    (stop : ∀ x y, run (state 0 x y) (state 0 x y))
+    (wrap : ∀ n y target, run (state n (y + 1) 0) target → run (state (n + 1) 0 y) target)
+    (next : ∀ n x y target, run (state n x (y + 1)) target →
+      run (state (n + 1) (x + 1) y) target)
+    (w : Nat) : run (state w 0 0) (state 0 (unpair w).1 (unpair w).2) := by
+  let file := fun n q => state n (unpair q).1 (unpair q).2
+  suffices ran : run (file w 0) (file 0 (0 + w)) by
+    simpa only [file, unpair_zero, Nat.zero_add] using ran
+  refine countdown run file (file 0) (fun _ => stop _ _) ?_ w 0
+  intro n q target
+  dsimp only [file]
+  rw [unpair_succ]
+  rcases unpair q with ⟨x, y⟩
+  cases x with
+  | zero => exact wrap n y target
+  | succ x => exact next n x y target
+
 end OpenTuring.RegisterMachine.LoopInvariant

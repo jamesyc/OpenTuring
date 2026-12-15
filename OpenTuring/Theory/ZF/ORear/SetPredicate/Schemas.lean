@@ -112,10 +112,10 @@ theorem kit_sep (Γ : List FOFormula) (ψ : Nat → FOFormula) (K B A z u : Nat)
       exact .impE (ND.iffER (psc hψ (by omega) (by omega) hzz₁)) (ND.andER ND.hyp2)
     · refine ND.exE_free (by hzs) (by hzs) (nd_empty_ex e) ?_
       refine sep_final ψ K B A z u e hψ hBK hBz hBu hAB (by omega) (by omega) (by omega)
-        (ND.andI (ND.allI_free (by hzs) (.impI (ND.efqE (foEmpty_elim' ND.hyp1 ND.hyp0))))
+        (ND.andI (ND.allI_free (by hzs) (.impI (ND.efqE (foEmpty_elim ND.hyp1 ND.hyp0))))
           (ND.allI_free (by hzs) (ND.iffI (.impI ?_) (.impI ?_))))
       · refine foMemS_elim (w := ww) (by hzs) (by hzs) (by omega) (by omega) ND.hyp0 ?_
-        exact ND.efqE (foEmpty_elim' ND.hyp2 (ND.andER ND.hyp0))
+        exact ND.efqE (foEmpty_elim ND.hyp2 (ND.andER ND.hyp0))
       · refine foMemS_elim (w := ww) (by hzs) (by hzs) (by omega) (by omega) (ND.andEL ND.hyp0) ?_
         have hww : ND CGB2Ax [.and (foSingM ww z) (.mem ww A), .and (foMemS z A) (ψ z), foEmpty e,
             .not (.ex z₁ (.and (foSingM w₀ z₁) (ψ z₁))), foSingM A w₀,
@@ -147,7 +147,7 @@ theorem kit_sep (Γ : List FOFormula) (ψ : Nat → FOFormula) (K B A z u : Nat)
           (ND.orIL (ND.andI (.eqRefl A) (.eqRefl e)))
       refine ND.exE_free (by hzs) (by hzs) (hullB_elim (ND.andER ND.hyp0) hex) ?_
       exact ND.orE (ND.andEL ND.hyp0) (ND.eqMemLE (ND.andEL ND.hyp0) (ND.andER ND.hyp1))
-        (ND.efqE (foEmpty_elim' ND.hyp3 (foSingM_mem_self (ND.andEL (ND.andER ND.hyp0)))))
+        (ND.efqE (foEmpty_elim ND.hyp3 (foSingM_mem_self (ND.andEL (ND.andER ND.hyp0)))))
     refine sep_final ψ K B A z u c hψ hBK hBz hBu hAB (by omega) (by omega) (by omega)
       (ND.andI (ND.allI_free (by hzs) (.impI ?_)) (ND.allI_free (by hzs) (ND.iffI (.impI ?_)
         (.impI ?_))))
@@ -202,7 +202,7 @@ theorem kit_sep (Γ : List FOFormula) (ψ : Nat → FOFormula) (K B A z u : Nat)
               (by hzs) (ND.andI (ND.andEL ND.hyp1) (ND.andER ND.hyp2))))))
       refine ND.exE_free (by hzs) (by hzs) (hullB_elim hBp hex) ?_
       refine ND.orE (ND.andEL ND.hyp0) ?_ ?_
-      · exact ND.efqE (foEmpty_elim' h6 (ND.eqMemRE (ND.andER ND.hyp0) (foSingM_mem_self ND.hyp2)))
+      · exact ND.efqE (foEmpty_elim h6 (ND.eqMemRE (ND.andER ND.hyp0) (foSingM_mem_self ND.hyp2)))
       · have hdww :
           ND CGB2Ax [.and (.mem d A) (.and (foSingM p d) (.ex z₀ (.and (foSingM d z₀) (ψ z₀)))),
             .and (sepPhi ψ A e z₀ d p) (.mem d c), foSingM p ww, .and (foSingM ww z) (.mem ww A),
@@ -277,7 +277,7 @@ theorem kit_inf (Γ : List FOFormula) (I x u s z : Nat) (hIx : I ≠ x) (huI : u
     refine ND.exE_free (by hzi) (by hzi) (hullB_elim (ND.andER ND.hyp1) hex) ?_
     refine ND.orE (ND.andEL ND.hyp0) (foMemS_intro (ND.andEL ND.hyp0) (ND.andER ND.hyp1)) ?_
     refine ND.exE_free (by hzi) (by hzi) (ND.andEL ND.hyp0) ?_
-    exact ND.efqE (foEmpty_elim' h5 ND.hyp0)
+    exact ND.efqE (foEmpty_elim h5 ND.hyp0)
   -- closure
   have hcl :
     ND CGB2Ax [.and (foHullP (infPhi x e m s₀ d h) c d h) (foHullB (infPhi x e m s₀ d e) c d),
@@ -307,7 +307,7 @@ theorem kit_inf (Γ : List FOFormula) (I x u s z : Nat) (hIx : I ≠ x) (huI : u
             (by hzi) (ND.andI ND.hyp0 ND.hyp1))))
     refine ND.exE_free (by hzi) (by hzi) (hullB_elim (ND.weaken1 (ND.weaken1 hBw)) hex) ?_
     refine ND.orE (ND.andEL ND.hyp0) ?_ ?_
-    · exact ND.efqE (foEmpty_elim' h7 (ND.eqMemRE (ND.andER ND.hyp0)
+    · exact ND.efqE (foEmpty_elim h7 (ND.eqMemRE (ND.andER ND.hyp0)
         (foSingM_mem_self (ND.andEL ND.hyp4))))
     · refine ND.exE_free (by hzi) (by hzi) (ND.andER ND.hyp0) ?_
       -- [and (foSingM d s₀) (foSingM s₀ ww), case2, and (infPhi d ww) (mem d c), d₁, s₁, and(ww u),

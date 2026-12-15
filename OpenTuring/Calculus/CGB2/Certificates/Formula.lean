@@ -40,7 +40,7 @@ lemma modelCantor_eval (p a b : V) : cantorDef.val.Evalb ![p,a,b] ↔ p = modelC
   (modelCantor_defined (M := V)).iff
 
 lemma cantor_modelCantor (a b : V) : OpenTuring.Internal.cantor a b = modelCantor a b :=
-  modelCantor_unique a b _ (OpenTuring.Internal.two_mul_cantor a b)
+  OpenTuring.Encoding.Pairing.cantor_eq_modelCantor a b
 
 lemma nodeGraph_eval (z t a b : V) :
     nodeGraph.val.Evalb ![z,t,a,b] ↔ z = node t a b := by

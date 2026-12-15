@@ -1,5 +1,5 @@
 module
-public import OpenTuring.SetTheory.ZFContext
+public import OpenTuring.Theory.ZF.Adapters.FoundationContext
 public import OpenTuring.SetTheory.Order.Hartogs
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.FunctionSet

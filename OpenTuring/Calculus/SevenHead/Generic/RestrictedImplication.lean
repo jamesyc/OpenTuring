@@ -33,8 +33,9 @@ variable (rules : Rules imp le Proof)
 local infixr:60 " ⟹ " => imp
 
 /- Condensed detachment instantiates two proved formulas and applies modus
-   ponens. Intermediate formulas from the derivation cited in
-   formalization.yaml guided the search for these steps. -/
+   ponens. See Jan Łukasiewicz’s single-axiom propositional proof as
+   tabulated by Christoph Wernhard and Wolfgang Bibel (2023),
+   Investigations into Proof Structures, arXiv:2304.12827. -/
 
 private def step1 (a b c : A) :
     Proof (((a ⟹ b) ⟹ b) ⟹ (b ⟹ a) ⟹ c ⟹ a) :=
@@ -380,6 +381,20 @@ def s (a b c : A) :
   rules.mp
     (exchange rules (a ⟹ b) (a ⟹ b ⟹ c) (a ⟹ c))
     (step55 rules a b c)
+
+/-- Identity follows by distributing modus ponens through two instances of K. -/
+def identity (a : A) : Proof (a ⟹ a) :=
+  rules.mp (rules.mp (s rules a (a ⟹ a) a) (k rules a (a ⟹ a))) (k rules a a)
+
+/-- Discharge two identical antecedents at once. -/
+def contraction (a b : A) : Proof ((a ⟹ a ⟹ b) ⟹ a ⟹ b) :=
+  rules.mp
+    (rules.mp (exchange rules (a ⟹ a ⟹ b) (a ⟹ a) (a ⟹ b)) (s rules a a b))
+    (identity rules a)
+
+/-- Apply a hypothesized implication to a fixed premise. -/
+def applyPremise (a b : A) : Proof (a ⟹ (a ⟹ b) ⟹ b) :=
+  rules.mp (exchange rules (a ⟹ b) a b) (identity rules (a ⟹ b))
 
 /-- Prefix the same antecedent on both sides of a proved implication. -/
 def liftRight {a b : A} (h : Proof (a ⟹ b)) (x : A) :

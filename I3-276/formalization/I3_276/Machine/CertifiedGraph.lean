@@ -20,11 +20,13 @@ namespace I3_276.VM.Decoder
 private theorem siteCheck_sound {i : Nat} (h : siteCheck i = true) :
     verifySite (addr i) (decode (cmd i)) = true ∧ Valid (decode (cmd i)) := by
   cases e : cmd i <;> simp only [siteCheck,e,decode,OpenTuring.RegisterMachine.Instruction.map,id,verifySite,Valid,slotEntry_eq,
-    frameNames_eq,Header.regCheck,Header.jumpCheck,addr,String.toList_ofList,
+    frameNames_eq,Header.regCheck,Header.jumpCheck,OpenTuring.RegisterMachine.DecoderFrame.PackedDecoder.regCheck,
+    OpenTuring.RegisterMachine.DecoderFrame.PackedDecoder.jumpCheck,RegisterCore.decoder,layout,addr,String.toList_ofList,
     String.length_ofList,addrDigits_bound,Bool.and_true,Bool.true_and,
     decide_true,Bool.and_eq_true,decide_eq_true_eq] at h ⊢
-  · exact ⟨h,h.1,trivial⟩
-  · exact ⟨⟨h.1,h.1.1,h.2⟩,h.1.1,trivial⟩
+  · exact ⟨⟨decide_eq_true h.1, h.2⟩, h.1, trivial⟩
+  · have hr := decide_eq_true h.1.1
+    exact ⟨⟨⟨hr, h.1.2⟩,hr,h.2⟩,h.1.1,trivial⟩
   · exact ⟨h,trivial⟩
   · exact ⟨h,trivial⟩
 

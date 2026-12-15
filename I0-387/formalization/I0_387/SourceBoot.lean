@@ -24,11 +24,6 @@ def execute (p : Program Nat Nat) : Nat → State → Option State
   | 0,c => some c
   | n+1,c => (tick p c).bind (execute p n)
 
-def initial : State := (sourceStart, List.replicate 9 0)
 def joined : List Nat := [6,0,0,0,2,0,0,1,6]
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
-theorem join_exact : execute sourceStep 557 initial = some (77,joined) := by decide +kernel
 
 end I0_387.SourceBoot

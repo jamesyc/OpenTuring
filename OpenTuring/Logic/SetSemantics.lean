@@ -1,6 +1,7 @@
 module
 public import OpenTuring.Logic.Membership.UncheckedSetFormula
 public import OpenTuring.Store
+import OpenTuring.Logic.Membership.ScopedFormula
 
 open OpenTuring.Logic.Membership
 @[expose] public section
@@ -12,30 +13,9 @@ universe u v
 theorem eval_congr_bound {V : Type u} {E : V → V → Prop} (p : Formula) {n : Nat}
     (hp : Bound p n) {s t : Nat → V} (h : ∀ i, i < n → s i = t i) :
     eval E p s ↔ eval E p t := by
-  induction p generalizing n s t with
-  | bot => rfl
-  | mem i j | eq i j => simp only [eval, h i hp.1, h j hp.2]
-  | and p q ihp ihq => simp only [eval, ihp hp.1 h, ihq hp.2 h]
-  | or p q ihp ihq => simp only [eval, ihp hp.1 h, ihq hp.2 h]
-  | imp p q ihp ihq => simp only [eval, ihp hp.1 h, ihq hp.2 h]
-  | all p ih =>
-    change (∀ x, eval E p (pushValue s x)) ↔ ∀ x, eval E p (pushValue t x)
-    apply forall_congr'
-    intro x
-    apply ih hp
-    intro i hi
-    cases i with
-    | zero => rfl
-    | succ i => exact h i (by omega)
-  | ex p ih =>
-    change (∃ x, eval E p (pushValue s x)) ↔ ∃ x, eval E p (pushValue t x)
-    apply exists_congr
-    intro x
-    apply ih hp
-    intro i hi
-    cases i with
-    | zero => rfl
-    | succ i => exact h i (by omega)
+  let env : Fin n → V := fun i => s i.val
+  exact (p.evalScoped_iff_eval E hp env s (fun _ => rfl)).symm.trans
+    (p.evalScoped_iff_eval E hp env t (fun i => h i.val i.isLt))
 
 theorem eval_allPrefix {Point : Type u} {E : Point → Point → Prop}
     {p : Formula} (h : ∀ s, eval E p s) (n : Nat) (s : Nat → Point) :

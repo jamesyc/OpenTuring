@@ -24,7 +24,10 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
 - For new or migrated machines, use `data/` for the literal table and reference data, `paper/` for TeX and
   PDF, `docs/` for reproduction and provenance, and `scripts/` for checks, generators, and replay tools.
   Each machine’s `scripts/check.sh` runs source checks in Python-only CI. Its `--full` mode builds and
-  audits the proof.
+  audits all proof targets that can be checked without private inputs. A
+  package whose external proof is checked separately uses `scripts/check-partial.sh`
+  for its self-contained core and wraps it in `scripts/check.sh` for CI.
+  Keep the opt-in external command and its proof scope explicit in the package README.
 - Use `formalization/` as the machine’s Lake project, with the toolchain, Lake files, manifest, and
   machine-specific Lean modules there. Pin Lean 4.36.0 and a compatible mathlib revision. For a port, first
   build and audit the existing layout on the target toolchain.
@@ -33,6 +36,14 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
 
 ## Shared library and dependencies
 
+- The shipped theories and machines are regression clients, not a closed roster or a default.
+  Keep native execution independent of the target language. Keep syntax, axiom presentation,
+  model interpretation, and machine calibration distinct. A fresh external Lake package should
+  be able to add a target without editing the core or registering with repository tooling.
+- When moving an existing public declaration, keep one canonical body and use narrow old-path
+  re-exports as needed. Test the old and canonical entry points, declaration types and axiom
+  dependencies. Do not merge a syntax judgment with a proof of existence or turn a standard
+  code comparison into a model-internal theorem.
 - The repository root is the `OpenTuring` Lake package. Migrated machines require `../..` from `formalization/`
   and import `OpenTuring.*`. Consult the [OpenTuring library guide](OpenTuring/README.md) before writing a proof and
   update it when public imports, obligations, or workflows change.
@@ -48,8 +59,16 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
 - Import Foundation under its own name and publish local declarations under OpenTuring. Check public
   declarations and aliases with `lake env lean --run .github/audit/NamespaceOwnership.lean`. Compile
   public consumer examples with their actual imports. Put Lean examples under `.github/tests/<area>/`.
-  CI runs each file in a separate Lean process. Register isolated package builds in
-  `.github/ci/check_consumers.py`.
+  Use `python3 .github/ci/check_suite.py list` and `explain CASE_ID` to inspect checks before adding one:
+  - `.github/tests/` fixtures and `.github/benchmarks/` compile cases are discovered automatically.
+    Each fixture has its own Lean process. Combine examples only if they need the same import boundary.
+  - Use `.github/ci/OTAxiomCheck.lean` for shared axiom checks. Preserve per-declaration equality
+    (`.exact`), upper bounds (`.subset`), or aggregate equality (`.unionEq`) as appropriate.
+    Keep forbidden imports fatal. Bare `Foundation` and `Mathlib` bans cover all their submodules;
+    qualified assertions are exact. Register mutation probes in `.github/ci/check_forbidden_imports.py`.
+  - Register isolated consumers in `.github/ci/check_consumers.py` when installation or dependency
+    isolation matters. Keep clean, host-provider and pinned-Git cases distinct. Add new cross-library
+    examples to [FutureConsumer](.github/ci/external/README.md) to exercise them together.
 - Keep the pinned Foundation sources, validation records, and license in `Vendor/`. When changing
   the pin, update the provenance, source hashes, and patch notes. Preserve upstream notices on
   adapted code and record the revision and license in `OpenTuring/NOTICE.md`.
@@ -63,7 +82,12 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
   unpublished work, document the standalone export via the machine’s `scripts/export.sh` and the common
   `OpenTuring/export.sh`. Include root Lake files, library sources, dependencies selected by the manifest, and
   their notices. Build it in a fresh directory with the original checkout and removed providers off the
-  import path.
+  import path. Exercise the exported `.github/ci/check_suite.py list --json` and a local case from
+  the export root without Git metadata or an inherited `LEAN_PATH`. Ship the local runner, catalog,
+  helpers, fixtures and benchmarks, but exclude repository-only routing tests and the planner.
+- Edit the shared Comparator audit in `.github/audit/check_comparator_audit.py` and copy it verbatim
+  to `scripts/check_audit.py` in I0-451, I0-469, I3-334 and I3-380. Keep the standalone ZF207 and ZF209
+  `scripts/zf_preflight.py` copies identical. Do not replace standalone scripts with imports from a checkout.
 - Start every Lean file with a module header, including scripts, benchmarks and import fixtures.
   The pinned Palomar source check scans the whole checkout.
 - Keep `Challenge.lean`, `Solution.lean`, `Audit.lean`, `comparator.json`, and `formalization.yaml` at
@@ -76,7 +100,9 @@ Start with the machine’s README, paper, theorem statements, and reproduction i
   Keep paper, metadata, and README links synchronized.
 - Publication CI cross-checks `comparator.json` projects against `scripts/check.sh` and the preflight
   dropdown. It uses Lake manifests and Lean imports to select dependent builds. Keep new build inputs
-  covered by `.github/ci/publication.py`. The `publication` job requires every selected check to pass.
+  covered by `.github/ci/publication.py`. Inspect `python3 .github/ci/publication.py plan BASE_SHA`
+  in a checkout of the proposed commit. For each retired test ID, show where its coverage went or
+  why it is obsolete. The inventory warning does not replace the required `publication` checks.
 - Run `bash check.sh` for packaging changes. For proof, dependency, or import changes, build affected
   targets and consumers, audit axioms, and independently replay substantial changes. Record the actual
   toolchain, checked statements, and completed replay results for the verified source.

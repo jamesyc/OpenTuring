@@ -18,15 +18,12 @@ open scoped FFL.FirstOrder.Arithmetic
 
 def totalStep (m : Machine format) (c : Configuration) : Configuration := (OpenTuring.Machine.Packed.step m c).getD c
 
-def totalRun (m : Machine format) : Nat → Configuration → Configuration
-  | 0, c => c
-  | n+1, c => totalRun m n (totalStep m c)
+def totalRun (m : Machine format) : Nat → Configuration → Configuration :=
+  OpenTuring.PartialRun.freeze (OpenTuring.Machine.Packed.step m)
 
 theorem totalRun_last (m : Machine format) (n : Nat) (c : Configuration) :
-    totalRun m (n+1) c = totalStep m (totalRun m n c) := by
-  induction n generalizing c with
-  | zero => rfl
-  | succ n ih => exact ih (totalStep m c)
+    totalRun m (n+1) c = totalStep m (totalRun m n c) :=
+  OpenTuring.PartialRun.freeze_succ (OpenTuring.Machine.Packed.step m) n c
 
 noncomputable def encodeLiteral (c : Configuration) : Nat := encode c.state c.left c.right
 
@@ -62,7 +59,7 @@ private theorem iterate_totalStep (m : Machine format) (n : Nat) (c : Configurat
     ((totalStep m)^[n]) c = totalRun m n c := by
   induction n generalizing c with
   | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply, totalRun, ih]
+  | succ n ih => exact ih (totalStep m c)
 
 private noncomputable def nativeCoding (m : Machine format) (start : Configuration) :
     OpenTuring.Arithmetic.CodedTransition.NativeCoding
@@ -86,30 +83,12 @@ theorem clock_nat (m : Machine format) (n : Nat) (c : Configuration) :
   exact runEq
 
 theorem totalRun_of_run (m : Machine format) {n : Nat} {start stop : Configuration}
-    (runTo : OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step m) start n = some stop) : totalRun m n start = stop := by
-  induction n generalizing start with
-  | zero => exact Option.some.inj runTo
-  | succ n ih =>
-    cases first : OpenTuring.Machine.Packed.step m start with
-    | none => simp [OpenTuring.PartialRun.advance,first] at runTo
-    | some next =>
-      simpa only [totalRun,totalStep,first,Option.getD_some] using
-        ih (by simpa only [OpenTuring.PartialRun.advance,first,Option.bind_some] using runTo)
+    (runTo : OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step m) start n = some stop) : totalRun m n start = stop :=
+  OpenTuring.PartialRun.freeze_of_advance runTo
 
 theorem halts_iff_totalRun (m : Machine format) (start : Configuration) :
-    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step m) start ↔ ∃ n, OpenTuring.Machine.Packed.step m (totalRun m n start) = none := by
-  constructor
-  · rintro ⟨n,finish,h,stop⟩
-    exact ⟨n,(totalRun_of_run m h).symm ▸ stop⟩
-  · rintro ⟨n,h⟩
-    induction n generalizing start with
-    | zero => exact ⟨0,start,rfl,h⟩
-    | succ n ih =>
-      cases first : OpenTuring.Machine.Packed.step m start with
-      | none => exact ⟨0,start,rfl,first⟩
-      | some next =>
-        obtain ⟨m,finish,running,stop⟩ := ih next (by simpa [totalRun,totalStep,first] using h)
-        exact ⟨m+1,finish,by simpa only [OpenTuring.PartialRun.advance,first,Option.bind_some] using running,stop⟩
+    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step m) start ↔ ∃ n, OpenTuring.Machine.Packed.step m (totalRun m n start) = none :=
+  OpenTuring.PartialRun.halts_iff_freeze (OpenTuring.Machine.Packed.step m) start
 
 theorem haltsFromDef_nat (m : Machine format) (start : Configuration) :
     (haltsFromDef m (encodeLiteral start)).val.Evalb (![] : Fin 0 → Nat) ↔ OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step m) start := by

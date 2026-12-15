@@ -53,62 +53,16 @@ theorem reflected_test_from_supported_tower [Countable V] {T W C H orbit levels 
     (bad : (lower (locatedStageDef φ) id Empty.elim).eval (OpenTuring.SetTheory.Coding.SetElementarity.domainMem (znth levels 1))
       (![⟨C,cS⟩,⟨γ,γS⟩] : Fin 2 → Domain (fun a b : V => a ∈ b) (znth levels 1))) :
     ∃ ξ : Ordinal V, StageTest φ (℘ (cumulativeLevel δ.val)) γ ξ.val := by
-  let D := cumulativeLevel δ.val
-  let A := ℘ D
   let S := znth levels (1 : V)
-  have trD := OpenTuring.SetTheory.Rank.level_transitive δ
-  have trW : IsTransitive W := rank.symm ▸ OpenTuring.SetTheory.Rank.level_transitive height
-  have inc : D ⊆ W := rank.symm ▸ cumulativeLevel_mono below
-  have trA : IsTransitive A :=
-    ⟨fun a ha b hb => mem_power_iff.mpr (trD.transitive b ((mem_power_iff.mp ha) b hb))⟩
-  have trC : IsTransitive C := power.symm ▸
-    (show IsTransitive (℘ W) from ⟨fun a ha b hb => mem_power_iff.mpr (trW.transitive b ((mem_power_iff.mp ha) b hb))⟩)
   have one : (1 : V) ∈ (ω : V) := ofNat_mem_ω 1
   have trS : IsTransitive S := (geometry 1 one).1
-  letI : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,cS⟩⟩
-  letI : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := full 1 one 0 zero_mem_ω rfl inferInstance
-  have γD : γ ∈ D := cumulativeLevel_mono
-    (show (δ.ordinal.of_mem (cutIn 0 zero_mem_ω)).toOrdinal ≤ δ from le_of_lt (cutIn 0 zero_mem_ω)) _ γCut
-  have γA : γ ∈ A := mem_power_iff.mpr (trD.transitive γ γD)
-  obtain ⟨family,familyRead⟩ := supported_tower_family W C H orbit levels locks cuts names D
-  have rankDef : ℒₛₑₜ-function₁[V] (fun n => cumulativeLevel (znth cuts n)) := by
-    have := (cumulativeLevel_defines (V := V)).to_definable
-    definability
-  obtain ⟨rankCuts,_,_,rankAt⟩ := sequence_of_natural_function _ rankDef
-  have gSmall : γ ⊆ znth rankCuts 0 := by
-    rw [rankAt 0 zero_mem_ω]
-    let alpha := (δ.ordinal.of_mem (cutIn 0 zero_mem_ω)).toOrdinal
-    exact (OpenTuring.SetTheory.Rank.level_transitive alpha).transitive γ γCut
-  have levelsStage (i : V) (hi : i ∈ (ω : V)) (_ : (2 : V) ∈ i) :=
-    And.intro (geometry i hi).1 (geometry i hi).2.1
-  obtain ⟨f,m,J,e⟩ := tower_graph_exists height δ rank power below cutSeq cutLen cutSup cutIn levelsStage tower rankAt
-  have live : IsNonempty family := ⟨f,(familyRead _).mpr ⟨e.map,seed,m,J,tower,e.readsMap,e.lower,e.stable,e.valueOf⟩⟩
-  have facts (k : V) (hk : k ∈ family) :
-      value k γ = γ ∧ ∀ x ∈ A, ∀ y ∈ A, x ∈ y ↔ value k x ∈ value k y := by
-    obtain ⟨kFn,r,ms,j,rTower,readsMs,jFn,jRead,kRead⟩ := (familyRead k).mp hk
-    obtain ⟨g,gs,J,eval⟩ := tower_graph_exists height δ rank power below cutSeq cutLen cutSup cutIn levelsStage rTower rankAt
-    have hC : H ∈ C := power.symm ▸ mem_power_iff.mpr
-      (fun u hu => rank.symm ▸ OpenTuring.SetTheory.Rank.ordinal_subset_level height u (high.symm ▸ hu))
-    have cofinal := tower_limit_cofinal height δ high rank closed power ωW cutIn below rTower
-      (fun i hi deep => by
-        have r := geometry i hi
-        refine ⟨r.1,r.2.1,r.1.transitive C r.2.1 H hC,r.1.transitive C r.2.1 _ ωC,fun om => ?_⟩
-        rcases natural_zero_or_succ i hi with zero | ⟨t,ht,eq⟩
-        · rw [zero,zero_def] at deep
-          exact (not_mem_empty deep).elim
-        · exact full i hi t ht eq ⟨⟨ω,om⟩⟩) eval.readsMap eval.lower eval.stable
-    have covered (x : V) (hx : x ∈ W) : ∃ d ∈ D, x ⊆ value J d := by
-      obtain ⟨n,hn,_,small⟩ := cofinal x hx
-      exact ⟨_,eval.cutIn n hn,(rankAt n hn).symm ▸ small⟩
-    have law := evaluated_tower_preserves δ lowerClosed trW power inc eval covered γD gSmall
-    have eq := tower_values_unique eval readsMs jFn jRead kRead
-    refine ⟨(eq γ γA).trans law.1,fun x hx y hy => ?_⟩
-    rw [eq x hx,eq y hy]
-    exact law.2 x hx y hy
-  have dense := supported_family_interpolation height δ high below closed rank power ωW ωC dc levelSeq levelLen cutSeq cutLen
-    cutSup cutIn Co values geometry upper full starts namesIn chartFn onto familyRead trS cS
-  exact reflected_stage_test_from_family trA trC trS cS (mem_power_iff.mpr (trD.transitive _ ωD)) γA γS chartFn live
-    (fun k hk => ((familyRead k).mp hk).1) (fun k hk => (facts k hk).1) (fun k hk => (facts k hk).2) dense φ bad
+  let : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,cS⟩⟩
+  let : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := full 1 one 0 zero_mem_ω rfl inferInstance
+  obtain ⟨trA,trC,ωA,γA,family,live,functions,fixed,mem,dense⟩ :=
+    supported_reflection_family height δ high below closed lowerClosed rank power ωW ωC dc
+      levelSeq levelLen cutSeq cutLen cutSup cutIn Co values geometry upper full starts namesIn
+      chartFn onto tower ωD γCut trS cS
+  exact reflected_stage_test_from_family trA trC trS cS ωA γA γS chartFn live functions fixed mem dense φ bad
 
 set_option maxHeartbeats 800000 in
 /-- A reserve record with the original peak action reflects a fixed
@@ -160,9 +114,8 @@ theorem reflected_test_from_reserve_record [Countable V] {C a θ seed h p g W H 
   have gamma : γ ∈ S := by
     obtain ⟨c,x,hc,hx,holds⟩ := bad
     exact g1.2.1.transitive _ earlier _ (hx ▸ x.property)
-  have omega : (ω : V) ∈ S := g1.2.1.transitive C g1.2.2.1 _ ωC
-  letI : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,g1.2.2.1⟩⟩
-  letI : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=
+  let : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,g1.2.2.1⟩⟩
+  let : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=
     stage_zf_of_eq sEq (full _ (.inr ⟨0,zero_mem_ω,rfl⟩)) inferInstance
   let c : Domain (fun a b : V => a ∈ b) S := ⟨C,g1.2.2.1⟩
   let τ : Domain (fun a b : V => a ∈ b) S := ⟨γ,gamma⟩

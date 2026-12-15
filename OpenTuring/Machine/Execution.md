@@ -6,6 +6,13 @@
 | `PartialRun.searchWithin next stop n start` | Test the starting state and every successful successor through step `n`. A match at step zero is allowed. |
 | `PartialRun.searchAfterFirst next stop n start` | Search the same transition budget starting at step one. A zero budget always returns `none`. |
 
+For an undefined-step convention, `advance_freeze` gives the exact offset:
+`advance next start (n + 1) = next (freeze next n start)`. The frozen
+clock retains the state **before** a missing transition. It does not
+replace a terminal action that writes and moves. For that convention use
+[terminal execution](Binary/Terminal/Execution.lean) and its
+[active-endpoint bridge](Binary/Terminal/Simulation.lean).
+
 `searchWithin_sound` returns an exact run of length at most the budget.
 `searchAfterFirst_sound` also proves that the length is positive.
 Binary machines, finite binary zippers, register programs, packed machines, offset tables, and finite offset windows use `PartialRun.advance` with their own `step` functions. `PartialRun.Halts` and `Machine.Simulation.SegmentSimulation` supply their shared halting and simulation contracts. `Machine.Correspondence` relates the packed and binary transition counts.

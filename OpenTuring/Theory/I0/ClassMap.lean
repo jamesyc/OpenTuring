@@ -7,6 +7,7 @@ found in the LICENSE file at the root of this repository.
 SPDX-License-Identifier: MIT
 -/
 module
+public import OpenTuring.Theory.I0.ClassMapCore
 public import OpenTuring.Theory.I0.OrdinalAction
 public import OpenTuring.SetTheory.Classes.RelativeConstructibleModel
 public import OpenTuring.SetTheory.Classes.CofinalElementarity
@@ -31,21 +32,6 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 attribute [local irreducible] MapAt
 
-noncomputable def Witness.classMap {height κ lower X U graph : V} (w : Witness height κ lower X U graph)
-    (x : ConstructiblePoint X) : ConstructiblePoint X :=
-  let image := (w.class_image x.property).exists
-  ⟨Classical.choose image, (Classical.choose_spec image).1⟩
-
-theorem Witness.classMap_at {height κ lower X U graph : V} (w : Witness height κ lower X U graph)
-    (x : ConstructiblePoint X) : MapAt X U x.val (w.classMap x).val :=
-  (Classical.choose_spec (w.class_image x.property).exists).2
-
-theorem Witness.classMap_value {height κ lower X U graph : V} (w : Witness height κ lower X U graph)
-    (x : ConstructiblePoint X) {y : V} (maps : MapAt X U x.val y) : (w.classMap x).val = y := by
-  obtain ⟨a, ordinal, inside⟩ := x.property
-  obtain ⟨_, _, _, _, _, restriction, _⟩ := (stage_graphs X U).mp w.stages a ordinal
-  exact (restriction.map_unique inside).unique (w.classMap_at x) maps
-
 /-- Every point belongs to the image of a suitably large stage. -/
 theorem Witness.classMap_cofinal {height κ lower X U graph : V} (w : Witness height κ lower X U graph)
     (y : ConstructiblePoint X) : ∃ x : ConstructiblePoint X, y.val ∈ (w.classMap x).val := by
@@ -56,7 +42,8 @@ theorem Witness.classMap_cofinal {height κ lower X U graph : V} (w : Witness he
     stages_subset X (w.ordinal_le_image ordinal.toOrdinal bOrdinal.toOrdinal mapsOrdinal) y.val inStage
   exact ⟨stage, (w.classMap_value stage mapsStage).symm ▸ covers⟩
 
-private theorem bounded_stage_eval {X : V} (α : Ordinal V) {n : Nat} {φ : SetTheorySemisentence n}
+/-- Bounded truth is absolute between a transitive stage and the class. -/
+theorem bounded_stage_eval {X : V} (α : Ordinal V) {n : Nat} {φ : SetTheorySemisentence n}
     (bounded : ℬ[∈, ℒₛₑₜ].Closure φ) (v : Fin n → RelativeStage X α) :
     φ.Evalb v ↔ φ.Evalb (includeStage X α ∘ v) := by
   let inclusion : RelativeStage X α ↪ₛ[ℒₛₑₜ] ConstructiblePoint X :=
@@ -92,7 +79,6 @@ private theorem bounded_stage_eval {X : V} (α : Ordinal V) {n : Nat} {φ : SetT
   have agrees : inclusion ∘ v = includeStage X α ∘ v := rfl
   simpa only [Semiformula.Evalb.eq_1, Empty.eq_elim, agrees] using
     Bounding.bounded_absolute inclusion bounded v Empty.elim
-
 
 /-- Transitivity makes bounded truth absolute at the two restriction stages. -/
 theorem Witness.classMap_preserves_bounded {height κ lower X U graph : V} (w : Witness height κ lower X U graph)

@@ -20,8 +20,8 @@ theorem models_translated {ι : Interp Target} (pr : V → A)
   rw [shape]
   simp only [kaxP, Semiformula.eval_all, LogicalConnective.HomClass.map_or,
     LogicalConnective.Prop.or_eq, LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq]
-  have marker (e : V) : (tpl ι.mark (![Semiterm.bvar 0] : Fin 1 → Semiterm Target Nat 1)).Eval ![e] f ↔
-      ι.mark.Evalb ![e] := by simp [eval_tpl, Matrix.vec_single_eq_const]
+  have marker (e : V) : (tplFor ι.mark (![Semiterm.bvar 0] : Fin 1 → Semiterm Target Nat 1)).Eval ![e] f ↔
+      ι.mark.Evalb ![e] := by simp [GraphInputSemantics.eval_template, Matrix.vec_single_eq_const]
   have value (e : V) (he : ι.mark.Evalb ![e]) :
       (Jx ι #0 (Rew.castLE (by simp : 0 ≤ 1) ▹ (Rewriting.emb φ : Proposition ℒₒᵣ))).Eval ![e] f ↔
         A↓[ℒₒᵣ] ⊧ φ := by

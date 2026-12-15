@@ -48,10 +48,10 @@ theorem Reads.onDomain (h : Reads ι e pr) : DomainReads ι e (pr ∘ Subtype.va
 
 theorem eval_Gx (h : Reads ι e pr) {n : ℕ} (ε : Semiterm Target ℕ n) (t : Semiterm ℒₒᵣ ℕ n)
     (b : Fin n → W) (f : ℕ → W) (he : ε.val b f = e) (y : W) :
-    (Gx ι ε t).Eval (y :> b) f ↔ pr y = t.val (pr ∘ b) (pr ∘ f) := by
+    (GxFor ι ε t).Eval (y :> b) f ↔ pr y = t.val (pr ∘ b) (pr ∘ f) := by
   have result := eval_Gx_onDomain h.onDomain ε t (fun i => ⟨b i, h.dom (b i)⟩)
     (fun i => ⟨f i, h.dom (f i)⟩) he y
-  change (Gx ι ε t).Eval (y :> b) f ↔
+  change (GxFor ι ε t).Eval (y :> b) f ↔
     Represents (ι := ι) (e := e) (pr ∘ Subtype.val) y (t.val (pr ∘ b) (pr ∘ f)) at result
   exact result.trans (represents_total h.dom y _)
 

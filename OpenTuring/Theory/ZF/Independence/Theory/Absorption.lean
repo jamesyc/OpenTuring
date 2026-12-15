@@ -46,7 +46,7 @@ lemma kaxS_iff (σ : Sentence ℒₒᵣ) : W↓[ℒₛₑₜ] ⊧ kaxS σ ↔ �
     rw [kaxS_spec, models_iff, Semiformula.eval_emb]
   rw [h0]
   simp only [kaxP, Semiformula.eval_all, LogicalConnective.HomClass.map_or,
-    LogicalConnective.HomClass.map_neg, eval_tpl]
+    LogicalConnective.HomClass.map_neg, GraphInputSemantics.eval_template]
   have hm : ∀ x : W, (fun i => Semiterm.val ![x] (fun _ => Classical.arbitrary W)
       ((![#0] : Fin 1 → Semiterm ℒₛₑₜ ℕ 1) i)) = ![x] := by
     intro x; funext i; rw [Fin.fin_one_eq_zero i]; rfl

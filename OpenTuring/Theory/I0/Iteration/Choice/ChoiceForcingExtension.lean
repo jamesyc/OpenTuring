@@ -5,7 +5,7 @@ public import OpenTuring.SetTheory.Choice.AdjoinedStageCover
 
 public section
 
-open OpenTuring.SetTheory.Classes (RelativeConstructible)
+open OpenTuring.SetTheory.Classes (RelativeConstructible formulaRecordTuples)
 
 open OpenTuring.SetTheory.Recursion
 

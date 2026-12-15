@@ -7,14 +7,14 @@ public import OpenTuring.Verification.VerifyInterval
 namespace ZF159
 open OpenTuring.RegisterMachine
 
-def entry (p : PC) : Nat := bank (p.val / 16) >>> (69 * (p.val % 16))
+def layout : Tagged.Layout := ⟨40, 5, 12⟩
 
-def path (p : PC) : List Bool :=
-  (List.range 40).map fun i => (entry p).testBit i
+def entry (p : PC) : Nat := layout.entry bank 16 p.val
+
+def path (p : PC) : List Bool := layout.path (entry p)
 
 def instruction? (p : PC) : Option (Instruction Reg PC) :=
-  let w := entry p
-  Tagged.instruction? 8 2283 ((w >>> 40) % 32) ((w >>> 45) % 4096) ((w >>> 57) % 4096)
+  layout.decode 8 2283 (entry p)
 
 def validAt (i : Nat) : Bool :=
   if h : i < 2283 then (instruction? ⟨i,h⟩).isSome else false

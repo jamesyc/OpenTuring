@@ -1,5 +1,5 @@
 module
-public import OpenTuring.SetTheory.Membership.ZF
+public import OpenTuring.Theory.ZF.Adapters.Membership
 public import OpenTuring.Logic.SatisfactionSemantics
 
 open OpenTuring.Logic.Membership

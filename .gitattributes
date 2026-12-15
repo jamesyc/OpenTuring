@@ -1,5 +1,6 @@
-/I3-276/data/i3-276.tm -text
-/ZF171/data/zf171.tm -text
-/ZF180/data/zf180.tm -text
-/ZF186/data/zf186.tm -text
-/ZF159/data/zf159.tm -text
+# Source inventories and Foundation provenance hash working-tree bytes.
+# Keep text LF even with core.autocrlf=true; never translate literal inputs.
+* text=auto eol=lf
+*.tm -text
+*.pdf binary
+*.zip binary

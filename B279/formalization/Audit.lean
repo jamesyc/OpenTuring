@@ -23,7 +23,7 @@ run_cmd do
     `OpenTuring.Arithmetic.Interpretation.Facts,
     `OpenTuring.Arithmetic.Interpretation.SetModelFacts,
     `OpenTuring.Arithmetic.DefinableClasses, `OpenTuring.Arithmetic.InternalMoves,
-    `OpenTuring.SetTheory.Membership.ZF, `OpenTuring.SetTheory.Classes.TruthSets,
+    `OpenTuring.Theory.ZF.Adapters.Membership, `OpenTuring.SetTheory.Classes.TruthSets,
     `OpenTuring.Calculus.SevenHead.Internal, `OpenTuring.SetTheory.Omega,
     `OpenTuring.Arithmetic.NativePA, `OpenTuring.Arithmetic.BetaTraces,
     `OpenTuring.Calculus.CGB2.Named, `OpenTuring.Calculus.CGB2.Certificates, `OpenTuring.Calculus.CGB2.Proof,

@@ -1,4 +1,5 @@
 module
+public import OpenTuring.Arithmetic.Model.PA.Packing
 public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Traces
 @[expose] public section
 
@@ -155,10 +156,9 @@ theorem emit_runs (a d h u : A) (below : leA A u d) (tail : A) :
   simpa only [pa_zero_add hPA] using ax
 
 theorem stack_extension (xs : List A) (W : A) :
-    IsStackExt A (ofNatA A xs.length) (xs.foldr (pairC A) W) W := by
-  induction xs with
-  | nil => exact pa_isStackExt_zero hPA W
-  | cons x xs ih => exact pa_isStackExt_cons hPA x ih
+    IsStackExt A (ofNatA A xs.length) (xs.foldr (pairC A) W) W :=
+  packListC_invariant (P := fun k w => IsStackExt A k w W) xs
+    (pa_isStackExt_zero hPA W) (fun x _ => pa_isStackExt_cons hPA x)
 
 theorem stack_tail_extension (xs : List A) (W : A) :
     IsStackExt A (ofNatA A xs.length)

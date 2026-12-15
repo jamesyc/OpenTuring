@@ -2,6 +2,7 @@ module
 public import OpenTuring.Theory.I0.ReverseCritical
 public import OpenTuring.SetTheory.Rank.FoundationOmega
 public import OpenTuring.SetTheory.Recursion.FoundationSequences
+import OpenTuring.SetTheory.Recursion.FoundationOrbit
 
 /-! The critical orbit of an internally coded rank embedding. -/
 @[expose] public section
@@ -9,7 +10,6 @@ public import OpenTuring.SetTheory.Recursion.FoundationSequences
 open OpenTuring.SetTheory.Coding.FormulaWords OpenTuring.OmegaInterpretation
 
 open OpenTuring.SetTheory.Rank (cumulativeLevel cumulativeLevel_mono)
-open OpenTuring.SetTheory.Recursion (functionFromRelation)
 
 namespace OpenTuring.Theory.I0
 
@@ -32,11 +32,6 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : ∀ α < γ, α.succ <
     (below : κ < γ) (moved : ⟨κ.val,κ.val⟩ₖ ∉ g) (fixed : ∀ a ∈ κ.val, ⟨a,a⟩ₖ ∈ g) :
     ∃ s ∈ cumulativeLevel γ.succ.val, RankCriticalOrbit γ.val κ.val g s := by
   let D := cumulativeLevel γ.succ.succ.val
-  let f := iterateGraph g κ.val
-  have fDef := iterateGraph_definable g κ.val
-  have start : f 0 = κ.val := iterateGraph_zero g κ.val
-  have step (n : V) (hn : n ∈ (ω : V)) : f (SetTheory.succ n) = value g (f n) :=
-    iterateGraph_succ g κ.val n hn
   have gd : cumulativeLevel γ.val ⊆ D :=
     cumulativeLevel_mono (le_of_lt (γ.lt_succ.trans γ.succ.lt_succ))
   obtain ⟨hIn,hEdge⟩ := rank_graph_fixes_height γ fn elementary
@@ -71,44 +66,23 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : ∀ α < γ, α.succ <
       have impossible := monotone b.val κ.val (remains κ.val below) below fall
       rw [same] at impossible
       exact (mem_irrefl b.val impossible).elim
-  have bounded : ∀ n ∈ (ω : V), f n ∈ γ.val := by
-    apply naturalNumber_induction (P := fun n => f n ∈ γ.val) (by definability)
-    · exact start.symm ▸ below
-    · intro n hn ih
-      rw [step n hn]
-      exact remains _ ih
-  have rising : ∀ n ∈ (ω : V), f n ∈ f (SetTheory.succ n) := by
-    apply naturalNumber_induction (P := fun n => f n ∈ f (SetTheory.succ n)) (by definability)
-    · rw [step _ zero_mem_ω,start]
-      exact first
-    · intro n hn ih
-      rw [step _ (ω_succ_closed hn),step n hn]
-      change f n ∈ f (SetTheory.succ n) at ih
-      rw [step n hn] at ih
-      exact monotone _ _ (bounded n hn) (remains _ (bounded n hn)) ih
+  have nextDef : ℒₛₑₜ-function₁[V] (value g) := by definability
+  obtain ⟨s, sFn, start, orbit⟩ :=
+    OpenTuring.SetTheory.Recursion.boundedIncreasingOrbit (value g) nextDef below remains monotone first
   have omegaBelow : (ω : V) ⊆ γ.val := by
     apply naturalNumber_induction (P := fun n => n ∈ γ.val) (by definability)
     · change (⊥ : Ordinal V) < γ
       exact lt_of_le_of_lt bot_le below
     · intro n _ prev
       exact closed (IsOrdinal.of_mem prev).toOrdinal prev
-  have describable : ℒₛₑₜ-relation[V] (fun n x => x = f n) := by definability
-  obtain ⟨s, sFn, entry⟩ := functionFromRelation describable fun n nn =>
-    ⟨f n,⟨bounded n nn,rfl⟩,fun _ h => h.2⟩
-  have seq : Seq s := ⟨IsFunction.of_mem sFn,ω,domain_eq_of_mem_function sFn,inferInstance⟩
-  have len : lh s = (ω : V) := seq.lh_eq_of (domain_eq_of_mem_function sFn)
-  have read (n : V) (hn : n ∈ (ω : V)) : znth s n = f n :=
-    seq.znth_eq_of_mem ((entry n (f n)).mpr ⟨hn,bounded n hn,rfl⟩)
-  refine ⟨s, ?_, sFn, (read _ zero_mem_ω).trans start, ?_, ?_⟩
+  refine ⟨s, ?_, sFn, start, ?_, fun n hn => (orbit n hn).2.2⟩
   · rw [OpenTuring.SetTheory.Rank.level_succ,mem_power_iff]
     intro p hp
     obtain ⟨n,hn,a,ha,rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function sFn p hp)
     exact kpair_mem_level closed (OpenTuring.SetTheory.Rank.ordinal_subset_level γ _ (omegaBelow n hn)) (OpenTuring.SetTheory.Rank.ordinal_subset_level γ _ ha)
   · intro n hn
-    rw [read _ hn,read _ (ω_succ_closed hn),step _ hn]
-    exact remainsEdge _ (bounded n hn)
-  · intro n hn
-    simpa only [read _ hn,read _ (ω_succ_closed hn)] using rising n hn
+    rw [(orbit n hn).2.1]
+    exact remainsEdge _ (orbit n hn).1
 
 private def ordinalSuccessorDef : SetTheorySemisentence 2 :=
   “x y. x ∈ y ∧ (∀ i ∈ x, i ∈ y) ∧ (∀ i ∈ y, i = x ∨ i ∈ x)”

@@ -7,6 +7,8 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 public import OpenTuring.ClassicalProof.Named.Deduction
 public import OpenTuring.ClassicalProof.Named.Hilbert
 
+public import OpenTuring.ClassicalProof.MembershipTemplates
+
 /-!
 # Constructive Set Operations in `ND CGB2Ax` (`OpenTuring.Theory.ZF.ORear.SetPredicate.DerivedRules`)
 
@@ -31,34 +33,27 @@ open OpenTuring.ClassicalProof.Named
 
 /-- `e` is empty in `M`: `∀ z, ¬(z ∈ e)`. -/
 def foEmpty (e : Nat) : FOFormula :=
-  let z := e + 1
-  .all z (.not (.mem z e))
+  OpenTuring.ClassicalProof.MembershipTemplates.empty FOFormula.all FOFormula.not FOFormula.mem e
 
 /-- `a ⊆ b` in `M`: `∀ z, z ∈ a → z ∈ b`. -/
 def foSubM (a b : Nat) : FOFormula :=
-  let z := max a b + 1
-  .all z (.imp (.mem z a) (.mem z b))
+  OpenTuring.ClassicalProof.MembershipTemplates.subset FOFormula.all FOFormula.imp FOFormula.mem a b
 
 /-- `w = {x}` in `M`: `∀ z, z ∈ w ↔ z = x`. -/
 def foSingM (w x : Nat) : FOFormula :=
-  let z := max w x + 1
-  .all z (.iff (.mem z w) (.eq z x))
+  OpenTuring.ClassicalProof.MembershipTemplates.singleton FOFormula.all FOFormula.iff FOFormula.mem FOFormula.eq w x
 
 /-- `p = {x, y}` in `M`: `∀ z, z ∈ p ↔ z = x ∨ z = y`. -/
 def foPairM (p x y : Nat) : FOFormula :=
-  let z := max p (max x y) + 1
-  .all z (.iff (.mem z p) (.or (.eq z x) (.eq z y)))
+  OpenTuring.ClassicalProof.MembershipTemplates.pair FOFormula.all FOFormula.iff FOFormula.or FOFormula.mem FOFormula.eq p x y
 
 /-- Kuratowski pair `p = {{x}, {x, y}}` in `M`. -/
 def foKPairM (p x y : Nat) : FOFormula :=
-  let a := max p (max x y) + 1
-  let b := a + 1
-  .ex a (.ex b (.and (foSingM a x) (.and (foPairM b x y) (foPairM p a b))))
+  OpenTuring.ClassicalProof.MembershipTemplates.kuratowskiPair FOFormula.ex FOFormula.and foSingM foPairM p x y
 
 /-- Singleton-encoded membership `x ∈_S y := ∃ w, isSing(w, x) ∧ w ∈ y`. -/
 def foMemS (x y : Nat) : FOFormula :=
-  let w := max x y + 1
-  .ex w (.and (foSingM w x) (.mem w y))
+  OpenTuring.ClassicalProof.MembershipTemplates.singletonMembership FOFormula.ex FOFormula.and foSingM FOFormula.mem x y
 
 /-! ### `hasFree` Lemmas for Set Predicates -/
 

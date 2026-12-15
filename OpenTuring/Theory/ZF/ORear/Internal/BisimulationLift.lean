@@ -41,28 +41,32 @@ private theorem foFormulaToA_ex (x : ℕ) (φ : FOFormula) :
 
 private theorem foFormulaToA_foEmpty (e : ℕ) :
     foFormulaToA (foEmpty e) = (foEmptyA (e : PAM M) : PAM M) := by
-  simp only [foEmpty, foEmptyA, foFormulaToA, FOFormula.not, fNegA, Nat.cast_add, Nat.cast_one]
+  simp only [foEmpty, foEmptyA, ClassicalProof.MembershipTemplates.empty,
+    foFormulaToA, FOFormula.not, fNegA, Nat.cast_add, Nat.cast_one]
 
 private theorem foFormulaToA_foSingM (w x : ℕ) :
     foFormulaToA (foSingM w x) = (foSingMA (w : PAM M) (x : PAM M) : PAM M) := by
-  simp only [foSingM, foSingMA, foFormulaToA, FOFormula.iff, FOFormula.and, FOFormula.not,
+  simp only [foSingM, foSingMA, ClassicalProof.MembershipTemplates.singleton,
+    foFormulaToA, FOFormula.iff, FOFormula.and, FOFormula.not,
     fIffA, fAndA, fNegA, Nat.cast_add, Nat.cast_one, max_natCast]
 
 private theorem foFormulaToA_foPairM (p x y : ℕ) :
     foFormulaToA (foPairM p x y) = (foPairMA (p : PAM M) (x : PAM M) (y : PAM M) : PAM M) := by
-  simp only [foPairM, foPairMA, foFormulaToA, FOFormula.iff, FOFormula.and, FOFormula.or,
-    FOFormula.not,
+  simp only [foPairM, foPairMA, ClassicalProof.MembershipTemplates.pair,
+    foFormulaToA, FOFormula.iff, FOFormula.and, FOFormula.or, FOFormula.not,
     fIffA, fAndA, fOrA, fNegA, Nat.cast_add, Nat.cast_one, max_natCast]
 
 private theorem foFormulaToA_foKPairM (p x y : ℕ) :
     foFormulaToA (foKPairM p x y) = (foKPairMA (p : PAM M) (x : PAM M) (y : PAM M) : PAM M) := by
-  simp only [foKPairM, foKPairMA, foFormulaToA_ex, foFormulaToA_and,
+  simp only [foKPairM, foKPairMA, ClassicalProof.MembershipTemplates.kuratowskiPair,
+    foFormulaToA_ex, foFormulaToA_and,
     foFormulaToA_foSingM, foFormulaToA_foPairM, Nat.cast_add, Nat.cast_one, max_natCast]
 
 private theorem foFormulaToA_foMemS (x y : ℕ) :
     foFormulaToA (foMemS x y) = (foMemSA (x : PAM M) (y : PAM M) : PAM M) := by
   rw [foMemS, foMemSA, foFormulaToA_ex, foFormulaToA_and, foFormulaToA_foSingM]
-  simp only [foFormulaToA, Nat.cast_add, Nat.cast_one, max_natCast]
+  simp only [ClassicalProof.MembershipTemplates.singletonMembership, foFormulaToA,
+    Nat.cast_add, Nat.cast_one, max_natCast]
 
 private theorem foFormulaToA_foPairIn (r a b : ℕ) :
     foFormulaToA (foPairIn r a b) = (foPairInA (r : PAM M) (a : PAM M) (b : PAM M) : PAM M) := by

@@ -22,7 +22,7 @@ private def twoState : Transition (Fin 2) := fun q b =>
 private def start : Fin 2 := ⟨1, by decide⟩
 
 example (v : Nat → ZFSet.{0}) : eval memSet (binaryHaltingSentence (.fin 2) twoState start).formula v := by
-  exact (eval_finBinaryHalting_iff_execute _ _ _).mpr ⟨3, rfl⟩
+  exact (eval_binaryHaltingSentence_iff_execute (.fin 2) twoState start v).mpr ⟨3, rfl⟩
 
 -- For packed input, supply the target width, working state count, and row bits.
 open OpenTuring.Machine.Packed
@@ -32,4 +32,8 @@ private def packed : Machine ⟨10⟩ := (Machine.ofCanonicalLiteral ⟨10⟩ 1 
 example (v : Nat → ZFSet.{0}) :
     eval memSet (packedHaltingSentence packed).formula v ↔
       ∃ n, OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step packed) blank n = none :=
-  eval_packedBlankHalting_iff_run packed v
+  eval_packedBlankHaltingCompact_iff_run packed v
+
+-- The compatibility route still projects to the original packed formula.
+example {f : RowFormat} (m : Machine f) (q : Nat) :
+    (packedHaltingSentenceUnary m q).formula = UncheckedSetFormula.packedHalting m q := rfl

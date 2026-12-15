@@ -41,8 +41,8 @@ private theorem code_exit (c : Char) : I0_387.Source.CounterMacros.code c 63 = n
   | none => simp [I0_387.Source.CounterMacros.code,compiled]
   | some pair =>
     obtain ⟨entry,rows⟩ := pair
-    have size := I0_387.Source.CounterMacros.compiled_size compiled
-    simp only [I0_387.Source.CounterMacros.code,compiled,Option.bind_some]
+    have size := (I0_387.MacroProgram.compiled_bounds compiled).2.1
+    simp only [I0_387.Source.CounterMacros.code,compiled]
     exact Array.getElem?_eq_none size
 
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic

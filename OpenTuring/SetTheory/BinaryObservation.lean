@@ -94,10 +94,9 @@ theorem eval_binaryObservation_iff_run (encoding : StateEncoding Q) (table : Tra
       (holds memSet (terminal c) d env default ↔ stops (levelValue env c))) :
     eval memSet (binaryObservation encoding table start terminal) valuation ↔
       ∃ n z, OpenTuring.PartialRun.advance (Zipper.step table) start n = some z ∧ stops (encodeZipper encoding.embedding z) :=
-  eval_binaryHistory_iff_run encoding table start _ terminal
-    (fun _ hc => scope_zipperStart encoding.embedding start hc) scope valuation _ stops
-    (fun _ hc => holds_zipperStart encoding.embedding start hc) semantics
-    (fun _ c _ => zipperStart_iff encoding.embedding start c)
+  (eval_binaryObservation encoding table start terminal scope memSet valuation stops semantics).trans
+    ((haltingHistory_congr memSet (fun _ c _ => zipperStart_iff encoding.embedding start c)
+      (fun _ => Iff.rfl)).trans (haltingHistory_iff_run encoding.embedding table start stops))
 
 theorem eval_binaryObservation_iff_execute (encoding : StateEncoding Q) (table : Transition Q)
     (start : Zipper Q) (terminal : Levels → UncheckedSetFormula)
@@ -138,6 +137,16 @@ theorem eval_binaryObservation_missingRow_iff_run (encoding : StateEncoding Q) (
   rw [eval_binaryObservation_iff_run encoding table start _
     (scope_missingRowFormula encoding.states encoding.embedding table) valuation _
     (holds_missingRowFormula encoding.states encoding.embedding table encoding.covers)]
+  simp only [missingBinaryRow_iff encoding.embedding]
+
+theorem eval_binaryObservation_missingRowCompact_iff_run (encoding : StateEncoding Q) (table : Transition Q)
+    (start : Zipper Q) (valuation : Nat → ZFSet.{0}) :
+    eval memSet (binaryObservation encoding table start
+        (missingRowFormulaCompact encoding.states encoding.embedding table)) valuation ↔
+      ∃ n z, OpenTuring.PartialRun.advance (Zipper.step table) start n = some z ∧ table z.state z.head = none := by
+  rw [eval_binaryObservation_iff_run encoding table start _
+    (scope_missingRowFormulaCompact encoding.states encoding.embedding table) valuation _
+    (holds_missingRowFormulaCompact encoding.states encoding.embedding table encoding.covers)]
   simp only [missingBinaryRow_iff encoding.embedding]
 
 end OpenTuring.SetTheory.Standard

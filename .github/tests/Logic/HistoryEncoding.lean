@@ -12,6 +12,12 @@ example {V : Type} (E : V → V → Prop) (env : Nat → V) (q : Q) :
   binaryHaltingSentenceWith_congr (HistoryEdge.reads_grouped labels table)
     (HistoryEdge.reads_flat labels table) q env
 
+-- Compare the compact grouped route directly to the frozen raw syntax.
+example {V : Type u} (E : V → V → Prop) (env : Nat → V) (q : Q) :
+    eval E (binaryHaltingSentenceWith (HistoryEdge.grouped labels table) labels table q).formula env ↔
+      eval E (UncheckedSetFormula.binaryHalting labels table q) env :=
+  binaryHaltingSentenceWith_iff_binaryHalting (HistoryEdge.reads_grouped labels table) q env
+
 example (q : Q) (env : Nat → ZFSet.{0}) :
     eval memSet (binaryHaltingSentenceWith (HistoryEdge.grouped labels table) labels table q).formula env ↔
       ∃ n, OpenTuring.PartialRun.advance (step table) (Zipper.blank q).project n = none :=

@@ -219,58 +219,21 @@ theorem registerNode_22_step_succ (np t w a d h c s2 pl : ℕ) :
   subExecNat_nodeLeftCont (by decide)
     (subExecNat_nodeLeftCont (by decide) (registerNode_16_succ np t w a d h c s2 pl))
 
-theorem registerNode_23_le (np t a d_r h pl : ℕ) :
-    ∀ k c s2 : ℕ, k ≤ c →
-      SubExecNat registerNode_23 (Berkeley_279.Search.registers np t k a d_r h c s2 pl) .norm
-        (Berkeley_279.Search.registers np t 0 a d_r h (c - k) (s2 + k) pl) := by
-  intro k; induction k with
-  | zero =>
-    intro c s2 _; simp only [Nat.sub_zero,
-      Nat.add_zero]; exact subExecNat_nodeLeftBrk1 (subExecNat_decZero ⟨2, by decide⟩ rfl)
-  | succ m ih =>
-    intro c s2 hle
-    cases c with
-    | zero => exact False.elim (Nat.not_succ_le_zero m hle)
-    | succ c' =>
-      have hdec : SubExecNat registerNode_14 (Berkeley_279.Search.registers np t (m + 1) a d_r h (c' + 1) s2 pl) .norm
-          (Berkeley_279.Search.registers np t m a d_r h (c' + 1) s2 pl) :=
-        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
-      have h22 := registerNode_22_step_succ np t m a d_r h c' s2 pl
-      have ih' := ih c' (s2 + 1) (by omega)
-      rw [show c' - m = c' + 1 - (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
-      exact subExecNat_nodeSeqContLoop hdec h22 ih'
-
-theorem registerNode_23_step_diag (np t a d_r h pl : ℕ) :
-    ∀ c s2 k' r1 r2 : ℕ,
-      SubExecNat registerNode_23 (Berkeley_279.Search.registers np t k' a d_r h (c + s2 + 1) 0 pl) .norm
-        (Berkeley_279.Search.registers np t 0 a d_r h r1 r2 pl) →
-      SubExecNat registerNode_23 (Berkeley_279.Search.registers np t (k' + (c + 1)) a d_r h c s2 pl) .norm
-        (Berkeley_279.Search.registers np t 0 a d_r h r1 r2 pl) := by
-  intro c; induction c with
-  | zero =>
-    intro s2 k' r1 r2 hnx
-    have hdec : SubExecNat registerNode_14 (Berkeley_279.Search.registers np t (k' + 1) a d_r h 0 s2 pl) .norm
-        (Berkeley_279.Search.registers np t k' a d_r h 0 s2 pl) :=
-      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    have h22 := registerNode_22_step_zero np t k' a d_r h s2 pl
-    rw [Nat.zero_add] at hnx; exact subExecNat_nodeSeqContLoop hdec h22 hnx
-  | succ m ih =>
-    intro s2 k' r1 r2 hnx
-    have hdec : SubExecNat registerNode_14 (Berkeley_279.Search.registers np t (k' + (m + 1 + 1)) a d_r h (m + 1) s2 pl) .norm
-        (Berkeley_279.Search.registers np t (k' + (m + 1)) a d_r h (m + 1) s2 pl) := by
-      rw [show k' + (m + 1 + 1) = (k' + (m + 1)) + 1 by omega]
-      exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .stack ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    have h22 := registerNode_22_step_succ np t (k' + (m + 1)) a d_r h m s2 pl
-    have ih' :=
-      ih (s2 + 1) k' r1 r2 (by rw [show m + (s2 + 1) + 1 = m + 1 + s2 + 1 by omega]; exact hnx)
-    exact subExecNat_nodeSeqContLoop hdec h22 ih'
-
 theorem registerNode_23_diag (np t a d_r h pl w : ℕ) :
     SubExecNat registerNode_23 (Berkeley_279.Search.registers np t w a d_r h 0 0 pl) .norm
-      (Berkeley_279.Search.registers np t 0 a d_r h (Cantor.unpairLeft w) (Cantor.unpairRight w) pl) :=
-  RegisterMachine.LoopInvariant.cantor_unpair (fun s t => SubExecNat registerNode_23 s .norm t)
-    (fun k c scratch => Berkeley_279.Search.registers np t k a d_r h c scratch pl)
-    (registerNode_23_le np t a d_r h pl) (registerNode_23_step_diag np t a d_r h pl) w
+      (Berkeley_279.Search.registers np t 0 a d_r h (Cantor.unpairLeft w) (Cantor.unpairRight w) pl) := by
+  have dec (n x y : ℕ) : SubExecNat registerNode_14
+      (registers np t (n + 1) a d_r h x y pl) .norm (registers np t n a d_r h x y pl) :=
+    subExecNat_decSucc_eq rfl (Registers.assembleTotal_set registerPlacement registerPlacement_covers
+      .stack ⟨np, t, n + 1, a, d_r, h, x, y, pl⟩ n)
+  refine RegisterMachine.LoopInvariant.cantor_unpair_edges
+    (fun s t => SubExecNat registerNode_23 s .norm t)
+    (fun n x y => registers np t n a d_r h x y pl)
+    (fun _ _ => subExecNat_nodeLeftBrk1 (subExecNat_decZero ⟨2, by decide⟩ rfl)) ?_ ?_ w
+  · intro n y _ ih
+    exact subExecNat_nodeSeqContLoop (dec n 0 y) (registerNode_22_step_zero np t n a d_r h y pl) ih
+  · intro n x y _ ih
+    exact subExecNat_nodeSeqContLoop (dec n (x + 1) y) (registerNode_22_step_succ np t n a d_r h x y pl) ih
 
 theorem registerNode_26_runs (np t w a d h pl : ℕ) :
     SubExecNat registerNode_26 (Berkeley_279.Search.registers np t w a d h 0 0 pl) .norm
@@ -357,58 +320,26 @@ theorem registerNode_41_runs (np t w a d h pl : ℕ) :
       subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
     exact subExecNat_nodeLeftBrk1 (subExecNat_nodeSeqBrk (by decide) hdec (subExecNat_breakTo 1 _))
 
-theorem registerNode_42_le (np t w a d h : ℕ) :
-    ∀ k c s2 : ℕ, k ≤ c →
-      SubExecNat registerNode_42 (Berkeley_279.Search.registers np t w a d h c s2 k) .norm
-        (Berkeley_279.Search.registers np t w a d h (c - k) (s2 + k) 0) := by
-  intro k; induction k with
-  | zero =>
-    intro c s2 _; simp only [Nat.sub_zero,
-      Nat.add_zero]; exact subExecNat_nodeLeftBrk1 (subExecNat_decZero ⟨8, by decide⟩ rfl)
-  | succ m ih =>
-    intro c s2 hle
-    cases c with
-    | zero => exact False.elim (Nat.not_succ_le_zero m hle)
-    | succ c' =>
-      have hdec : SubExecNat registerNode_31 (Berkeley_279.Search.registers np t w a d h (c' + 1) s2 (m + 1)) .norm
-          (Berkeley_279.Search.registers np t w a d h (c' + 1) s2 m) :=
-        subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
-      have h22 := registerNode_22_step_succ np t w a d h c' s2 m
-      have ih' := ih c' (s2 + 1) (by omega)
-      rw [show c' - m = c' + 1 - (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
-      exact subExecNat_nodeSeqContLoop hdec h22 ih'
-
-theorem registerNode_42_step_diag (np t w a d h : ℕ) :
-    ∀ c s2 k' r1 r2 : ℕ,
-      SubExecNat registerNode_42 (Berkeley_279.Search.registers np t w a d h (c + s2 + 1) 0 k') .norm
-        (Berkeley_279.Search.registers np t w a d h r1 r2 0) →
-      SubExecNat registerNode_42 (Berkeley_279.Search.registers np t w a d h c s2 (k' + (c + 1))) .norm
-        (Berkeley_279.Search.registers np t w a d h r1 r2 0) := by
-  intro c; induction c with
-  | zero =>
-    intro s2 k' r1 r2 hnx
-    have hdec : SubExecNat registerNode_31 (Berkeley_279.Search.registers np t w a d h 0 s2 (k' + 1)) .norm
-        (Berkeley_279.Search.registers np t w a d h 0 s2 k') :=
-      subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    have h22 := registerNode_22_step_zero np t w a d h s2 k'
-    rw [Nat.zero_add] at hnx; exact subExecNat_nodeSeqContLoop hdec h22 hnx
-  | succ m ih =>
-    intro s2 k' r1 r2 hnx
-    have hdec : SubExecNat registerNode_31 (Berkeley_279.Search.registers np t w a d h (m + 1) s2 (k' + (m + 1 + 1))) .norm
-        (Berkeley_279.Search.registers np t w a d h (m + 1) s2 (k' + (m + 1))) := by
-      rw [show k' + (m + 1 + 1) = (k' + (m + 1)) + 1 by omega]
-      exact subExecNat_decSucc_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .pending ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    have h22 := registerNode_22_step_succ np t w a d h m s2 (k' + (m + 1))
-    have ih' :=
-      ih (s2 + 1) k' r1 r2 (by rw [show m + (s2 + 1) + 1 = m + 1 + s2 + 1 by omega]; exact hnx)
-    exact subExecNat_nodeSeqContLoop hdec h22 ih'
+theorem registerNode_42_zero (np t w a d h x y : ℕ) :
+    SubExecNat registerNode_42 (registers np t w a d h x y 0) .norm
+      (registers np t w a d h x y 0) :=
+  subExecNat_nodeLeftBrk1 (subExecNat_decZero ⟨8, by decide⟩ rfl)
 
 theorem registerNode_42_diag (np t w a d h pl : ℕ) :
     SubExecNat registerNode_42 (Berkeley_279.Search.registers np t w a d h 0 0 pl) .norm
-      (Berkeley_279.Search.registers np t w a d h (Cantor.unpairLeft pl) (Cantor.unpairRight pl) 0) :=
-  RegisterMachine.LoopInvariant.cantor_unpair (fun s t => SubExecNat registerNode_42 s .norm t)
-    (fun k c scratch => Berkeley_279.Search.registers np t w a d h c scratch k)
-    (registerNode_42_le np t w a d h) (registerNode_42_step_diag np t w a d h) pl
+      (Berkeley_279.Search.registers np t w a d h (Cantor.unpairLeft pl) (Cantor.unpairRight pl) 0) := by
+  have dec (n x y : ℕ) : SubExecNat registerNode_31
+      (registers np t w a d h x y (n + 1)) .norm (registers np t w a d h x y n) :=
+    subExecNat_decSucc_eq rfl (Registers.assembleTotal_set registerPlacement registerPlacement_covers
+      .pending ⟨np, t, w, a, d, h, x, y, n + 1⟩ n)
+  refine RegisterMachine.LoopInvariant.cantor_unpair_edges
+    (fun s t => SubExecNat registerNode_42 s .norm t)
+    (fun n x y => registers np t w a d h x y n)
+    (registerNode_42_zero np t w a d h) ?_ ?_ pl
+  · intro n y _ ih
+    exact subExecNat_nodeSeqContLoop (dec n 0 y) (registerNode_22_step_zero np t w a d h y n) ih
+  · intro n x y _ ih
+    exact subExecNat_nodeSeqContLoop (dec n (x + 1) y) (registerNode_22_step_succ np t w a d h x y n) ih
 
 theorem registerNode_44_runs (np t w a d h s1 : ℕ) (pl s2 : ℕ) :
     SubExecNat registerNode_44 (Berkeley_279.Search.registers np t w a d h s1 s2 pl) .norm
@@ -444,10 +375,10 @@ theorem registerNode_49_runs (np t w d h pl : ℕ) :
   cases pl with
   | zero =>
     simp only [↓reduceIte, Nat.zero_sub] at h41
-    have h42 := registerNode_42_le (np + 1) t w 0 d h 0 0 np (Nat.le_refl 0)
+    have h42 := registerNode_42_zero (np + 1) t w 0 d h 0 np
     have h44 := registerNode_44_runs (np + 1) t w 0 d h 0 0 np
     have h47 := registerNode_47_runs (np + 1) t w d h 0 np 0 0
-    simp only [Nat.zero_sub, Nat.add_zero, Nat.zero_add] at h42 h44 h47
+    simp only [Nat.add_zero, Nat.zero_add] at h44 h47
     simp only [code, np', ↓reduceIte, Cantor.unpairLeft_pair, Cantor.unpairRight_pair]
     exact subExecNat_nodeSeqNorm h41
         (subExecNat_nodeSeqNorm (subExecNat_nodeSeqNorm h42 h44) h47)
@@ -491,99 +422,52 @@ theorem registerNode_56_zero_zero (np w ar d h k pl : ℕ) :
     subExecNat_nodeSeqNorm (registerNode_16_zero np 0 w ar d h k pl) h54
   exact subExecNat_nodeSeqContBrkEsc h55 (subExecNat_decCont1_zero ⟨6, by decide⟩ rfl)
 
-theorem registerNode_57_drain (np w ar d h pl : ℕ) :
-    ∀ s1 t k r_end,
-      SubExecNat registerNode_56 (Berkeley_279.Search.registers np 0 w ar d h (t + s1) (k + s1) pl) (.contBrk 1) r_end →
-      SubExecNat registerNode_57 (Berkeley_279.Search.registers np t w ar d h s1 k pl) .norm r_end := by
-  intro s1; induction s1 with
-  | zero =>
-    intro t k r_end h56_end
-    simp only [Nat.add_zero] at h56_end
-    have hinc1 : SubExecNat registerNode_52 (Berkeley_279.Search.registers np t w ar d h 0 k pl) .norm
-        (Berkeley_279.Search.registers np (t + 1) w ar d h 0 k pl) :=
-      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    have h54 := registerNode_54_runs np w ar d h k pl (t + 1) 0
-    rw [Nat.zero_add] at h54
-    have h55 : SubExecNat registerNode_55 (Berkeley_279.Search.registers np (t + 1) w ar d h 0 k pl) .norm
-        (Berkeley_279.Search.registers np 0 w ar d h (t + 1) k pl) :=
-      subExecNat_nodeSeqNorm (registerNode_16_zero np (t + 1) w ar d h k pl) h54
-    have hdec6 : SubExecNat registerNode_38 (Berkeley_279.Search.registers np 0 w ar d h (t + 1) k pl) (.cont 1)
-        (Berkeley_279.Search.registers np 0 w ar d h t k pl) :=
-      subExecNat_decCont1_succ_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    exact subExecNat_nodeSeqContBrk1 hinc1 (subExecNat_nodeSeqContLoop h55 hdec6 h56_end)
-  | succ m ih =>
-    intro t k r_end h56_end
-    have hinc1 : SubExecNat registerNode_52 (Berkeley_279.Search.registers np t w ar d h (m + 1) k pl) .norm
-        (Berkeley_279.Search.registers np (t + 1) w ar d h (m + 1) k pl) :=
-      subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
-    have h56s := registerNode_56_step_succ np (t + 1) w ar d h m k pl
-    have ih' := ih (t + 1) (k + 1) r_end
-      (by
-        rw [show t + 1 + m = t + (m + 1) by omega,
-          show k + 1 + m = k + (m + 1) by omega]; exact h56_end)
-    exact subExecNat_nodeSeqContLoop hinc1 h56s ih'
+/-- Consume the extra increment after moving the top register back to scratch. -/
+private theorem registerNode_56_reset (np w ar d h pl x k : ℕ)
+    {ex : ProgramTree.Exit} {out : Fin registerCount → ℕ}
+    (rest : SubExecNat registerNode_56 (registers np 0 w ar d h x k pl) ex out) :
+    SubExecNat registerNode_56 (registers np (x + 1) w ar d h 0 k pl) ex out := by
+  have moved := registerNode_54_runs np w ar d h k pl (x + 1) 0
+  rw [Nat.zero_add] at moved
+  have left : SubExecNat registerNode_55 (registers np (x + 1) w ar d h 0 k pl) .norm
+      (registers np 0 w ar d h (x + 1) k pl) :=
+    subExecNat_nodeSeqNorm (registerNode_16_zero np (x + 1) w ar d h k pl) moved
+  have right : SubExecNat registerNode_38 (registers np 0 w ar d h (x + 1) k pl) (.cont 1)
+      (registers np 0 w ar d h x k pl) :=
+    subExecNat_decCont1_succ_eq rfl (Registers.assembleTotal_set registerPlacement registerPlacement_covers
+      .scratch₁ ⟨np, 0, w, ar, d, h, x + 1, k, pl⟩ x)
+  exact subExecNat_nodeSeqContLoop left right rest
 
 /-- `PAIR_CORE_5` (`registerNode_57`): `(t, s1, s2) → (0, 0, s2 + Cantor.pair t s1)`. -/
 theorem registerNode_57_runs (np w ar d h pl : ℕ) (t s1 k : ℕ) :
     SubExecNat registerNode_57 (Berkeley_279.Search.registers np t w ar d h s1 k pl) .norm
       (Berkeley_279.Search.registers np 0 w ar d h 0 (k + Cantor.pair t s1) pl) := by
-  have hloop : ∀ S t0 s10 k0 : ℕ, t0 + s10 = S →
-      SubExecNat registerNode_57 (Berkeley_279.Search.registers np t0 w ar d h s10 k0 pl) .norm
-        (Berkeley_279.Search.registers np 0 w ar d h 0 (k0 + Cantor.pair t0 s10) pl) := by
-    intro S; induction S with
+  have inc (x y k : ℕ) : SubExecNat registerNode_52 (registers np x w ar d h y k pl) .norm
+      (registers np (x + 1) w ar d h y k pl) :=
+    subExecNat_inc_eq (Registers.assembleTotal_set registerPlacement registerPlacement_covers
+      .top ⟨np, x, w, ar, d, h, y, k, pl⟩ (x + 1))
+  -- Run the same Cantor edges backwards, adding one to the accumulator per edge.
+  let file := fun q a => registers np (Cantor.unpair q).1 w ar d h (Cantor.unpair q).2 a pl
+  suffices ran : SubExecNat registerNode_57 (file (Cantor.pair t s1) k) .norm
+      (file 0 (k + Cantor.pair t s1)) by
+    simpa only [file, Cantor.unpair_pair, Cantor.unpair_zero] using ran
+  refine RegisterMachine.LoopInvariant.countdown (fun s t => SubExecNat registerNode_57 s .norm t)
+    file (file 0) ?_ ?_ (Cantor.pair t s1) k
+  · intro a
+    exact subExecNat_nodeSeqContBrk1 (inc 0 0 a)
+      (registerNode_56_reset np w ar d h pl 0 a (registerNode_56_zero_zero np w ar d h a pl))
+  · intro q a target
+    dsimp only [file]
+    rw [Cantor.unpair_succ]
+    rcases Cantor.unpair q with ⟨x, y⟩
+    cases x with
     | zero =>
-      intro t0 s10 k0 hsum
-      have ht0 : t0 = 0 := by omega
-      have hs0 : s10 = 0 := by omega
-      subst ht0; subst hs0
-      have hcp : k0 + Cantor.pair 0 0 = k0 := Nat.add_zero _
-      rw [hcp]
-      exact registerNode_57_drain np w ar d h pl 0 0 k0 _ (registerNode_56_zero_zero np w ar d h k0 pl)
-    | succ m ih =>
-      intro t0 s10 k0 hsum
-      have hinc1 : SubExecNat registerNode_52 (Berkeley_279.Search.registers np t0 w ar d h s10 k0 pl) .norm
-          (Berkeley_279.Search.registers np (t0 + 1) w ar d h s10 k0 pl) :=
-        subExecNat_inc_eq ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨_, _, _, _, _, _, _, _, _⟩ _))
-      -- Lift the diagonal drain directly on `registerNode_57` via `registerNode_57_step_diag`, since
-      -- `(0, m + 1, k0 + s10)` loops `.cont 1` back to `registerNode_57` rather than breaking.
-      have hstep_to_next : ∀ c t_c k_c, t_c + c = m + 1 →
-          SubExecNat registerNode_57 (Berkeley_279.Search.registers np 0 w ar d h m (k_c + c + 1) pl) .norm
-            (Berkeley_279.Search.registers np 0 w ar d h 0 (k0 + Cantor.pair t0 s10) pl) →
-          SubExecNat registerNode_57 (Berkeley_279.Search.registers np t_c w ar d h c k_c pl) .norm
-            (Berkeley_279.Search.registers np 0 w ar d h 0 (k0 + Cantor.pair t0 s10) pl) := by
-        intro c; induction c with
-        | zero =>
-          intro t_c k_c htc hnx
-          simp only [Nat.add_zero] at htc hnx
-          have hi := subExecNat_inc_eq (r := ⟨1, by decide⟩)
-            ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t_c, w, ar, d, h, 0, k_c, pl⟩ (t_c + 1)))
-          have h54 := registerNode_54_runs np w ar d h k_c pl (t_c + 1) 0
-          rw [Nat.zero_add] at h54
-          have h55 : SubExecNat registerNode_55 (Berkeley_279.Search.registers np (t_c + 1) w ar d h 0 k_c pl) .norm
-              (Berkeley_279.Search.registers np 0 w ar d h (t_c + 1) k_c pl) :=
-            subExecNat_nodeSeqNorm (registerNode_16_zero np (t_c + 1) w ar d h k_c pl) h54
-          have hdec6 : SubExecNat registerNode_38 (Berkeley_279.Search.registers np 0 w ar d h (t_c + 1) k_c pl) (.cont 1)
-              (Berkeley_279.Search.registers np 0 w ar d h t_c k_c pl) :=
-            subExecNat_decCont1_succ_eq rfl ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨_, _, _, _, _, _, _, _, _⟩ _))
-          have h56s : SubExecNat registerNode_56 (Berkeley_279.Search.registers np 0 w ar d h t_c k_c pl) (.cont 1)
-              (Berkeley_279.Search.registers np 0 w ar d h m (k_c + 1) pl) := by
-            rw [htc]; exact registerNode_56_step_succ np 0 w ar d h m k_c pl
-          exact subExecNat_nodeSeqContLoop hi (subExecNat_nodeSeqContLoop h55 hdec6 h56s) hnx
-        | succ c' ihc =>
-          intro t_c k_c htc hnx
-          have hi := subExecNat_inc_eq (r := ⟨1, by decide⟩)
-            ((OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t_c, w, ar, d, h, (c' + 1), k_c, pl⟩ (t_c + 1)))
-          have h56s := registerNode_56_step_succ np (t_c + 1) w ar d h c' k_c pl
-          have ihc' := ihc (t_c + 1) (k_c + 1) (by omega)
-            (by rw [show k_c + 1 + c' + 1 = k_c + (c' + 1) + 1 by omega]; exact hnx)
-          exact subExecNat_nodeSeqContLoop hi h56s ihc'
-      have ih' := ih 0 m (k0 + s10 + 1) (by omega)
-      have hcp : k0 + s10 + 1 + Cantor.pair 0 m = k0 + Cantor.pair t0 s10 := by
-        simp only [Cantor.pair_as_triangle, hsum, Nat.zero_add, Cantor.triangle_succ]
-        omega
-      rw [hcp] at ih'
-      exact hstep_to_next s10 t0 k0 hsum ih'
-  exact hloop (t + s1) t s1 k rfl
+      exact subExecNat_nodeSeqContLoop (inc (y + 1) 0 a)
+        (registerNode_56_reset np w ar d h pl (y + 1) a
+          (registerNode_56_step_succ np 0 w ar d h y a pl))
+    | succ x =>
+      exact subExecNat_nodeSeqContLoop (inc x (y + 1) a)
+        (registerNode_56_step_succ np (x + 1) w ar d h y a pl)
 
 theorem registerNode_59_runs (np t w a d h pl : ℕ) :
     SubExecNat registerNode_59 (Berkeley_279.Search.registers np t w a d h 0 0 pl) .norm

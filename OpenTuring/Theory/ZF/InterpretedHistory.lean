@@ -3,7 +3,7 @@ module
 public import OpenTuring.Arithmetic.NativePA.Model
 public import OpenTuring.ClassicalProof.Arithmetic.Translation
 public import OpenTuring.SetTheory.Arithmetic.InterpretedRun
-public import OpenTuring.SetTheory.Membership.ZF
+public import OpenTuring.Theory.ZF.Adapters.Membership
 public import OpenTuring.Theory.ZF.FoundationOmega
 public import OpenTuring.SetTheory.Omega.Peano
 public import OpenTuring.Theory.ZF.Foundation.Models.ZF

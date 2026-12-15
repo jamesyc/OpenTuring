@@ -1,6 +1,7 @@
 module
 import OpenTuring.SetTheory.Membership.DefinableGraphs
 
+set_option warningAsError true in
 assert_not_imported Foundation OpenTuring.SetTheory.Square.Context OpenTuring.Theory.ZF.Axioms
 
 open OpenTuring.Logic.Membership OpenTuring.Logic.FirstOrder

@@ -40,48 +40,59 @@ open OpenTuring.SetTheory.Arithmetic
 
 variable {Q : Type*}
 
-/-- Compile the exact state and head-relative tape of a finite input. -/
+/-- The low bit on the right is the scanned cell. The low bit on the left
+is its immediate neighbor. Absolute position is not encoded. -/
+def zipperStartWith (emit : Nat → Nat → UncheckedSetFormula)
+    (code : Q → Nat) (start : Zipper Q) (c : Levels) : UncheckedSetFormula :=
+  both (emit (code start.state) c.state)
+    (both (emit (packHalf start.project.tape.left) c.left)
+      (emit (packHalf start.project.tape.right₀) c.right))
+
+/-- Compile the state and both half tapes with compact numerals. -/
 def zipperStart (code : Q → Nat) (start : Zipper Q) (c : Levels) : UncheckedSetFormula :=
-  both (numeral (code start.state) c.state)
-    (both (numeral (packHalf start.project.tape.left) c.left)
-      (numeral (packHalf start.project.tape.right₀) c.right))
+  zipperStartWith compactNumeral code start c
 
 def observeState (code : Q → Nat) (state : Q) (c : Levels) : UncheckedSetFormula :=
-  numeral (code state) c.state
+  compactNumeral (code state) c.state
+
+theorem scope_zipperStartWith {emit : Nat → Nat → UncheckedSetFormula}
+    (scope : ∀ n {d a}, a < d → Scoped d (emit n a))
+    (code : Q → Nat) (start : Zipper Q) {d : Nat} {c : Levels}
+    (hc : inScope d c) : Scoped d (zipperStartWith emit code start c) :=
+  (scope_both _ _ _).mpr ⟨scope _ hc.1,
+    (scope_both _ _ _).mpr ⟨scope _ hc.2.1, scope _ hc.2.2⟩⟩
 
 theorem scope_zipperStart (code : Q → Nat) (start : Zipper Q) {d : Nat} {c : Levels}
-    (hc : inScope d c) : Scoped d (zipperStart code start c) := by
-  obtain ⟨hq, hl, hr⟩ := hc
-  simp only [zipperStart, scope_both, scope_numeral _ hq, scope_numeral _ hl, scope_numeral _ hr,
-    and_self]
+    (hc : inScope d c) : Scoped d (zipperStart code start c) :=
+  scope_zipperStartWith (emit := compactNumeral) (fun n {_ _} h => scope_compactNumeral n h) code start hc
 
 theorem scope_observeState (code : Q → Nat) (state : Q) {d : Nat} {c : Levels}
     (hc : inScope d c) : Scoped d (observeState code state c) :=
-  scope_numeral _ hc.1
+  scope_compactNumeral _ hc.1
 
 theorem holds_zipperStart (code : Q → Nat) (start : Zipper Q)
     {V : Type u} {E : V → V → Prop} {d : Nat} {c : Levels} {env : Nat → V} {default : V}
     (hc : inScope d c) :
     holds E (zipperStart code start c) d env default ↔ ZipperStart E code start (levelValue env c) := by
   obtain ⟨hq, hl, hr⟩ := hc
-  simp only [zipperStart, holds_both, holds_numeral _ hq, holds_numeral _ hl, holds_numeral _ hr,
-    ZipperStart, levelValue]
+  simp only [zipperStart, zipperStartWith, holds_both, holds_compactNumeral _ hq,
+    holds_compactNumeral _ hl, holds_compactNumeral _ hr, ZipperStart, levelValue]
 
 theorem holds_observeState (code : Q → Nat) (state : Q)
     {V : Type u} {E : V → V → Prop} {d : Nat} {c : Levels} {env : Nat → V} {default : V}
     (hc : inScope d c) :
     holds E (observeState code state c) d env default ↔ StateObservation E code state (levelValue env c) :=
-  holds_numeral _ hc.1
+  holds_compactNumeral _ hc.1
 
 /-- A closed-history template using a finite input and a caller-supplied endpoint. -/
 def binaryObservation (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
     (terminal : Levels → UncheckedSetFormula) : Formula :=
-  binaryHistory encoding.states encoding.code table (fun _ => zipperStart encoding.code start) terminal 0
+  binaryHistoryCompact encoding.states encoding.code table (fun _ => zipperStart encoding.code start) terminal 0
 
 theorem binaryObservation_closed (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
     (terminal : Levels → UncheckedSetFormula) (scope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
     Closed (binaryObservation encoding table start terminal) :=
-  binaryHistory_closed encoding.states encoding.code table _ terminal
+  binaryHistoryCompact_closed encoding.states encoding.code table _ terminal
     (fun _ hc => scope_zipperStart encoding.code start hc) scope
 
 theorem eval_binaryObservation (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
@@ -92,9 +103,23 @@ theorem eval_binaryObservation (encoding : StateEncoding Q) (table : Transition 
       (holds E (terminal c) d env default ↔ stops (levelValue env c))) :
     eval E (binaryObservation encoding table start terminal) valuation ↔
       HaltingHistory E (BinaryStep E encoding.code table) (fun _ => ZipperStart E encoding.code start) stops :=
-  eval_binaryHistory encoding.states encoding.code table encoding.covers _ terminal
+  eval_binaryHistoryCompact encoding.states encoding.code table encoding.covers _ terminal
     (fun _ hc => scope_zipperStart encoding.code start hc) scope E valuation _ stops
     (fun _ hc => holds_zipperStart encoding.code start hc) semantics
+
+/-- Reproduce the previous flat rows and unary finite input. To reconstruct
+an old observation, also supply its original terminal (using `numeral`). -/
+def binaryObservationUnary (encoding : StateEncoding Q) (table : Transition Q) (start : Zipper Q)
+    (terminal : Levels → UncheckedSetFormula) : Formula :=
+  binaryHistory encoding.states encoding.code table
+    (fun _ => zipperStartWith numeral encoding.code start) terminal 0
+
+theorem binaryObservationUnary_closed (encoding : StateEncoding Q) (table : Transition Q)
+    (start : Zipper Q) (terminal : Levels → UncheckedSetFormula)
+    (scope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
+    Closed (binaryObservationUnary encoding table start terminal) :=
+  binaryHistory_closed encoding.states encoding.code table _ terminal
+    (fun _ hc => scope_zipperStartWith scope_numeral _ _ hc) scope
 
 end OpenTuring.Logic.Membership.UncheckedSetFormula
 
@@ -120,11 +145,11 @@ theorem reads_atState {Q : Type*} (labels : StateEncoding Q) (q : Q) :
 
 theorem reads_left (n : Nat) :
     Reads (fun c => ScopedFormula.numeral n c.left) E (fun c => Numeral E n c.left) :=
-  fun ⦃_ _ _ _⦄ h => holds_numeral _ h.2.1
+  fun ⦃_ _ _ _⦄ h => holds_compactNumeral _ h.2.1
 
 theorem reads_right (n : Nat) :
     Reads (fun c => ScopedFormula.numeral n c.right) E (fun c => Numeral E n c.right) :=
-  fun ⦃_ _ _ _⦄ h => holds_numeral _ h.2.2
+  fun ⦃_ _ _ _⦄ h => holds_compactNumeral _ h.2.2
 
 theorem Reads.both {p q : Observation} {P Q : Configuration V → Prop}
     (left : Reads p E P) (right : Reads q E Q) :
@@ -174,6 +199,24 @@ theorem eval_binaryObservationWith {Q : Type*} {V : Type u} {edge : HistoryEdge}
     (Observation.erase test) (fun _ hc => scope_zipperStart _ _ hc) (Observation.scope test)
     E valuation _ (HistoryEdge.holds_erase steps) _ stops (fun _ hc => holds_zipperStart _ _ hc)
     (Observation.holds_erase reads)
+
+/-- The compact and previous compilers agree in every structure when
+their (possibly different) terminal tests read the same observation. -/
+theorem eval_binaryObservation_iff_unary {Q : Type*} {V : Type u} (labels : StateEncoding Q)
+    (table : Transition Q) (start : Zipper Q) {test old : Observation}
+    {E : V → V → Prop} {stops : Configuration V → Prop}
+    (reads : Observation.Reads test E stops) (previous : Observation.Reads old E stops)
+    (valuation : Nat → V) :
+    eval E (binaryObservationSentence labels table start test).formula valuation ↔
+      eval E (binaryObservationUnary labels table start (Observation.erase old)) valuation := by
+  refine (eval_binaryObservationWith (HistoryEdge.reads_flat labels table) start reads valuation).trans ?_
+  symm
+  refine eval_binaryHistory labels.states labels.code table labels.covers _ (Observation.erase old)
+    (fun _ hc => scope_zipperStartWith scope_numeral _ _ hc) (Observation.scope old)
+    E valuation _ stops ?_ (Observation.holds_erase previous)
+  rintro _ _ _ _ _ _ ⟨hq, hl, hr⟩
+  simp only [zipperStartWith, holds_both, holds_numeral _ hq, holds_numeral _ hl,
+    holds_numeral _ hr, ZipperStart, levelValue]
 
 theorem binaryObservationSentenceWith_congr {Q : Type*} {V : Type u} {first second : HistoryEdge}
     {labels : StateEncoding Q} {table : Transition Q} {E : V → V → Prop}

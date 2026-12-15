@@ -9,3 +9,8 @@ path = "Vendor"
 [[lean_lib]]
 name = "OpenTuring"
 globs = ["OpenTuring.+"]
+
+# Non-default, test-only target. Not part of the OpenTuring import graph.
+[[lean_lib]]
+name = "OTAxiomCheck"
+srcDir = ".github/ci"

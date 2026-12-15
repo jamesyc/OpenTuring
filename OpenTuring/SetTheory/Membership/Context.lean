@@ -1,5 +1,5 @@
 module
-public import OpenTuring.Logic.SetPairs
+public import OpenTuring.SetTheory.Membership.Relations
 
 
 /-! Set operations and schemas for a membership relation. The caller chooses

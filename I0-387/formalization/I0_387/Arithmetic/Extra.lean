@@ -41,7 +41,7 @@ private theorem word_execution {nodes : List (Nat × Nat)}
     cases step : wordStep s c with
     | none => simp [List.foldlM_cons,step] at run
     | some u =>
-      simp only [List.foldlM_cons,step,Option.bind_some] at run
+      simp only [List.foldlM_cons,step] at run
       obtain ⟨next,cont,tailRun⟩ := ih run (fun d hd => allowed d (by simp [hd])) (i+1)
         (by simp at length; omega)
         (by intro j hj
@@ -63,7 +63,9 @@ private theorem word_execution {nodes : List (Nat × Nat)}
         | none => simp [checks,ep,desc] at checked
         | some g =>
           rw [compiled] at eqTemp
-          have small := start_small legal ep
+          have small : pc < 63 := by
+            obtain ⟨inside,size,_⟩ := I0_387.MacroProgram.compiled_bounds compiled
+            exact lt_of_lt_of_le inside size
           have different : pc ≠ 63 := by omega
           have before : i ≠ 511 := by simp at length; omega
           refine ⟨base+64*i+pc,by simp [entry,before,eqTemp],?_⟩
@@ -73,7 +75,7 @@ private theorem word_execution {nodes : List (Nat × Nat)}
               simp [located,I0_387.MacroProgram.exit,different]
             rw [addr]
             exact here
-          have done := placed.relocated_letter closed legal eqTemp compiled cont (by omega) checked ep desc
+          have done := placed.relocated_letter closed eqTemp compiled cont (by omega) checked ep desc
           rw [word_effect legal desc step baseStore bottom] at done
           exact tailRun done
 

@@ -5,6 +5,7 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 public import OpenTuring.Theory.ZF.ORear.ToZF.Interfaces
+public import OpenTuring.Theory.ZF.ORear.Internal.Hull.StageHygiene
 
 /-!
 # Stages toolkit (`OpenTuring.Theory.ZF.ORear.Stages.Basic`)
@@ -23,6 +24,8 @@ open OpenTuring.ClassicalProof.Named OpenTuring.Calculus.ORear
 
 
 namespace ZFStages
+
+open Internal.Hull
 
 /-! ## 1. Generic toolkit -/
 
@@ -138,73 +141,21 @@ theorem hasBound_fStg {K x v : Nat} (hv : v < K ∨ K + 5 ≤ v) :
 
 /-! ## 2a. Generic substitution lemmas -/
 
-theorem subst_of_hasFree_false {x z : Nat} :
-    ∀ (φ : FOFormula), φ.hasFree x = false → φ.subst x z = φ
-  | .bot, _ => rfl
-  | .eq a b, h => by
-    simp only [FOFormula.hasFree, Bool.or_eq_false_iff, natEq_eq_false] at h
-    simp only [FOFormula.subst, ite_eq_right (Ne.symm h.1), ite_eq_right (Ne.symm h.2)]
-  | .mem a b, h => by
-    simp only [FOFormula.hasFree, Bool.or_eq_false_iff, natEq_eq_false] at h
-    simp only [FOFormula.subst, ite_eq_right (Ne.symm h.1), ite_eq_right (Ne.symm h.2)]
-  | .imp φ ψ, h => by
-    simp only [FOFormula.hasFree, Bool.or_eq_false_iff] at h
-    simp only [FOFormula.subst, subst_of_hasFree_false φ h.1, subst_of_hasFree_false ψ h.2]
-  | .all w φ, h => by
-    simp only [FOFormula.subst]
-    if hw : w = x then
-      rw [ite_eq_left hw]
-    else
-      rw [ite_eq_right hw]
-      have h' : φ.hasFree x = false := by
-        have h2 := h
-        simp only [FOFormula.hasFree, natEq_false_of_ne (Ne.symm hw), Bool.not_false,
-          Bool.true_and] at h2
-        exact h2
-      rw [subst_of_hasFree_false φ h']
+theorem subst_of_hasFree_false {x z : Nat} (φ : FOFormula) (h : φ.hasFree x = false) :
+    φ.subst x z = φ := by
+  have d := ZFStagesP.subst_of_hasFree_false (x := x) (z := z) (toFormulaP φ)
+    (by simpa only [toFormulaP_hasFree] using h)
+  simpa only [toFormulaP_subst, FOFormulaP.erase_toFormulaP] using congrArg FOFormulaP.erase d
 
 theorem subst_subst_same {x y z : Nat} {φ : FOFormula} (hxy : x ≠ y) :
     (φ.subst x y).subst x z = φ.subst x y :=
   subst_of_hasFree_false _ (FOFormula.hasFree_subst_self_false hxy φ)
 
-theorem subst_subst_fresh {x y z : Nat} :
-    ∀ (φ : FOFormula), φ.usesVar z = false → (φ.subst x z).subst z y = φ.subst x y
-  | .bot, _ => rfl
-  | .eq a b, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at h
-    simp only [FOFormula.subst]
-    have ha : (if (if a = x then z else a) = z then y else (if a = x then z else a)) =
-        (if a = x then y else a) := by
-      if hax : a = x then rw [ite_eq_left hax, ite_eq_left rfl, ite_eq_left hax]
-      else rw [ite_eq_right hax, ite_eq_right (Ne.symm h.1), ite_eq_right hax]
-    have hb : (if (if b = x then z else b) = z then y else (if b = x then z else b)) =
-        (if b = x then y else b) := by
-      if hbx : b = x then rw [ite_eq_left hbx, ite_eq_left rfl, ite_eq_left hbx]
-      else rw [ite_eq_right hbx, ite_eq_right (Ne.symm h.2), ite_eq_right hbx]
-    rw [ha, hb]
-  | .mem a b, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at h
-    simp only [FOFormula.subst]
-    have ha : (if (if a = x then z else a) = z then y else (if a = x then z else a)) =
-        (if a = x then y else a) := by
-      if hax : a = x then rw [ite_eq_left hax, ite_eq_left rfl, ite_eq_left hax]
-      else rw [ite_eq_right hax, ite_eq_right (Ne.symm h.1), ite_eq_right hax]
-    have hb : (if (if b = x then z else b) = z then y else (if b = x then z else b)) =
-        (if b = x then y else b) := by
-      if hbx : b = x then rw [ite_eq_left hbx, ite_eq_left rfl, ite_eq_left hbx]
-      else rw [ite_eq_right hbx, ite_eq_right (Ne.symm h.2), ite_eq_right hbx]
-    rw [ha, hb]
-  | .imp φ ψ, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff] at h
-    simp only [FOFormula.subst, subst_subst_fresh φ h.1, subst_subst_fresh ψ h.2]
-  | .all w φ, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at h
-    if hwx : w = x then
-      simp only [FOFormula.subst, ite_eq_left hwx, ite_eq_right (Ne.symm h.1),
-        FOFormula.subst_noop φ h.2]
-    else
-      simp only [FOFormula.subst, ite_eq_right hwx, ite_eq_right (Ne.symm h.1),
-        subst_subst_fresh φ h.2]
+theorem subst_subst_fresh {x y z : Nat} (φ : FOFormula) (h : φ.usesVar z = false) :
+    (φ.subst x z).subst z y = φ.subst x y := by
+  have d := ZFStagesP.subst_subst_fresh (x := x) (y := y) (z := z) (toFormulaP φ)
+    (by simpa only [toFormulaP_usesVar] using h)
+  simpa only [toFormulaP_subst, FOFormulaP.erase_toFormulaP] using congrArg FOFormulaP.erase d
 
 theorem usesVar_subst_ne' {v x y : Nat} {φ : FOFormula} (hvy : v ≠ y)
     (h : φ.usesVar v = false) : (φ.subst x y).usesVar v = false :=

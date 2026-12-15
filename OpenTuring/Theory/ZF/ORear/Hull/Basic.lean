@@ -8,6 +8,10 @@ public import OpenTuring.ClassicalProof.Named.ArithmeticSimp
 public import OpenTuring.ClassicalProof.Named.Tautology
 public import OpenTuring.Theory.ZF.ORear.ToZF.Interfaces
 
+import OpenTuring.Theory.ZF.ORear.Internal.Hull.Basics
+import OpenTuring.Theory.ZF.ORear.Internal.Hull.LiftBasicSets
+import OpenTuring.Theory.ZF.ORear.Hull.Schema.Erasure
+
 /-!
 # Hull infrastructure I: ND helpers, singletons, pairs (`OpenTuring.Theory.ZF.ORear.Hull.Basic`)
 
@@ -15,14 +19,13 @@ All lemmas are stated "in general position" (explicit variable names + distinctn
 for an arbitrary context `Γ`, and proved in the empty context then weakened.
 -/
 
-
 @[expose] public section
 
 namespace OpenTuring.Theory.ZF.ORear
 
 open OpenTuring.ClassicalProof.Named OpenTuring.Calculus.ORear
+open Internal.Hull (NDP liftBasicSetsKit toFormulaP)
 open scoped OpenTuring.ClassicalProof.Named.ArithmeticSimp
-
 
 /-- Hygiene side-condition discharger (substitution / binder / freeness computations). -/
 scoped syntax "hyg" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
@@ -131,10 +134,8 @@ namespace H
 
 theorem singEx (kB : BasicSetsKit) (Γ : List FOFormula) (s x z : Nat) (h1 : s ≠ x) (h2 : s ≠
     z) (h3 : z ≠ x) :
-    ND ZFAx Γ (.ex s (fSing s x z)) := by
-  have hp := kB.pair [] s x x z h1 h1 h2 h3 h3
-  refine ofNil (exMono s ?_ hp)
-  exact .impI (allMono z (by taut) ND.hyp0)
+    ND ZFAx Γ (.ex s (fSing s x z)) :=
+  NDP.retract (Internal.Hull.H.singEx (liftBasicSetsKit kB) (Γ.map toFormulaP) s x z h1 h2 h3)
 
 end H
 

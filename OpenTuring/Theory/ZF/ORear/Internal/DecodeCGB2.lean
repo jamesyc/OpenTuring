@@ -4,6 +4,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 public import OpenTuring.Theory.ZF.ORear.Internal.Relativization
+import OpenTuring.Calculus.CGB2.Fold
 
 /-! Decode and relativize internal CGB2 formulas. -/
 
@@ -20,193 +21,35 @@ section DecodeAndRel
 
 variable {M : Type} [PAStructure M] [PAModel M]
 
-def cgbDecStep (L : PAM M → PAM M → PAM M → Prop) (c _arg res : PAM M) : Prop :=
-  (c < 4 ∧ res = if c = 1 then fBotA M else if c = 2 then fBotA M else fImpA (fBotA M) (fBotA M)) ∨
-  (4 ≤ c ∧ (c - 4) % 4 = 0 ∧ ∃ r₁ r₂ : PAM M,
-    L (fstC (PAM M) ((c - 4) / 4)) 0 r₁ ∧ L (sndC (PAM M) ((c - 4) / 4)) 0 r₂ ∧ res = fImpA r₁ r₂) ∨
-  (4 ≤ c ∧ (c - 4) % 4 = 1 ∧ ∃ r₁ : PAM M,
-    L (fstC (PAM M) ((c - 4) / 4)) 0 r₁ ∧ res = fAllA (sndC (PAM M) ((c - 4) / 4)) r₁) ∨
-  (4 ≤ c ∧ (c - 4) % 4 = 2 ∧
-    res = fNegA (fMemA (sndC (PAM M) ((c - 4) / 4)) (fstC (PAM M) ((c - 4) / 4)))) ∨
-  (4 ≤ c ∧ (c - 4) % 4 = 3 ∧
-    res = fNegA (fEqA (fstC (PAM M) ((c - 4) / 4)) (sndC (PAM M) ((c - 4) / 4))))
+private noncomputable def decoderFold : OpenTuring.Calculus.CGB2.Fold M where
+  name x _ := x
+  atom c := if c = 1 then fBotA M else if c = 2 then fBotA M else fImpA (fBotA M) (fBotA M)
+  imp := fImpA
+  all := fAllA
+  mem a b := fNegA (fMemA b a)
+  neq a b := fNegA (fEqA a b)
+  name_fun hx _ := hx
+  atom_fun hc :=
+    paFun_ite (paDef_eq hc (paFun_const 1)) (paFun_const (fBotA M))
+      (paFun_ite (paDef_eq hc (paFun_const 2)) (paFun_const (fBotA M))
+        (paFun_const (fImpA (fBotA M) (fBotA M))))
+  imp_fun := paFun_fImpA
+  all_fun := paFun_fAllA
+  mem_fun ha hb := paFun_fNegA (paFun_fMemA hb ha)
+  neq_fun ha hb := paFun_fNegA (paFun_fEqA ha hb)
 
-theorem cgbDecStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg res : PAM M}
-    (hm : ∀ c' arg' res', c' < c → L₁ c' arg' res' → L₂ c' arg' res')
-    (h : cgbDecStep L₁ c arg res) : cgbDecStep L₂ c arg res := by
-  rcases h with h0 | ⟨hc, hm0, r₁, r₂, hl1, hl2, hr⟩ | ⟨hc, hm1, r₁, hl1, hr⟩ | h2 | h3
-  · exact Or.inl h0
-  · exact Or.inr (Or.inl ⟨hc, hm0, r₁, r₂,
-      hm _ _ _ (fstC_sub4_lt hc) hl1, hm _ _ _ (sndC_sub4_lt hc) hl2, hr⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨hc, hm1, r₁, hm _ _ _ (fstC_sub4_lt hc) hl1, hr⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl h2)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr h3)))
-
-private theorem mod4_cases (c : PAM M) :
-    c % 4 = 0 ∨ c % 4 = 1 ∨ c % 4 = 2 ∨ c % 4 = 3 := by
-  have h4pos : (0 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 0 < 4)
-  have hlt : c % 4 < (4 : PAM M) := mod_lt_pam c h4pos
-  by_cases h0 : c % 4 = 0
-  · exact Or.inl h0
-  · have h1le : (1 : PAM M) ≤ c % 4 := by
-      have hpos : 0 < c % 4 := lt_of_le_of_ne (zero_le_pam _) (Ne.symm h0)
-      rcases hpos with ⟨k, hk⟩
-      exact ⟨k, by rw [← hk]; ring⟩
-    by_cases h1 : c % 4 = 1
-    · exact Or.inr (Or.inl h1)
-    · have h2le : (2 : PAM M) ≤ c % 4 := by
-        have hlt1 : (1 : PAM M) < c % 4 := lt_of_le_of_ne h1le (Ne.symm h1)
-        rcases hlt1 with ⟨k, hk⟩
-        exact ⟨k, by rw [← hk]; ring⟩
-      by_cases h2 : c % 4 = 2
-      · exact Or.inr (Or.inr (Or.inl h2))
-      · have h3le : (3 : PAM M) ≤ c % 4 := by
-          have hlt2 : (2 : PAM M) < c % 4 := lt_of_le_of_ne h2le (Ne.symm h2)
-          rcases hlt2 with ⟨k, hk⟩
-          exact ⟨k, by rw [← hk]; ring⟩
-        have hlt3 : c % 4 < (3 : PAM M) + 1 := by
-          simpa [show (3 : PAM M) + 1 = 4 by ring] using hlt
-        exact Or.inr (Or.inr (Or.inr (le_antisymm (lt_add_one_iff_le.mp hlt3) h3le)))
-
-private theorem mod4_ne {a b : ℕ} (hab : a ≠ b) {x : PAM M}
-    (ha : x = (a : PAM M)) (hb : x = (b : PAM M)) : False :=
-  hab (natCast_inj_pam.mp (ha.symm.trans hb))
-
-noncomputable def cgbDecSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := cgbDecStep
-  mono := cgbDecStep_mono
-  det {L₁ L₂ c arg r₁ r₂} hdet hs1 hs2 := by
-    rcases hs1 with ⟨hc0, hr1⟩ | ⟨hc, hm0, a₁, b₁, hl11, hl12, hr1⟩ | ⟨hc, hm1, a₁, hl11, hr1⟩ |
-        ⟨hc, hm2, hr1⟩ | ⟨hc, hm3, hr1⟩ <;>
-    rcases hs2 with ⟨hc0', hr2⟩ | ⟨hc', hm0', a₂, b₂, hl21, hl22, hr2⟩ | ⟨hc', hm1', a₂, hl21,
-      hr2⟩ |
-        ⟨hc', hm2', hr2⟩ | ⟨hc', hm3', hr2⟩
-    · exact hr1.trans hr2.symm
-    · exact absurd hc0 (not_lt_of_ge hc')
-    · exact absurd hc0 (not_lt_of_ge hc')
-    · exact absurd hc0 (not_lt_of_ge hc')
-    · exact absurd hc0 (not_lt_of_ge hc')
-    · exact absurd hc0' (not_lt_of_ge hc)
-    · have ha : a₁ = a₂ := hdet _ _ _ _ (fstC_sub4_lt hc) hl11 hl21
-      have hb : b₁ = b₂ := hdet _ _ _ _ (sndC_sub4_lt hc) hl12 hl22
-      rw [hr1, hr2, ha, hb]
-    · exact False.elim (mod4_ne (by decide : 0 ≠ 1) (by simpa using hm0) (by simpa using hm1'))
-    · exact False.elim (mod4_ne (by decide : 0 ≠ 2) (by simpa using hm0) (by simpa using hm2'))
-    · exact False.elim (mod4_ne (by decide : 0 ≠ 3) (by simpa using hm0) (by simpa using hm3'))
-    · exact absurd hc0' (not_lt_of_ge hc)
-    · exact False.elim (mod4_ne (by decide : 1 ≠ 0) (by simpa using hm1) (by simpa using hm0'))
-    · have ha : a₁ = a₂ := hdet _ _ _ _ (fstC_sub4_lt hc) hl11 hl21
-      rw [hr1, hr2, ha]
-    · exact False.elim (mod4_ne (by decide : 1 ≠ 2) (by simpa using hm1) (by simpa using hm2'))
-    · exact False.elim (mod4_ne (by decide : 1 ≠ 3) (by simpa using hm1) (by simpa using hm3'))
-    · exact absurd hc0' (not_lt_of_ge hc)
-    · exact False.elim (mod4_ne (by decide : 2 ≠ 0) (by simpa using hm2) (by simpa using hm0'))
-    · exact False.elim (mod4_ne (by decide : 2 ≠ 1) (by simpa using hm2) (by simpa using hm1'))
-    · exact hr1.trans hr2.symm
-    · exact False.elim (mod4_ne (by decide : 2 ≠ 3) (by simpa using hm2) (by simpa using hm3'))
-    · exact absurd hc0' (not_lt_of_ge hc)
-    · exact False.elim (mod4_ne (by decide : 3 ≠ 0) (by simpa using hm3) (by simpa using hm0'))
-    · exact False.elim (mod4_ne (by decide : 3 ≠ 1) (by simpa using hm3) (by simpa using hm1'))
-    · exact False.elim (mod4_ne (by decide : 3 ≠ 2) (by simpa using hm3) (by simpa using hm2'))
-    · exact hr1.trans hr2.symm
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc : PAFunN 3 (fun xs ↦ entryC (fe xs)) := paFun_entryC hfe
-    have hfr : PAFunN 3 (fun xs ↦ entryRes (fe xs)) := paFun_entryRes hfe
-    have hsub : PAFunN 3 (fun xs ↦ entryC (fe xs) - 4) := paFun_sub hfc (paFun_const 4)
-    have hdiv : PAFunN 3 (fun xs ↦ (entryC (fe xs) - 4) / 4) := paFun_div hsub (paFun_const 4)
-    have hp1 : PAFunN 3 (fun xs ↦ fstC (PAM M) ((entryC (fe xs) - 4) / 4)) := paFun_fstC hdiv
-    have hp2 : PAFunN 3 (fun xs ↦ sndC (PAM M) ((entryC (fe xs) - 4) / 4)) := paFun_sndC hdiv
-    have hcpos : PADefN 3 (fun xs ↦ (4 : PAM M) ≤ entryC (fe xs)) :=
-      paDef_le (paFun_const 4) hfc
-    have hmod : PAFunN 3 (fun xs ↦ (entryC (fe xs) - 4) % 4) := paFun_mod hsub (paFun_const 4)
-    have hd0 := paDef_and (paDef_lt hfc (paFun_const 4))
-      (paDef_eq hfr (paFun_ite (paDef_eq hfc (paFun_const 1)) (paFun_const (fBotA M))
-        (paFun_ite (paDef_eq hfc (paFun_const 2)) (paFun_const (fBotA M))
-          (paFun_const (fImpA (fBotA M) (fBotA M))))))
-    have hdI := paDef_and hcpos (paDef_and (paDef_eq hmod (paFun_const 0))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken hp1))
-          (paFun_const 0) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken hp2))
-            (paFun_const 0) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_fImpA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4)))))))))
-    have hdQ := paDef_and hcpos (paDef_and (paDef_eq hmod (paFun_const 1))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken hp1)
-          (paFun_const 0) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_fAllA (paFun_weaken hp2) (paFun_proj (Fin.last 3)))))))
-    have hdM := paDef_and hcpos (paDef_and (paDef_eq hmod (paFun_const 2))
-      (paDef_eq hfr (paFun_fNegA (paFun_fMemA hp2 hp1))))
-    have hdE := paDef_and hcpos (paDef_and (paDef_eq hmod (paFun_const 3))
-      (paDef_eq hfr (paFun_fNegA (paFun_fEqA hp1 hp2))))
-    exact paDefN_congr (fun xs ↦ by
-      dsimp only [cgbDecStep, fe]
-      try simp only [Fin.snoc_last, Fin.snoc_castSucc, Fin.init_snoc]; try exact Iff.rfl)
-      (paDef_or hd0 (paDef_or hdI (paDef_or hdQ (paDef_or hdM hdE))))
-  step_ex c arg ih := by
-    by_cases hc0 : c < 4
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := cgbDecStep) cgbDecStep_mono c arg
-          (if c = 1 then fBotA M else if c = 2 then fBotA M else fImpA (fBotA M) (fBotA M))
-          (Or.inl ⟨hc0, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hcpos : 4 ≤ c := le_of_not_gt hc0
-      rcases mod4_cases (c - 4) with hm0 | hm1 | hm2 | hm3
-      · obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fstC (PAM M) ((c - 4) / 4)) (fstC_sub4_lt hcpos) 0
-        obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (sndC (PAM M) ((c - 4) / 4)) (sndC_sub4_lt hcpos) 0
-        obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-          treeTrace_extend2 (Step := cgbDecStep) cgbDecStep_mono ht1 hl1 ht2 hl2 c arg
-            (fImpA r1 r2) (fstC_sub4_lt hcpos) (sndC_sub4_lt hcpos)
-            (fun _ l1 l2 ↦ Or.inr (Or.inl ⟨hcpos, hm0, r1, r2, l1, l2, rfl⟩))
-        exact ⟨n, a, d, res, htr, hb⟩
-      · obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fstC (PAM M) ((c - 4) / 4)) (fstC_sub4_lt hcpos) 0
-        obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-          treeTrace_extend1 (Step := cgbDecStep) cgbDecStep_mono ht1 hl1 c arg
-            (fAllA (sndC (PAM M) ((c - 4) / 4)) r1) (fstC_sub4_lt hcpos)
-            (fun _ l1 ↦ Or.inr (Or.inr (Or.inl ⟨hcpos, hm1, r1, l1, rfl⟩)))
-        exact ⟨n, a, d, res, htr, hb⟩
-      · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-          treeTrace_singleton (Step := cgbDecStep) cgbDecStep_mono c arg
-            (fNegA (fMemA (sndC (PAM M) ((c - 4) / 4)) (fstC (PAM M) ((c - 4) / 4))))
-            (Or.inr (Or.inr (Or.inr (Or.inl ⟨hcpos, hm2, rfl⟩))))
-        exact ⟨n, a, d, res, htr, hb⟩
-      · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-          treeTrace_singleton (Step := cgbDecStep) cgbDecStep_mono c arg
-            (fNegA (fEqA (fstC (PAM M) ((c - 4) / 4)) (sndC (PAM M) ((c - 4) / 4))))
-            (Or.inr (Or.inr (Or.inr (Or.inr ⟨hcpos, hm3, rfl⟩))))
-        exact ⟨n, a, d, res, htr, hb⟩
-
-/-- Internal decoder `cgbDecA` mirroring `CGB2ToZFDecode.cgbDec` (`C_NEQ + G_B2`). -/
-noncomputable def cgbDecA (c : PAM M) : PAM M :=
-  (cgbDecSpec M).eval c 0
+/-- Internal decoder mirroring `CGB2ToZFDecode.cgbDec` (`C_NEQ + G_B2`). -/
+@[no_expose] noncomputable def cgbDecA (c : PAM M) : PAM M :=
+  decoderFold.formula c
 
 theorem paFun_cgbDecA {k : ℕ} {fc : (Fin k → PAM M) → PAM M} (hc : PAFunN k fc) :
     PAFunN k (fun xs ↦ cgbDecA (fc xs)) :=
-  (cgbDecSpec M).paFun_app hc (paFun_const 0)
+  decoderFold.formula_defined hc
 
 theorem cgbDecA_lt4 {c : PAM M} (hc : c < 4) :
     cgbDecA c =
-      if c = 1 then fBotA M else if c = 2 then fBotA M else fImpA (fBotA M) (fBotA M) := by
-  have h := (cgbDecSpec M).spec c 0
-  unfold cgbDecA
-  rcases h with ⟨_, hr⟩ | ⟨hpos, _⟩ | ⟨hpos, _⟩ | ⟨hpos, _⟩ | ⟨hpos, _⟩
-  · exact hr
-  · exact absurd hc (not_lt_of_ge hpos)
-  · exact absurd hc (not_lt_of_ge hpos)
-  · exact absurd hc (not_lt_of_ge hpos)
-  · exact absurd hc (not_lt_of_ge hpos)
+      if c = 1 then fBotA M else if c = 2 then fBotA M else fImpA (fBotA M) (fBotA M) :=
+  decoderFold.formula_atom hc
 
 theorem cgbDecA_zero : cgbDecA (0 : PAM M) = fImpA (fBotA M) (fBotA M) := by
   have h4pos : (0 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 0 < 4)
@@ -217,95 +60,21 @@ theorem cgbDecA_one : cgbDecA (1 : PAM M) = fBotA M := by
   have h1lt4 : (1 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 1 < 4)
   rw [cgbDecA_lt4 h1lt4, ite_eq_left rfl]
 
-private theorem cgbDecA_pos_eq {c : PAM M} (hc : 4 ≤ c) :
-    ((c - 4) % 4 = 0 → cgbDecA c = fImpA (cgbDecA (fstC (PAM M) ((c - 4) / 4)))
-      (cgbDecA (sndC (PAM M) ((c - 4) / 4)))) ∧
-    ((c - 4) % 4 = 1 → cgbDecA c =
-      fAllA (sndC (PAM M) ((c - 4) / 4)) (cgbDecA (fstC (PAM M) ((c - 4) / 4)))) ∧
-    ((c - 4) % 4 = 2 → cgbDecA c =
-      fNegA (fMemA (sndC (PAM M) ((c - 4) / 4)) (fstC (PAM M) ((c - 4) / 4)))) ∧
-    ((c - 4) % 4 = 3 → cgbDecA c =
-      fNegA (fEqA (fstC (PAM M) ((c - 4) / 4)) (sndC (PAM M) ((c - 4) / 4)))) := by
-  have h := (cgbDecSpec M).spec c 0
-  unfold cgbDecA at h ⊢
-  rcases h with ⟨hc0, _⟩ | ⟨_, hm0, r₁, r₂, ⟨_, hr1⟩, ⟨_, hr2⟩, hres⟩ |
-      ⟨_, hm1, r₁, ⟨_, hr1⟩, hres⟩ | ⟨_, hm2, hres⟩ | ⟨_, hm3, hres⟩
-  · exact absurd hc0 (not_lt_of_ge hc)
-  · refine ⟨fun _ ↦ by rw [hres, hr1, hr2], ?_, ?_, ?_⟩
-    · intro h1
-      exact False.elim (mod4_ne (by decide : 0 ≠ 1) (by simpa using hm0) (by simpa using h1))
-    · intro h2
-      exact False.elim (mod4_ne (by decide : 0 ≠ 2) (by simpa using hm0) (by simpa using h2))
-    · intro h3
-      exact False.elim (mod4_ne (by decide : 0 ≠ 3) (by simpa using hm0) (by simpa using h3))
-  · refine ⟨?_, fun _ ↦ by rw [hres, hr1], ?_, ?_⟩
-    · intro h0
-      exact False.elim (mod4_ne (by decide : 1 ≠ 0) (by simpa using hm1) (by simpa using h0))
-    · intro h2
-      exact False.elim (mod4_ne (by decide : 1 ≠ 2) (by simpa using hm1) (by simpa using h2))
-    · intro h3
-      exact False.elim (mod4_ne (by decide : 1 ≠ 3) (by simpa using hm1) (by simpa using h3))
-  · refine ⟨?_, ?_, fun _ ↦ hres, ?_⟩
-    · intro h0
-      exact False.elim (mod4_ne (by decide : 2 ≠ 0) (by simpa using hm2) (by simpa using h0))
-    · intro h1
-      exact False.elim (mod4_ne (by decide : 2 ≠ 1) (by simpa using hm2) (by simpa using h1))
-    · intro h3
-      exact False.elim (mod4_ne (by decide : 2 ≠ 3) (by simpa using hm2) (by simpa using h3))
-  · refine ⟨?_, ?_, ?_, fun _ ↦ hres⟩
-    · intro h0
-      exact False.elim (mod4_ne (by decide : 3 ≠ 0) (by simpa using hm3) (by simpa using h0))
-    · intro h1
-      exact False.elim (mod4_ne (by decide : 3 ≠ 1) (by simpa using hm3) (by simpa using h1))
-    · intro h2
-      exact False.elim (mod4_ne (by decide : 3 ≠ 2) (by simpa using hm3) (by simpa using h2))
-
-private theorem div_mod_four_mul_add (q r : PAM M) (hr : r < 4) :
-    (4 * q + r) / 4 = q ∧ (4 * q + r) % 4 = r :=
-  (div_mod_eq_iff (a := 4 * q + r) (b := 4) (q := q) (r := r) hr).mpr rfl
-
-private theorem code_div_mod {c p r : PAM M} (hc : c = 4 * p + r + 4) (hr : r < 4) :
-    4 ≤ c ∧ (c - 4) / 4 = p ∧ (c - 4) % 4 = r := by
-  subst hc
-  refine ⟨le_of_le_of_eq (le_add_right_pam 4 (4 * p + r)) (add_comm _ _), ?_⟩
-  rw [add_sub_cancel_right_pam]
-  exact div_mod_four_mul_add p r hr
-
 theorem cgbDecA_cI {a b : PAM M} (_h0 : cIA (PAM M) a b ≠ 0) :
-    cgbDecA (cIA (PAM M) a b) = fImpA (cgbDecA a) (cgbDecA b) := by
-  have h4pos : (0 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 0 < 4)
-  obtain ⟨hc, hq, hr⟩ := code_div_mod (c := cIA (PAM M) a b) (p := pairC (PAM M) a b) (r := 0)
-    (by rw [cIA_pam_eq]; ring) h4pos
-  have heq := (cgbDecA_pos_eq hc).1 hr
-  rw [hq, fstC_pairC_pam, sndC_pairC_pam] at heq
-  exact heq
+    cgbDecA (cIA (PAM M) a b) = fImpA (cgbDecA a) (cgbDecA b) :=
+  decoderFold.formula_cIA a b
 
 theorem cgbDecA_cQ (x a : PAM M) :
-    cgbDecA (cQA (PAM M) x a) = fAllA x (cgbDecA a) := by
-  have h1lt4 : (1 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 1 < 4)
-  obtain ⟨hc, hq, hr⟩ := code_div_mod (c := cQA (PAM M) x a) (p := pairC (PAM M) a x) (r := 1)
-    (by rw [cQA_pam_eq]; ring) h1lt4
-  have heq := (cgbDecA_pos_eq hc).2.1 hr
-  rw [hq, fstC_pairC_pam, sndC_pairC_pam] at heq
-  exact heq
+    cgbDecA (cQA (PAM M) x a) = fAllA x (cgbDecA a) :=
+  decoderFold.formula_cQA x a
 
 theorem cgbDecA_cM (a b : PAM M) :
-    cgbDecA (cMA (PAM M) a b) = fNegA (fMemA b a) := by
-  have h2lt4 : (2 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 2 < 4)
-  obtain ⟨hc, hq, hr⟩ := code_div_mod (c := cMA (PAM M) a b) (p := pairC (PAM M) a b) (r := 2)
-    (by rw [cMA_pam_eq]; ring) h2lt4
-  have heq := (cgbDecA_pos_eq hc).2.2.1 hr
-  rw [hq, fstC_pairC_pam, sndC_pairC_pam] at heq
-  exact heq
+    cgbDecA (cMA (PAM M) a b) = fNegA (fMemA b a) :=
+  decoderFold.formula_cMA a b
 
 theorem cgbDecA_cE (a b : PAM M) :
-    cgbDecA (cEA (PAM M) a b) = fNegA (fEqA a b) := by
-  have h3lt4 : (3 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 3 < 4)
-  obtain ⟨hc, hq, hr⟩ := code_div_mod (c := cEA (PAM M) a b) (p := pairC (PAM M) a b) (r := 3)
-    (by rw [cEA_pam_eq]; ring) h3lt4
-  have heq := (cgbDecA_pos_eq hc).2.2.2 hr
-  rw [hq, fstC_pairC_pam, sndC_pairC_pam] at heq
-  exact heq
+    cgbDecA (cEA (PAM M) a b) = fNegA (fEqA a b) :=
+  decoderFold.formula_cEA a b
 
 theorem cgbDecA_cF : cgbDecA (cFA (PAM M)) = fBotA M := by
   have h2lt4 : (2 : PAM M) < 4 := by simpa using pam_nat_lt (M := M) (by decide : 2 < 4)
@@ -326,14 +95,18 @@ theorem freshVarA_cgbDecA_le (c : PAM M) : freshVarA (cgbDecA c) ≤ c := by
     have i2 := le_trans (ih _ hlt2) (le_of_lt hlt2)
     have hp1 : fstC (PAM M) ((c₀ - 4) / 4) + 1 ≤ c₀ := add_one_le_of_lt hlt1
     have hp2 : sndC (PAM M) ((c₀ - 4) / 4) + 1 ≤ c₀ := add_one_le_of_lt hlt2
-    rcases mod4_cases (c₀ - 4) with hm0 | hm1 | hm2 | hm3
-    · rw [(cgbDecA_pos_eq hcpos).1 hm0, freshVarA_imp, max_le_iff]
+    rcases code_casesA hcpos with ⟨_, he⟩ | ⟨_, he⟩ | ⟨_, he⟩ | ⟨_, he⟩
+    · nth_rw 1 [he]
+      rw [cgbDecA_cI (cIA_ne_zero _ _), freshVarA_imp, max_le_iff]
       exact ⟨i1, i2⟩
-    · rw [(cgbDecA_pos_eq hcpos).2.1 hm1, freshVarA_all, max_le_iff]
+    · nth_rw 1 [he]
+      rw [cgbDecA_cQ, freshVarA_all, max_le_iff]
       exact ⟨hp2, i1⟩
-    · rw [(cgbDecA_pos_eq hcpos).2.2.1 hm2]
+    · nth_rw 1 [he]
+      rw [cgbDecA_cM]
       simp [fNegA, fBotA, freshVarA_imp, freshVarA_mem, hp1, hp2, zero_le_pam]
-    · rw [(cgbDecA_pos_eq hcpos).2.2.2 hm3]
+    · nth_rw 1 [he]
+      rw [cgbDecA_cE]
       simp [fNegA, fBotA, freshVarA_imp, freshVarA_eq, hp1, hp2, zero_le_pam]
 
 /-! ### `fWFA`-Relativizer `relKA` and `cgbRelA` -/
@@ -345,130 +118,25 @@ def relKStep (L : PAM M → PAM M → PAM M → Prop) (φ K res : PAM M) : Prop 
   (fTagA φ = 5 ∧ ∃ r₁ : PAM M,
     L (fArg2A φ) K r₁ ∧ res = fAllA (fArg1A φ) (fImpA (fWFA K (fArg1A φ)) r₁))
 
+/-- Same atomic and implication rules as membership relativization. Here the
+guard is a formula with its own hierarchy binders, not an atom `x ∈ K`. -/
+noncomputable def relKAlgebra (M : Type) [PAStructure M] [PAModel M] : FormulaAlgebra M :=
+  { relativizeWFAlgebra M with
+    quantify c K r := fAllA (fArg1A c) (fImpA (fWFA K (fArg1A c)) r)
+    quantify_fun hc hK hr :=
+      paFun_fAllA (paFun_fArg1A hc) (paFun_fImpA (paFun_fWFA hK (paFun_fArg1A hc)) hr) }
+
+noncomputable def relKSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M :=
+  (relKAlgebra M).toSpecAs relKStep (by
+    funext L c K r
+    apply propext
+    simp only [relKStep, FormulaAlgebra.step, formulaStep, relKAlgebra, relativizeWFAlgebra,
+      or_and_right, or_assoc])
+
 theorem relKStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {φ K res : PAM M}
     (hm : ∀ φ' K' res', φ' < φ → L₁ φ' K' res' → L₂ φ' K' res')
-    (h : relKStep L₁ φ K res) : relKStep L₂ φ K res := by
-  rcases h with h0 | ⟨h4, r₁, r₂, hl1, hl2, hr⟩ | ⟨h5, r₁, hl1, hr⟩
-  · exact Or.inl h0
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := φ)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hl1, hm _ _ _ hlt.2 hl2, hr⟩)
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := φ)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hl1, hr⟩)
-
-noncomputable def relKSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := relKStep
-  mono := relKStep_mono
-  det {L₁ L₂ φ K r₁ r₂} hdet hs1 hs2 := by
-    rcases hs1 with ⟨ht1, hr1⟩ | ⟨h41, a₁, b₁, hl11, hl12, hr1⟩ | ⟨h51, a₁, hl11, hr1⟩ <;>
-    rcases hs2 with ⟨ht2, hr2⟩ | ⟨h42, a₂, b₂, hl21, hl22, hr2⟩ | ⟨h52, a₂, hl21, hr2⟩
-    · exact hr1.trans hr2.symm
-    · exact False.elim (tag03_disj' ht1 4 (by simpa only [Nat.cast_ofNat] using h42))
-    · exact False.elim (tag03_disj' ht1 5 (by simpa only [Nat.cast_ofNat] using h52))
-    · exact False.elim (tag03_disj' ht2 4 (by simpa only [Nat.cast_ofNat] using h41))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := φ)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using h41))
-      have ha : a₁ = a₂ := hdet _ _ _ _ hlt.1 hl11 hl21
-      have hb : b₁ = b₂ := hdet _ _ _ _ hlt.2 hl12 hl22
-      rw [hr1, hr2, ha, hb]
-    · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using h41)
-        (by simpa only [Nat.cast_ofNat] using h52))
-    · exact False.elim (tag03_disj' ht2 5 (by simpa only [Nat.cast_ofNat] using h51))
-    · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using h42)
-        (by simpa only [Nat.cast_ofNat] using h51))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := φ)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using h51))
-      have ha : a₁ = a₂ := hdet _ _ _ _ hlt.2 hl11 hl21
-      rw [hr1, hr2, ha]
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc : PAFunN 3 (fun xs ↦ entryC (fe xs)) := paFun_entryC hfe
-    have hfk : PAFunN 3 (fun xs ↦ entryArg (fe xs)) := paFun_entryArg hfe
-    have hfr : PAFunN 3 (fun xs ↦ entryRes (fe xs)) := paFun_entryRes hfe
-    have htag : PAFunN 3 (fun xs ↦ fTagA (entryC (fe xs))) := paFun_fTagA hfc
-    have ha1 : PAFunN 3 (fun xs ↦ fArg1A (entryC (fe xs))) := paFun_fArg1A hfc
-    have ha2 : PAFunN 3 (fun xs ↦ fArg2A (entryC (fe xs))) := paFun_fArg2A hfc
-    have hd03 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 0))
-        (paDef_or (paDef_eq htag (paFun_const 1))
-          (paDef_or (paDef_eq htag (paFun_const 2)) (paDef_eq htag (paFun_const 3)))))
-      (paDef_eq hfr hfc)
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfk)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfk)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_fImpA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfk) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_fAllA (paFun_weaken ha1)
-            (paFun_fImpA (paFun_fWFA (paFun_weaken hfk) (paFun_weaken ha1))
-              (paFun_proj (Fin.last 3)))))))
-    exact paDefN_congr (fun xs ↦ by
-      dsimp only [relKStep, fe]
-      try simp only [Fin.snoc_last, Fin.snoc_castSucc, Fin.init_snoc]; try exact Iff.rfl)
-      (paDef_or hd03 (paDef_or hd4 hd5))
-  step_ex c K ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relKStep) relKStep_mono c K c
-          (Or.inl ⟨Or.inl ht, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relKStep) relKStep_mono c K c
-          (Or.inl ⟨Or.inr (Or.inl ht), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relKStep) relKStep_mono c K c
-          (Or.inl ⟨Or.inr (Or.inr (Or.inl ht)), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relKStep) relKStep_mono c K c
-          (Or.inl ⟨Or.inr (Or.inr (Or.inr ht)), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 K
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 K
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := relKStep) relKStep_mono ht1 hl1 ht2 hl2 c K
-          (fImpA r1 r2) hlt.1 hlt.2 (fun _ l1 l2 ↦ Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 K
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := relKStep) relKStep_mono ht1 hl1 c K
-          (fAllA (fArg1A c) (fImpA (fWFA K (fArg1A c)) r1)) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
+    (h : relKStep L₁ φ K res) : relKStep L₂ φ K res :=
+  (relKSpec M).mono hm h
 
 /-- Relativize all universal quantifiers in `φ` to `fWFA K` (matching `CGB2ToZFDecode.relK`). -/
 noncomputable def relKA (K φ : PAM M) : PAM M :=
@@ -509,26 +177,16 @@ theorem paFun_cgbRelA {k : ℕ} {fK fc : (Fin k → PAM M) → PAM M}
 
 @[simp] theorem relKA_imp (K φ ψ : PAM M) :
     relKA K (fImpA φ ψ) = fImpA (relKA K φ) (relKA K ψ) := by
-  have h := (relKSpec M).spec (fImpA φ ψ) K
-  unfold relKA
-  rcases h with ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (tag03_disj' ht 4 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [relKA, relKSpec, FormulaAlgebra.toSpecAs_eq, relKAlgebra, relativizeWFAlgebra]
+    using! (relKAlgebra M).eval_imp K φ ψ
 
 @[simp] theorem relKA_neg (K φ : PAM M) : relKA K (fNegA φ) = fNegA (relKA K φ) := by
   simp [fNegA]
 
 @[simp] theorem relKA_all (K x φ : PAM M) :
     relKA K (fAllA x φ) = fAllA x (fImpA (fWFA K x) (relKA K φ)) := by
-  have h := (relKSpec M).spec (fAllA x φ) K
-  unfold relKA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (tag03_disj' ht 5 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (fTag_absurd' 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg1A_all] at hr; rw [fArg2A_all] at hr1; rw [hr, hr1]
+  simpa only [relKA, relKSpec, FormulaAlgebra.toSpecAs_eq, relKAlgebra, relativizeWFAlgebra, fArg1A_all]
+    using! (relKAlgebra M).eval_all K x φ
 
 theorem relKA_hasBound {K x : PAM M} (hx : x < K) (φ : PAM M) :
     hasBoundA x (relKA K φ) = hasBoundA x φ := by
@@ -687,7 +345,7 @@ noncomputable def wfMapSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec
             (paFun_proj (Fin.last 3))))))
     exact paDefN_congr (fun xs ↦ by
       dsimp only [wfMapStep, fe]
-      try simp only [Fin.snoc_last, Fin.init_snoc]; try exact Iff.rfl)
+      simp only [Fin.snoc_last, Fin.init_snoc])
       (paDef_or hd0 hd1)
   step_ex S K ih := by
     by_cases hS : S = 0
@@ -934,7 +592,7 @@ noncomputable def freeVarsUpToSpec (M : Type) [PAStructure M] [PAModel M] : Tree
             (paFun_proj (Fin.last 3))))))
     exact paDefN_congr (fun xs ↦ by
       dsimp only [freeVarsUpToStep, fe]
-      try simp only [Fin.snoc_last, Fin.init_snoc]; try exact Iff.rfl)
+      simp only [Fin.snoc_last, Fin.init_snoc])
       (paDef_or hd0 hd1)
   step_ex n φ ih := by
     by_cases hn : n = 0

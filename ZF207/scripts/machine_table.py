@@ -13,10 +13,15 @@ GROUPS, HEIGHT = 5, 42
 rows = {}
 for line in TABLE.read_text().splitlines():
     q, b, w, d, t = line.split()
-    rows[int(q), int(b)] = f"\\texttt{{{w}{d}{t}}}"
+    key = int(q), int(b)
+    if key in rows:
+        raise SystemExit(f"Duplicate transition for state and bit: {key}")
+    rows[key] = f"\\texttt{{{w}{d}{t}}}"
 states = len(rows) // 2
-assert set(rows) == {(q, b) for q in range(states) for b in (0, 1)}
-assert states <= GROUPS * HEIGHT
+if states > GROUPS * HEIGHT:
+    raise SystemExit(f"Table exceeds the paper layout of {GROUPS * HEIGHT} states")
+if not rows or set(rows) != {(q, b) for q in range(states) for b in (0, 1)}:
+    raise SystemExit("Expected one transition per bit for each state numbered from zero")
 
 lines = [
     "\\begin{center}",

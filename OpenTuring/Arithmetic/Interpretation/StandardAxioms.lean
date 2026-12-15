@@ -11,7 +11,7 @@ variable {Target : Language} (ι : Interp Target)
 
 /-- `∀e (Mark e → Ĵσ)` for a sentence `σ`, as a proposition. -/
 def kaxP (σ : Sentence ℒₒᵣ) : Proposition Target :=
-  ∀¹ (∼tpl ι.mark ![#0] ⋎ Jx ι #0 (Rew.castLE (by simp : 0 ≤ 1) ▹ (Rewriting.emb σ : Proposition ℒₒᵣ)))
+  ∀¹ (∼tplFor ι.mark ![#0] ⋎ Jx ι #0 (Rew.castLE (by simp : 0 ≤ 1) ▹ (Rewriting.emb σ : Proposition ℒₒᵣ)))
 
 section
 variable [Target.Encodable] [Target.LORDefinable]

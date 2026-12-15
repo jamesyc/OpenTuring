@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import publication as ci
 from check_consumers import CASES, expected_modules
+from check_library import MACHINE_NAME
 from library_graph import graph
 
 
@@ -38,12 +39,48 @@ class PublicationRouting(unittest.TestCase):
         self.assertTrue(plan["public"])
         self.assertIn("ZF155", {m["name"] for m in plan["machines"]})
 
+    def test_packed_conversion_runs_outside_the_zf171_lake_project(self):
+        module = "OpenTuring.Machine.Packed.BinaryTable"
+        script = ci.ROOT / "ZF171/scripts/PackedConversion.lean"
+        self.assertIn(module, ci.source_imports(script.read_text()))
+        self.assertIn(module, ci.project_imports(Path("ZF171/formalization")))
+        plan = ci.route({Path("OpenTuring/Machine/Packed/BinaryTable.lean")})
+        self.assertIn("ZF171", {m["name"] for m in plan["machines"]})
+
+        # Two real dependents, plus installation and provider sentinels.
+        sentinels = {*ci.GIT_CASES, *(name for name, _ in CASES["host"])}
+        self.assertCountEqual(plan["consumers"], {"binary-table", "machine"} | sentinels)
+        self.assertTrue(plan["external"])
+        self.assertEqual(plan["fixtures"], ci.route(None)["fixtures"])
+
+    def test_mixed_consumer_edits_and_fallbacks(self):
+        core = Path("OpenTuring/Machine/Packed/BinaryTable.lean")
+        changed = ci.TESTS / dict(CASES["minimal"])["membership"]
+        self.assertIn("membership", ci.route({core, changed})["consumers"])
+        full = ci.route(None)["consumers"]
+        for path in ("OpenTuring/Deleted.lean", ".github/tests/Machine/Removed.lean",
+                     ".github/ci/import_layers.json", "OpenTuring/export.sh",
+                     ".github/ci/OTAxiomCheck.lean", "lake-manifest.json"):
+            with self.subTest(path=path):
+                self.assertEqual(ci.route({core, Path(path)})["consumers"], full)
+        with patch.object(ci, "expected_modules", side_effect=ValueError):
+            self.assertEqual(ci.route({core})["consumers"], full)
+
+    def test_external_suite_routing(self):
+        for path in ("check_external.py", "external/NFExtension.lean"):
+            plan = self.check_route([ci.CI / path])
+            self.assertTrue(plan["external"])
+            self.assertFalse(plan["consumers"] or plan["fixtures"])
+        self.assertTrue(ci.route({ci.CI / "consumer_workspace.py"})["external"])
+        self.assertFalse(ci.route({Path("README.md")})["external"])
+        self.assertTrue(ci.route(None)["external"])
+
     def test_both_sides_of_machine_rename(self):
         self.check_route(["ZF171/formalization/Old.lean", "I3-276/formalization/New.lean"],
                          ["ZF171", "I3-276"])
 
     def test_standalone_machine(self):
-        self.check_route(["I3-380/vendor/Foundation/lakefile.toml"], ["I3-380"])
+        self.check_route(["I3-380/vendor/Foundation/lakefile.toml"])
 
     def test_shared_dependencies_follow_manifests(self):
         projects = ci.route(None)["machines"]
@@ -68,8 +105,8 @@ class PublicationRouting(unittest.TestCase):
         self.assertFalse(example["contracts"])
         benchmark = ".github/benchmarks/Replay.lean"
         self.assertEqual(self.check_route([benchmark], public=True)["fixtures"], [benchmark])
-        self.check_route([".github/tests/Machine/Removed.lean", ".github/ci/tests/test_ci.py"])
         self.check_route([".github/ci/check_consumers.py"])
+        self.check_route([".github/ci/consumer_workspace.py"])
         self.assertEqual(set(ci.route(None)["consumers"]),
                          {name for group in ci.PUBLIC_GROUPS for name, _ in CASES[group]})
 
@@ -81,7 +118,8 @@ class PublicationRouting(unittest.TestCase):
         self.assertIn("pipeline_commit: " + pin, preflight)
         self.assertIn("ref: " + pin, check)
         choices = re.search(r"options: \[([^\]]+)\]", preflight)[1]
-        self.assertCountEqual([p.strip() for p in choices.split(",")], ci.machine_projects().keys())
+        self.assertCountEqual([p.strip() for p in choices.split(",")],
+                              ci.discover_projects(ci.machine_paths(ci.ROOT), include_core=False).keys())
 
     def test_consumer_paths_follow_fixture_routing(self):
         public = set(ci.route(None)["fixtures"])
@@ -118,18 +156,37 @@ class PublicationRouting(unittest.TestCase):
                 else:
                     self.assertEqual(set(machine), {"owned"})
 
-    def test_matrix_covers_all_machines_once(self):
+    def test_machine_name_policy_covers_every_project(self):
+        for name in ci.machine_projects():
+            self.assertIsNotNone(MACHINE_NAME.fullmatch(name), name)
+
+    def test_empty_and_targeted_consumer_shards(self):
+        self.assertEqual(ci.consumer_shards([]), [])
+        selected = ci.route({Path(".github/tests/Theory/NFCS.lean")})["consumers"]
+        self.assertEqual(ci.consumer_shards(selected),
+                         [{"id": 1, "cases": ["nf-cs"], "git_cases": ["nf-cs"]}])
+
+    def test_matrix_covers_all_machines_and_consumers_once(self):
         with redirect_stdout(StringIO()) as output:
             ci.plan("")
         plan = {key: json.loads(value) for key, value in
                 (line.split("=", 1) for line in output.getvalue().splitlines())}
-        self.assertCountEqual([m["name"] for m in plan["machines"]], ci.machine_projects().keys())
+        self.assertCountEqual([m["name"] for m in plan["machines"]],
+                              ["B279", "I0-387", "I3-276", "ZF155", "ZF159", "ZF171"])
+
+        shards = plan["consumer_shards"]
+        self.assertGreater(len(shards), 1)
+        self.assertTrue(all(shard["cases"] for shard in shards))
+        self.assertCountEqual([c for shard in shards for c in shard["cases"]], plan["consumers"])
+        self.assertCountEqual([c for shard in shards for c in shard["git_cases"]], ["run", "nf", "nf-cs"])
+        for shard in shards:
+            self.assertLessEqual(set(shard["git_cases"]), set(shard["cases"]))
 
     def test_unknown_input_and_dispatch(self):
         result = ci.route(None)
         self.assertEqual(ci.route({Path(".github/workflows/check.yml")}), result)
-        machines = {s.parent.parent.name for s in ci.ROOT.glob("*/scripts/check.sh")}
-        self.assertEqual({m["name"] for m in result["machines"]}, machines)
+        self.assertNotIn("I3-380", {m["name"] for m in result["machines"]})
+        self.assertIn("I3-380", ci.machine_projects())  # Standalone registration is unchanged.
 
 
 class ImportAffectedRouting(unittest.TestCase):
@@ -188,6 +245,16 @@ class ImportAffectedRouting(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing comparator.json.*Direct"):
             ci.route(None)
 
+    def test_core_harness_cannot_silently_disappear_or_claim_comparator(self):
+        paths = {Path("Core/formalization/lakefile.toml"), Path("Core/scripts/check-partial.sh")}
+        with self.assertRaisesRegex(ValueError, "Missing scripts/check.sh.*Core"):
+            ci.discover_projects(paths)
+        paths.add(Path("Core/scripts/check.sh"))
+        self.assertEqual(ci.discover_projects(paths), {"Core": Path("Core/formalization")})
+        paths.add(Path("Core/formalization/comparator.json"))
+        with self.assertRaisesRegex(ValueError, "both a core-only harness and Comparator"):
+            ci.discover_projects(paths)
+
     def test_same_line_import_and_minimal_closure(self):
         path = "Direct/formalization/Consumer.lean"
         self.write(path, "module import Std import OpenTuring.Unused\n")
@@ -238,7 +305,7 @@ class ImportAffectedRouting(unittest.TestCase):
 
     def test_library_directory_rename_selects_every_publication_check(self):
         result = self.check_change("Turing/Base.lean", "OpenTuring/Base.lean",
-                                   machines={"Direct", "Second", "Separate", "Independent"})
+                                   machines={"Direct", "Second", "Separate"})
         self.assertEqual(result, ci.route(None))
 
     def test_declared_source_directory_outside_project(self):
@@ -246,6 +313,14 @@ class ImportAffectedRouting(unittest.TestCase):
                    'name = "Separate"\n[[lean_lib]]\nname = "Extra"\nsrcDir = "../source"\n')
         self.write("Separate/source/Extra.lean", "module\nimport OpenTuring.Base\n")
         self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second", "Separate"})
+
+    def test_sibling_lean_scripts_use_the_same_import_graph(self):
+        self.write("Separate/scripts/aux/Replay.lean", "module\nmeta import OpenTuring.Derived\n")
+        self.write("Direct/scripts/.lake/build/Old.lean", "module\nimport OpenTuring.Unused\n")
+        self.check_change("OpenTuring/Base.lean", machines={"Direct", "Second", "Separate"})
+        self.check_change("OpenTuring/Unused.lean")
+        self.write("Separate/scripts/aux/Replay.lean", "/- unterminated header")
+        self.check_change("OpenTuring/Unused.lean", machines={"Separate"})
 
     def test_transitive_local_package_imports(self):
         manifest = self.root / "Separate/formalization/lake-manifest.json"
@@ -262,6 +337,25 @@ class ImportAffectedRouting(unittest.TestCase):
         (self.root / "Separate/formalization/lakefile.lean").unlink()
         self.write("Separate/formalization/Consumer.lean", "/- unfinished import")
         self.check_change("OpenTuring/Unused.lean", machines={"Separate"})
+
+    def test_shared_provider_without_openturing_does_not_enter_matrix(self):
+        self.write("Independent/formalization/lake-manifest.json",
+                   '{"packages":[{"name":"Foundation","type":"path","dir":"../../Vendor"}]}')
+        self.assertCountEqual([row["name"] for row in ci.route(None)["machines"]],
+                              ["Direct", "Second", "Separate"])
+        self.check_change("Vendor/Foundation/Proof.lean", machines={"Direct", "Second", "Separate"})
+
+    def test_unknown_manifest_does_not_make_a_machine_standalone(self):
+        manifest = self.root / "Direct/formalization/lake-manifest.json"
+        for contents in ("{", '{"packages": {}}', '{"packages":[{"type":"other"}]}',
+                         '{"packages":[{"type":"path","name":"OpenTuring","dir":"../"}]}'):
+            with self.subTest(contents=contents):
+                manifest.write_text(contents)
+                self.check_change("OpenTuring/Unused.lean", machines={"Direct"})
+        manifest.unlink()
+        self.check_change("OpenTuring/Unused.lean", machines={"Direct"})
+        self.assertCountEqual([row["name"] for row in ci.route(None)["machines"]],
+                              ["Direct", "Second", "Separate"])
 
     def test_unreadable_shared_graph_falls_back(self):
         self.write("OpenTuring/Derived.lean", "/- unfinished import")

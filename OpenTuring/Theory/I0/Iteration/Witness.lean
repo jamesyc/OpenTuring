@@ -48,17 +48,15 @@ theorem restricts_iff {X U d e g : V} : Restricts X U d e g ↔ I0.Restricts X U
 
 theorem Restricts.map_iff {X U domain target graph x y : V} (h : Restricts X U domain target graph)
     (inside : x ∈ domain) : MapAt X U x y ↔ ⟨x, y⟩ₖ ∈ graph :=
-  (h.2 x inside y).symm.trans (at_iff_mem_kpair graph x y)
+  I0.Restricts.map_iff (restricts_iff.mp h) inside
 
 theorem Restricts.map_unique {X U domain target graph x : V} (h : Restricts X U domain target graph)
-    (inside : x ∈ domain) : ∃! y, MapAt X U x y := by
-  simpa only [h.map_iff inside] using exists_unique_of_mem_function h.1 x inside
+    (inside : x ∈ domain) : ∃! y, MapAt X U x y :=
+  I0.Restricts.map_unique (restricts_iff.mp h) inside
 
 theorem Restricts.subset_of_domain {X U d e a b g h : V}
-    (first : Restricts X U d a g) (second : Restricts X U e b h) (included : d ⊆ e) : g ⊆ h := by
-  intro edge inside
-  obtain ⟨x, hx, _, _, rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function first.1 edge inside)
-  exact (second.map_iff (included x hx)).mp ((first.map_iff hx).mpr inside)
+    (first : Restricts X U d a g) (second : Restricts X U e b h) (included : d ⊆ e) : g ⊆ h :=
+  I0.Restricts.subset_of_domain (restricts_iff.mp first) (restricts_iff.mp second) included
 
 /-- Each internal constructible stage has a set-sized graph of the same
 ultrapower map. Satisfaction includes internally finite formula words. -/

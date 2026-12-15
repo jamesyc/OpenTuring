@@ -1,5 +1,5 @@
 module
-public import OpenTuring.Theory.ZF.Axioms
+public import OpenTuring.SetTheory.Axioms
 public import OpenTuring.SetTheory.Classes.LocalReflection
 public import OpenTuring.SetTheory.Recursion.OmegaSets
 

@@ -1,6 +1,6 @@
 module
 public import OpenTuring.SetTheory.Classes.Coded.TupleSemantics
-public import OpenTuring.Theory.I0.Axiom
+public import OpenTuring.Theory.I0.UltrapowerData
 public import OpenTuring.SetTheory.Coding.CodedElementarity
 public import OpenTuring.SetTheory.Rank.FoundationCollection
 public import OpenTuring.SetTheory.Coding.FoundationOperations
@@ -34,36 +34,20 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 
 local notation "E" => (fun (x y : V) => x ∈ y)
 
-/-- A constructible graph with the exact domain of the I₀ ultrapower. -/
-structure Representative (X : V) where
-  graph : ConstructiblePoint X
-  total : graph.val ∈ range graph.val ^ X
+/-- Iteration uses the same graphs as the ordinary ultrapower. -/
+abbrev Representative (X : V) := I0.Representative X
 
-theorem Representative.ext_graph {X : V} {f g : Representative X} (same : f.graph.val = g.graph.val) : f = g := by
-  have graph : f.graph = g.graph := Subtype.ext same
-  cases f
-  cases g
-  cases graph
-  rfl
+namespace Representative
+export OpenTuring.Theory.I0.Representative (mk ext_graph)
+end Representative
 
 theorem graph_value_in_class {X : V} (graph : ConstructiblePoint X) {x y : V} (assigned : At E graph.val x y) :
     RelativeConstructible X y :=
   (graph_components_in_class graph.property ((at_iff_mem_kpair graph.val x y).mp assigned)).2
 
 theorem representative_eval (X f : V) : constructibleFunctionDef.Evalb ![X, f] ↔
-    ∃ g : Representative X, g.graph.val = f := by
-  have read : constructibleFunctionDef.Evalb ![X, f] ↔
-      RelativeConstructible X f ∧ f ∈ range f ^ X ∧ ∀ y ∈ range f, RelativeConstructible X y := by
-    simp [constructibleFunctionDef, relativeConstructible_defines.iff, OpenTuring.SetTheory.Graphs.functionGraph_defines.iff, range.defined.iff,
-      Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
-  rw [read]
-  constructor
-  · rintro ⟨known, function, _⟩
-    exact ⟨⟨⟨f, known⟩, function⟩, rfl⟩
-  · rintro ⟨g, rfl⟩
-    refine ⟨g.graph.property, g.total, fun y hy => ?_⟩
-    obtain ⟨x, edge⟩ := mem_range_iff.mp hy
-    exact graph_value_in_class g.graph ((at_iff_mem_kpair _ _ _).mpr edge)
+    ∃ g : Representative X, g.graph.val = f :=
+  I0.representative_eval X f
 
 variable {X : V}
 

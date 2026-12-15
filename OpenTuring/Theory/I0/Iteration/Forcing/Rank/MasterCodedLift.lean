@@ -22,6 +22,7 @@ open OpenTuring.SetTheory.Rank (cumulativeLevel)
 open OpenTuring.SetTheory.Coding.SetAssignments (CodedElementary ReadsTuple at_iff_mem_kpair)
 open OpenTuring.SetTheory.Coding.FormulaWords
 open OpenTuring.SetTheory.RelativeHierarchy OpenTuring.SetTheory.Graphs
+open OpenTuring.SetTheory.Classes (formulaRecordTuples normalize_formula_word)
 variable {V W : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 variable [SetStructure W] [Nonempty W] [W↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
@@ -56,18 +57,8 @@ theorem coded_elementary_across_endEmbedding (e : MembershipEndEmbedding V W) {j
   letI := IsFunction.of_mem fn
   refine ⟨assigns,?_⟩
   intro word wf i hi args tuple images reads
-  let om := Ordinal.ω (V := W)
-  obtain ⟨u,_,formed,len,_,numeric,truth⟩ := formula_word_in_carrier om
-    (fun _ h => ω_succ_closed h) (OpenTuring.SetTheory.Rank.ordinal_subset_level om) wf
-  have inRecord : u ∈ formulaRecordTuples W := by
-    apply (mem_tupleUniverse _ _).mpr
-    refine ⟨formed.1,formed.2.1,fun z hz => ?_⟩
-    obtain ⟨n,entry⟩ := mem_range_iff.mp hz
-    obtain ⟨a,ha,t,ht,b,hb,c,hc,shape⟩ := numeric n (formed.1.lt_lh_of_mem entry)
-    rw [← formed.1.znth_eq_of_mem entry,shape,nodeRecord]
-    exact kpair_mem_iff.mpr ⟨ha,kpair_mem_iff.mpr ⟨ht,kpair_mem_iff.mpr ⟨hb,hc⟩⟩⟩
+  obtain ⟨u,inRecord,formed,len,_,_,truth⟩ := normalize_formula_word wf
   have oldRecord : u ∈ f (formulaRecordTuples V) := by
-    change u ∈ f (OpenTuring.SetTheory.Classes.formulaRecordTuples V)
     rw [e.map_record_tuples]
     exact inRecord
   obtain ⟨w₀,hw₀,rfl⟩ := (e.mem_image_iff _ _).mp oldRecord

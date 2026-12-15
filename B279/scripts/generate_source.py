@@ -16,9 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def source_text(path: Path) -> str:
     raw = path.read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == (
+    if hashlib.sha256(raw).hexdigest() != (
         "3980650b42e7b4c60a7deae93336659415f322bedf62f2b3575ec2287f8765be"
-    ), "Emitter graph digest differs"
+    ):
+        raise ValueError("Emitter graph digest differs")
     graph = json.loads(raw)
     # In this graph nodes 47 and 55 are the native push and implication subtrees.
     primitives = {47: 'push', 55: 'imp'}
@@ -35,7 +36,8 @@ def source_text(path: Path) -> str:
         return flatten(a) + flatten(b)
 
     word = flatten(graph['extra_root'])
-    assert len(word) == 877
+    if len(word) != 877:
+        raise ValueError(f"Expected an 877-operation emitter word, found {len(word)}")
 
     def formula(f):
         op, *xs = f
@@ -75,7 +77,8 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
     else:
-        assert target.read_text() == text, 'Lean source transcription differs'
+        if target.read_text() != text:
+            raise ValueError("Lean source transcription differs")
     print('Exact primitive ASTs and 877-operation word match frozen source.')
 
 

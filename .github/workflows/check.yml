@@ -4,6 +4,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * 1'
 permissions:
   contents: read
   actions: read
@@ -24,7 +26,8 @@ jobs:
     outputs:
       public: ${{ steps.plan.outputs.public }}
       contracts: ${{ steps.plan.outputs.contracts }}
-      consumers: ${{ steps.plan.outputs.consumers }}
+      external: ${{ steps.plan.outputs.external }}
+      consumer_shards: ${{ steps.plan.outputs.consumer_shards }}
       ownership: ${{ steps.plan.outputs.ownership }}
       fixtures: ${{ steps.plan.outputs.fixtures }}
       machines: ${{ steps.plan.outputs.machines }}
@@ -65,7 +68,8 @@ jobs:
         name: Select affected packages
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: python3 .github/ci/publication.py plan "$BASE" | tee -a "$GITHUB_OUTPUT"
+        run: |
+          python3 .github/ci/publication.py plan "$BASE" | tee -a "$GITHUB_OUTPUT"
       - run: bash check.sh
 
   public-library:
@@ -151,34 +155,55 @@ jobs:
       - name: Check public APIs and benchmarks in separate Lean processes
         env:
           FIXTURES: ${{ needs.package.outputs.fixtures }}
-        run: |
-          lake env bash -eu -o pipefail -c '
-            jq -r ".[]" <<< "$FIXTURES" | while IFS= read -r src; do lean "$src"; done'
+        run: lake env python3 .github/ci/check_suite.py run --fixtures-json "$FIXTURES" --fail-fast
 
   consumers:
     needs: package
-    if: needs.package.outputs.consumers != '[]'
+    if: needs.package.outputs.consumer_shards != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.package.outputs.consumer_shards) }}
+    name: Clean consumers ${{ matrix.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - *checkout
       - *python
-      - uses: ./.github/actions/setup-lean
+      - &consumer-lean
+        uses: ./.github/actions/setup-lean
         with:
           project: '.'
           role: consumer
       - name: Build independent external component consumers
         env:
-          CASES: ${{ needs.package.outputs.consumers }}
+          CASES: ${{ toJSON(matrix.cases) }}
         run: |
           mapfile -t args < <(jq -r '.[] | "--case", .' <<< "$CASES")
           python3 .github/ci/check_consumers.py --dependency-cache "$PWD/.lake/packages" "${args[@]}"
       - name: Check the pinned Git installation recipe
-        if: contains(fromJSON(needs.package.outputs.consumers), 'run')
+        if: matrix.git_cases[0] != null
         env:
+          CASES: ${{ toJSON(matrix.git_cases) }}
           SOURCE_REV: ${{ github.sha }}
           SOURCE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}.git
-        run: python3 .github/ci/check_consumers.py --group minimal --case run --dependency-cache "$PWD/.lake/packages" --git-ref "$SOURCE_REV" --git-url "$SOURCE_REPOSITORY"
+        run: |
+          mapfile -t args < <(jq -r '.[] | "--case", .' <<< "$CASES")
+          python3 .github/ci/check_consumers.py --group minimal "${args[@]}" --dependency-cache "$PWD/.lake/packages" --git-ref "$SOURCE_REV" --git-url "$SOURCE_REPOSITORY"
+
+  external:
+    needs: package
+    if: needs.package.outputs.external == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - *python
+      - *consumer-lean
+      - name: Build FutureConsumer outside the checkout
+        run: python3 .github/ci/check_suite.py run external:future-consumer --dependency-cache "$PWD/.lake/packages"
 
   machines:
     needs: [package, public-library]
@@ -208,7 +233,7 @@ jobs:
 
   publication:
     if: always()
-    needs: [package, public-library, audits, fixtures, consumers, machines]
+    needs: [package, public-library, audits, fixtures, consumers, external, machines]
     runs-on: ubuntu-latest
     steps:
       - name: Require all selected checks
@@ -222,6 +247,7 @@ jobs:
             .["public-library"].result == expected($plan.public == "true") and
             .audits.result == expected($plan.ownership == "true" or $plan.contracts == "true") and
             .fixtures.result == expected($plan.fixtures != "[]") and
-            .consumers.result == expected($plan.consumers != "[]") and
+            .consumers.result == expected($plan.consumer_shards != "[]") and
+            .external.result == expected($plan.external == "true") and
             .machines.result == expected($plan.machines != "[]")
           ' <<< "$JOBS"

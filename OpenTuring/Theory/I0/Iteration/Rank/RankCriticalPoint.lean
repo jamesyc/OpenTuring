@@ -1,4 +1,6 @@
 module
+public import OpenTuring.SetTheory.Rank.EvenOrdinal
+public import OpenTuring.SetTheory.Rank.StageTrace
 public import OpenTuring.SetTheory.Coding.DecodedElementarity
 public import OpenTuring.SetTheory.Graphs.BoundedRelation
 public import OpenTuring.Theory.I0.Iteration.Rank.PowerRestriction
@@ -89,9 +91,7 @@ def traceSentence : SetTheorySemisentence 3 :=
       z ∈ a ↔ ∃ k ∈ i, ∃ b ∈ W, !traceEdge g k b ∧ ∀ u ∈ z, u ∈ b)”
 
 @[expose] def StageTrace (g h W : V) : Prop :=
-  (∀ i ∈ h, ∃ a ∈ W, (⟨i, a⟩ₖ : V) ∈ g) ∧
-    (∀ i ∈ h, ∀ a ∈ W, (⟨i, a⟩ₖ : V) ∈ g → ∀ z,
-      z ∈ a ↔ ∃ k ∈ i, ∃ b ∈ W, (⟨k, b⟩ₖ : V) ∈ g ∧ z ⊆ b)
+  OpenTuring.SetTheory.Rank.StageTrace g h W
 
 theorem trace_eval {D : V} (transitive : IsTransitive D) (g h W : Point D)
     (subsets : ∀ b ∈ W.val, ∀ z : V, z ⊆ b → z ∈ D) :
@@ -138,29 +138,8 @@ theorem trace_eval {D : V} (transitive : IsTransitive D) (g h W : Point D)
       exact recurrence.mpr ⟨k.val, hk, b.val, hb, atB, fun u hu => bound (memberPoint z u hu) hu⟩
 
 theorem trace_correct (γ : Ordinal V) {g W : V} (trace : StageTrace g (γ : V) W) :
-    ∀ i ∈ (γ : V), ∀ a ∈ W, (⟨i, a⟩ₖ : V) ∈ g → a = cumulativeLevel i := by
-  let P (i : V) := i ∈ (γ : V) → ∀ a ∈ W, (⟨i, a⟩ₖ : V) ∈ g → a = cumulativeLevel i
-  have defined : ℒₛₑₜ-predicate[V] P := by
-    unfold P
-    have h := cumulativeLevel_defined (V := V)
-    definability
-  have all : ∀ i : Ordinal V, P i := by
-    apply transfinite_induction P defined
-    intro i earlier hi a ha edge
-    apply mem_ext_iff.mpr
-    intro z
-    rw [trace.2 i hi a ha edge z, mem_cumulativeLevel i]
-    have below (k : V) (hk : k ∈ (i : V)) : k ∈ (γ : V) := γ.ordinal.toIsTransitive.transitive i.val hi k hk
-    have correct (k : V) (hk : k ∈ (i : V)) (b : V) (hb : b ∈ W) (atB : (⟨k, b⟩ₖ : V) ∈ g) :
-        b = cumulativeLevel k := earlier (IsOrdinal.of_mem hk).toOrdinal hk (below k hk) b hb atB
-    constructor
-    · rintro ⟨k, hk, b, hb, atB, bound⟩
-      exact ⟨k, hk, correct k hk b hb atB ▸ bound⟩
-    · rintro ⟨k, hk, bound⟩
-      obtain ⟨b, hb, atB⟩ := trace.1 k (below k hk)
-      exact ⟨k, hk, b, hb, atB, (correct k hk b hb atB).symm ▸ bound⟩
-  intro i hi
-  exact all (IsOrdinal.of_mem hi).toOrdinal hi
+    ∀ i ∈ (γ : V), ∀ a ∈ W, (⟨i, a⟩ₖ : V) ∈ g → a = cumulativeLevel i :=
+  OpenTuring.SetTheory.Rank.StageTrace.correct γ trace
 
 /-- Rank traces fit one successor above the limit rank. A coded map on
 a transitive domain containing that rank preserves the lower levels. -/
@@ -180,14 +159,7 @@ theorem coded_map_preserves_levels (γ : Ordinal V) (closed : OpenTuring.SetTheo
     intro p hp
     obtain ⟨k, hk, rfl⟩ := (mem_functionGraphOver _ _ _ _).mp hp
     exact pair_at_limit γ closed (OpenTuring.SetTheory.Rank.ordinal_subset_level γ _ hk) (level_in_level γ hk)
-  have trace : StageTrace g (γ : V) W := by
-    refine ⟨fun k hk => ⟨_, level_in_level γ hk, (spec _ _).mpr ⟨hk, rfl⟩⟩, fun k hk a _ pair z => ?_⟩
-    have membership : z ∈ cumulativeLevel k ↔ ∃ l ∈ k, z ⊆ cumulativeLevel l :=
-      mem_cumulativeLevel (IsOrdinal.of_mem hk).toOrdinal
-    rw [((spec _ _).mp pair).2, membership]
-    have below (l : V) (hl : l ∈ k) := γ.ordinal.toIsTransitive.transitive k hk l hl
-    exact ⟨fun ⟨l, hl, bound⟩ => ⟨l, hl, _, level_in_level γ (below l hl), (spec _ _).mpr ⟨below l hl, rfl⟩, bound⟩,
-      fun ⟨l, hl, b, _, hb, bound⟩ => ⟨l, hl, ((spec l b).mp hb).2 ▸ bound⟩⟩
+  have trace : StageTrace g (γ : V) W := OpenTuring.SetTheory.Rank.StageTrace.of_graph γ spec
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
   let gp : Point D := ⟨g, contains _ inside⟩
   let hp : Point D := ⟨γ, heightIn⟩
@@ -368,49 +340,9 @@ theorem rank_graph_has_critical (γ : Ordinal V) (closed : OpenTuring.SetTheory.
   exact (not_le_of_gt (show (IsOrdinal.of_mem hb).toOrdinal < κ from hb))
     (least (IsOrdinal.of_mem hb).toOrdinal ⟨below, changes⟩)
 
-set_option maxHeartbeats 800000 in
 /-- A successor-closed ordinal has even finite tail zero. -/
 theorem even_of_succ_closed (γ : Ordinal V) (closed : OpenTuring.SetTheory.Rank.SuccClosed γ) :
-    OpenTuring.SetTheory.Rank.evenOrdinalDef.Evalb ![(γ : V)] := by
-  have empty : Defined (fun x : Fin 1 → V => x 0 = ∅) isEmpty := by
-    refine .mk fun x => ?_
-    simpa [isEmpty, SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := x 0))
-  have equality {k : Nat} (v : Fin k → V) (a b : SetTheorySemiterm Empty k) :
-      ((Semiformula.Operator.Eq.eq (L := ℒₛₑₜ)).operator ![a, b]).Eval v Empty.elim ↔
-        a.val v Empty.elim = b.val v Empty.elim := by
-    rw [Semiformula.eval_operator, Matrix.fun_eq_vec_two (Semiterm.val v Empty.elim ∘ ![a, b])]
-    exact Tarski.Structure.Eq.eq (L := ℒₛₑₜ) _ _
-  have reading : OpenTuring.SetTheory.Rank.evenOrdinalDef.Evalb ![(γ : V)] ↔
-      IsOrdinal (γ : V) ∧ ∃ w n chain zero base : V, w = (ω : V) ∧ n ∈ w ∧ zero = ∅ ∧
-        Seq chain ∧ lh chain = SetTheory.succ n ∧ base = znth chain zero ∧
-        (γ : V) = znth chain n ∧ IsOrdinal base ∧ (∀ a ∈ base, ∃ b ∈ base, a ∈ b) ∧
-        ∀ i ∈ n, ∃ a b : V, a = znth chain i ∧ b = znth chain (SetTheory.succ i) ∧
-          b = SetTheory.succ (SetTheory.succ a) := by
-    simp [OpenTuring.SetTheory.Rank.evenOrdinalDef, Semiformula.eval_nestFormulae, Semiformula.eval_nestFormulaeFunc, IsOrdinal.defined.iff,
-      ω.defined.iff, empty.iff, seq.defined.iff, lh.defined.iff, succ.defined.iff, znth.defined.iff,
-      Semiterm.val_bvar,
-      LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_imply,
-      LogicalConnective.Prop.arrow_eq, Matrix.vecForall_iff, Matrix.vec_single_eq_const,
-      Function.comp_def, Fin.forall_fin_succ, eq_comm]
-    intro _
-    constructor
-    · rintro ⟨n, hn, trace, seq, length, ends, ord, limit, moves⟩
-      exact ⟨n, hn, trace, seq, length, ends, ord, limit, fun i hi => moves i hi _ _ _ rfl rfl rfl⟩
-    · rintro ⟨n, hn, trace, seq, length, ends, ord, limit, moves⟩
-      refine ⟨n, hn, trace, seq, length, ends, ord, limit, fun i hi a b j atA atB atJ => ?_⟩
-      subst a
-      subst b
-      subst j
-      exact moves i hi
-  let chain : V := !⟦(γ : V)⟧
-  have seq : Seq chain := singleton_seq _
-  have value : (γ : V) = znth chain (∅ : V) :=
-    (seq.znth_eq_of_mem ((mem_singleton_seq_iff _ _).mpr rfl)).symm
-  refine reading.mpr ⟨γ.ordinal, ω, ∅, chain, ∅, (γ : V), rfl, empty_mem_ω, rfl, seq, ?_,
-    value, value, γ.ordinal, ?_, fun i hi => (not_mem_empty hi).elim⟩
-  · simp [chain]
-  · intro a ha
-    let α := (IsOrdinal.of_mem ha).toOrdinal
-    exact ⟨α.succ, closed α ha, mem_succ_self a⟩
+    OpenTuring.SetTheory.Rank.evenOrdinalDef.Evalb ![(γ : V)] :=
+  OpenTuring.SetTheory.Rank.SuccClosed.even γ closed
 
 end OpenTuring.Theory.I0.Iteration

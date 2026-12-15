@@ -1,14 +1,18 @@
 """Select publication checks and cache their Lake build products."""
 import argparse
+import ast
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tomllib
 
-from check_consumers import CASES, PUBLIC_GROUPS
+from check_consumers import CASES, PUBLIC_GROUPS, expected_modules
+from test_catalog import AUDITS, CI_ONLY, GIT_CASES, TOOLS, catalog_rows, inventory, machine_paths
+from test_catalog import machine_projects as discover_projects
 from library_graph import graph as library_imports, imports as source_imports
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +20,7 @@ VENDOR = Path("Vendor")
 CI = Path(".github/ci")
 BENCHMARKS = Path(".github/benchmarks")
 TESTS = Path(".github/tests")
+EXTERNAL = CI / "external"
 AUDIT = Path(".github/audit")
 LAKE_FILES = ("lakefile.toml", "lakefile.lean", "lake-manifest.json", "lean-toolchain")
 
@@ -26,8 +31,20 @@ def git(*args):
 
 def dependencies(project):
     manifest = json.loads((ROOT / project / "lake-manifest.json").read_text())
-    return {(ROOT / project / p["dir"]).resolve().relative_to(ROOT)
-            for p in manifest["packages"] if p["type"] == "path"}
+    packages = manifest["packages"]
+    if not isinstance(packages, list):
+        raise ValueError(f"{project}: expected a list of dependencies")
+    result = set()
+    for package in packages:
+        kind = package["type"]
+        if kind == "path" and package["dir"]:
+            dependency = (ROOT / project / package["dir"]).resolve().relative_to(ROOT)
+            if package.get("name") == "OpenTuring" and dependency != Path("."):
+                raise ValueError(f"{project}: unexpected OpenTuring package path")
+            result.add(dependency)
+        elif kind != "git" or package.get("name") == "OpenTuring":
+            raise ValueError(f"{project}: unsupported dependency entry")
+    return result
 
 
 def prose(path):
@@ -40,7 +57,10 @@ def lean_sources(directory):
     """Read source inputs, never cached or generated files in hidden directories."""
     if not directory.is_dir():
         raise FileNotFoundError(directory)
-    for current, children, files in os.walk(directory):
+    def unreadable(error):
+        raise error
+
+    for current, children, files in os.walk(directory, onerror=unreadable):
         children[:] = [name for name in children if not name.startswith(".")]
         for name in files:
             if name.endswith(".lean") and name != "lakefile.lean":
@@ -58,6 +78,11 @@ def project_imports(project):
         raise ValueError(f"non-static Lake source layout: {project}")
     layout = tomllib.loads(config.read_text())
     directories = {ROOT / project}
+    # Full publication also runs Lean scripts from outside formalization/,
+    # independently of any lean_lib / lean_exe declared in the Lake project.
+    scripts = ROOT / project.parent / "scripts"
+    if project.name == "formalization" and scripts.exists():
+        directories.add(scripts.resolve())
     package_source = layout.get("srcDir", ".")
     for component in [*layout.get("lean_lib", []), *layout.get("lean_exe", [])]:
         directories.add((ROOT / project / component.get("srcDir", package_source)).resolve())
@@ -96,10 +121,8 @@ def affected_consumers(paths, projects, project_deps):
         raise ValueError("changed component is absent from the current source graph")
     affected = dependent_modules(core_edges, changed)
     machines = set()
-    for machine, project in projects.items():
-        deps = project_deps[machine]
-        if not deps & {Path("."), VENDOR}:
-            continue
+    for machine, deps in project_deps.items():
+        project = projects[machine]
         try:
             # Manifests include transitive local packages. Shared providers are
             # already represented by their graph; inspect each remaining source
@@ -110,37 +133,51 @@ def affected_consumers(paths, projects, project_deps):
                 machines.add(machine)
         except (OSError, ValueError, TypeError):
             machines.add(machine)
-    return machines
+    # Git install and host-provider sentinels exercise more than imports.
+    # A missing, unparseable or unresolved consumer cannot justify a skip.
+    cases = set(GIT_CASES)
+    try:
+        for group, entries in CASES.items():
+            for name, fixture in entries:
+                modules = expected_modules(core_edges, ROOT / TESTS / fixture, group == "minimal")
+                if group == "host" or not modules or modules & changed:
+                    cases.add(name)
+    except (OSError, ValueError, TypeError):
+        cases = {name for entries in CASES.values() for name, _ in entries}
+    return machines, cases
 
 
 def machine_projects():
-    projects = {}
-    for pattern in ("*/comparator.json", "*/formalization/comparator.json"):
-        for config in sorted(ROOT.glob(pattern)):
-            project = config.parent.relative_to(ROOT)
-            name = project.parts[0]
-            if name in projects:
-                raise ValueError(f"Multiple comparison projects for {name}")
-            projects[name] = project
-    scripts = {p.parent.parent.name for p in ROOT.glob("*/scripts/check.sh")}
-    if scripts != projects.keys():
-        raise ValueError(f"Missing scripts/check.sh: {sorted(projects.keys() - scripts)}; "
-                         f"missing comparator.json: {sorted(scripts - projects.keys())}")
-    return projects
+    return discover_projects(machine_paths(ROOT))
 
 
 def route(paths):
     projects = machine_projects()
-    project_deps = {name: dependencies(project) for name, project in projects.items()}
-    # Missing bases, manual dispatch and unknown inputs exercise every project.
+    project_deps = {}
+    standalone = set()
+    uncertain = set()
+    for name, project in projects.items():
+        try:
+            deps = dependencies(project)
+        except (OSError, ValueError, KeyError, TypeError):
+            uncertain.add(name)
+        else:
+            if Path(".") in deps:
+                project_deps[name] = deps
+            else:
+                standalone.add(name)
+    # Unknown inputs exercise every OpenTuring consumer, but not known standalone machines.
     broad = paths is None
-    core = core_broad = ownership = contracts = consumers = False
+    core = core_broad = ownership = contracts = consumers = external = False
     changed_components = set()
     fixtures = set()
-    machines = set()
+    machines = uncertain.copy() if paths is None or any(not prose(path) for path in paths) else set()
     for path in paths or ():
         top = path.parts[0]
         if prose(path):
+            continue
+        if top in standalone:
+            # A local provider can still affect a real consumer; see its manifest below.
             continue
         if top in projects:
             machines.add(top)
@@ -153,31 +190,37 @@ def route(paths):
         elif top in {"Vendor", *LAKE_FILES}:
             core = core_broad = True
         elif path.suffix == ".lean" and (path.is_relative_to(TESTS) or path.is_relative_to(BENCHMARKS)):
-            # The package job checks for dangling consumer references after deletions.
             if (ROOT / path).is_file():
                 fixtures.add(path)
+            else:
+                core = core_broad = True  # Deleted sources have no reliable head closure.
         elif path.is_relative_to(AUDIT / "tests/OwnershipFixtures") or path in {
             AUDIT / "NamespaceOwnership.lean", AUDIT / "tests/check-namespace-ownership.sh"
         }:
             ownership = True
+        elif path == CI / "tests/test_forbidden_imports.py":
+            from check_forbidden_imports import GUARDED
+            fixtures.update(map(Path, GUARDED))
         elif (path.is_relative_to(CI / "tests") and path.suffix == ".py") or path == AUDIT / "tests/test_contract_reports.py":
             continue  # Python suites always run in the package job.
         elif path.is_relative_to(AUDIT):
             contracts = True
-        elif path == CI / "check_consumers.py":
+        elif path in {CI / "check_consumers.py", CI / "consumer_workspace.py"}:
             consumers = True
+            external |= path == CI / "consumer_workspace.py"
+        elif path == CI / "check_external.py" or path.is_relative_to(CI / "external"):
+            external = True
         else:
             broad = True
     core |= broad
     core_broad |= broad
-    if core:
-        fixtures = {p.relative_to(ROOT) for directory in (TESTS, BENCHMARKS)
-                    for p in (ROOT / directory).rglob("*.lean")}
+    affected_cases = set()
     changed_packages = {path for machine in machines
                         for path in (Path(machine), projects[machine])}
     if changed_components and not core_broad:
         try:
-            source_machines = affected_consumers(changed_components, projects, project_deps)
+            source_machines, affected_cases = affected_consumers(
+                changed_components, projects, project_deps)
             machines.update(source_machines)
         except (OSError, ValueError, TypeError):
             core_broad = True
@@ -193,15 +236,144 @@ def route(paths):
         if broad or deps & changed_packages or local_change:
             machines.add(machine)
     cases = [name for group in PUBLIC_GROUPS for name, fixture in CASES[group]
-             if core or consumers or TESTS / fixture in fixtures]
+             if core_broad or consumers or name in affected_cases or TESTS / fixture in fixtures]
+    if core:
+        fixtures = {p.relative_to(ROOT) for directory in (TESTS, BENCHMARKS)
+                    for p in (ROOT / directory).rglob("*.lean")}
     return {
         "public": core or ownership or contracts or bool(fixtures),
         "ownership": core or ownership,
         "contracts": core or contracts,
         "consumers": cases,
+        "external": core or external,
         "fixtures": sorted(map(str, fixtures)),
         "machines": [{"name": m, "project": str(projects[m])} for m in sorted(machines)],
     }
+
+
+def consumer_shards(cases):
+    """Balance isolated builds by source closure size, not by fixture count."""
+    if not cases:
+        return []
+    try:
+        edges = library_imports(ROOT)
+    except (OSError, ValueError):
+        edges = None
+    fixtures = {key: (group, TESTS / fixture) for group in PUBLIC_GROUPS
+                for key, fixture in CASES[group]}
+    costs = {}
+    for case in cases:
+        group, fixture = fixtures[case]
+        # Include the consumer itself so a trivial fixture still has a cost.
+        try:
+            costs[case] = 1 + len(expected_modules(edges, ROOT / fixture, group == "minimal")) if edges is not None else 800
+        except (OSError, ValueError):
+            # Cost estimation is not validation. Never lose a selected case:
+            # package validation and the real consumer still have to pass.
+            costs[case] = 800
+    # Limit runner startup overhead for narrow edits with a small total closure.
+    count = min(len(cases), 20, (sum(costs.values()) + 799) // 800)
+    shards = [[] for _ in range(count)]
+    loads = [0] * count
+    for case in sorted(cases, key=lambda name: (-costs[name], name)):
+        index = min(range(count), key=loads.__getitem__)
+        shards[index].append(case)
+        loads[index] += costs[case]
+    return [{"id": i, "cases": batch,
+             "git_cases": [name for name in batch if name in GIT_CASES]}
+            for i, batch in enumerate(shards, 1)]
+
+
+def literal(source, name, *, optional=False):
+    """A past registry is untrusted data. Never import it, run it or check it out."""
+    values = [node.value for node in ast.parse(source).body if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == name for target in node.targets)]
+    if optional and not values:
+        return {}  # This registry was introduced after the original catalog.
+    if len(values) != 1:
+        raise ValueError(f"Expected a single literal {name}")
+    return ast.literal_eval(values[0])
+
+
+def legacy_git_cases(source):
+    """Before the catalog, Git selectors were literal membership filters in the shard plan."""
+    filters = [expr.comparators[0] for fn in ast.parse(source).body
+               if isinstance(fn, ast.FunctionDef) and fn.name == "consumer_shards"
+               for expr in ast.walk(fn) if isinstance(expr, ast.Compare)
+               and len(expr.ops) == 1 and isinstance(expr.ops[0], ast.In)
+               and isinstance(expr.left, ast.Name) and expr.left.id == "name"]
+    if len(filters) != 1:
+        raise ValueError("Unknown historical Git selection")
+    return ast.literal_eval(filters[0])
+
+
+def historical_ids(base):
+    """Use tracked paths and literal registry data, including both sides of renames."""
+    files = {Path(os.fsdecode(path)) for path in
+             git("ls-tree", "-r", "-z", "--name-only", base).split(b"\0") if path}
+
+    def sources(directory):
+        return {path.relative_to(directory).as_posix(): [] for path in files
+                if path.is_relative_to(directory) and path.suffix == ".lean"}
+
+    projects = discover_projects(files, historical=True)
+    cases = literal(git("show", f"{base}:{CI}/check_consumers.py"), "CASES")
+    catalog = CI / "test_catalog.py"
+    previous = git("show", f"{base}:{catalog}") if catalog in files else None
+    git_cases = (literal(previous, "GIT_CASES") if previous is not None else
+                 legacy_git_cases(git("show", f"{base}:{CI}/publication.py")))
+    if not isinstance(git_cases, (list, tuple)) or not all(isinstance(key, str) for key in git_cases):
+        raise ValueError("Nonliteral Git case list")
+    rows = catalog_rows(sources(TESTS), sources(BENCHMARKS), cases, projects, git_cases=git_cases)
+    # Keep the comparison in the publication domain. Local --run measurements
+    # are not the CI benchmark elaborations, and must never stand in for them.
+    ids = {row["id"] for row in rows if row["mode"] not in {"measure", "tool", "audit", "ci", "external"}}
+    for mode, key, legacy in (("tool", "TOOLS", TOOLS), ("audit", "AUDITS", AUDITS),
+                              ("ci", "CI_ONLY", CI_ONLY), ("external", "EXTERNAL", {})):
+        registry = literal(previous, key, optional=key == "EXTERNAL") if previous is not None else legacy
+        ids.update(f"{mode}:{name}" for name, path in registry.items() if Path(path) in files)
+    # Pre-catalog checkouts have no registry of parameterized local recipes.
+    if previous is not None:
+        for name, recipes in literal(previous, "MEASUREMENTS").items():
+            if BENCHMARKS / name in files:
+                ids.update("measure:" + ":".join((name, *args)) for args in recipes)
+    return ids | external_member_ids(files)
+
+
+def external_member_ids(paths):
+    # These are retirement-report members, not individually runnable suites.
+    return {f"external-member:{path.name}" for path in paths
+            if path.parent == EXTERNAL and path.suffix == ".lean"}
+
+
+def report_inventory(base):
+    """Compare actual stable IDs, not predictions about which jobs might run."""
+    try:
+        if not base:
+            raise ValueError("no comparison base")
+        before = historical_ids(base)
+        current = {row["id"] for row in inventory(ROOT)}
+        current |= external_member_ids(path.relative_to(ROOT) for path in (ROOT / EXTERNAL).glob("*.lean"))
+    except (OSError, ValueError, SyntaxError, TypeError, AttributeError, RecursionError,
+            subprocess.CalledProcessError):
+        message = "Test inventory comparison unavailable. Added and retired IDs unknown; running full OpenTuring matrix."
+        known, warning = False, True
+    else:
+        added, retired = sorted(current - before), sorted(before - current)
+        message = f"Test IDs: {len(current)} current, {len(added)} added, {len(retired)} retired."
+        if retired:
+            message += " Review retired IDs: " + json.dumps(retired)
+        if added:
+            message += " Added IDs: " + json.dumps(added)
+        known, warning = True, bool(retired)
+    print("::warning::" + message.replace("%", "%25") if warning else message, file=sys.stderr)
+    if path := os.getenv("GITHUB_STEP_SUMMARY"):
+        try:
+            with open(path, "a") as handle:
+                print("    " + message, file=handle)
+        except OSError:
+            print("::warning::Could not append test inventory to summary; see log.", file=sys.stderr)
+    return known
 
 
 def plan(base):
@@ -212,9 +384,15 @@ def plan(base):
             ["git", "fetch", "--no-tags", "--depth=1", "origin", base], cwd=ROOT
         ).returncode == 0:
             # PR checkout is the test merge. Include both sides of renames and deletions.
-            paths = {Path(os.fsdecode(p)) for p in git("diff", "--no-renames", "--name-only",
-                                                       "-z", base, "HEAD").split(b"\0") if p}
+            try:
+                changed = git("diff", "--no-renames", "--name-only", "-z", base, "HEAD")
+                paths = {Path(os.fsdecode(p)) for p in changed.split(b"\0") if p}
+            except subprocess.CalledProcessError:
+                paths = None  # A shallow or incomplete base cannot justify skipping a job.
+    if not report_inventory(base if paths is not None else None):
+        paths = None
     jobs = route(paths)
+    jobs["consumer_shards"] = consumer_shards(jobs["consumers"])
     for key, value in jobs.items():
         print(f"{key}={json.dumps(value, separators=(',', ':'))}")
 

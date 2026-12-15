@@ -3,6 +3,7 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
+public import OpenTuring.ClassicalProof.Arithmetic.Internal.RenamingLaws
 public import OpenTuring.Theory.ZF.ORear.Internal.PredicateReplacement
 
 /-! Transport the predicate replacement proof through internal substitution. -/
@@ -176,170 +177,6 @@ private theorem noPredA_foBisimInterp_interpA (φ : PAM M) (hp : noPredA φ = 1)
     rw [h, noPredA_all] at hpc
     rw [h, (foBisimInterp M).interpA_all, noPredA_all]
     exact ih _ hlt2 hpc
-
-private theorem fListRenameA_ext {r₁ r₂ xs : PAM M}
-    (h : ∀ v, fListHasA v xs ≠ 0 → rEval r₁ v = rEval r₂ v) :
-    fListRenameA r₁ xs = fListRenameA r₂ xs := by
-  have hdef : PADef1 (fun xs₀ : PAM M ↦
-      (∀ v, fListHasA v xs₀ ≠ 0 → rEval r₁ v = rEval r₂ v) →
-      fListRenameA r₁ xs₀ = fListRenameA r₂ xs₀) :=
-    paDef_imp
-      (paDef_all (paDef_imp
-        (paDef_not (paDef_eq (paFun_fListHasA (paFun_proj (Fin.last 1)) (paFun_proj 0))
-          (paFun_const 0)))
-        (paDef_eq (paFun_rEval (paFun_const r₁) (paFun_proj (Fin.last 1)))
-          (paFun_rEval (paFun_const r₂) (paFun_proj (Fin.last 1))))))
-      (paDef_eq (paFun_fListRenameA (paFun_const r₁) (paFun_proj 0))
-        (paFun_fListRenameA (paFun_const r₂) (paFun_proj 0)))
-  refine strong_ind1 hdef (fun c ih hc ↦ ?_) xs h
-  by_cases h0 : c = 0
-  · subst h0; simp [fListRenameA_zero]
-  · rw [fConsA_eta h0, fListRenameA_cons, fListRenameA_cons]
-    have hhd : rEval r₁ (fListHeadA c) = rEval r₂ (fListHeadA c) :=
-      hc (fListHeadA c) (by
-        rw [fConsA_eta h0, fListHasA_cons, bOrA_ne_zero_iff_pam]
-        exact Or.inl (by simp [bEqA, one_ne_zero_pam]))
-    have htl : fListRenameA r₁ (fListTailA c) = fListRenameA r₂ (fListTailA c) :=
-      ih (fListTailA c) (fListTailA_lt h0) fun v hv ↦ hc v (by
-        rw [fConsA_eta h0, fListHasA_cons, bOrA_ne_zero_iff_pam]
-        exact Or.inr hv)
-    rw [hhd, htl]
-
-private theorem renameA_ext {r₁ r₂ φ : PAM M}
-    (h : ∀ v, usesVarA v φ ≠ 0 → rEval r₁ v = rEval r₂ v) :
-    renameA r₁ φ = renameA r₂ φ := by
-  have hdef : PADef1 (fun φ₀ : PAM M ↦
-      (∀ v, usesVarA v φ₀ ≠ 0 → rEval r₁ v = rEval r₂ v) →
-      renameA r₁ φ₀ = renameA r₂ φ₀) :=
-    paDef_imp
-      (paDef_all (paDef_imp
-        (paDef_not (paDef_eq (paFun_usesVarA (paFun_proj (Fin.last 1)) (paFun_proj 0))
-          (paFun_const 0)))
-        (paDef_eq (paFun_rEval (paFun_const r₁) (paFun_proj (Fin.last 1)))
-          (paFun_rEval (paFun_const r₂) (paFun_proj (Fin.last 1))))))
-      (paDef_eq (paFun_renameA (paFun_const r₁) (paFun_proj 0))
-        (paFun_renameA (paFun_const r₂) (paFun_proj 0)))
-  refine strong_ind1 hdef (fun c ih hc ↦ ?_) φ h
-  rcases fCasesA c with hz | h | h | h | h | h
-  · rw [renameA_of_fTag_zero hz, renameA_of_fTag_zero hz]
-  · rw [h, renameA_eq, renameA_eq]
-    have h1 :=
-      hc (fArg1A c)
-      (by rw [h, usesVarA_eq, bOrA_ne_zero_iff_pam]; exact Or.inl (by simp [bEqA, one_ne_zero_pam]))
-    have h2 :=
-      hc (fArg2A c)
-      (by rw [h, usesVarA_eq, bOrA_ne_zero_iff_pam]; exact Or.inr (by simp [bEqA, one_ne_zero_pam]))
-    rw [h1, h2]
-  · rw [h, renameA_mem, renameA_mem]
-    have h1 :=
-      hc (fArg1A c)
-      (by rw [h, usesVarA_mem, bOrA_ne_zero_iff_pam]; exact Or.inl (by
-      simp [bEqA, one_ne_zero_pam]))
-    have h2 :=
-      hc (fArg2A c)
-      (by rw [h, usesVarA_mem, bOrA_ne_zero_iff_pam]; exact Or.inr (by
-      simp [bEqA, one_ne_zero_pam]))
-    rw [h1, h2]
-  · rw [h, renameA_pred, renameA_pred]
-    congr 1
-    exact fListRenameA_ext fun v hv ↦ hc v (by rw [h, usesVarA_pred]; exact hv)
-  · have hlt1 : fArg1A c < c := by simpa [← h] using lt_fImpA_left (fArg1A c) (fArg2A c)
-    have hlt2 : fArg2A c < c := by simpa [← h] using lt_fImpA_right (fArg1A c) (fArg2A c)
-    rw [h, renameA_imp, renameA_imp]
-    rw [ih _ hlt1 fun v hv ↦ hc v (by rw [h, usesVarA_imp, bOrA_ne_zero_iff_pam]; exact Or.inl hv),
-        ih _ hlt2 fun v hv ↦ hc v (by rw [h, usesVarA_imp, bOrA_ne_zero_iff_pam]; exact Or.inr hv)]
-  · have hlt2 : fArg2A c < c := by simpa [← h] using lt_fAllA_right (fArg1A c) (fArg2A c)
-    rw [h, renameA_all, renameA_all]
-    have h1 :=
-      hc (fArg1A c)
-      (by rw [h, usesVarA_all, bOrA_ne_zero_iff_pam]; exact Or.inl (by
-      simp [bEqA, one_ne_zero_pam]))
-    have h2 :=
-      ih _ hlt2 fun v hv ↦ hc v (by rw [h, usesVarA_all, bOrA_ne_zero_iff_pam]; exact Or.inr hv)
-    rw [h1, h2]
-
-private theorem fListRenameA_comp {r₁ r₂ r₃ xs : PAM M}
-    (h : ∀ v, fListHasA v xs ≠ 0 → rEval r₁ (rEval r₂ v) = rEval r₃ v) :
-    fListRenameA r₁ (fListRenameA r₂ xs) = fListRenameA r₃ xs := by
-  have hdef : PADef1 (fun xs₀ : PAM M ↦
-      (∀ v, fListHasA v xs₀ ≠ 0 → rEval r₁ (rEval r₂ v) = rEval r₃ v) →
-      fListRenameA r₁ (fListRenameA r₂ xs₀) = fListRenameA r₃ xs₀) :=
-    paDef_imp
-      (paDef_all (paDef_imp
-        (paDef_not (paDef_eq (paFun_fListHasA (paFun_proj (Fin.last 1)) (paFun_proj 0))
-          (paFun_const 0)))
-        (paDef_eq (paFun_rEval (paFun_const r₁) (paFun_rEval (paFun_const r₂) (paFun_proj
-          (Fin.last 1))))
-          (paFun_rEval (paFun_const r₃) (paFun_proj (Fin.last 1))))))
-      (paDef_eq (paFun_fListRenameA (paFun_const r₁) (paFun_fListRenameA (paFun_const r₂)
-        (paFun_proj 0)))
-        (paFun_fListRenameA (paFun_const r₃) (paFun_proj 0)))
-  refine strong_ind1 hdef (fun c ih hc ↦ ?_) xs h
-  by_cases h0 : c = 0
-  · subst h0; simp [fListRenameA_zero]
-  · rw [fConsA_eta h0, fListRenameA_cons, fListRenameA_cons, fListRenameA_cons]
-    have hhd : rEval r₁ (rEval r₂ (fListHeadA c)) = rEval r₃ (fListHeadA c) :=
-      hc (fListHeadA c) (by
-        rw [fConsA_eta h0, fListHasA_cons, bOrA_ne_zero_iff_pam]
-        exact Or.inl (by simp [bEqA, one_ne_zero_pam]))
-    have htl := ih (fListTailA c) (fListTailA_lt h0) fun v hv ↦ hc v (by
-      rw [fConsA_eta h0, fListHasA_cons, bOrA_ne_zero_iff_pam]
-      exact Or.inr hv)
-    rw [hhd, htl]
-
-private theorem renameA_comp {r₁ r₂ r₃ φ : PAM M}
-    (h : ∀ v, usesVarA v φ ≠ 0 → rEval r₁ (rEval r₂ v) = rEval r₃ v) :
-    renameA r₁ (renameA r₂ φ) = renameA r₃ φ := by
-  have hdef : PADef1 (fun φ₀ : PAM M ↦
-      (∀ v, usesVarA v φ₀ ≠ 0 → rEval r₁ (rEval r₂ v) = rEval r₃ v) →
-      renameA r₁ (renameA r₂ φ₀) = renameA r₃ φ₀) :=
-    paDef_imp
-      (paDef_all (paDef_imp
-        (paDef_not (paDef_eq (paFun_usesVarA (paFun_proj (Fin.last 1)) (paFun_proj 0))
-          (paFun_const 0)))
-        (paDef_eq (paFun_rEval (paFun_const r₁) (paFun_rEval (paFun_const r₂) (paFun_proj
-          (Fin.last 1))))
-          (paFun_rEval (paFun_const r₃) (paFun_proj (Fin.last 1))))))
-      (paDef_eq (paFun_renameA (paFun_const r₁) (paFun_renameA (paFun_const r₂) (paFun_proj 0)))
-        (paFun_renameA (paFun_const r₃) (paFun_proj 0)))
-  refine strong_ind1 hdef (fun c ih hc ↦ ?_) φ h
-  rcases fCasesA c with hz | h | h | h | h | h
-  · rw [renameA_of_fTag_zero hz, renameA_of_fTag_zero hz, renameA_of_fTag_zero hz]
-  · rw [h, renameA_eq, renameA_eq, renameA_eq]
-    have h1 :=
-      hc (fArg1A c)
-      (by rw [h, usesVarA_eq, bOrA_ne_zero_iff_pam]; exact Or.inl (by simp [bEqA, one_ne_zero_pam]))
-    have h2 :=
-      hc (fArg2A c)
-      (by rw [h, usesVarA_eq, bOrA_ne_zero_iff_pam]; exact Or.inr (by simp [bEqA, one_ne_zero_pam]))
-    rw [h1, h2]
-  · rw [h, renameA_mem, renameA_mem, renameA_mem]
-    have h1 :=
-      hc (fArg1A c)
-      (by rw [h, usesVarA_mem, bOrA_ne_zero_iff_pam]; exact Or.inl (by
-      simp [bEqA, one_ne_zero_pam]))
-    have h2 :=
-      hc (fArg2A c)
-      (by rw [h, usesVarA_mem, bOrA_ne_zero_iff_pam]; exact Or.inr (by
-      simp [bEqA, one_ne_zero_pam]))
-    rw [h1, h2]
-  · rw [h, renameA_pred, renameA_pred, renameA_pred]
-    congr 1
-    exact fListRenameA_comp fun v hv ↦ hc v (by rw [h, usesVarA_pred]; exact hv)
-  · have hlt1 : fArg1A c < c := by simpa [← h] using lt_fImpA_left (fArg1A c) (fArg2A c)
-    have hlt2 : fArg2A c < c := by simpa [← h] using lt_fImpA_right (fArg1A c) (fArg2A c)
-    rw [h, renameA_imp, renameA_imp, renameA_imp]
-    rw [ih _ hlt1 fun v hv ↦ hc v (by rw [h, usesVarA_imp, bOrA_ne_zero_iff_pam]; exact Or.inl hv),
-        ih _ hlt2 fun v hv ↦ hc v (by rw [h, usesVarA_imp, bOrA_ne_zero_iff_pam]; exact Or.inr hv)]
-  · have hlt2 : fArg2A c < c := by simpa [← h] using lt_fAllA_right (fArg1A c) (fArg2A c)
-    rw [h, renameA_all, renameA_all, renameA_all]
-    have h1 :=
-      hc (fArg1A c)
-      (by rw [h, usesVarA_all, bOrA_ne_zero_iff_pam]; exact Or.inl (by
-      simp [bEqA, one_ne_zero_pam]))
-    have h2 :=
-      ih _ hlt2 fun v hv ↦ hc v (by rw [h, usesVarA_all, bOrA_ne_zero_iff_pam]; exact Or.inr hv)
-    rw [h1, h2]
 
 private theorem renameA_rBlockSwapA_invol (len a b φ : PAM M) :
     renameA (rBlockSwapA len a b) (renameA (rBlockSwapA len a b) φ) = φ := by
@@ -1058,7 +895,7 @@ private theorem nd_repA_step5b_ant {A Ψc : PAM M} (h3A : (3 : PAM M) < A)
       · simp [hv3, hv2, hvA3, hvA2]
   have hsw1_Ψ3 : renameA sw1 Ψ3 = Ψ3 := by
     conv_rhs => rw [← renameA_zero Ψ3]
-    refine renameA_ext fun v hv ↦ ?_
+    refine renameA_congr fun v hv ↦ ?_
     have hv1 : v ≠ 1 := by
       intro h'; subst h'
       have : (1 : PAM M) = rEval sw3 1 := by
@@ -1228,7 +1065,7 @@ private theorem nd_repA_step5b_con {A Ψc : PAM M} (h3A : (3 : PAM M) < A)
       · simp [h1, h2]
   have hsw1_Ψc : renameA sw1 Ψc = Ψc := by
     conv_rhs => rw [← renameA_zero Ψc]
-    refine renameA_ext fun v hv ↦ ?_
+    refine renameA_congr fun v hv ↦ ?_
     have hv1 : v ≠ 1 := fun h' ↦ hv (h' ▸ hΨc_u1)
     have hvA1 : v ≠ A + 1 := fun h' ↦ hv (h' ▸ huA1)
     simp [sw1, rEval_rSwapsA, swapListEval_cons, swapListEval_zero, mUnpair_mPair, swap1A, hv1,

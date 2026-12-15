@@ -20,6 +20,16 @@ theorem packedHalting_reads_clock {format : RowFormat} (machine : Machine format
   exact (UncheckedSetFormula.eval_binaryHalting (stateEncoding machine 0) (symbolicTable machine 0)
     (startLabel machine 0) E env).trans (InternalClock.history_iff_arithmetic machine D)
 
+/-- The checked compact sentence reads the very same internal clock,
+including in models with nonstandard time. -/
+theorem packedHaltingCompact_reads_clock {format : RowFormat} (machine : Machine format) :
+    ReadsOnOmega (packedHaltingSentence machine).formula (haltsDef machine).val := by
+  refine ⟨UncheckedSetFormula.packedHaltingCompact_closed machine 0, ?_⟩
+  intro V E inhabited model env D
+  exact (UncheckedSetFormula.eval_binaryHaltingCompact (stateEncoding machine 0)
+    (symbolicTable machine 0) (startLabel machine 0) E env).trans
+      (InternalClock.history_iff_arithmetic machine D)
+
 theorem packedHalting_sigma1 {format : RowFormat} (machine : Machine format) :
     ∃ p : SigmaFormula, p.bound 0 ∧
       (∀ (V : Type) (E : V → V → Prop) (inhabited : Nonempty V) (model : Model E)

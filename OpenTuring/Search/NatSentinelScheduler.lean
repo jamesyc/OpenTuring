@@ -2,6 +2,7 @@ module
 
 public import OpenTuring.Machine.Simulation
 public import Mathlib.Logic.Relation
+import OpenTuring.Search.QueueFairness
 
 /-! The numeric zero-sentinel scheduler protocol. This specialization preserves
 the historical trial timing used by literal implementations. For arbitrary
@@ -79,36 +80,6 @@ theorem termination_sound (targetNonzero : target ≠ 0)
 
 /-- The outer queue reaches any prescribed fresh proof number unless it has
 already halted. Each trial returns a bounded suffix. -/
-private theorem seek (bounded : ∀ old input, (trial input old).2 ≤ input)
-    (indexTarget : Nat) (s : State) (bound : s.index ≤ indexTarget)
-    (finish : ∀ a : State, a.index = indexTarget → a.pending = 0 → Terminates (next initial target trial) a) :
-    Terminates (next initial target trial) s := by
-  induction size : (indexTarget-s.index)*(indexTarget+1)+s.pending using Nat.strongRecOn generalizing s with
-  | ind measure ih =>
-    by_cases arrived : s.index = indexTarget ∧ s.pending = 0
-    · exact finish s arrived.1 arrived.2
-    · let mark := trial (s.begin initial).pending (s.begin initial).incumbent
-      by_cases hit : mark.1 = target
-      · exact .stop (by change (if mark.1 = target then none else some _) = none; rw [ite_eq_left hit])
-      · let after : State := ⟨(s.begin initial).index,mark.2,mark.1⟩
-        have advance : next initial target trial s = some after := by
-          change (if mark.1 = target then none else some after) = some after
-          rw [ite_eq_right hit]
-        have limit : mark.2 ≤ (s.begin initial).pending := bounded ..
-        have less : after.index ≤ indexTarget ∧ (indexTarget-after.index)*(indexTarget+1)+after.pending < measure := by
-          by_cases empty : s.pending = 0
-          · have before : s.index < indexTarget := by omega
-            have sub : indexTarget-s.index = indexTarget-(s.index+1)+1 := by omega
-            have permitted : mark.2 ≤ s.index := by simpa [State.begin,empty] using limit
-            have eq : measure = (indexTarget-(s.index+1))*(indexTarget+1)+(indexTarget+1) := by
-              rw [←size,sub,Nat.add_mul,Nat.one_mul,empty,Nat.add_zero]
-            simp only [after,State.begin,empty,↓reduceIte,eq]
-            exact ⟨by omega,by omega⟩
-          · have permitted : mark.2 ≤ s.pending-1 := by simpa [State.begin,empty] using limit
-            simp only [after,State.begin,empty,↓reduceIte]
-            exact ⟨bound,by omega⟩
-        exact .advance advance (ih _ less.2 after less.1 rfl)
-
 private theorem encode_chain
     (complete : ∀ {old proposal}, step old proposal → ∀ tail,
       ∃ input, trial input old = (proposal, tail)) {old : Nat} (chain : ReflTransGen step old target) :
@@ -137,11 +108,18 @@ theorem termination_complete (different : initial ≠ target)
     (chain : ReflTransGen step initial target) :
     Terminates (next initial target trial) ⟨0,0,0⟩ := by
   obtain ⟨input,run⟩ := (encode_chain (step := step) complete chain).resolve_left different
-  apply seek bounded input _ (Nat.zero_le input)
-  intro s index empty
-  apply run s
-  · simp [State.begin,empty]
-  · simp [State.begin,empty,index]
+  refine QueueFairness.seek State.index State.pending ?_ input _ (Nat.zero_le input) ?_
+  · intro s t moved
+    dsimp only [next] at moved
+    split at moved
+    · contradiction
+    · cases moved
+      have limit := bounded (s.begin initial).incumbent (s.begin initial).pending
+      by_cases empty : s.pending = 0 <;> simp [State.begin, empty] at limit ⊢ <;> exact limit
+  · intro s index empty
+    apply run s
+    · simp [State.begin,empty]
+    · simp [State.begin,empty,index]
 
 /-- The search halts precisely when a finite chain of valid trials reaches the
 target. The trial decoder must reject with zero, return bounded suffixes, and

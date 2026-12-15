@@ -30,9 +30,11 @@ def check_appendix(pdf):
             values = list(map(int, line.split()))
             for i in range(0, 12, 3):
                 key, left, right = values[i:i + 3]
-                assert key not in table
+                if key in table:
+                    raise ValueError(f"Repeated predecessor appendix branch: {key}")
                 table[key] = (left, right)
-    assert [table[i] for i in range(1000, 1368)] == BRANCHES
+    if [table[i] for i in range(1000, 1368)] != BRANCHES:
+        raise ValueError("Predecessor PDF branch table differs from Lean")
 
 
 @cache
@@ -42,7 +44,8 @@ def decode(path):
         bit = path[len(word):len(word) + 1] or '0'
         word += bit
         node = BRANCHES[node - 1000][int(bit)]
-    assert not path[len(word):].strip('0')
+    if path[len(word):].strip('0'):
+        raise ValueError(f"Address has nonzero bits after a leaf: {path}")
     return word, node
 
 
@@ -85,7 +88,8 @@ def observable(path):
         tag, succ = original(s)
         if tag != 'pure':
             return s
-        assert s not in visited
+        if s in visited:
+            raise ValueError(f"Cycle in predecessor jump chain at {s}")
         visited.add(s)
         path, = succ
 
@@ -178,7 +182,8 @@ def recover():
     start = current
     word = ''
     while current != RESUME:
-        assert len(word) < 517
+        if len(word) >= 517:
+            raise ValueError("Failed to recover the predecessor word within 517 operations")
         # Prefer a longer literal/constructor over the same macro followed by
         # fewer increment instructions. The continuation must be common to all exits.
         for c in 'abc9876543210eumiABCXYZ':
@@ -190,14 +195,16 @@ def recover():
         else:
             raise ValueError(f'Unrecognized operator at {current}')
     packed = int(re.search(r'packedWord392 : Nat :=\s*(0x[0-9a-f]+)', DATA)[1], 16)
-    assert word == ''.join(chr((packed >> (7*i)) & 127) for i in range(517))
+    if word != ''.join(chr((packed >> (7*i)) & 127) for i in range(517)):
+        raise ValueError("Recovered predecessor word differs from Lean")
     return start, word
 
 
 def verify():
     start, old = recover()
     edited = old[:375] + 'abe' + old[378:415] + '44am' + old[45:68] + 'iu' + old[450:]
-    assert len(edited) == 511
+    if len(edited) != 511:
+        raise ValueError("Edited source word does not have 511 operations")
     code = Program()
     entry = RESUME
     for c in reversed(edited):
@@ -211,10 +218,12 @@ def verify():
         location = entry if ref == start else ref
         tag, targets = code.rows[location] if isinstance(location, int) else old_opcode(location)
         actual, outputs = physical(literal)
-        assert actual == tag, (ref, literal, tag, actual)
+        if actual != tag:
+            raise ValueError(f"Opcode mismatch at source {ref} and literal {literal}: expected {tag}, got {actual}")
         todo.extend(zip(targets, outputs, strict=True))
         histogram[tag] += 1
-    assert len(seen) == 15608 and histogram['h-1'] == 1
+    if not (len(seen) == 15608 and histogram['h-1'] == 1):
+        raise ValueError("Source/literal comparison has the wrong pair or halt count")
     print(f'{len(old)} source characters, {len(edited)} edited characters, {len(seen)} pairs, one paired halt')
 
 

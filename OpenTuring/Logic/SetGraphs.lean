@@ -1,6 +1,6 @@
 module
 public import OpenTuring.Logic.SetSemantics
-public import OpenTuring.Logic.History
+public import OpenTuring.SetTheory.Arithmetic.Internal
 
 open OpenTuring.Logic.Membership
 @[expose] public section

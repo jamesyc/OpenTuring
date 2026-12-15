@@ -14,10 +14,10 @@ namespace Observation
 open UncheckedSetFormula
 
 def atState {Q : Type v} (labels : StateEncoding Q) (q : Q) : Observation :=
-  fun c => ScopedFormula.numeral (labels.code q) c.state
+  fun c => ScopedFormula.compactNumeral (labels.code q) c.state
 
 /-- Adapt a typed endpoint to the raw history builder. The builder supplies
-in-scope coordinates at every use, as certified by `binaryHistory_closed`. -/
+in-scope coordinates at every use, as certified by `binaryHistoryWith_closed`. -/
 def erase (test : Observation) (c : Levels) : UncheckedSetFormula := fun d =>
   if h : c.state < d ∧ c.left < d ∧ c.right < d then (test (Coordinates.ofLevels c h)).formula else .bot
 
@@ -30,7 +30,7 @@ theorem scope (test : Observation) {d c} (h : inScope d c) : Scoped d (erase tes
 /-- Match the state and both encoded half tapes. -/
 def atConfiguration {Q : Type v} (labels : StateEncoding Q) (q : Q) (left right : Nat) : Observation :=
   fun c => (atState labels q c).both
-    ((ScopedFormula.numeral left c.left).both (ScopedFormula.numeral right c.right))
+    ((ScopedFormula.compactNumeral left c.left).both (ScopedFormula.compactNumeral right c.right))
 
 end Observation
 end OpenTuring.Logic.Membership

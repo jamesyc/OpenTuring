@@ -1,6 +1,6 @@
 module
 import OpenTuring.Logic.Expanded
-import OpenTuring.SetTheory.Membership.ZF
+import OpenTuring.Theory.ZF.Adapters.Membership
 
 open OpenTuring.Logic.Membership
 

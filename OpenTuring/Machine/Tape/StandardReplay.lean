@@ -3,7 +3,7 @@ public import OpenTuring.Arithmetic.StandardReplay
 public import OpenTuring.RegisterMachine.Tape.Words
 public import OpenTuring.Machine.Tape.Encoding
 
-open OpenTuring.Arithmetic.Machine (clock_nat totalRun totalStep)
+open OpenTuring.Arithmetic.Machine (clock_nat)
 
 open OpenTuring.Encoding.Bits
 @[expose] public section
@@ -56,33 +56,14 @@ theorem encodeLiteral_injective : Function.Injective encodeLiteral := by
   subst q' l' r'
   rfl
 
-private theorem literalRun_of_totalRun (m : Machine format) (n : Nat) (start stop : Configuration)
-    (running : stop.state < m.workingStates) (eq : totalRun m n start = stop) :
-    OpenTuring.PartialRun.advance (step m) start n = some stop := by
-  induction n generalizing start with
-  | zero => exact congrArg some eq
-  | succ n ih =>
-    cases first : OpenTuring.Machine.Packed.step m start with
-    | none =>
-      have frozen : ∀ k, totalRun m k start = start := by
-        intro k
-        induction k with
-        | zero => rfl
-        | succ k step => rw [totalRun_last,step]; simp [totalStep,first]
-      rw [frozen] at eq
-      subst stop
-      exact ((Nat.not_le_of_gt running) ((step_none_iff m start).mp first)).elim
-    | some next =>
-      have rest : totalRun m n next = stop := by simpa only [totalRun,totalStep,first,Option.getD_some] using eq
-      simpa only [OpenTuring.PartialRun.advance, first, Option.bind_some] using ih next rest
-
 /-- A positive arithmetic clock trace keeps its original time when the
 final literal state is active. -/
 theorem run_of_clock_eq {m : Machine format} {start stop : Configuration} {n : Nat}
     (same : clock m n (encodeLiteral start) = encodeLiteral stop)
     (active : stop.state < m.workingStates) : OpenTuring.PartialRun.advance (step m) start n = some stop := by
   rw [clock_nat] at same
-  exact literalRun_of_totalRun m n start stop active (encodeLiteral_injective same)
+  exact OpenTuring.PartialRun.advance_of_freeze (encodeLiteral_injective same)
+    (fun stopped => Nat.not_le_of_gt active ((step_none_iff m stop).mp stopped))
 
 theorem reach_of_arithmetic {m : Machine format} {start stop : Configuration}
     (reach : Reaches m (encodeLiteral start) (encodeLiteral stop))

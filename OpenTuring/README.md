@@ -1,5 +1,7 @@
 # OpenTuring proof library
 
+[Install in a Lake project](#install-a-component-dependency) · [Choose an import](#choose-an-entry-point) · [External examples](../.github/ci/external/README.md)
+
 Use the library to execute a machine, certify a decoder, relate a program to its implementation, or express a run inside a formal theory. Each of these has its own entry point. If you have a transition table and want to see a complete proof first, the [compiled walkthrough](../.github/tests/Machine/NewMachine.lean) gives a two-state machine, proves that it halts from blank tape, and shows the corresponding theorem for packed input.
 
 The repository root is the Lake package. With Lean 4.36.0, build an individual import with
@@ -7,10 +9,75 @@ The repository root is the Lake package. With Lean 4.36.0, build an individual i
 The paths below are relative to this directory. The [assumption guide](Assumptions.md) explains
 which model axioms a proof requires and how to audit its Lean axioms separately.
 
+## Add a theory or a machine
+
+OpenTuring has no default theory and no fixed roster of targets. Existing
+machines and theories are regression clients, not cases that a new client
+has to register with the library. Native execution and decoding can be used
+without selecting a theory.
+
+1. **Define the language and theory** in your own package. Reuse
+   [axiom-set operations](Logic/AxiomSet.lean) to adjoin a closed sentence
+   or combine predicates in a common language. For new symbols, state the
+   syntax and semantic maps and whether induction and set schemas range over
+   the old or expanded language.
+2. **Supply a presentation if you search for proofs.** A set of axioms and
+   an effective, checked presentation are different contracts. A result about
+   standard codes is not an internal checker theorem. Keep the
+   [presentation](Arithmetic/Presentation/Effective.lean) and the relevant
+   correctness arguments separate from native execution.
+3. **Prove the interpretation you use.** Share represented objects and
+   capability-based constructions, not unstated model assumptions. Start with
+   [membership relations](SetTheory/Membership/Relations.lean) and
+   [stratification](Logic/Stratification.lean) where appropriate. Stratification
+   is syntactic; a typed formula does not construct its witness. Named model
+   and provider adapters are opt-in. PA need not go through a set theory;
+   pure NF is independently supported without NFU or Cantorian Sets. Add optional
+   axioms in their own extensions, not the base theory.
+4. **Keep literal artifacts with the machine.** Its table, decoder choices,
+   exact trace, final statement and proof-specific calibration are owned by
+   that package. A new presentation or interpretation needs its own
+   correspondence proof; the existing native run certificate can be reused
+   when it describes the same run.
+
+The [two-state walkthrough](../.github/tests/Machine/NewMachine.lean) is the
+shortest starting point. The
+[external compatibility test](../.github/ci/external/README.md) builds a
+separate package against a source export and is not a machine registry. An
+external client can run Lake directly.
+
+## What to depend on
+
+Prefer the narrowest documented import and the statements exercised by its
+[consumer fixtures](../.github/tests). OpenTuring is in beta: public names,
+imports, and argument lists may change to simplify the library. Migrate all
+in-repository consumers, tests, docs, and audits together. Keep the mathematical
+guarantees and supported theory variants.
+
+[`OrdinarySyntax`](Arithmetic/Interpretation/OrdinarySyntax.lean) provides
+`tplFor`, `pushVFor`, and `GxFor` for any free-variable type. Use the expected
+result type to infer that type, or pass `(ξ := …)` explicitly. The
+[consumer fixture](../.github/tests/Arithmetic/OrdinarySyntaxAPI.lean) exercises
+both `ℕ` and `Empty`.
+
+Import what you use directly, pin the revision and run your clients when
+upgrading. Publication CI reports changes to the exported surface for review;
+it does not block on backward API compatibility.
+
+Keep a declaration here if it would still be a useful theorem, executable
+abstraction, or certified representation without its first machine client.
+Keep concrete tables, row selections, decoder addresses, startup certificates
+and the assembly of a specific machine theorem with that machine. A fixed
+mathematical presentation can be useful independently of any machine; it
+does not need to parameterize every possible theory.
+
 ## Install a component dependency
 
 To see what a module pulls in, run
 `python3 .github/ci/check_library.py --component OpenTuring.Machine.Packed.BinaryTable`.
+The same check verifies that project-local `assert_not_imported` targets name
+real source modules, including continuation lines. Lean checks the actual import
+boundary but does not diagnose a misspelled negative target.
 Repeat `--component` to compare imports. Add `--build-log PATH` for timings from a captured
 Lake build. Cached modules have no observed duration. Maintainers can build everything with
 `lake build OpenTuring` and check the walkthrough with `lake env lean .github/tests/Machine/NewMachine.lean`.
@@ -49,6 +116,16 @@ rev = "FULL_COMMIT_SHA"
 The root package requires vendored Foundation, which pins mathlib. Individual
 imports build only their module dependencies. Lightweight components can use
 Lean alone even though Lake resolves the dependencies of the whole package.
+For the Lean-only example above, resolve dependencies without downloading
+mathlib's full binary cache, then build just the example module:
+
+```sh
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+lake build +Example
+```
+
+This still resolves (and, when missing, fetches) the pinned package sources.
+Keep the default cache behavior when building components that import mathlib.
 
 A host may declare the supported Foundation and mathlib snapshots itself before
 requiring OpenTuring. The `host` consumer group checks that configuration using the
@@ -57,10 +134,16 @@ do not establish compatibility with arbitrary replacement versions or patches;
 build the desired components and run their consumers when changing a provider.
 
 For an isolated source bundle, run `bash OpenTuring/export.sh --library NEW_DIRECTORY`
-from the checkout root.
+from the checkout root. The exported root README links to the installation recipe,
+component selector and external examples. Keep the exported `.gitattributes` when placing the bundle
+under Git. It pins LF for text (including hash-indexed Lean and vendor sources)
+and preserves literal transition tables and row inputs byte for byte, even with
+`core.autocrlf=true`. Re-check out existing CRLF working copies in a fresh directory
+before verifying source hashes.
 CI checks individual imports in fresh consuming projects and exercises the Git
 installation recipe at the checked commit. Each case measures a build with no
-OpenTuring artifacts and a second, warm build. Dependencies can be cached in both.
+OpenTuring artifacts and verifies its exact compiled import closure. To benchmark
+a second, warm build, add `--warm` to `check_consumers.py`. Dependencies can be cached in both.
 Lake's job count includes cached work. The separate build count records only
 the jobs Lake reports as built.
 
@@ -72,7 +155,12 @@ Use `--case NAME` one or more times to select individual cases. The case names a
 their imports are defined by the [consumer matrix](../.github/ci/check_consumers.py).
 With `--git-ref`, the default public selection runs the Git-installable groups;
 the host-provider case uses a local exported snapshot and is selected separately
-without that option.
+without that option. For a library source edit, publication CI runs all local
+fixtures and isolates consumers whose import closures intersect the edit,
+plus the host, the Git sentinels (`run`, `nf`, `nf-cs`) and the combined
+`external:future-consumer` package. Uncertain inputs, weekly and manual
+runs use the full consumer matrix. To reproduce just the latter two Git cases,
+use `--group minimal --case nf --case nf-cs --git-ref FULL_COMMIT_SHA`.
 
 ## Choose an entry point
 
@@ -85,7 +173,25 @@ without that option.
 | A register program, renumbering, or jump optimization | [`OpenTuring.RegisterMachine.Basic`](RegisterMachine/Basic.lean), [`OpenTuring.RegisterMachine.Renaming`](RegisterMachine/Renaming.lean), or [`OpenTuring.RegisterMachine.Bypass`](RegisterMachine/Bypass.lean) | Supply register and label types and an instruction for each label. Reuse execution, renaming, and halting preservation under verified jump bypass. |
 | A register program described as a binary tree | [`OpenTuring.RegisterMachine.Tree.Checked`](RegisterMachine/Tree/Checked.lean) | Use `ProgramTree.branch` to compute cached subtree sizes. `ProgramTree.check` returns either a resolution error or a certificate. Use `Checked.program` for a fully resolved tree. For reachable sites only, [`CheckedFrom`](../.github/tests/RegisterMachine/CheckedRegisterTree.lean) takes an initial site and a proof that each step stays in the checked set. For shared subtrees, [indexed DAG lookup](RegisterMachine/DAG/Indexed.lean) agrees with lookup in the unfolded tree, including when using checked cached sizes. `IndexedDAG.prepare` computes and checks a reusable count array; pass it to `lookup`, `locate` and `instruction?` to resolve directly on the DAG. Build a total `CheckedProgram` either with `checkProgram` or with a compositional `ResolvedSubtree` proof. For structured execution, [tree navigation](RegisterMachine/Tree/Navigation.lean) relates child paths and scoped exits to numbered instructions. |
 | Terms, rewrite rules, or a trial decoder | [`OpenTuring.Rewriting`](Rewriting.lean), [`OpenTuring.Search.RewriteClosure`](Search/RewriteClosure.lean), [`OpenTuring.Search.Scheduler`](Search/Scheduler.lean) | Term and context operations, transport of finite derivations through an encoding, and fair enumeration of numerical trials. |
-| Tokens or numerical proof codes | [`OpenTuring.Encoding.Words`](Encoding/Words.lean), [`OpenTuring.Encoding.Pairing.Cantor`](Encoding/Pairing/Cantor.lean), [`OpenTuring.Encoding.Words.Cantor`](Encoding/Words/Cantor.lean) | Prefix operations on token lists, exact numerical pairing and inverse laws, and serialization of token streams. |
+| Tokens or numerical proof codes | [`OpenTuring.Encoding.Words`](Encoding/Words.lean), [`OpenTuring.Encoding.Pairing.Cantor`](Encoding/Pairing/Cantor.lean), [`OpenTuring.Encoding.Words.Cantor`](Encoding/Words/Cantor.lean) | Prefix operations on token lists, exact numerical pairing and inverse laws, [positive pair enumeration](Encoding/Pairing/Cantor/Positive.lean), and serialization of token streams. |
+| Postfix rows or a calculus closed under detachment | [`OpenTuring.Encoding.Postfix`](Encoding/Postfix.lean), [`OpenTuring.Calculus.Detachment`](Calculus/Detachment.lean), then [`OpenTuring.Search.ProofCommands`](Search/ProofCommands.lean) | Partial stack evaluation, semantic transport, administrative-header invariants, and compilation of derivations into finite source-command words. Supply a separate register or tape simulation. |
+| Sorted pairs and singletons | [`Logic.Membership.SortedOperations`](Logic/Membership/SortedOperations.lean) | Interpret sorted pair formulas over a supplied domain and membership relation, including repeated coordinates. [Examples](../.github/tests/Logic/SortedOperations.lean) |
+| Stratified membership formulas or a pure-NF model | [`OpenTuring.Logic.Stratification`](Logic/Stratification.lean), [`Axioms`](Theory/NF/Axioms.lean), or [`Semantics`](Theory/NF/Semantics.lean) | Pure NF comprehension and exact model equivalence, with no Cantorian imports. Optional [`Graphs`](Theory/NF/Graphs.lean) constructs inverse set graphs. |
+| Internal finite cardinals, pure-NF Infinity, or a typed applicative chart | [`Theory.NF.FiniteCardinal`](Theory/NF/FiniteCardinal.lean), [`Infinity`](Theory/NF/Infinity.lean), or [`FiniteCardinal.Chart`](Theory/NF/FiniteCardinal/Chart.lean) | Actual finite-set induction and cardinal constructions derive Infinity and chart existence from the pure NF model fields. No CS axiom is imported. |
+| Internal arithmetic or full PA in a pure-NF model | [`Theory.NF.Arithmetic`](Theory/NF/Arithmetic.lean) or [`PAInduction`](Theory/NF/PAInduction.lean) | Internal finite-cardinal naturals, actual set-graph recursion, homogeneous operation definitions, and induction for every PA formula. The arithmetic interface can also consume an explicitly supplied natural system. |
+| A fixed membership sentence interpreting arithmetic in NF | [`Theory.NF.ArithmeticReading`](Theory/NF/ArithmeticReading.lean), or [`ArithmeticSoundness`](Theory/NF/ArithmeticSoundness.lean) | A scope-checked, model-independent finite-cardinal translation and its interpretation in every NF model; a separate, explicit standard Σ₁-soundness hypothesis. |
+| A core NFU model or its Boolean applicative interpretation | [`Theory.NFU.Semantics`](Theory/NFU/Semantics.lean), [`ApplicativeComprehension`](Theory/NFU/ApplicativeComprehension.lean), or [`Infinity`](Theory/NFU/Infinity.lean) | Guarded extensionality and stratified comprehension; actual internal Infinity from the Boolean applicative laws. Optional [`ApplicativeCantorian`](Theory/NFU/ApplicativeCantorian.lean) adds the proved readback-to-CS construction. See the [component guide](Theory/NFU/README.md). |
+| Already stratifiably definable NFU graph classes, raw relation codes, or a fixed inductive set | [Graph collections](Theory/NFU/GraphCollections.lean), [raw relation codes](Theory/NFU/RawRelationCodes.lean), [fixed Infinity](Theory/NFU/FixedInfinity.lean) | Raw representatives need core NFU on a nonempty domain, not CS. A fixed inductive set additionally needs adjunction Infinity. A raw representative need not itself be fixed. |
+| Fixed graph types, class comprehension, or the NFU+Infinity+CS interpretation of ZF | [`Theory.NFU.CantorianRanks`](Theory/NFU/CantorianRanks.lean), [`ClassComprehension`](Theory/NFU/ClassComprehension.lean), or [`FixedZF`](Theory/NFU/FixedZF.lean) | Actual rank initiality and projection, first-order classes with represented class parameters, and a model of the existing ordinary ZF axiom predicate. Class comprehension itself does not import Infinity or ZF. |
+| Ordinal-class partitions or uniform preparation | [`Classes.Partition`](SetTheory/Classes/Partition.lean), [`Preparation`](SetTheory/Classes/Preparation.lean), or [`ConstructiblePreparation`](SetTheory/Classes/ConstructiblePreparation.lean) | Internal ordinal samples, coherent recurrence, two-stage homogeneity, and least selection from internally ranked predecessor sets. The generic components are independent of NF and CS; [`NFU.Preparation`](Theory/NFU/Preparation.lean) supplies the actual NFU+Infinity+CS instance. |
+| Constructible condensation or closed-pool ladders | [`Classes.Coded.Condensation`](SetTheory/Classes/Coded/Condensation.lean), [`ConstructibleClosedPools`](SetTheory/Classes/ConstructibleClosedPools.lean), or [`ConstructibleLadder`](SetTheory/Classes/ConstructibleLadder.lean) | Actual small witness hulls, internally coded satisfaction and collapse, hereditary-size bounds, and uniform represented prefixes at arbitrary internal ordinal heights. [`Order.ClosedPools`](SetTheory/Order/ClosedPools.lean) and [`ClosedLadders`](SetTheory/Order/ClosedLadders.lean) expose reusable interfaces independent of NF and CS. |
+| Supported towers and internally finite common frames | [`Supported.Tower`](SetTheory/Supported/Tower.lean), [`TowerChainSupports`](SetTheory/Supported/TowerChainSupports.lean), and [`TowerMixedSupports`](SetTheory/Supported/TowerMixedSupports.lean) | Constructed stage operations, derivative-chain actions, and least common closed supports for represented internally finite families. The host ZF model and closed ladder are explicit. |
+| Transport through represented recursive evaluation | [`Recursion.PositionedEvaluationTransport`](SetTheory/Recursion/PositionedEvaluationTransport.lean) | A definable relation preserved by defaults, child positions, and selection is preserved by evaluation at every internal ordinal code; functional equivariance is a specialization. |
+| Recover arguments of a four-slot Herbrand instance | [`FirstOrder.InternalHerbrand.FourArguments`](FirstOrder/InternalHerbrand/FourArguments.lean) | Over IΣ₁, read one certificate or recover a clause and arguments for every member of an existing expansion. Normalizing a refutation still uses PA. [NF](../.github/tests/Theory/NFFiniteHerbrand.lean) · [Applicative](../.github/tests/Calculus/ApplicativeFirstOrder.lean) |
+| Quote a finite list of open Herbrand matrices | [FiniteContext](FirstOrder/InternalHerbrand/FiniteContext.lean) | Prefix closure for any arity over IΣ₁. Refutation normalization remains a separate PA theorem. |
+| Restrict a bounded finite-clause truth witness | [`NF.FiniteAxioms.NumericalLocality`](Theory/NF/FiniteAxioms/NumericalLocality.lean) and [`FiniteSatisfaction.Restriction`](Theory/NF/FiniteAxioms/FiniteSatisfaction/Restriction.lean) | Atom-local evaluation, smaller-cutoff restriction, and a witness in the host powerset of the cutoff. These preserve supplied witnesses; they do not assert finite-bank existence. |
+| Ordinary proofs over NFU | [`NFU.Foundation.Theory`](Theory/NFU/Foundation/Theory.lean) and [`Completeness`](Theory/NFU/Foundation/Completeness.lean) | Exact interpretation of the NFU set-predicate syntax in the existing Foundation proof calculus. [Infinity](Theory/NFU/Foundation/Infinity.lean), [CS](Theory/NFU/Foundation/Cantorian.lean), and their [composition](Theory/NFU/Foundation/InfinityCS.lean) are separate extensions. [Coding](Theory/NFU/Foundation/Coding.lean) and [primitive recursion](Theory/NFU/Foundation/Primrec.lean) provide the finite signature's syntax interfaces. |
+| Cantorian sets or the full CS axiom over a selected base | [`OpenTuring.SetTheory.Cantorian.Basic`](SetTheory/Cantorian/Basic.lean), [`Sentence`](SetTheory/Cantorian/Sentence.lean), or [`Extension`](SetTheory/Cantorian/Extension.lean) | Internal singleton images and graphs, a scoped CS sentence, and arbitrary-base composition. Import [`Theory.NF.CantorianSets`](Theory/NF/CantorianSets.lean) for the optional NF+CS specialization. |
 | A halting claim or an observation during execution | [`OpenTuring.SetTheory.BinaryHalting`](SetTheory/BinaryHalting.lean), [`OpenTuring.SetTheory.PackedHalting`](SetTheory/PackedHalting.lean), [`OpenTuring.SetTheory.BinaryObservation`](SetTheory/BinaryObservation.lean) | A membership sentence and a theorem relating its standard-model truth to the corresponding native execution. |
 | An arithmetic clock, or arithmetic interpreted in another language | [`OpenTuring.Arithmetic.StandardRun`](Arithmetic/StandardRun.lean) for the clock, [`OpenTuring.Arithmetic.Interpretation.DomainSemantics`](Arithmetic/Interpretation/DomainSemantics.lean) for domain semantics, or [`OpenTuring.Arithmetic.Interpretation.StandardSyntax`](Arithmetic/Interpretation/StandardSyntax.lean) for quoted syntax | Relate a packed run to its arithmetic clock, or transport evaluation through a supplied interpretation. |
 | A theory and a refutation or independence argument | [`OpenTuring.Logic.Refutation`](Logic/Refutation.lean), then the relevant theory module, such as [ZF](Theory/ZF), [I3](Theory/I3), [I0](Theory/I0), or [Berkeley](Theory/Berkeley) | Turn an implication from internal refutation into a consistency argument, or a proof transfer into an unprovability result. |
@@ -96,7 +202,7 @@ without that option.
 
 **Blank tape.** Import [BinaryHaltingFormula.Syntax](Logic/BinaryHaltingFormula/Syntax.lean) for sentence construction. For a table on `Fin n`, use `Action.checked` for numeric destinations and `binaryHaltingSentence (.fin n) table start` for the closed sentence. For custom labels, replace `.fin n` by a `StateEncoding` with an ordered list, a coverage proof, `code : Q → Nat` and a proof of injectivity. The list controls row order. Codes can be sparse. Sentence construction needs only Lean and Std. The optional [Mathlib adapter](Machine/Binary/StateEncoding/Embedding.lean) provides `StateEncoding.ofEmbedding` and `labels.embedding`.
 
-The returned `Membership.Sentence` carries its scope proof. Apply [`eval_binaryHalting_iff_execute`](SetTheory/BinaryHalting.lean) to its `.formula` to relate truth in Mathlib’s cumulative hierarchy to execution. The [walkthrough](../.github/tests/Machine/NewMachine.lean) uses `⟨3, rfl⟩` for two transitions followed by an undefined row. Provability in a theory requires a separate argument.
+The returned `Membership.Sentence` carries its scope proof. Apply [`eval_binaryHaltingSentence_iff_execute`](SetTheory/BinaryHalting.lean) to its `.formula` to relate truth in Mathlib’s cumulative hierarchy to execution. The [walkthrough](../.github/tests/Machine/NewMachine.lean) uses `⟨3, rfl⟩` for two transitions followed by an undefined row. Provability in a theory requires a separate argument.
 
 **Numerical time bounds.** [History syntax](Arithmetic/Model/BinaryHistory/Syntax.lean)
 constructs `haltsWithin M b` without importing PA proofs. The bound includes
@@ -108,13 +214,25 @@ of a possibly nonstandard trace.
 
 For a closed membership sentence, [BinaryBounds](SetTheory/BinaryBounds.lean)
 offers `machineBound M b` for one table and `upperBound n b` for every table
-with `n` working states. Apply `reads_upperBound` to select a table without
+with `n` working states. The antecedent of `machineBound` deliberately keeps
+the original unary syntax used by the padding and independence proofs.
+Apply `reads_upperBound` to select a table without
 expanding the [finite enumeration](Machine/Binary/Terminal/Enumeration.lean).
 [`OmegaPresentation.eval_boundedHalt`](SetTheory/Arithmetic/BoundedHistory.lean)
 interprets the bound in a set model's arithmetic. If you have native
 nonhalting and ZF cannot prove the negation of the blank-tape halting sentence,
 [`numerical_bound_of_unprovable_nonhalting`](Theory/ZF/Independence/NumericalBounds.lean)
 rules out provable numerical bounds at every larger or equal state count.
+
+[Chunked lookup](Encoding/LookupTree/Chunks.lean) turns bounded indices in a
+flat sequence into checked tree reads by quotient and remainder, with any
+positive width and a possibly short final chunk.
+
+For **control graph** coverage, [Accessibility](Machine/Binary/Terminal/Accessibility.lean)
+computes a visited-state bit mask from the literal table and a chosen start.
+`TM.all_accessible_of_mask` checks every working label and the halt label,
+allowing either symbol at each edge. This does **not** show that a single tape,
+let alone the blank one, visits those labels.
 
 [Padding](Machine/Binary/Terminal/Padding.lean) preserves the native trace.
 For arbitrary membership structures, [BinaryPadding](SetTheory/BinaryPadding.lean)
@@ -124,11 +242,13 @@ and terminal implications directly to `HaltingHistory.map`.
 
 **Custom input and observations.** Import [observation syntax](Logic/BinaryEndpoints/Syntax.lean)
 for a scope-checked test such as `Observation.atConfiguration labels q left right`.
-For execution semantics, give `binaryObservationSentence` an initial zipper and a test of type `Observation`. It receives three bounded levels. Combine `Observation.atState` and `ScopedFormula.numeral` with `.both`, then combine their evaluation lemmas with `Observation.Reads.both`. [The endpoint example](../.github/tests/Machine/Observation.lean) proves exact reachability of a state and a left stack. The observed state can still have outgoing transitions. [Endpoint builders](Logic/BinaryEndpoints.lean) · [Execution theorem](SetTheory/BinaryObservation.lean)
+For execution semantics, give `binaryObservationSentence` an initial zipper and a test of type `Observation`. It receives three bounded levels. To observe a state and the left stack, combine `Observation.atState` and `ScopedFormula.compactNumeral` with `.both`, then combine `Observation.reads_atState` and `Observation.reads_left` with `Observation.Reads.both`. The nearest cell on each side is the low bit. The scanned bit starts the right stack. Far-end blanks and the absolute head position do not affect the formula. [The endpoint example](../.github/tests/Machine/Observation.lean) proves exact reachability of a state and a left stack. The observed state can still have outgoing transitions. [Endpoint builders](Logic/BinaryEndpoints.lean) · [Execution theorem](SetTheory/BinaryObservation.lean)
 
 **Changing the transition formula.** The default is `HistoryEdge.flat labels table`.
 Use [`HistoryEdge.grouped labels table`](Logic/GroupedBinaryStep/Syntax.lean) to emit
-one source numeral per state. Pass it to `binaryHaltingSentenceWith` or
+one source numeral per state. Both use compact numerals. Grouping saves a test
+when both transitions exist but adds one when both are missing.
+Pass the edge to `binaryHaltingSentenceWith` or
 `binaryObservationSentenceWith`. For a new encoding, supply a [`HistoryEdge`](Logic/BinaryHistoryFormula/Scoped.lean)
 on two bounded configurations and prove `HistoryEdge.Reads` for your table.
 The same local proof gives `eval_binaryHaltingWith_iff_execute` and
@@ -141,32 +261,83 @@ For checked conversion between Offset and Packed semantic rows, import [`OpenTur
 **Packed input.** [`Machine.checkLiteral`](Machine/Packed/Table.lean) returns a canonical table or the active row count and excess high bits. Use `Machine.ofCanonicalLiteral` when you already have the bound. `Machine.ofLiteral` accepts raw bits. For a particular source table use `Machine.ofTransitions_sourceIdentity` and check the file bytes separately. For a partial binary table, [`Machine.ofBinaryTable`](Machine/Packed/BinaryTable.lean) checks target capacity and enforces two active rows below the working boundary and none above it.
 `Machine.ofBinaryTable_sourceIdentity` compares the result to independently supplied rows.
 `Table.SourceIdentity.unique` identifies canonical tables with the same ordered rows and count.
+For a binary terminal machine, [`TM.toPacked?`](Machine/Binary/Terminal/PackChecked.lean)
+checks target capacity and certifies agreement and canonicality without discarding the final action.
 
-Use [`packedHaltingSentence m`](Logic/PackedHaltingFormula.lean) for a blank start at state zero, and `eval_packedBlankHalting_iff_run` for its execution theorem. [Run correspondence](Machine/Correspondence.lean) preserves exact times. The [arithmetic clock](Arithmetic/StandardRun.lean) accepts the same format. `StandardMachine` has nine target bits.
+Use [`packedHaltingSentence m`](Logic/PackedHaltingFormula.lean) for a blank start at state zero, and [`eval_packedBlankHaltingCompact_iff_run`](SetTheory/PackedHalting.lean) for its execution theorem. [Run correspondence](Machine/Correspondence.lean) preserves exact times. The [arithmetic clock](Arithmetic/StandardRun.lean) accepts the same format. `StandardMachine` has nine target bits.
 
 An explicit terminal transition writes and moves before halting. [`TM.project_steps`](Machine/Binary/Terminal/Projection.lean) relates those configurations to a partial table, and `TM.halts_iff_partialTable` transports halting.
+
+For direct packed replay of a native terminal machine, supply
+[`Terminal.PackedAgreement`](Machine/Binary/Terminal/Packed.lean): the working-state
+count agrees and each working row has exactly the encoded destination, write,
+and direction. `PackedAgreement.step` and `.steps` preserve each native tick
+under `ZConfig.pack`. A terminal destination is encoded as the working-state
+count; its final write and move occur before packed execution becomes undefined.
+`totalPackedStep` then stutters to match the native total runner. `.replay`
+transports a successful `PartialRun.advance`, and `.prefix_not_halted` uses a
+live checked endpoint to rule out halting at every earlier or equal time.
+The packed endpoint records the tape relative to the head, not its absolute
+integer position. [Terminal-action consumer](../.github/tests/Machine/TerminalPacked.lean)
 
 **Building membership formulas.** Use `Membership.ScopedFormula depth` to build at a known binder depth; `Membership.Sentence` is `ScopedFormula 0`. A binder supplies its own level, and `x.weaken` carries an outer variable under the next binder. For example, `eachIn a.weaken fun x => mem x b.weaken` binds an element of an outer set while keeping the target set in scope. The [subset example](../.github/tests/Logic/ScopedFormula.lean) checks that the generated syntax is exactly the historical subset formula. Use `Level.ofNat?` for levels read from input. The result includes a scope proof for its underlying `formula`. `ScopedFormula.rename` takes a map between finite variable sets, `weaken` adds an innermost slot, and `instantiate` substitutes an existing free variable for that slot. [Scoped syntax](Logic/Membership.lean) · [Builders and operations](Logic/Membership/ScopedFormula.lean)
 
 `ScopedFormula.eval` takes exactly `Fin depth → V`; evaluating a closed sentence needs no default element or `Nonempty V` assumption. `eval_iff_eval` compares this with the raw evaluator when a total assignment agreeing on those slots is supplied. The `UncheckedSetFormula` constructors retain separate scope obligations. The optional [`Membership.Foundation.Scoped`](Logic/Membership/Foundation/Scoped.lean) module provides `toFoundation`, `fromFoundation`, and evaluation comparisons for the Foundation backend; its model comparisons state their nonempty-carrier assumption explicitly.
 
-The expanded tree for a single numeral has exactly `14 * n + 4` nodes. [Grouped lookup](Logic/GroupedBinaryStep.lean) · [Size proofs](Logic/FormulaSize.lean) · [Encoding measurements](../.github/benchmarks/README.md)
+**Numerals in membership histories.** `ScopedFormula.numeral` now calls
+[`ScopedFormula.compactNumeral`](Logic/Membership/CompactNumeral.lean). This
+applies to state labels, destinations, missing rows and finite tape inputs
+and observations. It does not renumber states or change the tape code.
+For a positive numeral the formula asks for an empty object and a path of
+exactly `n` successor steps. To double a path from `a` to `b`, choose a midpoint
+`m` and require the half-path formula for every pair equal to `(a,m)` or
+`(m,b)`. This uses one copy of the half-path, not two. For an odd length,
+append one successor. The proof works for arbitrary membership relations
+without assuming unique witnesses or an internal arithmetic model.
+
+Zero costs four constructors. Starting at 18 for the leading one, each
+following bit adds 11 nodes for a zero or 25 for a one. Thus 24 one bits
+cost 593 nodes instead of `14 * (2^24 - 1) + 4 = 234881014` in unary.
+This measures expanded syntax, not the cost of evaluating quantifiers.
+[Exact sizes](Logic/Membership/CompactNumeralSize.lean) · [Sparse labels and tape tests](../.github/tests/Logic/CompactHistory.lean) · [Measurements](../.github/benchmarks/README.md)
+
+**Matching existing proofs.** The raw `UncheckedSetFormula.numeral`,
+`binaryHalting` and `packedHalting` retain their unary syntax. For exact
+formula equality use `ScopedFormula.numeralUnary`, `binaryHaltingSentenceUnary`
+or `packedHaltingSentenceUnary`. The edges `HistoryEdge.flatUnary` and
+`groupedUnary` only select the rows; they do not change the endpoints.
+Use `UncheckedSetFormula.binaryObservationUnary` with the original terminal
+test to reproduce a whole observation. For truth rather than syntax, use
+[`binaryHaltingSentenceWith_iff_binaryHalting`](Logic/BinaryHaltingFormula.lean),
+[`eval_binaryObservation_iff_unary`](Logic/BinaryEndpoints.lean) or
+[`eval_packedHaltingCompact_iff_packedHalting`](SetTheory/PackedHalting.lean).
 
 ## From a trace to a simulation
 
 Choose whether to execute exactly `n` transitions, search from the initial state through step `n`, or start testing after the first step. The execution guide gives the zero-fuel behavior, the diagnostic outcomes for partial runs, and the exact native cost of symbolic scans. [Machine execution contracts](Machine/Execution.md)
 
+- **A clock that freezes on a missing transition.** Use [`PartialRun.freeze`](Machine/PartialRun.lean) for a total clock. `freeze_of_advance` keeps the exact time of any successful run. To recover a run at that same time with `advance_of_freeze`, show the final state is still active. A clock may keep showing the same halted state long after the last successful step.
 - **One closed run.** For a goal of the form `PartialRun.advance (Packed.step machine) start steps = some finish`, use `replay_segment` with a positive chunk size. You supply both checkpoints and the exact step count. The tactic evaluates candidate endpoints and constructs a kernel-checked proof for each chunk. Append `balanced` for a shallower join tree. [Measured tradeoffs](../.github/benchmarks/README.md) [Replay checks](../.github/tests/Machine/PackedReplay.lean)
+- **Exact zipper runs.** For `m.zsteps steps start = finish`, use [`replay_zipper 256`](Verification/ZipperReplay.lean) with a positive chunk size and a `meta import` of the machine module. Every segment is kernel-checked, including head position and blank padding. [Examples](../.github/tests/Machine/ZipperReplay.lean)
 - **Reachability in a partial transition system.** `PartialRun.Moves` includes the initial state, and `PartialRun.Positive` requires a defined first step. Their `iff_advance` theorems identify each relation with an exactly counted run. The structured compiler uses these same relations for its path states. [Reachability](Machine/Reach.lean)
 - **A structured program with its own register names.** `OpenTuring.Compiler.Program Reg` and `Op.effect` accept any register type with decidable equality. Register domains are explicit; a concrete caller supplies `Fin count` or its own register type. Supply an injective allocation to `Executes.allocate_frame` to recover the original logical execution and preserve every physical register outside the mapped footprint. An allocation that reuses a physical register across roles requires a separate proof about when those roles are live. [Allocation and frame theorem](Compiler/Allocation.lean) · [One, twelve, and Boolean registers](../.github/tests/Search/StructuredAllocation.lean)
 - **A sequence of known checkpoints.** Give `OpenTuring.PartialRun.Schedule.check` a partial step, an endpoint comparator, a start state, and a list of (segment length, endpoint) pairs. Prove the comparator sound once. The checked schedule gives the complete run (`Valid.advance_eq`), halting equivalence (`Valid.halts_iff`), and backward transport along each segment (`Valid.backward`). For named registers, use `State.checkEqOn` with a list covering every register. For `Fin`, use `State.checkEq`. [Checkpoint schedules](Machine/Checkpoints.lean) · [Register checkpoints](RegisterMachine/Checkpoints.lean)
 - **A structured register tree.** `instruction?` distinguishes an explicit halt from an unresolved instruction. `resolutionError?` checks structure and reports the first failing PC, with its path when available. For a large tree, use `resolutionError?_eq_none_iff` to combine structural validity with range certificates for instruction resolution. For a selected set of sites, use `CheckedFrom` to record that the initial PC belongs and that execution stays inside. `run_resolves` then covers every reached site. Use the [leaf resolution lemmas](RegisterMachine/Tree/Navigation.lean) to obtain the instruction at a path in execution proofs. The decrement lemma gives both successors. For a whole subtree, instantiate [`SubtreeExecution`](RegisterMachine/Tree/Execution.lean) with your register values, reachability relation, and halting predicate. Its sequencing rules compose normal exits, breaks, and continues. Use `ProgramTree.inline_bypasses` and `halts_bypass_iff` for single-jump inlining. To replace zero-depth breaks by right-sibling jumps, certify `tree.safeNop false = true` and use `normalizeNop_instruction?` or `normalizeNop_program` to preserve resolution under any register map. [No-op normalization](RegisterMachine/Tree/NormalizeNop.lean) When different parents share the same node, use `IndexedDAG` with backward references. Its leaf count and lookup agree with the unfolded `ProgramTree`. Supply `CheckedCounts` to look up a leaf without recounting shared children. `checkProgram` resolves every expanded program counter and reports all unresolved counters; it does not construct the unfolded tree, but still performs a check per expanded counter. `ResolvedSubtree.leaf` and `.branch` instead compose proofs under a path context, and `CheckedProgram.ofSubtree` turns a root proof into the same total-program interface. Reusing a shared subtree proof requires stating it for the relevant path contexts. [Indexed DAG](RegisterMachine/DAG/Indexed.lean) · [Tree resolver](RegisterMachine/Tree.lean) · [Consumer](../.github/tests/RegisterMachine/RegisterTree.lean)
+- **Arithmetic loops in a register tree.** [ModelTree.Loops](RegisterMachine/ModelTree/Loops.lean) proves transfer and destructive copy into two accumulators over any PA model. Give `Loops.countdown` a definable register file indexed by fuel and offset, a zero exit, and one loop pass taking `(n+1, a)` to `(n, a+1)`. It proves `(n, a)` exits at `(0, a+n)` by internal induction at fixed entry and exit labels. [ModelTree.Cantor](RegisterMachine/ModelTree/Cantor.lean) uses that same invariant to unpair and pair along opposite Cantor edges. Supply the local wrap and within-diagonal transitions and your register layout. [Consumer](../.github/tests/RegisterMachine/ModelTreeLoops.lean)
 - **Many independent sites.** Supply a Boolean predicate on natural indices. The command `verify_interval name low high leaf using predicate` takes literal bounds and a positive leaf size and proves `Interval predicate low high` on the half-open range `[low, high)`. Pick the leaf size for the cost of your decoder. Use `Interval.join` for adjacent certified ranges. Your proof still connects the predicate to the decoder property you need. [Interval command](Verification/VerifyInterval.lean) · [Interval lemmas](Verification/Interval.lean)
+- **Postfix row generators.** [CantorStack](RegisterMachine/CantorStack.lean) is an optional eight-register backend. Supply a label map and prove the instruction shapes. [Postfix](RegisterMachine/CantorStack/Postfix.lean) lifts token evaluation to native walks over any saved-stack exterior; [RowLoop](RegisterMachine/CantorStack/RowLoop.lean) composes certified batches, saving the final result at positive ranks but leaving it live in T at rank zero.
+- **Framed command plans and refill.** [CommandPlans](RegisterMachine/CantorStack/CommandPlans.lean) composes a native command walk, pop alarm, resume and refill into one finite-plan proof and an exact scheduler simulation. The client supplies its rows, alarm, length law, and native endpoints. The final pop can expose a bottom marker without observing it. [Boundary examples](../.github/tests/RegisterMachine/FramedCommandPlans.lean)
 - **Indexed control graphs.** For a partial register decoder, `Observable.successors` checks that two instructions agree on the register and both branch targets. Supply the roots, an indexed row accessor, and a proof that each accepted target has the same outgoing edges as its representative. `IndexedSuccessors.closed` then proves closure from the checked interval. [Observable instructions](RegisterMachine/Observable.lean) · [Indexed successors](Verification/IndexedSuccessors.lean)
 - **A local run inside a larger tape.** Supply entry and exit windows and a successful `runToMatch` calculation. `DecoderWindow.fragment_of_match` gives a fragment that preserves arbitrary surrounding tails. Chain fragments with `Fragment.seq`. [Decoder windows](Machine/DecoderWindow.lean) · [Fragment composition](Machine/Fragment.lean)
 - **A tape with variable-length unary blocks.** Describe each side as a list of literal bits and `.rep i` atoms, where the valuation gives the length of block `i`. Give `symStep` the packed machine and the straight-scan rows and carry states it may use. Either list can be empty. Prove the scan law for each listed entry. Give `PartialRun.searchAfterFirst` your symbolic step function, stop predicate and transition budget. A successful result gives a trace via `searchAfterFirst_trace`, and `Trace.realizes` interprets it for every valuation on natural tapes. The arithmetic interpretation supports every row format, including scans whose block lengths live inside the arithmetic model. `WordReading` provides the shared proofs for shifting a mark past a block and normalizing tape sides. [Three- and twelve-bit replay](../.github/tests/Machine/PackedTapeReplay.lean) [Symbolic steps](Machine/Tape/Symbolic.lean) · [Trace and replay](Machine/Tape/SymbolicTrace.lean) · [Natural semantics](Machine/Tape/SymbolicRun.lean) · [Model semantics](Machine/Tape/ModelReplay.lean) · [Example with empty scan lists](../.github/tests/Machine/SymbolicTape.lean)
+- **Only part of a register decoder.** [SupportMask](RegisterMachine/SupportMask.lean) works over register values with a chosen zero. [RegisterGuard](RegisterMachine/RegisterGuard.lean) cuts a program before a forbidden register operation. Use [`SupportedRoutes.check_iff`](RegisterMachine/Decoder/Supported.lean) to recover the selector and return obligations for each instruction. Increment sets the tested bit, zero clears it, and positive decrement keeps the original mask. Only the last route may be omitted, and only for a known-zero register. Prove support transfer separately. [`DecoderStepSoundness.forwardSimulation`](RegisterMachine/Decoder/Forward.lean) lifts finite runs without requiring a physical halt at a source cut point. It does not imply halting equivalence. [Std-only consumer](../.github/tests/RegisterMachine/PartialDecoder.lean)
+- **Unary arithmetic with a custom handoff.** [UnaryHardware](RegisterMachine/Tape/UnaryHardware.lean) uses [transition rows](RegisterMachine/Tape/UnaryRows.lean) without importing tape replay. `checkChains` checks selection, `checkArithmeticCore` checks the 14 arithmetic rows, and `checkCore` adds both read loops. For native execution, supply the selector rows to [`NativeHandoff.select`](RegisterMachine/Tape/NativeHandoff.lean) and the core certificate to `increment`, `decrement_positive` or `decrement_zero`. Theorems stop at the raw success or zero frame, preserving the symbol and tape beyond the gate. Supply the remaining controller steps yourself. [Native example](../.github/tests/RegisterMachine/NativeHandoff.lean) · [PA-model handoffs](RegisterMachine/Tape/UnaryLocalArithmetic.lean) and [shared tape laws](RegisterMachine/Tape/UnaryTapeArithmetic.lean)
+- **Unary arithmetic with a controller handoff.** [ControllerHandoff](RegisterMachine/Tape/ControllerHandoff.lean) composes checked selectors and arithmetic with caller-supplied success and zero return transitions. [OuterInstallation](RegisterMachine/Tape/OuterInstallation.lean) proves installation of a missing outer register from separately checked wiring. Both are parameterized by state and register counts; leaf transition checks remain with the caller.
+- **Unary controller replay and simulation.** Use [Window](RegisterMachine/Tape/UnaryController/Window.lean) for checked finite windows and [FileRoutes](RegisterMachine/Tape/UnaryController/FileRoutes.lean), [Routes](RegisterMachine/Tape/UnaryController/Routes.lean), and [Simulation](RegisterMachine/Tape/UnaryController/Simulation.lean) for the optional unary controller backend. Supply the machine, window and checked handoff/exit data. [Prefix](RegisterMachine/Tape/UnaryController/Prefix.lean) lifts finite runs before installing the outer register, with an explicit register guard; it does not imply physical halting. This backend does not implement unconditional register jumps; other decoder backends are unaffected.
+
 - **A register instruction at a decoder site.** For a direct decoder, give `DecoderSoundness.segmentSimulation` the predicate that certifies an instruction at a label (for example, `check pc instr = true`). Prove it holds on live labels, native steps preserve those labels, and the five instruction branches simulate the physical machine. Native `decNZ` takes its zero destination first. For a gate-based decoder, give `DecoderChecks` the selectors, return checks, and the payload passed from gate entry to return. Certify the live labels with `checkLiveSite`. Supply a relation between register and physical states and prove the five cases of `DecoderChecks.Sound` for increment, zero and positive decrement, jump, and halt. `segmentSimulation` then gives halting equivalence from a related live start. [Executable checks](RegisterMachine/Decoder.lean) · [Soundness theorem](RegisterMachine/Decoder/Soundness.lean) · [Named-label consumer](../.github/tests/RegisterMachine/RegisterDecoder.lean) · [Unary register frames](RegisterMachine/Tape/UnaryFrame.lean) For a unary layout, [`UnaryLayout.sound`](RegisterMachine/Tape/UnarySimulation.lean) derives the four instruction cases and halt case from a site check, a positive realization of each edge and a stop theorem. Supply an address map, bit encoding and width. The library tracks changes to slack and both decrement branches.
 - **A window represented as two lists of bits.** Give `ListWindow.run` the local transition, stop predicate, fuel, and left and right lists. To lift the result to a full tape, prove `InteriorStep` for your embedding with arbitrary outer tape. `run_sound` permits a stop at the initial configuration. `run1_sound` gives a positive step count. For `runHalt_sound`, also show what a terminal transition means in your semantics. The active endpoint includes the scanned cell. To interpret the same window in a relational semantics, supply a one-step relation to `InteriorEdge` and fold the resulting counted path into your reachability proof. [List-window execution](Machine/ListWindow.lean) · [Soundness theorems](Machine/ListWindow/Soundness.lean)
+- **Inlining a finite prefix.** For each state, show that a fast step equals the next slow step after some successful slow prefix. [`SegmentSimulation.of_prefix`](Machine/Simulation.lean) then gives halting equivalence via `.halts_iff`, even if the prefix ends at a halt. [Single jump](RegisterMachine/Bypass.lean) · [Jump chain](RegisterMachine/Compression.lean)
 - **An entire implementation.** Choose a relation between abstract and concrete states. Show what happens at an abstract halt and how each abstract step reaches a related concrete state. `halts_of_segments` suffices for forward halting even with zero-cost steps. Positive progress for every simulated step gives `SegmentSimulation.halts_iff` from related starts. Its reverse implication constructs source termination by induction on the remaining target run. When source steps may be silent, `StutteringSimulation` permits zero-length segments only with strict descent in a caller-supplied well-founded rank; the rank may depend on both related states. Its `halts_iff` preserves and reflects halting without requiring every segment to be positive. [Silent-step contract](Machine/StutteringSimulation.lean) · [Consumer](../.github/tests/Machine/StutteringSimulation.lean) For a compiler with an intermediate machine, compose two such proofs with `SegmentSimulation.comp`. [Simulation theorems](Machine/Simulation.lean)
 
 ### When the implementation has structure
@@ -182,11 +353,13 @@ Choose whether to execute exactly `n` transitions, search from the initial state
 
 **Comparing machine representations.** For a packed tape mirror, prove that both tables have the same working states and that each row preserves the write bit and destination while reversing the direction. This gives exact-step, run and halting correspondence for every tape. To run a finite register program on numeric labels and registers, show that the target agrees on each finite instruction. Registers outside the initial finite frame start at zero. [Packed reflection](Machine/Packed/Reflection.lean) · [Numeric register embedding](RegisterMachine/NumericEmbedding.lean)
 
-**Scanning a unary decoder header.** Supply the packed machine, stop predicate and search fuel. `scan` records the stop, halt or exhausted-fuel state. A skip is used only after `clearPrefix` verifies that none of its intermediate states satisfy the stop predicate. A successful `fastSeek` supplies a trace; if the entry fails the stop predicate, `fastSeek_first` also proves the trace takes a first step. For a register frame, supply the entry state, rear header, register count and slot order, then pass the address and width to `Layout.frame`. Its arithmetic lemmas handle padding and register updates in internal models. [Packed header](Machine/Tape/PackedHeader.lean) · [Frame layout](RegisterMachine/Tape/DecoderFrame.lean) · [Frame arithmetic](RegisterMachine/Tape/DecoderFrameArithmetic.lean)
+**Scanning a unary decoder header.** Supply the packed machine, stop predicate and search fuel. `scan` records the stop, halt or exhausted-fuel state. A skip is used only after `clearPrefix` verifies that none of its intermediate states satisfy the stop predicate. A successful `fastSeek` supplies a trace; if the entry fails the stop predicate, `fastSeek_first` also proves the trace takes a first step. Use [UnaryLayout](RegisterMachine/Tape/DecoderFrame.lean) for the frame and [PackedDecoder](RegisterMachine/Tape/PackedDecoder.lean) to combine header checks with a single symbolic check per register and mode. The machine supplies register order, state maps, fuels and table checks. A [carry slide](Machine/Tape/CarrySlide.lean) needs just two window checks. [Packed header](Machine/Tape/PackedHeader.lean) · [Frame arithmetic](RegisterMachine/Tape/DecoderFrameArithmetic.lean)
 
 **Normalizing zero-depth breaks.** Use `tree.safeNop false` to check that each zero-depth break occurs at an immediate left child. Under that condition, replacing it with a sibling jump preserves instruction lookup, including failed lookups. [Tree normalization](RegisterMachine/Tree/NormalizeNop.lean)
 
 **Composing register runs.** For a tree-structured program, supply a transitive reachability relation and a rule for extending a halting run backwards. The execution lemmas compose exits from subtrees. For countdown and Cantor-unpairing loops, supply the invariant and the register updates made by each iteration. [Tree execution](RegisterMachine/Tree/Execution.lean) · [Loop invariants](RegisterMachine/LoopInvariant.lean)
+
+**Native register-tree runs.** Use [NatExecution](RegisterMachine/Tree/NatExecution.lean) with your tree and fallback. A live exit gives a positive number of native steps once its target is resolved; a halt proves termination. Supply well-formedness for leaf and sequencing rules, closed depths for ordinary decrement, and site resolution for fused decrement. Use `NatExecution.transfer` or `copyTwo` with a frame and its read/write laws. For a different accumulator transition, `NatExecution.countdown` takes its iterator equations and a single body step. [Native loop examples](../.github/tests/RegisterMachine/NatTreeExecution.lean)
 
 **Register runs in a model of PA.** For a finite native program, use the coded-step and reachability definability theorems and the register permutation law in [ModelReachability](RegisterMachine/ModelReachability.lean). The guarded-equation backend takes a caller-defined `RegisterLayout Reg` assigning distinct registers to algorithmic roles; finite model coding takes a caller-selected `Fin count`. For a compiled register DAG, supply its well-formedness and use the leaf and subtree execution rules in [ModelTree](RegisterMachine/ModelTree.lean). These rules compose model-coded runs at the resolved instruction targets.
 
@@ -225,6 +398,59 @@ over an ordered arithmetic structure.
 2. **Identify the chains accepted by your encoding.** For `encoded_chain_iff`, supply an injective encoding, reflexivity and transitivity of derivability, soundness of each encoded step, and completeness of encoded chains for derivations. You get equivalence between finite encoded reachability and derivability. If you only need soundness, use `encoded_chain_sound`. [Chain transport](Search/RewriteClosure.lean)
 3. **Prove the trial decoder enumerates those steps.** Supply the initial and target words and the trial function. For `terminates_iff`, show that a trial rejects with zero or produces a valid step, every valid step can be encoded with any remaining tail, and the tail is bounded by the input. Zero has no outgoing step, the target is nonzero, and the initial word differs from the target. It identifies termination with reachability of the target. For a register implementation, look next at commands and register files in the compiler and the coded frames and program runs in arithmetic search. The concrete program still needs its own simulation. [Scheduler contract](Search/Scheduler.lean) · [Compiler](Compiler) · [Arithmetic search](Search/Arithmetic)
 
+**Postfix formula rows.** `Postfix.run` takes separate value, unary-operation,
+and binary-operation types. Binary operations consume `right :: left :: tail`
+and push the result in left-to-right argument order. Underflow returns `none`.
+`run_frame` preserves any additional stack suffix after a successful run;
+`run_map` transports evaluation through supplied homomorphism laws. This allows
+a symbolic row calculation to certify its interpretations without repeatedly
+reducing large numerical codes. [Evaluator](Encoding/Postfix.lean) ·
+[Operand-order and homomorphism consumer](../.github/tests/Encoding/Postfix.lean)
+
+**Detachment and administrative headers.** `Detachment.Derived imp basis`
+is generated by basis introduction and modus ponens. `Derived.sound` takes the
+two corresponding semantic obligations; `.map` takes preservation of the basis
+and implication constructor. `Safe imp seed proved` permits any finite number
+of `imp seed` headers around a proved value. `Safe.mp` requires an injective
+constructor, an atomic class disjoint from headers, atomic antecedents of proved
+implications, and detachment for proved values. It does not declare every safe
+header derivable. [Detachment](Calculus/Detachment.lean) ·
+[Header consumer](../.github/tests/Calculus/Detachment.lean)
+
+For the concrete binary coding convention, `BinaryImplication.atom a b` is
+`2 * Cantor.pair b a`, and `imp a b` adds one. The module proves parity,
+constructor injectivity, argument bounds, and a shape invariant. Its recursive
+reading is `Holds relation (imp a b) ↔ 1 < b ∧ (Holds relation a → Holds relation b)`;
+callers must establish the validity of their own rows under this guarded
+semantics. It does not provide a set-theoretic interpretation
+of `relation`. [Binary codes](Calculus/BinaryImplication.lean) ·
+[Code and guard consumer](../.github/tests/Calculus/BinaryImplication.lean)
+
+**Parity-tagged pairs.** [Square.Tags](Encoding/Pairing/Square/Tags.lean) supplies
+even and odd codes with injectivity, disjointness and coordinate bounds. NF
+uses the even tag for membership and the odd tag for equality; the underlying
+codes are independent of that choice. [Consumer](../.github/tests/Encoding/SquareTags.lean)
+
+**Algebra before logic.** [Operations](Calculus/Applicative/FirstOrder/Operations.lean)
+and [QuotientReadback](Calculus/Applicative/FirstOrder/QuotientReadback.lean)
+transport applicative data through a split quotient without importing a
+first-order proof backend. The choice of rows and their interpretation
+remain separate obligations. [Consumer](../.github/tests/Calculus/RowAlgebra.lean)
+
+**Compiling a retained row system.** `Search.ProofCommands.Rows` takes numerical
+row lists and a fixed length for rank-zero rows. Its source commands operate
+on an ordinary list stack and four explicit state fields. `compile` takes
+injectivity and nonzeroness of the implication constructor and turns each
+`Rows.Derives` witness into a word that saves the old top and produces the
+derived value above arbitrary incoming data. `compiled_detects` produces a
+word that observes the goal in the cache immediately before a pop.
+For soundness, `good_run` and `hit_sound` require a supplied invariant containing
+zero, closed under headers and detachment, and valid for every retained row at
+positive cache values. These theorems concern external finite source words;
+they do not supply a fair scheduler, a physical simulation, or a theorem about
+nonstandard proof codes. [Source commands](Search/ProofCommands.lean) ·
+[Compiler consumer](../.github/tests/Search/ProofCommands.lean)
+
 **Register inputs and consuming tests.** `Store.ofList fallback entries` reads register zero from the rightmost entry and uses the caller-selected `fallback` for missing registers; it supports arbitrary value types without a numeral or arithmetic instance. A longer list uses its rightmost `count` entries. `Store.toList` writes a finite register domain in the same order, and the roundtrip laws live with these conversions in [Store.FiniteList](Store/FiniteList.lean). The compiler's structured execution, determinism, allocation, path simulation, and normalization laws accept independent universes for register names and values. Arithmetic register macros state their natural-number requirements separately. `ifZeroElseDecrement r body` runs the body when the original value is zero. On a positive value it decrements the register and skips the body, including when the original value was one. [Branch proofs](Compiler/Commands.lean)
 
 **Compiler costs.** Measure the source program, stored DAG, numbered decoder states, and final packed table separately with `CompilationSize.measure`. Collect checker CPU time and peak memory on the same artifacts. A proof of `Equivalent` compares executions. For example, the checked three-halt program grows from five structured nodes to seven under normalization. Control-word operations belong to `OpenTuring.Compiler.ControlWords`; compiler imports live under `OpenTuring.Compiler`. [Stage counts](Compiler/Costs.lean) · [Example](../.github/tests/Search/CompilationSize.lean)
@@ -236,6 +462,8 @@ over an ordered arithmetic structure.
 **Compiling ordered word alternatives.** `PrefixTree.compileWords` takes an emitter, a choice operation, and the input words. A terminal is an `Option.none` alternative in the same first-occurrence order as the next-token alternatives; a singleton word emits a straight line. The ordinary entry point computes `wordFuel` itself. `compileWordsWithin` accepts explicit fuel only with a proof that it covers every input word. The choice operation supplies the target selector semantics. [Word compiler](Compiler/PrefixTree/WordCompiler.lean)
 
 **Compiling a selector.** Use `SelectorPolicy.compile` to emit keys and implement the terminal and dispatch operations. `SelectorPolicy.project` reuses the same traversal to retain the selector sources and terminal labels. A single arm needs no selector. A stream fork consumes input, and a dictionary fork uses the saved selector without consuming input. Use `SelectorPolicy.forPair` to enable that optimization for one ordered pair of keys. The dispatcher falls through to the last arm on an out-of-range choice. [Compiler policy](Compiler/SelectorPolicy.lean) · [Selector semantics](Compiler/SelectorTree.lean) · [Finite dispatch](Compiler/Dispatch.lean)
+
+**Coded rewrite proofs.** In an IΣ₁ model, supply [CodedRewrite](Calculus/GuardedEquations/Search/Model/CodedRewrite.lean) with a finite four-slot equation table and a guard on the whole substitution. `Step` preserves context and reversal; `Derives` uses internal chains. Only the definability proofs require a Σ₁ guard. [Consumer](../.github/tests/Calculus/CodedRewrite.lean)
 
 **Quotients of coded words.** Supply a [WordCongruence](Calculus/GuardedEquations/Search/Model/WordQuotient.lean)
 by proving equivalence and stability under surrounding words. It constructs the full
@@ -332,7 +560,9 @@ produces the internal CGB2 premise in the same arithmetic model.
 
 **Checking a register program.** [Tagged](RegisterMachine/Decoder/Tagged.lean)
 checks numeric opcodes and successor slots for a given register and label
-count. Prove that every row decodes before constructing the total program.
+count. For packed banks, `Tagged.Layout` extracts the low-bit-first path, tag and two labels from caller-supplied field widths. Prove that every row decodes before constructing the total program.
+Use [`Layout.encode?`](RegisterMachine/Decoder/TaggedChecked.lean) when constructing rows:
+it rejects out-of-range fields and a successful result round-trips the instruction and low path bits.
 Use [`checkImageSite`](RegisterMachine/Decoder/Image.lean) for interval checks
 on raw instructions. `checkLiveSite_of_image` turns coverage of the full
 index range into a theorem about the checked program.
@@ -344,13 +574,15 @@ branches. Supply the program and a proof of each local pattern.
 For a biased read, [unpair_offset_block](RegisterMachine/Blocks/Cantor.lean) starts the inverse-pair loop at a supplied Cantor coordinate and advances it by the input cursor. Its zero-offset specialization handles ordinary reads.
 [Cursor](Encoding/Pairing/Cursor.lean) bounds the resulting coordinate in
 models of IΣ₁. [`move_double_block`](RegisterMachine/Blocks/Transfer.lean)
-drains one register into two destinations. For a destructive equality test,
+drains one register into two destinations; `move_block_to` transfers to one destination with an arbitrary zero-branch exit. For a destructive equality test,
 supply the control labels to [`Comparison.run`](RegisterMachine/Blocks/Comparison.lean).
 Use `runOn` for a different pair of operands, or `compare_block` for contiguous code.
 
-Use [native runs](RegisterMachine/Blocks/Native.lean) for counted steps or
-[arithmetic runs](RegisterMachine/Blocks/Arithmetic.lean) to transport
-halting backwards in PA. Both instantiate [`Execution`](RegisterMachine/Blocks/Semantics.lean).
+Use [native walks](RegisterMachine/Blocks/NativeWalk.lean) for counted steps
+without importing model arithmetic. To reuse model-level block proofs, use the
+[native adapter](RegisterMachine/Blocks/Native.lean) or the
+[arithmetic adapter](RegisterMachine/Blocks/Arithmetic.lean) for transport in PA.
+Both instantiate [`Execution`](RegisterMachine/Blocks/Semantics.lean).
 For a postfix formula sequence, supply its [operations](Calculus/GuardedHull/Emitter.lean),
 start and end labels. [`sound_ops`](Calculus/GuardedHull/Emitter/Verification.lean)
 derives its register effect from the checked code. A [comparison guard](Calculus/GuardedHull/Emitter/Guard.lean)
@@ -420,9 +652,11 @@ to evaluate a formula in a supplied `PAStructure`. Elementary laws and the selec
 [transport module](ClassicalProof/Arithmetic/Transport.lean) transfers these capabilities
 and formula evaluation to the nominal carrier `PAM M`. Import
 [full PA models](ClassicalProof/Arithmetic/Models.lean) for the ordered arithmetic,
-division, pairing, and sequence-coding development. The
+division, pairing, and sequence-coding development. This module also proves
+`pam_models_PA` and `betaA_pam_eq`, so nominal β-code extension and concatenation
+reuse the first-order PA proofs. The
 [model bridge](ClassicalProof/Arithmetic/Internal/ModelBridge.lean)
-equips the internal arithmetic carrier with a first-order PA structure. For programs acting on proof codes,
+re-exports that dictionary and adds the numeral and pairing identities. For programs acting on proof codes,
 [register arithmetic](RegisterMachine/ModelArithmetic.lean) specializes the ordinary
 register-machine instructions to finite register and label types.
 
@@ -460,6 +694,15 @@ It identifies `(mPair (wrap b) (wrap a)).raw` with `OpenTuring.Internal.cantor a
    If the proof needs an effective arithmetic theory built from a target theory, `Companion.theory` takes the interpretation and a Δ₁ presentation of the target. Use `theory_admits` for ordinary proofs, `models_translated` for truth in a model, and `refutation` to translate even nonstandard refutations back into the target. The last step needs the interpretation laws and a proof that a marker exists. For membership models satisfying ZF without Foundation, `WellFoundedReader.reads` supplies the arithmetic reading in their well-founded part. [Companion](Arithmetic/Interpretation/Companion.lean) · [Semantics](Arithmetic/Interpretation/CompanionSemantics.lean) · [Internal refutations](Arithmetic/Interpretation/CompanionTransport.lean) · [Well-founded reader](SetTheory/Omega/WellFoundedReader.lean)
 3. **Supply the implication about this machine.** In an arithmetic model satisfying the stated hypotheses, `models_consistency_of_refutation_implies` takes an implication from an internal proof of falsity to an event, plus a proof that the event is absent. It yields truth of the theory's consistency sentence in that model. For unprovability, `unprovable_of_consistency_transfer` takes a transfer from the proposed claim to a proof of consistency in the arithmetic theory, under its consistency and strength assumptions. These are separate obligations. Choose the theory-specific interpretation, event, and direction of transfer required by your final statement. [Generic refutation theorems](Logic/Refutation.lean) · [Generic consistency transfer](Logic/Membership/ExtensionModels.lean) · [I3 named models](Theory/I3/NamedModels.lean) · [arithmetic soundness](Theory/I3/ArithmeticSoundness.lean)
 
+Use [padded proof steps](Arithmetic/Interpretation/PaddedStep.lean) to
+translate an internally padded axiom from a derived marker translation or a
+padded target axiom. The padding length need not be standard. Ordinary ZF
+companion consistency now rules out a hypothetical refutation by running
+the [checker compiler at ℕ](Theory/ZF/Independence/Theory/CheckerConsistency.lean);
+the [set-language soundness route](Theory/ZF/Independence/Theory/Consistency.lean)
+remains available. This does not replace the separate nonstandard
+refutation and absorption arguments.
+
 For a proof search using the seven-head checker, [the proof compiler](Theory/ZF/ORear/SevenHead/Compiler.lean)
 translates a checked refutation into O’Rear natural deduction in the same PA model.
 Use [the CGB2 translation](Theory/ZF/ORear/Internal/ZFToCGB2.lean) if your
@@ -477,7 +720,7 @@ active configuration and its missing row without requiring a unique halt site.
 
 | What the proof needs | What to import and supply |
 | --- | --- |
-| Pair, union, or a subset defined with parameters | In the membership calculus, an ordinary `ZFModel E` supplies `operations` and `pureSchemas`. A proof about an abstract relation can take `Operations E`, `Separation E P`, or `Replacement E P` directly. [Membership interface](SetTheory/Membership/Context.lean) · [Ordinary ZF adapter](SetTheory/Membership/ZF.lean) · [ZF client](../.github/tests/SetTheory/ZFRank.lean) |
+| Pair, union, or a subset defined with parameters | In the membership calculus, an ordinary `ZFModel E` supplies `operations` and `pureSchemas`. A proof about an abstract relation can take `Operations E`, `Separation E P`, or `Replacement E P` directly. [Membership interface](SetTheory/Membership/Context.lean) · [Ordinary ZF adapter](Theory/ZF/Adapters/Membership.lean) · [ZF client](../.github/tests/SetTheory/ZFRank.lean) |
 | Take the internally well-founded part of a model | `ZFWithoutFoundationWithTransitiveSupersets` includes Power Set and the stated schemas. `InternallyWellFoundedSet` tests the subset objects available in the model. External well-foundedness or standard natural numbers require their own hypotheses. [Well-founded part](SetTheory/GateModel/WellFounded.lean) |
 | Construct a rank at an internal ordinal | Use `ZFModel.rank_exists` in ordinary ZF or `SquareContext.rank_exists` for a recovered square. Both use `Membership.rank_exists_of_successor`: supply membership operations, pure Separation and Replacement, and minima for internal subsets of the successor. For a single update, `allPowers_exists` only needs operations and pure Replacement. [Construction](SetTheory/Membership/RankExistence.lean) · [Ordinary ZF client](../.github/tests/SetTheory/ZFRank.lean) · [Square client](../.github/tests/SetTheory/SquareRankHierarchy.lean) |
 | Add an order or class embedding | Choose which predicates may occur in the schemas. Use `PureBinary E` for membership with set parameters, `Expanded.Binary E G` to admit the binary predicate or function graph `G`, or pass a restricted class. `ModelWithSchemas` keeps that decision separate from the base theory. For a named ZFC base with full expanded schemas, use `ModelWithSchemas (ZFCModel E) E (Expanded.Binary E G)` explicitly. [Schema examples](../.github/tests/Logic/SchemaLanguages.lean) |
@@ -491,6 +734,78 @@ A `SquareContext` can construct ranks at internal ordinals. A well-order of the 
 
 Individual set axioms and the Separation and Replacement constructors belong to `OpenTuring.SetTheory.Axioms`. Import its [scope proofs](SetTheory/Axioms/Scope.lean) or [semantics](SetTheory/Axioms/Semantics.lean) separately. [`Theory.ZF.Axioms`](Theory/ZF/Axioms.lean) selects those ingredients for the named ZF predicate. A custom theory selects its own subset and schema language. For membership completeness and Henkin quotient models, provide `Theory.EqualityDerivations`: derivations of reflexivity, symmetry, transitivity, and membership congruence. `of_axioms` constructs this evidence when the four sentences are literal axioms; `mono` transports it to an extension. [Neutral set axioms](SetTheory/Axioms.lean) · [Equality evidence](Logic/Membership/EqualityDerivations.lean) · [Completeness contract](Logic/Completeness.lean)
 
+**Pure NF and an independent Cantorian component.**
+[`Theory.NF`](Theory/NF/README.md) uses the shared de Bruijn membership syntax.
+Stratification assigns integer labels to free variables and separately chooses
+each bound variable's label. `SetAxiom` selects extensionality and universally
+closed, scope-checked stratified comprehension. `Axiom` adds the calculus's
+logical equality sentences. `setModel_iff_assignmentValid` identifies a
+supplied `SetModel E` with a nonempty model of precisely that axiom predicate.
+Its axiom and semantic modules import no Cantorian definitions or CS sentence.
+[Axioms](Theory/NF/Axioms.lean) · [Semantics](Theory/NF/Semantics.lean) ·
+[NF-only consumer](../.github/tests/Theory/NF.lean)
+
+For the pure 22-clause presentation, use
+[CoreConsequences](Theory/NF/FiniteAxioms/CoreConsequences.lean) for semantic
+consequence or [CoreCompleteness](Theory/NF/FiniteAxioms/CoreCompleteness.lean)
+for external derivation preservation. Neither requires a CS model.
+`Signature.ofCore` fills the unused slots of the common numerical encoding
+without requiring an interpretation of the extra clauses. External
+completeness is not a compiler for proofs inside a nonstandard model.
+[Pure finite consumer](../.github/tests/Theory/NFFiniteCoreCompleteness.lean)
+
+[NFU relation graphs](Theory/NFU/RelationGraph.lean) reuse
+[stratified formulas](SetTheory/Membership/StratifiedFormulas/Graphs.lean) and
+[graph syntax](SetTheory/Membership/StratifiedFormulas/Types.lean), not an NF model.
+[Independent consumer](../.github/tests/Theory/NFURelationGraph.lean)
+
+The finite-cardinal development constructs the least internal natural-class
+set and proves finite-subset closure, removal, injection comparison, and
+finite-family maxima. Cardinal operations are actual set graphs, including
+typed Cantor diagonalization and singleton/powerset exchange. A three-tag
+internal descent proves `SetModel.universal_not_finite`; the resulting
+universe injection supplies a homogeneous pair and the total-function chart.
+`SetModel.extensionalChart_exists` has only the pure-NF model as a premise.
+Its representation contract concerns internally coded total graphs, and its
+induction arguments retain explicit stratified-definability witnesses.
+[Finite cardinals](Theory/NF/FiniteCardinal.lean) ·
+[Infinity](Theory/NF/Infinity.lean) ·
+[Chart](Theory/NF/FiniteCardinal/Chart.lean) ·
+[Unconditional consumer](../.github/tests/Theory/NFInfinity.lean)
+
+[`Theory.NF.ArithmeticReading`](Theory/NF/ArithmeticReading.lean) compiles each
+closed bounded-arithmetic sentence into a fixed closed membership sentence.
+Its syntax quantifies the canonical empty set, zero cardinal, and natural
+domain; explicit graph formulas define successor, addition, and multiplication.
+`arithmeticSentence_eval` proves its reading in the constructed internal PA
+model, including nonstandard numbers. The generic scope and semantic compiler
+lives under `Logic.Membership.ArithmeticTranslation` and accepts supplied
+operation templates. `NF.SigmaOneSound` separately states standard truth for
+derivable translations of sentences certified by the positive syntactic
+`IsSigmaOne` grammar. The grammar is a sufficient Σ₁ criterion, not a
+normalizer; the soundness condition is an explicit hypothesis, not a theorem
+asserting that NF or any extension is sound.
+[Consumer](../.github/tests/Theory/NFArithmeticReading.lean) ·
+[Exact axiom audit](../.github/tests/Integration/NFArithmeticReadingAssumptions.lean)
+
+[`SetTheory.Cantorian`](SetTheory/Cantorian/README.md) independently defines
+singleton images, Cantorian sets, and strongly Cantorian sets. Its full CS
+sentence says every Cantorian set is strongly Cantorian, without a
+well-orderability restriction. Cantorianity requires an internal bijection;
+strong Cantorianity requires the singleton map's internal graph.
+`eval_axiomSentence` proves the exact reading. `withAxiom base` adjoins the
+sentence to any membership theory using `AxiomSet.adjoin`.
+[Generic consumer](../.github/tests/SetTheory/Cantorian.lean)
+
+The pure-NF [`Graphs`](Theory/NF/Graphs.lean) and
+[`Cantorian`](Theory/NF/Cantorian.lean) clients construct inverse graphs and
+singleton images by stratified comprehension, and prove strong Cantorianity
+implies Cantorianity. The optional [`NF.CantorianSets`](Theory/NF/CantorianSets.lean)
+module composes NF with CS and proves `csModel_iff_assignmentValid`. This
+separation supports NF-only clients and Cantorian clients of other base
+theories. No module here asserts model existence or supplies an independence
+result by itself. [Assumptions](Assumptions.md#pure-nf-and-full-cantorian-sets)
+
 The following APIs accept an arbitrary base in their selected backend. Names in this table are relative to `OpenTuring.Theory`. The optional [`Logic.Membership.Foundation.Extensions`](Logic/Membership/Foundation/Extensions.lean) module also provides `adjoinFoundation` and `adjoinMembership` for any sentence, using scope-preserving translations. Its model equivalences require a nonempty Foundation membership structure and state what is adjoined; consistency and interpretations between theories remain separate proof obligations. Leaving AC out of an axiom set asserts neither its negation nor consistency.
 
 | Added principle | Membership-calculus base | Foundation set-theory base |
@@ -499,11 +814,23 @@ The following APIs accept an arbitrary base in their selected backend. Names in 
 | I₀ | [`I0.Membership.withI0`](Theory/I0/Membership.lean), optional backend adapter | [`I0.Foundation.withI0`](Theory/I0/Extension.lean) |
 | Berkeley | [`Berkeley.Membership.withBerkeley`](Theory/Berkeley/Extension.lean) | [`Berkeley.Foundation.withBerkeley`](Theory/Berkeley/Foundation.lean), optional backend adapter |
 
+**Adding your own axiom to NF.** Use pure [NF semantics](Theory/NF/Semantics.lean)
+as the base and adjoin a closed membership sentence with
+[`AxiomSet.adjoin`](Logic/Membership/Extensions.lean). The
+[pure NF](../.github/tests/Theory/NF.lean),
+[NF + Cantorian Sets](../.github/tests/Theory/NFCS.lean), and
+[NF + Quine atom](../.github/tests/Theory/NFQuineAtom.lean)
+consumers exercise three independent imports. The last example proves what
+the added sentence means; it does not assert that the extension has a model
+or that it shares the NF+CS finite presentation.
+
 **Named theory imports**
 
 | Theory | Sentence or axiom predicate | Theory package | Calibration |
 | --- | --- | --- | --- |
 | ZF | [Neutral axioms and schemas](SetTheory/Axioms.lean), [named selection](Theory/ZF/Axioms.lean) | [Generic extension by a sentence](Logic/Membership/ExtensionModels.lean) | [Foundation proof equivalence](Theory/ZF/Foundation/Models/ProofEquivalence.lean) |
+| NF | [Stratification and scoped comprehension](Theory/NF/Axioms.lean) | [Exact pure-NF model interface](Theory/NF/Semantics.lean) | Evaluation equivalence and set constructions without CS assumptions. |
+| NF+CS | [Independent full CS sentence](SetTheory/Cantorian/Sentence.lean) adjoined to NF | [Optional composition](Theory/NF/CantorianSets.lean) | Exact model equivalence; arithmetic and proof-search calibration remain separate. |
 | I₃ | [Coded elementary embedding sentence](Theory/I3/Sentence.lean) | [Arbitrary membership base](Theory/I3/Extension.lean), [ZF](Theory/I3/ZF.lean), [ZFC](Theory/I3/ZFC.lean) | [Model characterization](Theory/I3/Model.lean) |
 | I₀ | [Proper-ultrapower sentence in Foundation](Theory/I0/Axiom.lean) | [Arbitrary base](Theory/I0/Extension.lean) · [ZF](Theory/I0/ZF.lean) · [ZFC](Theory/I0/ZFC.lean) | [Proper-ultrapower model characterization](Theory/I0/ProperUltrapower.lean) |
 | Berkeley | [Set-coded self-embedding sentence](Theory/Berkeley/Sentence.lean) | [Arbitrary membership base](Theory/Berkeley/Extension.lean), [ZF](Theory/Berkeley/ZF.lean) | [Graph equivalence](Theory/Berkeley/GraphEquivalence.lean) |
@@ -528,7 +855,10 @@ For a different representation, `Membership.ArithmeticReading S` takes a caller-
 | --- | --- |
 | Construct the binary history sentence | [Syntax](Arithmetic/Model/BinaryHistory/Syntax.lean) gives `haltingHistoryAt`, `sigma1Halts` and `haltsWithin`. [Complexity](Arithmetic/Model/BinaryHistory/Complexity.lean) proves that each belongs to a positive Σ₁ grammar with bounded universal quantification. |
 | Interpret that sentence | [BinaryHistory](Arithmetic/Model/BinaryHistory.lean) proves the PA interpretation and standard truth theorem. [BetaTraces](Arithmetic/BetaTraces.lean) works with arbitrary coded edges. |
-| Encode arithmetic data | [Division](Arithmetic/Model/PA/Division.lean), [pairing](Arithmetic/Model/PA/Pairing.lean), [finite tuples](Arithmetic/Model/PA/Tuples.lean) and [Gödel β](Arithmetic/Model/PA/Coding.lean) are separate imports. Tuple projections and round trips require no register program. |
+| Cut or compare coded runs | [Trace segments](Arithmetic/BetaTraces/Segments.lean) rebase suffixes at model-valued offsets. `uncons` removes the first edge. For deterministic steps, `advance` bounds a segment against a trace ending at an absorbing state. The relation itself need not be definable. |
+| Encode arithmetic data | [Division](Arithmetic/Model/PA/Division.lean), [pairing](Arithmetic/Model/PA/Pairing.lean), [finite tuples](Arithmetic/Model/PA/Tuples.lean) and [Gödel β](Arithmetic/Model/PA/Coding.lean) are separate imports. Tuple projections and round trips require no register program. For an externally finite stack prefix over an arbitrary model value, use [Packing](Arithmetic/Model/PA/Packing.lean): `packListC` folds `pairC` in stack order and `pa_packListC_map_defined` permits definable entries and exterior of any common finite arity. |
+| Use ordinary algebraic notation on a PA model | [OrderedCarrier](Arithmetic/Model/PA/OrderedCarrier.lean) is a nominal view with the existing model's addition, multiplication, order and truncated subtraction. Its ordered semiring instances are proved from PA. [OrderedInduction](Arithmetic/Model/PA/OrderedInduction.lean) still requires arithmetic definability; the view does not allow induction on arbitrary external predicates. |
+| Synchronize an internally coded epoch schedule | [Cantor bounds](Arithmetic/Model/PA/CantorBounds.lean) and [model epoch synchronization](Search/Arithmetic/CantorEpochs.lean) apply to arbitrary model-valued indices and words. `synchronize_beta` takes the residual bound/exhaustion laws and the actual bounded beta recurrence. [FinitePropagation](Arithmetic/Model/FinitePropagation.lean) propagates an arithmetically definable property backward along a model-finite sequence. |
 | Reuse a tape code | [Bits](Encoding/Bits.lean) provides the least-significant-bit-first encoding, append, head, tail and length bounds. [Tape encoding](Machine/Tape/Encoding.lean) connects the tape representations. |
 | Use a packed clock | [Clock](Arithmetic/Clock.lean) and [standard replay](Arithmetic/StandardReplay.lean) use the `OpenTuring.Arithmetic.Machine` namespace. |
 
@@ -582,6 +912,13 @@ For the guarded arithmetic model of ordinary ZF, import `Arithmetic.OmegaZF` and
 
 For translation *inside* arithmetic, the coded term and formula constructors take handlers for the symbols of an effective source signature. Supply their local scope laws to translate typed inputs. For proof transport in a PA model, give `SequentMap` a definable sequent image and its structural laws, then prove the axiom and two quantifier cases in `IntroRules`. `SequentMap.derivation` handles the remaining inference rules, including cut and shift, for internal proof codes. Use the typed `SequentMap.transport` with Foundation sequents and derivations. [Typed arithmetic entry points](Arithmetic/Interpretation/Typed.lean) · [Generic coded translation](Arithmetic/Interpretation/CodedValidity.lean) · [Typed sequent transport](Logic/ProofTransfer/SequentMap/Typed.lean) · [Set-language consumer](../.github/tests/Logic/SequentMap.lean)
 
+For a cut-free proof over the empty theory with a quantifier-free conclusion,
+use [`cutFree_qf_induction`](FirstOrder/InternalPropositional/Proofs.lean).
+Give a definable predicate on sequent codes and prove closure under identity,
+truth, conjunction, disjunction, weakening and shift. Atomic replacement uses
+target derivability as its predicate. [Boolean soundness](FirstOrder/InternalBooleanEvaluation/Soundness.lean)
+instead finds a true formula in the source sequent.
+
 The [Foundation semantic adapter](Logic/Membership/Foundation/Semantics/FromSource.lean)
 fixes assignments. The [ZF derivation adapter](Theory/ZF/Foundation/Models/ProofEquivalence.lean)
 uses universal closure and completeness. For a theory with a Δ₁ definition,
@@ -591,14 +928,35 @@ For proof search, give an `EffectivePresentation` with a Σ₁ enumeration corre
 
 ## Specialist components
 
+[StageTrace](SetTheory/Rank/StageTrace.lean) builds rank-stage traces from represented graphs and proves their correctness over ZF. [EvenOrdinal](SetTheory/Rank/EvenOrdinal.lean) gives evenness for successor-closed ordinals over Zermelo set theory.
+
+- [Restricted implication](Calculus/SevenHead/Generic/RestrictedImplication.lean)
+  derives the unrestricted rule `rho8All` from a guarded row, modus ponens,
+  reflexivity and bounds on both children. A code translation need not preserve the guard.
+- [Internal logical recursion](FirstOrder/InternalLogicalRecursion.lean) extends a
+  Σ₁ atomic graph to coded formulas over IΣ₁. The caller proves well-formedness
+  before using `formula_neg`, and supplies its own scope and shift laws.
+- [Tagged induction](SetTheory/Membership/TaggedInduction.lean) applies to a least
+  family of sets when the intersections with the induction property are represented.
+- [The bounded orbit theorem](SetTheory/Recursion/FoundationOrbit.lean) iterates a definable
+  map over the model’s own ω in ZF. Give a closed carrier, membership preservation
+  on it and a rising first step; no rank encoding is required.
+- [Queue fairness](Search/QueueFairness.lean) reduces scheduler termination to
+  bounded queue transitions and termination at a target empty queue. Each
+  scheduler keeps its own stopping rule.
+  [Guarded epochs](Search/GuardedEpoch.lean) specialize this to an advancing
+  index: supply a sound guard, a uniformly successful epoch and the native
+  halt and advance proofs. The payload may change between epochs.
 - [Arithmetic formula builders](Arithmetic/Model/FormulaBuilders.lean) and
   [positive Σ₁ syntax](Arithmetic/Model/SigmaOne.lean) are independent of machines.
 - [Boolean reflection](ClassicalProof/Propositional.lean) checks propositional skeletons.
   For recursion on internal formula codes, supply the operations and their definability
   proofs to [FormulaAlgebra](ClassicalProof/Arithmetic/Internal/FormulaStep.lean).
   `toSpec` derives the recursive graph, totality and determinism. Use `eval_imp`,
-  `eval_all` and the atomic equations to reason about its value. Capture-sensitive
-  substitution handles binder shadowing separately.
+  `eval_all` and the atomic equations to reason about its value. [GroupedFormulaStep](ClassicalProof/Arithmetic/Internal/GroupedFormulaStep.lean) preserves a caller’s exact step relation when labels are grouped, after proving agreement for each recursive lookup. Capture-sensitive substitution handles binder shadowing separately.
+- [Renaming laws](ClassicalProof/Arithmetic/Internal/RenamingLaws.lean) give congruence and composition on the variable support of formulas and coded lists, independently of the consuming theory.
+
+[CGB2 code arithmetic](ClassicalProof/Arithmetic/Internal/CGB2Code.lean) covers offset-four constructors, projection bounds, and tag cases in a PA model. Each consumer interprets codes 0–3 and the recursive state separately from six-tag formula recursion.
 - O’Rear’s internal ZF compiler separates [Hilbert traces](Theory/ZF/ORear/Internal/ZFTrace.lean),
   [formula translation](Theory/ZF/ORear/Internal/FormulaTranslation.lean),
   [quantifier rules](Theory/ZF/ORear/Internal/QuantifierRules.lean) and the
@@ -614,6 +972,8 @@ For proof search, give an `EffectivePresentation` with a Σ₁ enumeration corre
 | Translate a Foundation Σ₁ formula into explicit syntax and interpret it in a ZF model | `compileSigma` requires a syntactic Σ₁ witness, and `compileSigma_correct` proves the translation and `compileSigma_internal_eval` gives its relational interpretation in the model’s natural numbers. [Compiler](Arithmetic/SigmaTranslation.lean) · [Internal evaluation](SetTheory/Arithmetic/SigmaReading.lean) · [Consumer](../.github/tests/SetTheory/SigmaReading.lean) |
 | Apply a function to every entry of a vector inside an arithmetic model | Give `CodedVector.map` the Σ₁ graph defining the function on one entry. Its length and append theorems work for nonstandard vector lengths. A pointwise involution gives an involution on vectors. [Coded vectors](Arithmetic/CodedVector.lean) · [Successor example](../.github/tests/Arithmetic/CodedVector.lean) |
 | Interpret an equation calculus in an algebra | [Equation syntax and models](Calculus/RelationEquations.lean), [guarded derivations](Calculus/RelationEquations/Guarded/Ground.lean), and [relation algebra and representation](RelationAlgebra). |
+| Recover a named ZFC model from generic relation data | [ActiveSets](SetTheory/Classes/ActiveSets.lean) provides generic recovery; import [RecoveredZFC](Theory/ZF/Adapters/RecoveredZFC.lean) when you need the named `recovered_zfc` theorem. |
+| Work in a named ZF model | Import a [named adapter](Theory/ZF/Adapters) directly when passing Foundation membership or ZF/ZFC schema capabilities to generic set operations. See the [typed adapter examples](../.github/tests/SetTheory/ZFAdapters.lean). |
 | Relate a native proof search to Foundation provability | For a seven-head calculus with a parameter-free Σ₁ presentation of its provability predicate, `IntLogic.effective_refutation_iff` identifies its contradiction code with a Foundation refutation in every PA model. When its binary constructor stores fields in the other order, use the transposition equations to translate its codes. [Effective theory](Calculus/SevenHead/Internal/Tait/EffectiveTheory.lean) · [Code transposition](Calculus/TaggedExpressions/Transpose.lean) |
 | Give an effective theory a decidable axiom predicate | Supply a Σ₁ enumeration of sentence codes in the target language. `enumeratedTheory` includes a bounded witness in the padding of each admitted axiom. [Enumerated theories](Arithmetic/Presentation/EnumeratedTheory.lean) |
 | Recover a model or verify an interpretation used in a calibration proof | [Ground](Calibration/Ground) for canonical terms and quotients, [Interpretation](Calibration/Interpretation) for translation and certificates, [Truth](Calibration/Truth) for coded truth and proof validity, and [Filters](Calibration/Filters) for filter coding and model recovery. |
@@ -626,6 +986,7 @@ For proof search, give an `EffectivePresentation` with a Σ₁ enumeration corre
 | Pass to a generic extension of a countable ZF model | Give the ground set of conditions, its reflexive and transitive refinement relation, and a greatest condition. `ground_generic_exists` produces a filter through a chosen condition. `generic_extension_zf` builds the name quotient as a model of ZF. `check_arithmetic_iff` preserves every arithmetic sentence across the extension, including sentences evaluated on nonstandard naturals. [Elementary lifts](SetTheory/Forcing/ElementaryLift.lean) extend ground self-embeddings that send the generic filter into itself. [Generic filters](SetTheory/Forcing/GroundGeneric.lean) · [Extension theorem](SetTheory/Forcing/Extension.lean) · [Arithmetic for a transitive submodel](SetTheory/Omega/TransitiveSubtype.lean) · [Consumer example](../.github/tests/SetTheory/ForcingExtension.lean) |
 | Find the assumptions of a particular proof family | For ZF start at [axioms](Theory/ZF/Axioms.lean), [generic extension consistency](Logic/Membership/ExtensionModels.lean), or [soundness](Logic/Membership/Soundness.lean). For I3 start at the [axiom](Theory/I3/Extension.lean), [model](Theory/I3/Model.lean), or [arithmetic soundness](Theory/I3/ArithmeticSoundness.lean). |
 | Use the proper-ultrapower formulation of I₀ | Import [`OpenTuring.Theory.I0.Axiom`](Theory/I0/Axiom.lean) for the closed Foundation sentence `OpenTuring.Theory.I0.properUltrapowerSentence`. [`OpenTuring.Theory.I0.Extension`](Theory/I0/Extension.lean) provides `I0.Foundation.withI0 base`; [`OpenTuring.Theory.I0.Membership`](Theory/I0/Membership.lean) provides `I0.Membership.withI0 base` in the membership calculus. The separate [`ZF`](Theory/I0/ZF.lean) and [`ZFC`](Theory/I0/ZFC.lean) modules define the explicit `zfI0` and `zfcI0` presets. |
+| Share I₀ data between ordinary and iterated ultrapowers | [UltrapowerData](Theory/I0/UltrapowerData.lean) supplies the common representative type and formula readings. [WitnessData](Theory/I0/WitnessData.lean) defines the six witness parameters. Neither needs an extra ZF assumption on the inner class. [Consumer](../.github/tests/Theory/I0UltrapowerData.lean) [ClassMapCore](Theory/I0/ClassMapCore.lean) shares the chosen class map without loading its elementarity proof. [PeakReserve](Theory/I0/Iteration/InverseReflection/PeakReserve.lean) shares the transfer used by the two reflection arguments. |
 | Analyze an ultrapower witness | [Ordinal action](Theory/I0/OrdinalAction.lean) identifies the fixed natural numbers and moved critical point. [Critical orbit](Theory/I0/CriticalOrbit.lean) codes the strictly increasing orbit over the model's internal ω. [Successor-height reduction](Theory/I0/Forward.lean) gives an ambient rank-and-choice model in the successor-height case. |
 | Transfer consistency from ZFC + I₀ to the rank-and-choice theory | Import [the consistency transfer](Theory/I0/Iteration/Consistency.lean) for `OpenTuring.Theory.I0.Iteration.rank_choice_consistency_of_i0`. The limit-height construction iterates the proper witness over the model’s internal natural numbers, identifies the collapsed first limit with a relative constructible class, and adjoins the diagonal restriction while preserving pointed dependent choice. [Consumer](../.github/tests/Theory/I0RelativeConsistency.lean) |
 | Carry arithmetic unprovability back to ZFC + I₀ | For an arithmetic event `φ`, [`rankChoice_proves_negation`](Theory/I0/ArithmeticConsequences.lean) transports a proof excluding `φ` to the rank theory. A proof that the rank theory cannot exclude `φ` then gives unprovability in ZFC + I₀. For semantic arguments, [`exists_i0_model_preserving_arithmetic`](Theory/I0/Reverse.lean) takes a countable model of the rank theory and returns a ZFC + I₀ model agreeing on every arithmetic sentence. |
@@ -754,6 +1115,127 @@ preservation. Its `identity_of_finite` theorem takes a definable fixed-point
 predicate and its agreement with the map. Both the binary-formula and coded-truth
 adapters use this induction, while keeping their distinct truth representations.
 [Finite rank rigidity](SetTheory/Rank/FiniteRigidity.lean)
+
+### Supported objects and bounded truth
+
+[`Actions.FiniteSupports`](SetTheory/Actions/FiniteSupports.lean) takes a
+definable family of predicates indexed by an internally finite represented
+set. If each predicate has a finite support, `finite_support_union` constructs
+one internally finite common support by internal finite-set induction. It
+does not require an externally finite index list or a preselected family of
+supports.
+
+The [supported tower](SetTheory/Supported/README.md) is built over an explicit
+closed ladder in a ZF host. [`TypedLowering`](SetTheory/Supported/TypedLowering.lean)
+gives comprehension for fixed ordinary typed formulas, including parameters
+at sorts above the result. The represented-chain interfaces in
+[`TowerChainSupports`](SetTheory/Supported/TowerChainSupports.lean) and
+[`TowerMixedSupports`](SetTheory/Supported/TowerMixedSupports.lean) handle
+internally finite lengths and families. `chain_actions_agree` proves locality
+to a support. [`TowerFrameSelection`](SetTheory/Supported/TowerFrameSelection.lean)
+turns the proved least common frame into a uniformly definable operation
+`mixedFrame`, with `mixedFrame_spec` for internally finite valid families.
+[`marked_support_rigidity`](SetTheory/Supported/MarkedRigidity.lean)
+eliminates marked parts of supports under its displayed marker and group
+action hypotheses. These results do not assert a finite-satisfaction bank.
+
+[`DerivativeChainMarkers`](SetTheory/Supported/DerivativeChainMarkers.lean)
+preserves markers under represented support lifting.
+[`TowerChainSingletons`](SetTheory/Supported/TowerChainSingletons.lean)
+constructs an actual closed finite marked support for a singleton acted on
+through an internally finite derivative chain.
+
+[`TypedOperations`](SetTheory/Supported/TypedOperations.lean) constructs
+unordered pairs, intersections, and relative complements between two proper
+tower levels, using actual typed comprehension. Singleton reuses the literal
+`singletonObject`. [`TypedOperationGraphs`](SetTheory/Supported/TypedOperationGraphs.lean)
+represents all four operations by function graphs, and
+[`TypedOperationLaws`](SetTheory/Supported/TypedOperationLaws.lean) proves
+their displayed algebraic identities.
+[`TypedOperationActions`](SetTheory/Supported/TypedOperationActions.lean)
+proves that these operations commute with the actual upper and lower
+derivative actions, using membership transport and extensionality.
+[`TypedOperationDefinability`](SetTheory/Supported/TypedOperationDefinability.lean)
+also proves definability when the levels vary.
+
+[`TypedRelationsComprehension`](SetTheory/Supported/TypedRelationsComprehension.lean)
+constructs actual objects for fixed sorted formulas. Its specializations
+provide Kuratowski pairs, relation converse and cylinders, singleton classes,
+subset relations, singleton images, projections, and bounded counterexample
+witnesses. The selectors vary uniformly with their proper level lists;
+[`TypedRelationsLaws`](SetTheory/Supported/TypedRelationsLaws.lean) and
+[`TypedRelationsWitnessOperations`](SetTheory/Supported/TypedRelationsWitnessOperations.lean)
+state their concrete readback laws. This neutral interface contains no
+theory-specific operation tags.
+
+[`OrdinalSampleEnumeration`](SetTheory/Order/OrdinalSampleEnumeration.lean)
+selects actual increasing enumerations and proves their uniqueness by
+internal induction. [`OrdinalSampleConcat`](SetTheory/Order/OrdinalSampleConcat.lean)
+identifies the enumeration of two separated internally finite samples with
+their represented concatenation, including both blocks of unchanged entries.
+
+[`PositionedEvaluationTransport`](SetTheory/Recursion/PositionedEvaluationTransport.lean)
+keeps recursive evaluation independent of the supported-tower implementation.
+Its `eval_relates` theorem takes explicit definable position and value
+relations and compatibility laws for two algebras. Definable ordinal
+induction proves the relation for the actual represented evaluations.
+`eval_commutes` specializes this to a definable map.
+
+[`LocalEvaluation`](SetTheory/Recursion/LocalEvaluation.lean) assembles a
+represented evaluator from a total definable local selector table.
+[`LocalEvaluationLocality`](SetTheory/Recursion/LocalEvaluationLocality.lean)
+proves locality over internal natural-number windows. The finite-language
+[SelectorEntries](SetTheory/Supported/SelectorEntries.lean) takes a typed
+formula and a context layout; callers supply their slots, parameters,
+candidate sort and destination table.
+[`SupportedAlgebra`](Theory/NF/FiniteAxioms/Evaluation/SupportedAlgebra.lean)
+uses these generic APIs to evaluate all its fixed symbols and proves that
+every internal term code evaluates in the indicated tower type.
+
+For the finite NF clause presentation,
+[`NumericalLocality`](Theory/NF/FiniteAxioms/NumericalLocality.lean) proves that
+quantifier-free evaluation depends only on its listed atoms, over an
+arbitrary ordered-ring signature structure. In a ZF host,
+[`Satisfied.restrict`](Theory/NF/FiniteAxioms/FiniteSatisfaction/Restriction.lean)
+constructs the intersection of a truth witness with a smaller cutoff.
+`exists_bounded_iff` normalizes witness search to the actual powerset of that
+cutoff. The zero-cutoff case is witnessed explicitly. For actual local
+evaluation, [`WindowSatisfaction`](Theory/NF/FiniteAxioms/Evaluation/WindowSatisfaction.lean)
+proves all forty literal clauses from the displayed window, common truth,
+finite-support, and flag-conditioned index-agreement hypotheses. Its core
+and local Cantorian subtheorems cover thirty-seven clauses without the last
+two geometric hypotheses. Independent consumers are
+[`NFFiniteSatisfaction`](../.github/tests/Theory/NFFiniteSatisfaction.lean),
+[`PositionedEvaluationTransport`](../.github/tests/SetTheory/PositionedEvaluationTransport.lean),
+[`SupportedTypedTower`](../.github/tests/SetTheory/SupportedTypedTower.lean),
+[`SupportedTypedOperations`](../.github/tests/SetTheory/SupportedTypedOperations.lean),
+[`SupportedTypedRelations`](../.github/tests/SetTheory/SupportedTypedRelations.lean),
+[`NFSupportedLocalClauses`](../.github/tests/Theory/NFSupportedLocalClauses.lean),
+and [`NFSupportedWindowSatisfaction`](../.github/tests/Theory/NFSupportedWindowSatisfaction.lean).
+
+[`PreparedSatisfaction`](Theory/NF/FiniteAxioms/Evaluation/PreparedSatisfaction.lean)
+discharges those geometric premises from the actual two-stage preparation.
+The first coloring yields one bounded truth set and false marker bits;
+actual restricted relation graphs yield finite common supports by internal
+descent. The auxiliary hosted prefix sequence and propagated canonical
+domains prove admission of the named indices, and the second coloring
+identifies the adjacent names. The supplied global order selects represented
+objects; the proof does not assume that this selection is equivariant.
+These construction modules import neither NFU syntax nor machine code.
+[Prepared support](Theory/NF/FiniteAxioms/Evaluation/PreparedRigidity.lean) ·
+[Prepared index agreement](Theory/NF/FiniteAxioms/Evaluation/PreparedNamedAlignment.lean)
+
+[`NFU.FiniteEvaluationSatisfaction`](Theory/NFU/FiniteEvaluationSatisfaction.lean)
+instantiates the construction in the actual constructible host of the NFU
+fixed-point model and transports bounded satisfaction back to that model.
+[`NFU.Foundation.FiniteBank.proves_bank`](Theory/NFU/Foundation/FiniteBank.lean)
+then supplies an ordinary derivation of the displayed finite-bank sentence
+in NFU + adjunction Infinity + full CS. The entire internal omega is covered;
+the theorem takes no finite-bank or satisfaction premise. Its public
+[source consumer](../.github/tests/Theory/NFUSourceFiniteBank.lean) checks the
+derivation directly and audits exactly `propext`, `Classical.choice`, and
+`Quot.sound`. Pure NF, the independent Cantorian predicates, and their
+optional composition retain their separate entry points.
 
 ## Before writing a lemma
 

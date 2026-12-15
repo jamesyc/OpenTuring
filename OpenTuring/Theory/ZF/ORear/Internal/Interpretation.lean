@@ -5,6 +5,8 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 module
 public import OpenTuring.Theory.ZF.ORear.Internal.FormulaInterpretation
 
+public import OpenTuring.ClassicalProof.MembershipTemplates
+
 /-! Lift ZF derivations and instantiate the bisimulation interpretation. -/
 
 @[expose] public section
@@ -180,28 +182,22 @@ section BisimFormulas
 variable {M : Type} [PAStructure M] [PAModel M]
 
 noncomputable def foEmptyA (e : PAM M) : PAM M :=
-  fAllA (e + 1) (fNegA (fMemA (e + 1) e))
+  OpenTuring.ClassicalProof.MembershipTemplates.empty fAllA fNegA fMemA e
 
 noncomputable def foSubMA (a b : PAM M) : PAM M :=
-  let z := max a b + 1
-  fAllA z (fImpA (fMemA z a) (fMemA z b))
+  OpenTuring.ClassicalProof.MembershipTemplates.subset fAllA fImpA fMemA a b
 
 noncomputable def foSingMA (w x : PAM M) : PAM M :=
-  let z := max w x + 1
-  fAllA z (fIffA (fMemA z w) (fEqA z x))
+  OpenTuring.ClassicalProof.MembershipTemplates.singleton fAllA fIffA fMemA fEqA w x
 
 noncomputable def foPairMA (p x y : PAM M) : PAM M :=
-  let z := max p (max x y) + 1
-  fAllA z (fIffA (fMemA z p) (fOrA (fEqA z x) (fEqA z y)))
+  OpenTuring.ClassicalProof.MembershipTemplates.pair fAllA fIffA fOrA fMemA fEqA p x y
 
 noncomputable def foKPairMA (p x y : PAM M) : PAM M :=
-  let a := max p (max x y) + 1
-  let b := a + 1
-  fExA a (fExA b (fAndA (foSingMA a x) (fAndA (foPairMA b x y) (foPairMA p a b))))
+  OpenTuring.ClassicalProof.MembershipTemplates.kuratowskiPair fExA fAndA foSingMA foPairMA p x y
 
 noncomputable def foMemSA (x y : PAM M) : PAM M :=
-  let w := max x y + 1
-  fExA w (fAndA (foSingMA w x) (fMemA w y))
+  OpenTuring.ClassicalProof.MembershipTemplates.singletonMembership fExA fAndA foSingMA fMemA x y
 
 noncomputable def foPairInA (r a b : PAM M) : PAM M :=
   let q := max r (max a b) + 1

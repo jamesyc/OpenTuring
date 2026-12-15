@@ -5,6 +5,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 module
 
 public import OpenTuring.Theory.ZF.ORear.Internal.FormulaTranslation
+public import OpenTuring.ClassicalProof.Arithmetic.Internal.FormulaDepth
 
 @[expose] public section
 
@@ -20,196 +21,46 @@ section Quantifiers
 
 variable {M : Type} [PAStructure M] [PAModel M]
 
+/-! The depth API below is retained for callers of this module. The evaluation
+and its laws are implemented by `FormulaDepth`. -/
+
 def fDepthStep (L : PAM M → PAM M → PAM M → Prop) (c _arg res : PAM M) : Prop :=
-  (fTagA c ≤ 3 ∧ res = 0) ∨
-  (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) 0 r₁ ∧ L (fArg2A c) 0 r₂ ∧ res = max r₁ r₂ + 1) ∨
-  (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) 0 r₁ ∧ res = r₁ + 1)
+  FormulaDepth.step L c _arg res
 
 theorem fDepthStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg res : PAM M}
     (hm : ∀ c' a' r', c' < c → L₁ c' a' r' → L₂ c' a' r')
-    (h : fDepthStep L₁ c arg res) : fDepthStep L₂ c arg res := by
-  rcases h with h0 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h0
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂, rfl⟩)
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)
+    (h : fDepthStep L₁ c arg res) : fDepthStep L₂ c arg res :=
+  FormulaDepth.step_mono hm h
 
 theorem fDepthStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r₁ r₂ : PAM M}
     (hd : ∀ c' a' s₁ s₂, c' < c → L₁ c' a' s₁ → L₂ c' a' s₂ → s₁ = s₂)
-    (h1 : fDepthStep L₁ c arg r₁) (h2 : fDepthStep L₂ c arg r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, a₁, a₂, ha₁, ha₂, rfl⟩ | ⟨ht1, a₁, ha₁, rfl⟩ <;>
-  rcases h2 with ⟨ht2, rfl⟩ | ⟨ht2, b₁, b₂, hb₁, hb₂, rfl⟩ | ⟨ht2, b₁, hb₁, rfl⟩ <;>
-  first
-  | rfl
-  | exact False.elim (pam_le3_ne4 ht1 ht2)
-  | exact False.elim (pam_le3_ne5 ht1 ht2)
-  | exact False.elim (pam_le3_ne4 ht2 ht1)
-  | exact False.elim (pam_le3_ne5 ht2 ht1)
-  | (exfalso; have heq := ht1.symm.trans ht2;
-     try rw [pam_cast_4] at heq; try rw [pam_cast_5] at heq;
-     exact absurd (natCast_inj_pam.mp heq) (by decide))
-  | (have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1));
-     rw [hd _ _ _ _ hlt.1 ha₁ hb₁, hd _ _ _ _ hlt.2 ha₂ hb₂])
-  | (have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1));
-     rw [hd _ _ _ _ hlt.2 ha₁ hb₁])
+    (h1 : fDepthStep L₁ c arg r₁) (h2 : fDepthStep L₂ c arg r₂) : r₁ = r₂ :=
+  FormulaDepth.step_det hd h1 h2
 
-noncomputable def fDepthSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := fDepthStep
-  mono := fDepthStep_mono
-  det := fDepthStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd0 := paDef_and (paDef_le htag (paFun_const 3)) (paDef_eq hfr (paFun_const 0))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_const 0) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_const 0) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_add (paFun_max (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4)))
-              (paFun_const 1)))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_const 0) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr) (paFun_add (paFun_proj (Fin.last 3)) (paFun_const 1)))))
-    exact paDef_or hd0 (paDef_or hd4 hd5)
-  step_ex c arg ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := fDepthStep) fDepthStep_mono c arg 0
-          (Or.inl ⟨by rw [ht]; exact zero_le_pam 3, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := fDepthStep) fDepthStep_mono c arg 0
-          (Or.inl ⟨by rw [ht]; exact pam_1_le_3, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := fDepthStep) fDepthStep_mono c arg 0
-          (Or.inl ⟨by rw [ht]; exact pam_2_le_3, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := fDepthStep) fDepthStep_mono c arg 0
-          (Or.inl ⟨by rw [ht], rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 0
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 0
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := fDepthStep) fDepthStep_mono ht1 hl1 ht2 hl2 c arg
-          (max r1 r2 + 1) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 0
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := fDepthStep) fDepthStep_mono ht1 hl1 c arg (r1 + 1)
-          hlt.2 (fun _ l1 ↦ Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
+noncomputable def fDepthSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M :=
+  FormulaDepth.spec M
 
 noncomputable def fDepthA (φ : PAM M) : PAM M :=
-  (fDepthSpec M).eval φ 0
+  FormulaDepth.eval φ
 
 theorem paFun_fDepthA {k : ℕ} {fφ : (Fin k → PAM M) → PAM M} (hφ : PAFunN k fφ) :
     PAFunN k (fun xs ↦ fDepthA (fφ xs)) :=
-  (fDepthSpec M).paFun_app hφ (paFun_const 0)
+  FormulaDepth.paFun_eval hφ
 
 @[simp] theorem fDepthA_of_fTag_le_three {φ : PAM M} (hle : fTagA φ ≤ 3) :
-    fDepthA φ = 0 := by
-  have h := (fDepthSpec M).spec φ 0
-  unfold fDepthA
-  rcases h with ⟨_, hr⟩ | ⟨ht, _⟩ | ⟨ht, _⟩
-  · exact hr
-  · exact False.elim (pam_le3_ne4 hle ht)
-  · exact False.elim (pam_le3_ne5 hle ht)
+    fDepthA φ = 0 :=
+  FormulaDepth.eval_of_fTag_le_three hle
 
 @[simp] theorem fDepthA_imp (φ ψ : PAM M) :
-    fDepthA (fImpA φ ψ) = max (fDepthA φ) (fDepthA ψ) + 1 := by
-  have h := (fDepthSpec M).spec (fImpA φ ψ) 0
-  unfold fDepthA
-  rcases h with ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (pam_le3_ne4 ht (fTagA_imp φ ψ))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+    fDepthA (fImpA φ ψ) = max (fDepthA φ) (fDepthA ψ) + 1 :=
+  FormulaDepth.eval_imp φ ψ
 
 @[simp] theorem fDepthA_all (x φ : PAM M) :
-    fDepthA (fAllA x φ) = fDepthA φ + 1 := by
-  have h := (fDepthSpec M).spec (fAllA x φ) 0
-  unfold fDepthA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (pam_le3_ne5 ht (fTagA_all x φ))
-  · exact False.elim (fTag_absurd' 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [hr, hr1]
+    fDepthA (fAllA x φ) = fDepthA φ + 1 :=
+  FormulaDepth.eval_all x φ
 
-theorem fDepthA_substA (x y φ : PAM M) : fDepthA (substA x y φ) = fDepthA φ := by
-  have hdef : PADef1 (fun φ₀ : PAM M ↦ ∀ x₀ y₀ : PAM M, fDepthA (substA x₀ y₀ φ₀) = fDepthA φ₀) :=
-    by
-    have hbody : PADefN 3 (fun xs : Fin 3 → PAM M ↦
-        fDepthA (substA (xs 1) (xs 2) (xs 0)) = fDepthA (xs 0)) :=
-      paDef_eq (paFun_fDepthA (paFun_substA (paFun_proj 1) (paFun_proj 2) (paFun_proj 0)))
-        (paFun_fDepthA (paFun_proj 0))
-    refine paDefN_congr (fun xs ↦ ?_) (paDef_all (paDef_all hbody))
-    refine forall_congr' fun x₀ ↦ forall_congr' fun y₀ ↦ ?_
-    rw [show (0 : Fin 3) = ((0 : Fin 1).castSucc).castSucc from rfl,
-      Fin.snoc_castSucc, Fin.snoc_castSucc,
-      show (1 : Fin 3) = (Fin.last 1).castSucc from rfl,
-      Fin.snoc_castSucc, Fin.snoc_last,
-      show (2 : Fin 3) = Fin.last 2 from rfl, Fin.snoc_last]
-  refine strong_ind1 hdef (fun c ih x₀ y₀ ↦ ?_) φ x y
-  rcases fCasesA c with hz | h | h | h | h | h
-  · rw [substA_of_fTag_zero hz]
-  · rw [h, substA_eq, fDepthA_of_fTag_le_three (by simp [pam_1_le_3]),
-      fDepthA_of_fTag_le_three (by simp [pam_1_le_3])]
-  · rw [h, substA_mem, fDepthA_of_fTag_le_three (by simp [pam_2_le_3]),
-      fDepthA_of_fTag_le_three (by simp [pam_2_le_3])]
-  · rw [h, substA_pred, fDepthA_of_fTag_le_three (by simp), fDepthA_of_fTag_le_three (by simp)]
-  · have hlt₁ : fArg1A c < c := by simpa [← h] using lt_fImpA_left (fArg1A c) (fArg2A c)
-    have hlt₂ : fArg2A c < c := by simpa [← h] using lt_fImpA_right (fArg1A c) (fArg2A c)
-    conv_lhs => rw [h, substA_imp, fDepthA_imp]
-    conv_rhs => rw [h, fDepthA_imp]
-    rw [ih _ hlt₁ x₀ y₀, ih _ hlt₂ x₀ y₀]
-  · have hlt₂ : fArg2A c < c := by simpa [← h] using lt_fAllA_right (fArg1A c) (fArg2A c)
-    conv_lhs => rw [h, substA_all]
-    conv_rhs => rw [h, fDepthA_all]
-    split_ifs
-    · rw [fDepthA_all]
-    · rw [fDepthA_all, ih _ hlt₂ x₀ y₀]
+theorem fDepthA_substA (x y φ : PAM M) : fDepthA (substA x y φ) = fDepthA φ :=
+  FormulaDepth.eval_substA x y φ
 
 def noCapStep (L : PAM M → PAM M → PAM M → Prop) (c arg res : PAM M) : Prop :=
   (fTagA c ≤ 3 ∧ res = 1) ∨
@@ -220,130 +71,44 @@ def noCapStep (L : PAM M → PAM M → PAM M → Prop) (c arg res : PAM M) : Pro
       (bOrA (bNotA (hasFreeA (mUnpair arg).1 (fArg2A c)))
         (bAndA (bNotA (bEqA (fArg1A c) (mUnpair arg).2)) r₁)))
 
+noncomputable def noCapAlgebra (M : Type) [PAStructure M] [PAModel M] : FormulaAlgebra M where
+  childArg _ a := a
+  bottom _ _ := 1
+  equality _ _ := 1
+  membership _ _ := 1
+  predicate _ _ := 1
+  imp := bAndA
+  quantify c a r :=
+    bOrA (bEqA (fArg1A c) (mUnpair a).1)
+      (bOrA (bNotA (hasFreeA (mUnpair a).1 (fArg2A c)))
+        (bAndA (bNotA (bEqA (fArg1A c) (mUnpair a).2)) r))
+  childArg_fun _ ha := ha
+  bottom_fun _ _ := paFun_const 1
+  equality_fun _ _ := paFun_const 1
+  membership_fun _ _ := paFun_const 1
+  predicate_fun _ _ := paFun_const 1
+  imp_fun hx hy := paFun_bAndA hx hy
+  quantify_fun hc ha hr :=
+    paFun_bOrA (paFun_bEqA (paFun_fArg1A hc) (paFun_mUnpair_fst ha))
+      (paFun_bOrA (paFun_bNotA (paFun_hasFreeA (paFun_mUnpair_fst ha) (paFun_fArg2A hc)))
+        (paFun_bAndA (paFun_bNotA (paFun_bEqA (paFun_fArg1A hc) (paFun_mUnpair_snd ha))) hr))
+
+noncomputable def noCapSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M :=
+  (noCapAlgebra M).toSpecAs noCapStep (by
+    funext L c a r
+    apply propext
+    simp only [noCapStep, FormulaAlgebra.step, formulaStep, noCapAlgebra,
+      fTagA_le_three_iff, or_and_right, or_assoc])
+
 theorem noCapStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg res : PAM M}
     (hm : ∀ c' a' r', c' < c → L₁ c' a' r' → L₂ c' a' r')
-    (h : noCapStep L₁ c arg res) : noCapStep L₂ c arg res := by
-  rcases h with h0 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h0
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂, rfl⟩)
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)
+    (h : noCapStep L₁ c arg res) : noCapStep L₂ c arg res :=
+  (noCapSpec M).mono hm h
 
 theorem noCapStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r₁ r₂ : PAM M}
     (hd : ∀ c' a' s₁ s₂, c' < c → L₁ c' a' s₁ → L₂ c' a' s₂ → s₁ = s₂)
-    (h1 : noCapStep L₁ c arg r₁) (h2 : noCapStep L₂ c arg r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, a₁, a₂, ha₁, ha₂, rfl⟩ | ⟨ht1, a₁, ha₁, rfl⟩ <;>
-  rcases h2 with ⟨ht2, rfl⟩ | ⟨ht2, b₁, b₂, hb₁, hb₂, rfl⟩ | ⟨ht2, b₁, hb₁, rfl⟩ <;>
-  first
-  | rfl
-  | exact False.elim (pam_le3_ne4 ht1 ht2)
-  | exact False.elim (pam_le3_ne5 ht1 ht2)
-  | exact False.elim (pam_le3_ne4 ht2 ht1)
-  | exact False.elim (pam_le3_ne5 ht2 ht1)
-  | (exfalso; have heq := ht1.symm.trans ht2;
-     try rw [pam_cast_4] at heq; try rw [pam_cast_5] at heq;
-     exact absurd (natCast_inj_pam.mp heq) (by decide))
-  | (have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1));
-     rw [hd _ _ _ _ hlt.1 ha₁ hb₁, hd _ _ _ _ hlt.2 ha₂ hb₂])
-  | (have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1));
-     rw [hd _ _ _ _ hlt.2 ha₁ hb₁])
-
-noncomputable def noCapSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := noCapStep
-  mono := noCapStep_mono
-  det := noCapStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfa := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hx := paFun_mUnpair_fst hfa
-    have hy := paFun_mUnpair_snd hfa
-    have hd0 := paDef_and (paDef_le htag (paFun_const 3)) (paDef_eq hfr (paFun_const 1))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfa)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfa)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_bAndA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfa) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_bOrA (paFun_bEqA (paFun_weaken ha1) (paFun_weaken hx))
-            (paFun_bOrA (paFun_bNotA (paFun_hasFreeA (paFun_weaken hx) (paFun_weaken ha2)))
-              (paFun_bAndA (paFun_bNotA (paFun_bEqA (paFun_weaken ha1) (paFun_weaken hy)))
-                (paFun_proj (Fin.last 3))))))))
-    exact paDef_or hd0 (paDef_or hd4 hd5)
-  step_ex c arg ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := noCapStep) noCapStep_mono c arg 1
-          (Or.inl ⟨by rw [ht]; exact zero_le_pam 3, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := noCapStep) noCapStep_mono c arg 1
-          (Or.inl ⟨by rw [ht]; exact pam_1_le_3, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := noCapStep) noCapStep_mono c arg 1
-          (Or.inl ⟨by rw [ht]; exact pam_2_le_3, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := noCapStep) noCapStep_mono c arg 1
-          (Or.inl ⟨by rw [ht], rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 arg
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 arg
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := noCapStep) noCapStep_mono ht1 hl1 ht2 hl2 c arg
-          (bAndA r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 arg
-      let res := bOrA (bEqA (fArg1A c) (mUnpair arg).1)
-        (bOrA (bNotA (hasFreeA (mUnpair arg).1 (fArg2A c)))
-          (bAndA (bNotA (bEqA (fArg1A c) (mUnpair arg).2)) r1))
-      obtain ⟨n, a, d, r', htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := noCapStep) noCapStep_mono ht1 hl1 c arg res hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))
-      exact ⟨n, a, d, r', htr, hb⟩
+    (h1 : noCapStep L₁ c arg r₁) (h2 : noCapStep L₂ c arg r₂) : r₁ = r₂ :=
+  (noCapSpec M).det hd h1 h2
 
 noncomputable def noCapA (x y φ : PAM M) : PAM M :=
   (noCapSpec M).eval φ (mPair x y)
@@ -364,25 +129,14 @@ theorem paFun_noCapA {k : ℕ} {fx fy fφ : (Fin k → PAM M) → PAM M}
 
 @[simp] theorem noCapA_imp (x y φ ψ : PAM M) :
     noCapA x y (fImpA φ ψ) = bAndA (noCapA x y φ) (noCapA x y ψ) := by
-  have h := (noCapSpec M).spec (fImpA φ ψ) (mPair x y)
-  unfold noCapA
-  rcases h with ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (pam_le3_ne4 ht (fTagA_imp φ ψ))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [noCapA, noCapSpec, FormulaAlgebra.toSpecAs_eq, noCapAlgebra]
+    using! (noCapAlgebra M).eval_imp (mPair x y) φ ψ
 
 @[simp] theorem noCapA_all (x y w φ : PAM M) :
     noCapA x y (fAllA w φ) =
       bOrA (bEqA w x) (bOrA (bNotA (hasFreeA x φ)) (bAndA (bNotA (bEqA w y)) (noCapA x y φ))) := by
-  have h := (noCapSpec M).spec (fAllA w φ) (mPair x y)
-  unfold noCapA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (pam_le3_ne5 ht (fTagA_all w φ))
-  · exact False.elim (fTag_absurd' 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all w φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [fArg1A_all, fArg2A_all, mUnpair_mPair] at hr; dsimp only at hr
-    rw [hr, hr1]
+  simpa only [noCapA, noCapSpec, FormulaAlgebra.toSpecAs_eq, noCapAlgebra, fArg1A_all, fArg2A_all, mUnpair_mPair]
+    using! (noCapAlgebra M).eval_all (mPair x y) w φ
 
 private theorem noCapA_eq_one_of_ne_zero {x y φ : PAM M} (h : noCapA x y φ ≠ 0) :
     noCapA x y φ = 1 := by

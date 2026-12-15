@@ -4,6 +4,7 @@ public import OpenTuring.SetTheory.Coding.DecodedElementarity
 public import OpenTuring.SetTheory.Graphs.DefinableGraphs
 public import OpenTuring.Theory.I0.Iteration.Rank.RankCriticalPoint
 public import OpenTuring.Theory.I0.Iteration.Rank.RankGraphFunctions
+import OpenTuring.SetTheory.Recursion.FoundationOrbit
 
 public section
 
@@ -44,7 +45,7 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : OpenTuring.SetTheory.R
   have transitive : IsTransitive D := OpenTuring.SetTheory.Rank.level_transitive γ.succ.succ
   have enlarge : W ⊆ cumulativeLevel (γ.succ : V) := cumulativeLevel_mono (le_of_lt γ.lt_succ)
   let restricted := restrictedGraph code D
-  letI : IsFunction restricted := IsFunction.of_mem (restricted_function coded)
+  let : IsFunction restricted := IsFunction.of_mem (restricted_function coded)
   let next (a : V) := value restricted a
   have nextDef : ℒₛₑₜ-function₁[V] next := by unfold next; definability
   obtain ⟨f, reads, elementary⟩ := coded.decoded_elementary
@@ -78,44 +79,15 @@ theorem rank_critical_orbit (γ κ : Ordinal V) (closed : OpenTuring.SetTheory.R
       have eq := (reads.at_iff (point (next (κ : V)) (remains κ below)) _).mp stepFixed
       rw [nextValue _ (remains κ below), eq] at both
       exact (mem_irrefl _ both).elim
-  obtain ⟨orbit, definable, zero, successor⟩ := OpenTuring.SetTheory.Recursion.definable_iteration (κ : V) next nextDef
-  have inHeight : ∀ n ∈ (ω : V), orbit n ∈ (γ : V) := by
-    let P (n : V) := orbit n ∈ (γ : V)
-    have defP : ℒₛₑₜ-predicate[V] P := by unfold P; definability
-    apply naturalNumber_induction P defP
-    · change orbit (0 : V) ∈ (γ : V)
-      rw [zero]
-      exact below
-    · intro n hn prior
-      change orbit (SetTheory.succ n) ∈ (γ : V)
-      rw [successor n hn]
-      exact remains (orbit n) prior
-  have grows : ∀ n ∈ (ω : V), orbit n ∈ orbit (SetTheory.succ n) := by
-    let P (n : V) := orbit n ∈ orbit (SetTheory.succ n)
-    have defP : ℒₛₑₜ-predicate[V] P := by unfold P; definability
-    apply naturalNumber_induction P defP
-    · change orbit (0 : V) ∈ orbit (SetTheory.succ 0)
-      rw [successor _ zero_mem_ω, zero]
-      exact starts
-    · intro n hn prior
-      change orbit n ∈ orbit (SetTheory.succ n) at prior
-      rw [successor n hn] at prior
-      change orbit (SetTheory.succ n) ∈ orbit (SetTheory.succ (SetTheory.succ n))
-      rw [successor _ (ω_succ_closed hn), successor n hn]
-      exact monotone _ _ (inHeight n hn) (remains _ (inHeight n hn)) prior
-  let s := functionGraphOver (ω : V) orbit definable
-  have function : s ∈ (γ : V) ^ (ω : V) := functionGraphOver_function _ _ _ _ inHeight
-  have sequence : Seq s := ⟨IsFunction.of_mem function, ω, domain_eq_of_mem_function function, inferInstance⟩
-  have read (n : V) (hn : n ∈ (ω : V)) : znth s n = orbit n :=
-    sequence.znth_eq_of_mem ((functionGraphOver_apply _ _ _ n _).mpr ⟨hn, rfl⟩)
-  refine ⟨s, ?_, function, (read _ zero_mem_ω).trans zero, fun n hn => ?_, fun n hn => ?_⟩
+  obtain ⟨s, function, start, orbit⟩ :=
+    OpenTuring.SetTheory.Recursion.boundedIncreasingOrbit next nextDef below remains monotone starts
+  refine ⟨s, ?_, function, start, ?_, fun n hn => (orbit n hn).2.2⟩
   · rw [OpenTuring.SetTheory.Rank.level_succ, mem_power_iff]
     intro p hp
-    obtain ⟨n, hn, rfl⟩ := (mem_functionGraphOver _ _ _ _).mp hp
-    exact pair_at_limit γ closed (naturals n hn) (OpenTuring.SetTheory.Rank.ordinal_subset_level γ _ (inHeight n hn))
-  · rw [read n hn, read _ (ω_succ_closed hn), successor n hn]
-    exact nextEdge _ (inHeight n hn)
-  · rw [read n hn, read _ (ω_succ_closed hn)]
-    exact grows n hn
+    obtain ⟨n, hn, a, ha, rfl⟩ := mem_prod_iff.mp (subset_prod_of_mem_function function p hp)
+    exact pair_at_limit γ closed (naturals n hn) (OpenTuring.SetTheory.Rank.ordinal_subset_level γ _ ha)
+  · intro n hn
+    rw [(orbit n hn).2.1]
+    exact nextEdge _ (orbit n hn).1
 
 end OpenTuring.Theory.I0.Iteration

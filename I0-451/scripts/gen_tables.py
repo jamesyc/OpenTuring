@@ -48,23 +48,27 @@ def standalone_claim():
 def parse(path):
     header, *lines = path.read_text().splitlines()
     prefix = "#! start "
-    assert header.startswith(prefix)
+    if not header.startswith(prefix):
+        raise ValueError(f"{path}: invalid machine start header {header!r}")
     start = header.removeprefix(prefix)
     rows = {}
     for line in lines:
         if not line or line.startswith("#"):
             continue
         state, read, write, direction, target = line.split()
-        assert read in ("0", "1") and write in ("0", "1") and direction in ("L", "R")
+        if not (read in ("0", "1") and write in ("0", "1") and direction in ("L", "R")):
+            raise ValueError(f"{path}: invalid transition {line!r}")
         key = state, int(read)
-        assert key not in rows
+        if key in rows:
+            raise ValueError(f"{path}: duplicate transition {key}")
         rows[key] = int(write), direction == "R", target
     return start, rows
 
 
 def totalize(rows):
     states = {state for state, _ in rows}
-    assert {(q, b) for q in states for b in (0, 1)} - rows.keys() == {("1.inc", 1)}
+    if {(q, b) for q in states for b in (0, 1)} - rows.keys() != {("1.inc", 1)}:
+        raise ValueError("Named table has an unexpected set of missing working-state transitions")
     return {**rows, ("1.inc", 1): (1, True, "1.inc")}
 
 
@@ -78,7 +82,8 @@ def enumerate_states(start, rows, terminal):
             if target != terminal and target not in numbers:
                 numbers[target] = len(numbers)
                 pending.append(target)
-    assert numbers.keys() == {state for state, _ in rows}
+    if numbers.keys() != {state for state, _ in rows}:
+        raise ValueError("State-number assignment does not cover exactly the named states")
     numbers[terminal] = len(numbers)
     return numbers
 
@@ -91,7 +96,8 @@ def encode(rows, numbers):
 
 
 def table_source(name, values):
-    assert max(values) < 2048
+    if max(values) >= 2048:
+        raise ValueError("Transition action does not fit 11-bit encoding")
     packed = sum(value << (11 * i) for i, value in enumerate(values))
     return f"def {name} : Table := 0x{packed:x}\n"
 
@@ -138,7 +144,8 @@ def decoder_tables(rows, numbers, registers):
         key = q, context
         if key in ranks:
             return ranks[key]
-        assert key not in visiting, f"Cyclic decoder at {key}"
+        if key in visiting:
+            raise ValueError(f"Cyclic decoder at {key}")
         visiting.add(key)
         left = context % 2, context // 2
         successors = []
@@ -147,7 +154,8 @@ def decoder_tables(rows, numbers, registers):
             window = q, left, (read,)
             for _ in range(3):
                 window = move(window)
-                assert window is not None, (key, read)
+                if window is None:
+                    raise ValueError(f"Decoder encountered a missing window at {key} reading {read}")
                 outcome = classify(window, left, read)
                 if outcome is not None:
                     arms[key].append(outcome)
@@ -159,7 +167,8 @@ def decoder_tables(rows, numbers, registers):
         ranks[key] = max(successors) + 1
         return ranks[key]
 
-    assert [height(ROOT_STATE, c) for c in range(4)] == [94] * 4
+    if [height(ROOT_STATE, c) for c in range(4)] != [94] * 4:
+        raise ValueError("Decoder roots do not have the expected common height of 94")
     packed_ranks = [0] * (4 * HALT)
     for (q, context), rank in ranks.items():
         packed_ranks[4 * numbers[q] + context] = rank
@@ -173,7 +182,8 @@ def decoder_tables(rows, numbers, registers):
         zero_run, zeros, ones = summaries[key]
         for bit, outcome in enumerate(arms[key]):
             run = 0 if bit else zero_run + 1
-            assert run <= 7
+            if run > 7:
+                raise ValueError(f"Decoder uses an unsupported run length {run}")
             false_count = min(1, zeros + (not bit))
             true_count = min(3, ones + bit)
             kind, target, *context = outcome
@@ -185,13 +195,17 @@ def decoder_tables(rows, numbers, registers):
                     candidate = max(other[0], run), min(other[1], false_count), min(other[2], true_count)
                 summaries[successor] = candidate
             elif kind == "issue" and target.endswith(".decnz"):
-                assert false_count >= 1
+                if false_count < 1:
+                    raise ValueError("False-conditioned decrement ran without a false count")
             elif kind == "erase" and target == "6.break.1":
-                assert zeros >= 1
+                if zeros < 1:
+                    raise ValueError("Zero-conditioned instruction ran without a zero count")
             elif kind == "erase" and target == "6.continue.1":
-                assert ones >= 1
+                if ones < 1:
+                    raise ValueError("One-conditioned instruction ran without a one count")
             elif kind == "fused":
-                assert ones >= 2
+                if ones < 2:
+                    raise ValueError("Two-one instruction ran without a second one count")
     packed_safety = [0] * (4 * HALT)
     for (q, ctx), (run, zeros, ones) in summaries.items():
         packed_safety[4 * numbers[q] + ctx] = 1 + run + 8 * zeros + 16 * ones
@@ -210,7 +224,8 @@ def decoder_tables(rows, numbers, registers):
             elif target.endswith(".inc"):
                 code = 452 + registers.index(target.removesuffix(".inc"))
             else:
-                assert target.endswith(".decnz")
+                if not target.endswith(".decnz"):
+                    raise ValueError(f"Expected a nonzero decrement target, got {target}")
                 code = 461 + registers.index(target.removesuffix(".decnz"))
             packed_graph[8 * numbers[q] + 2 * ctx + read] = code
     return packed_ranks, packed_safety, packed_graph
@@ -227,27 +242,34 @@ def register_names(rows):
         del successors[current]
         names.append(current.removesuffix(".inc"))
         previous = current
-    assert len(names) == 9
+    if len(names) != 9:
+        raise ValueError("Arithmetic register list must contain nine names")
     return names
 
 
 def main():
-    assert sha256((DATA / "final-451.named.tm").read_bytes()).hexdigest() == NAMED_HASH
+    if sha256((DATA / "final-451.named.tm").read_bytes()).hexdigest() != NAMED_HASH:
+        raise ValueError("Frozen named I0-451 table SHA-256 mismatch")
     literal_path = DATA / "zf-berkeley-451.tm"
-    assert sha256(literal_path.read_bytes()).hexdigest() == LITERAL_HASH
+    if sha256(literal_path.read_bytes()).hexdigest() != LITERAL_HASH:
+        raise ValueError("Frozen numbered I0-451 table SHA-256 mismatch")
     literal_start, literal = parse(literal_path)
-    assert literal_start == "0"
+    if literal_start != "0":
+        raise ValueError(f"Unexpected literal initial state: {literal_start}")
     literal_numbers = {str(q): q for q in range(HALT + 1)}
-    assert len(literal) == 2 * HALT and set(literal) == {
+    if not (len(literal) == 2 * HALT and set(literal) == {
         (str(q), b) for q in range(HALT) for b in (0, 1)
-    }
+    }):
+        raise ValueError("Numbered I0-451 table does not specify both actions of every working state")
     values = encode(literal, literal_numbers)[:2 * HALT]
 
     final_start, final = parse(DATA / "final-451.named.tm")
     final = totalize(final)
     numbers = enumerate_states(final_start, final, "halt")
-    assert numbers["halt"] == HALT
-    assert encode(final, numbers)[:2 * HALT] == values
+    if numbers["halt"] != HALT:
+        raise ValueError("Named and numbered halt states disagree")
+    if encode(final, numbers)[:2 * HALT] != values:
+        raise ValueError("Named I0-451 table does not compile to the numbered literal")
     registers = register_names(final)
     ranks, safety, graph = decoder_tables(final, numbers, registers)
     tables = [
@@ -317,7 +339,8 @@ end I0451
     check = parser.parse_args().check
     for path, expected in ((DEST, text), (CHALLENGE, challenge)):
         if check:
-            assert path.read_text() == expected, f"Stale generated file: {path}"
+            if path.read_text() != expected:
+                raise ValueError(f"Stale generated file: {path}")
         else:
             path.write_text(expected)
 

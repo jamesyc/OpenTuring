@@ -2,12 +2,6 @@ module
 public import I0_387.Arithmetic.Letters
 public import I0_387.Arithmetic.Compose
 public import I0_387.Source.WordLink
-import all Init.Data.Array.Basic
-import all Init.Data.Array.Set
-import all Init.Data.Nat.Control
-import all Init.Data.Char.Basic
-import all Init.Prelude
-
 @[expose] public section
 
 /-! Link a shared operator template to its actual address in the 511-letter
@@ -16,45 +10,8 @@ all register-loop proofs remain uniform in their model-valued inputs. -/
 namespace I0_387Native.Program
 open OpenTuring.RegisterMachine.Observable (Program Instr successors)
 open I0_387.SourceControl
-open I0_387.Source.CounterMacros (alphabet start located compiled_size)
-
-def smallTargets : Option (Instr Nat Nat) → Bool
-  | none | some .halt => true
-  | some (.inc _ next) => next < 64
-  | some (.dec _ no yes) => yes < 64 && no < 64
-
-set_option maxHeartbeats 10000000 in
-private theorem local_targets : ∀ i : Fin 23, ∀ pc : Fin 63,
-    smallTargets (I0_387.Source.CounterMacros.code alphabet[i.val]! pc.val) = true := by decide +kernel
-
-theorem start_small {c pc} (supported : c ∈ alphabet.toList) (entryAt : start c = some pc) : pc < 63 := by
-  obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp supported
-  have spelling : alphabet[i]! = c := by
-    simpa [getElem!_pos,show i < alphabet.size from hi] using eq
-  have small : ∀ i : Fin 23, (start alphabet[i.val]!).getD 63 < 63 := by decide +kernel
-  have bound := small ⟨i,hi⟩
-  rw [spelling,entryAt] at bound
-  exact bound
-
-private theorem targets_bound {c pc op} (supported : c ∈ alphabet.toList)
-    (row : I0_387.Source.CounterMacros.code c pc = some op) : smallTargets (some op) = true := by
-  obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp supported
-  have spelling : alphabet[i]! = c := by
-    simpa [getElem!_pos,show i < alphabet.size from hi] using eq
-  cases compiler : I0_387.MacroProgram.compile c with
-  | none => simp [I0_387.Source.CounterMacros.code,compiler] at row
-  | some tpl =>
-    obtain ⟨entry,rows⟩ := tpl
-    have localRow : rows[pc]? = some op := by simpa [I0_387.Source.CounterMacros.code,compiler] using row
-    have before : pc < 63 := by
-      have lim := compiled_size compiler
-      have size : pc < rows.size := by
-        by_contra outside
-        rw [Array.getElem?_eq_none (by omega)] at localRow
-        contradiction
-      exact lt_of_lt_of_le size lim
-    have safe := local_targets ⟨i,hi⟩ ⟨pc,before⟩
-    simpa [spelling,row] using safe
+open I0_387.Source.CounterMacros (start located)
+open I0_387.MacroProgram (compiled_bounds Label Targets)
 
 private theorem relocated_row {i next c entry rows pc op}
     (temp : template i = some (entry,rows))
@@ -65,7 +22,7 @@ private theorem relocated_row {i next c entry rows pc op}
       | .dec r b a => some (.dec r (located i next b) (located i next a))
       | .halt => none) := by
   simp [I0_387.Source.CounterMacros.code,compiled] at row
-  have size := compiled_size compiled
+  have size := (compiled_bounds compiled).2.1
   have inRows : pc < rows.size := by
     by_contra outside
     rw [Array.getElem?_eq_none (by omega)] at row
@@ -85,18 +42,22 @@ private theorem relocated_row {i next c entry rows pc op}
 
 def localGraph (i next : Nat) := graph (List.range 64) (located i next)
 
-theorem source_link {i next c entry rows} (supported : c ∈ alphabet.toList)
+theorem source_link {i next c entry rows}
     (temp : template i = some (entry,rows))
     (compiled : I0_387.MacroProgram.compile c = some (entry,rows))
     (cont : I0_387.SourceControl.entry (i+1) = some next) :
     StepClosed (I0_387.Source.CounterMacros.code c) sourceStep (fun n => n ∈ localGraph i next) := by
+  obtain ⟨_,size,safe⟩ := compiled_bounds compiled
+  have target {a op} (row : I0_387.Source.CounterMacros.code c a = some op) :
+      Targets rows.size op := safe a op (by simpa [I0_387.Source.CounterMacros.code,compiled] using row)
   apply graph_closed
   · intro a _ r b row
     refine ⟨relocated_row temp compiled cont row,?_⟩
-    simpa [smallTargets] using targets_bound supported row
+    exact List.mem_range.mpr (Label.lt_64 (target row) size)
   · intro a _ r b c row
     refine ⟨relocated_row temp compiled cont row,?_⟩
-    simpa [smallTargets] using targets_bound supported row
+    have both := target row
+    exact ⟨List.mem_range.mpr (both.1.lt_64 size),List.mem_range.mpr (both.2.lt_64 size)⟩
 
 open I0_387Native.Physical
 open I0_387.Source.CounterMacros (Glyph glyph checks)
@@ -107,7 +68,7 @@ variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 theorem At.relocated_letter {nodes : List (Nat × Nat)}
     (closed : StepClosed sourceStep I0_387.physicalStep (fun n => n ∈ nodes))
     {begin : V} {i next c entry rows pc g s}
-    (supported : c ∈ alphabet.toList) (temp : template i = some (entry,rows))
+    (temp : template i = some (entry,rows))
     (compiled : I0_387.MacroProgram.compile c = some (entry,rows))
     (cont : I0_387.SourceControl.entry (i+1) = some next)
     (here : At nodes begin (located i next pc) s) (bound : pc < 64)
@@ -115,7 +76,7 @@ theorem At.relocated_letter {nodes : List (Nat × Nat)}
     At nodes begin next (g.atoms.foldl effect s) := by
   have localHere : At (compose (localGraph i next) nodes) begin pc s :=
     at_graph.mpr ⟨List.mem_range.mpr bound,here⟩
-  have linked := compose_closed (source_link supported temp compiled cont) closed
+  have linked := compose_closed (source_link temp compiled cont) closed
   have done := localHere.letter linked checked entryAt desc
   have out := (at_graph.mp done).2
   simpa only [located,I0_387.MacroProgram.exit,ite_true] using out

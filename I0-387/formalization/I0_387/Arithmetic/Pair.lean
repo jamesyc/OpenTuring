@@ -1,4 +1,5 @@
 module
+public import OpenTuring.RegisterMachine.CantorRows
 public import I0_387.Arithmetic.Loops
 public import OpenTuring.Encoding.Pairing.ModelDecode
 
@@ -14,20 +15,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-structure PairRows (p : Program Nat Nat) (entry exit a b out : Nat) where
-  first : Nat
-  second : Nat
-  test : Nat
-  move : Nat
-  credit : Nat
-  finish : Nat
-  debit : p entry = some (.dec b test first)
-  incA : p first = some (.inc a second)
-  incOut : p second = some (.inc out entry)
-  guard : p test = some (.dec a exit move)
-  transfer : p move = some (.dec a finish credit)
-  back : p credit = some (.inc b move)
-  bump : p finish = some (.inc out entry)
+abbrev PairRows := OpenTuring.RegisterMachine.Observable.PairRows (R := Nat) (L := Nat)
 
 noncomputable def paired (a b out : Nat) (s : Store V) : Store V :=
   OpenTuring.Store.set (OpenTuring.Store.set (OpenTuring.Store.set s a 0) b 0) out (s out + cantor (s a) (s b))
@@ -99,7 +87,7 @@ theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     have nonzero : j + 1 ≠ 0 := by simp
     have shiftedA : shifted a = 0 := by simp [shifted, OpenTuring.Store.set, ab]
     have shiftedB : shifted b = remaining := by
-      simp [shifted, debit, fill, OpenTuring.Store.set, ab, ab.symm, ao, bo]
+      simp [shifted, debit, fill, OpenTuring.Store.set, ab.symm, bo]
     have shiftedOut : shifted out = before out + before b := by
       simp [shifted, debit, fill, OpenTuring.Store.set, ao.symm, bo.symm]
     have exactRegisters : OpenTuring.Store.set shifted out (shifted out + 1) = states (j + 1) := by
@@ -125,7 +113,7 @@ theorem At.pair {nodes : List (Nat × Nat)} {p : Program Nat Nat}
     have invariant : final out + cantor (final a) (final b) = total := conservation count (le_refl _)
     simpa only [aZero, bZero, cantor_zero, add_zero] using invariant
   have collected : At nodes start rows.test (fill final) := arrived.duplicate closed rows.debit rows.incA rows.incOut ab.symm bo ao
-  have atZero : fill final a = 0 := by simp [fill, OpenTuring.Store.set, ab, ao, aZero, bZero]
+  have atZero : fill final a = 0 := by simp [fill, OpenTuring.Store.set, ao, aZero, bZero]
   have output : fill final = paired a b out s := by
     funext i
     by_cases ia : i = a

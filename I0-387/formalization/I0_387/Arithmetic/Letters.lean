@@ -101,17 +101,13 @@ theorem At.runAtom {nodes : List (Nat × Nat)} {c : Char}
       | dec j e p =>
         by_cases h : pairRows c pc e <;> simp [resolve,row,h] at ok
         subst dest
-        obtain ⟨r₀,r₁,r₂,r₃,r₄,r₅,r₆⟩ := h
-        let rows : PairRows (code c) pc e 1 6 7 :=
-          ⟨pc+6,pc+5,pc+4,pc+2,pc+3,pc+1,r₀,r₁,r₂,r₃,r₄,r₅,r₆⟩
+        let rows := pairRows.layout h
         exact here.pair closed rows (by decide) (by decide) (by decide)
       | _ => simp [resolve,row] at ok
   | split =>
     by_cases h : splitRows c pc <;> simp [resolve,h] at ok
     subst dest
-    obtain ⟨r₀,r₁,r₂,r₃,r₄⟩ := h
-    let rows : SplitRows (code c) pc (pc-2) 2 6 7 :=
-      ⟨pc+4,pc+3,pc+1,pc+2,r₀,r₁,r₂,r₃,r₄⟩
+    let rows := splitRows.layout h
     exact here.split closed rows (by decide) (by decide) (by decide)
 
 theorem At.runRoute {nodes : List (Nat × Nat)} {c : Char}

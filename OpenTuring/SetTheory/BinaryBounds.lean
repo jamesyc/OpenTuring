@@ -20,9 +20,11 @@ includes the transition to the terminal state. -/
 def boundedHalt (M : TM n) (b : Nat) : Sentence :=
   OmegaPresentation.formulaGraph Fin.elim0 (haltsWithin M b)
 
-/-- The antecedent sees the missing row just before the terminal move. -/
+/-- The antecedent sees the missing row just before the terminal move.
+Keep the unary antecedent of the published numerical bounds: padding
+and the independence witness use that exact formula, not just its truth. -/
 def machineBound (M : TM n) (b : Nat) : Sentence :=
-  .implies (binaryHaltingSentence (.fin n) M.partialTable 0) (boundedHalt M b)
+  .implies (binaryHaltingSentenceUnary (.fin n) M.partialTable 0) (boundedHalt M b)
 
 /-- One finite conjunction for each external state count and time bound. -/
 noncomputable def upperBound (n : Nat) [NeZero n] (b : Nat) : Sentence :=

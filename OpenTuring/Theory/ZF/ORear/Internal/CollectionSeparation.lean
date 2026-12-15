@@ -61,7 +61,7 @@ private def wkHs_P {Γ : List FOFormulaP} {H φ : FOFormulaP} (hm : H ∈ Γ)
 private def foEmpty_elim_P {Γ : List FOFormulaP} {e x : ℕ}
     (he : NDP AxPRaw Γ (toFormulaP (foEmpty e))) (hm : NDP AxPRaw Γ (.mem x e)) :
     NDP AxPRaw Γ .bot :=
-  .impE (.impE (liftCGB2 (ND.impI (ND.impI (SOps.foEmpty_elim' ND.hyp1 ND.hyp0)))) he) hm
+  .impE (.impE (liftCGB2 (ND.impI (ND.impI (foEmpty_elim ND.hyp1 ND.hyp0)))) he) hm
 
 private def foSingM_mem_self_P {Γ : List FOFormulaP} {w x : ℕ}
     (hs : NDP AxPRaw Γ (toFormulaP (foSingM w x))) : NDP AxPRaw Γ (.mem x w) :=

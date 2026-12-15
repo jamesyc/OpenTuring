@@ -2,7 +2,7 @@ module
 public import OpenTuring.Logic.Refutation
 public import OpenTuring.Theory.ZF.FoundationModels
 public import OpenTuring.Theory.ZF.Independence.Theory.Refutation
-public import OpenTuring.Theory.ZF.Independence.Theory.Consistency
+public import OpenTuring.Theory.ZF.Independence.Theory.CheckerConsistency
 
 open OpenTuring.Logic.Membership
 @[expose] public section
@@ -14,20 +14,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.FirstOrder.SetTheory FFL.Entailment
 open FFL.FirstOrder.Arithmetic.Bootstrapping FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 open OpenTuring.Halting OpenTuring.OmegaInterpretation OpenTuring.Arithmetic.Interpretation
-
-/-- The calibrated arithmetic theory's internal refutations compile into proofs
-of the falsity code in the seven-head checker. -/
-theorem checker_of_internal_refutation (ι : Interp ℒₛₑₜ) (hF : InterpFacts ι theoryU) (hMk : theoryU ⊢ OpenTuring.Arithmetic.Interpretation.markerSentence ι)
-    {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
-    (h : Bootstrapping.Provable (theoryT ι) (^⊥ : V)) : D.val.Evalb ![(1 : V)] := by
-  obtain ⟨x, hx⟩ := stage_one (theoryT ι) hF (axStep ι) h
-  have hex : Derivable theoryU (insert (^∃ (markAt ι (^#0 : V))) (0 : V)) := by
-    have h1 := tprovable_iff_provable.mp (internal_provable_of_outer_provable (V := V) hMk)
-    have h2 := internal_provable_iff_internal_derivable.mp h1
-    simpa [markAt_bvar, OpenTuring.Arithmetic.Interpretation.markerSentence, Sentence.quote_def, emptyset_def, tmpl_val, tq_eq] using h2
-  have hU : Bootstrapping.Provable theoryU (^⊥ : V) := refute_of_marker_proof ι hex hx
-  exact (provRules (M := V)).refutation theoryU
-    (fun p hp m => D_craig ((mem_craig_iff ℒₛₑₜ OpenTuring.Arithmetic.CodeFunction.identity p).mp hp) m) hU
 
 /-- For any source sentence H, a checker-to-H implication on the naturals of
 each ZF model transports a source proof of ¬H to a proof of Con(T) in T. -/

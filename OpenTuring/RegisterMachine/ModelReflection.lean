@@ -3,11 +3,14 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Adapted under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
+public import OpenTuring.Arithmetic.BetaTraces.Segments
+import OpenTuring.Arithmetic.Model.FinitePropagation
 public import OpenTuring.RegisterMachine.ModelTransfer
 
 @[expose] public section
 namespace OpenTuring.RegisterMachine.ModelTransfer
 
+open OpenTuring.Arithmetic
 open _root_.FirstOrder _root_.FirstOrder.Language OpenTuring.Arithmetic.Model
 open OpenTuring.RegisterMachine.ModelDefinability OpenTuring.RegisterMachine.ModelReachability
 variable {A : Type} [L_arith.Structure A] (hPA : A ⊨ PA)
@@ -73,28 +76,8 @@ theorem arithRMReaches_shift_agree {R P : ℕ} {prog : OpenTuring.RegisterMachin
     (h2 : ArithRMReaches A prog m am bm s_mid s₁) :
     ∀ j : A, leA A (addA A i₀ j) k → leA A j m →
       betaA A a b (addA A i₀ j) = betaA A am bm j := by
-  have hdef : Definable1 A (fun j =>
-      leA A (addA A i₀ j) k → leA A j m → betaA A a b (addA A i₀ j) = betaA A am bm j) := by
-    have hadd := DefinableFun1.add_left i₀
-    exact (Definable1.comp2 Definable2.le hadd (DefinableFun1.const k)).imp
-      ((Definable1.comp2 Definable2.le DefinableFun1.id (DefinableFun1.const m)).imp
-        (Definable1.eq_funs ((DefinableFun1.beta hPA a b).comp hadd)
-          (DefinableFun1.beta hPA am bm)))
-  refine Definable1.induction hPA hdef ?_ ?_
-  · intro _ _; rw [(basicLaws_of_model hPA).add_zero, hmid, h2.1]
-  · intro j ih hle_k hle_m
-    have hlt1 : ltA A (addA A i₀ j) k := by
-      rcases hle_k with ⟨d, hd⟩
-      exact ⟨d, by rw [← hd, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_succ, pa_succ_add hPA]⟩
-    have hlt2 : ltA A j m := by
-      rcases hle_m with ⟨d, hd⟩
-      exact ⟨d, by rw [← hd, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]⟩
-    have hcur := ih ((pa_lt_iff_le_and_ne hPA).mp hlt1).1 ((pa_lt_iff_le_and_ne hPA).mp hlt2).1
-    have hs1 := h1.2.1 (addA A i₀ j) hlt1
-    have hs2 := h2.2.1 j hlt2
-    rw [← hcur] at hs2
-    rw [(basicLaws_of_model hPA).add_succ]
-    exact arithRMStepCode_det hPA hs1 hs2
+  exact BetaTraces.shift_agree (R := ArithRMStepCode A prog) hPA (arithRMStepCode_det hPA)
+    h1 hmid h2
 
 /-- Once an `ArithRMReaches` trace hits a `.halt` state `s_h`, it stays constant at `s_h`. -/
 theorem arithRMReaches_halted_const {R P : ℕ} {prog : OpenTuring.RegisterMachine.Program (Fin R) (Fin P)}
@@ -103,25 +86,8 @@ theorem arithRMReaches_halted_const {R P : ℕ} {prog : OpenTuring.RegisterMachi
     (ht : betaA A a b t = encodeRMStateA A s_h)
     (hh : prog s_h.pc = .halt) :
     ∀ d : A, leA A (addA A t d) m → betaA A a b (addA A t d) = encodeRMStateA A s_h := by
-  have hdef : Definable1 A (fun d =>
-      leA A (addA A t d) m → betaA A a b (addA A t d) = encodeRMStateA A s_h) := by
-    have hadd := DefinableFun1.add_left t
-    exact (Definable1.comp2 Definable2.le hadd (DefinableFun1.const m)).imp
-      (Definable1.eq_funs ((DefinableFun1.beta hPA a b).comp hadd)
-        (DefinableFun1.const (encodeRMStateA A s_h)))
-  refine Definable1.induction hPA hdef ?_ ?_
-  · intro _; rw [(basicLaws_of_model hPA).add_zero, ht]
-  · intro d ih hle
-    have hlt : ltA A (addA A t d) m := by
-      rcases hle with ⟨w, hw⟩
-      exact ⟨w, by rw [← hw, (basicLaws_of_model hPA).add_succ, (basicLaws_of_model hPA).add_succ, pa_succ_add hPA]⟩
-    have hcur := ih ((pa_lt_iff_le_and_ne hPA).mp hlt).1
-    have hstep := hr.2.1 (addA A t d) hlt
-    rw [hcur] at hstep
-    have hstay : ArithRMStepCode A prog (encodeRMStateA A s_h) (encodeRMStateA A s_h) :=
-      ⟨s_h, s_h, rfl, rfl, by unfold ArithRMStep; rw [hh]⟩
-    rw [(basicLaws_of_model hPA).add_succ]
-    exact arithRMStepCode_det hPA hstep hstay
+  exact BetaTraces.fixed_suffix (R := ArithRMStepCode A prog) hPA (arithRMStepCode_det hPA)
+    hr ht ⟨s_h, s_h, rfl, rfl, by unfold ArithRMStep; rw [hh]⟩
 
 /-- **Core RM Budget-Advancement Lemma**: given a halting RM trace `(k, a, b)` ending at `s_halt`,
 any `ArithRMReaches` from `s` (at index `i₀` with `i₀ + d₀ = k`) to a distinct non-halted state `s'`
@@ -137,96 +103,32 @@ theorem arithRMReaches_advance_nonhalted {R P : ℕ} {prog : OpenTuring.Register
     (hne : s ≠ s') :
     ∃ d₁ : A, addA A (addA A i₀ m) d₁ = k ∧
       betaA A a b (addA A i₀ m) = encodeRMStateA A s' ∧ ltA A d₁ d₀ := by
-  rcases pa_le_total hPA m d₀ with ⟨d₁, hmd⟩ | ⟨r, hdr⟩
-  · have him_le_k : leA A (addA A i₀ m) k :=
-      ⟨d₁, by rw [pa_add_assoc hPA, hmd, hid]⟩
-    have hag := arithRMReaches_shift_agree hPA hhalt_tr hcur hreach m him_le_k (pa_le_refl hPA m)
-    rw [hreach.2.2] at hag
-    have hm_ne : m ≠ zeroA A := by
-      intro hm0
-      rw [hm0, (basicLaws_of_model hPA).add_zero, hcur] at hag
-      exact hne (pa_encodeRMState_inj hPA hag)
-    rcases pa_cases hPA m with hm0 | ⟨m', rfl⟩
-    · exact absurd hm0 hm_ne
-    · refine ⟨d₁, by rw [pa_add_assoc hPA, hmd, hid], hag, ⟨m', ?_⟩⟩
-      rw [(basicLaws_of_model hPA).add_succ, pa_add_comm hPA d₁ m', ← pa_succ_add hPA, hmd]
-  · have hd0_le_m : leA A d₀ m := ⟨r, hdr⟩
-    have hag := arithRMReaches_shift_agree hPA hhalt_tr hcur hreach d₀
-      (by rw [hid]; exact pa_le_refl hPA k) hd0_le_m
-    rw [hid, hhalt_tr.2.2] at hag
-    have hconst := arithRMReaches_halted_const hPA hreach hag.symm hhalt r
-      (by rw [hdr]; exact pa_le_refl hPA m)
-    rw [hdr, hreach.2.2] at hconst
-    have hseq := pa_encodeRMState_inj hPA hconst
-    rw [hseq] at hs'_live
-    exact absurd hhalt hs'_live
+  have live : encodeRMStateA A s' ≠ encodeRMStateA A s_halt := by
+    intro eq
+    apply hs'_live
+    rw [pa_encodeRMState_inj hPA eq, hhalt]
+  obtain ⟨d, _, fits, hit, strict⟩ := BetaTraces.advance (R := ArithRMStepCode A prog) hPA
+    (arithRMStepCode_det hPA) hhalt_tr
+    ⟨s_halt, s_halt, rfl, rfl, by unfold ArithRMStep; rw [hhalt]⟩ hid hcur hreach live
+  refine ⟨d, fits, hit, strict (fun eq => hne (pa_encodeRMState_inj hPA ?_))⟩
+  rwa [eq, (basicLaws_of_model hPA).add_zero, hcur] at hit
 
 theorem arithRMHalts_of_step_bwd {R P : ℕ} (prog : Program (Fin R) (Fin P))
     {s₀ s₁ : ArithRMState A R P} (hs : ArithRMStep A prog s₀ s₁)
     (hh : ArithRMHalts A prog s₀) :
     ArithRMHalts A prog s₁ := by
-  rcases hh with ⟨k, a, b, sₖ, ⟨h0, hsteps, hk⟩, hp⟩
+  obtain ⟨k, a, b, sₖ, trace, hp⟩ := hh
   rcases pa_cases hPA k with rfl | ⟨k', rfl⟩
-  · have hsk : s₀ = sₖ := pa_encodeRMState_inj hPA (h0.symm.trans hk)
+  · have hsk : s₀ = sₖ := pa_encodeRMState_inj hPA (trace.1.symm.trans trace.2.2)
     rw [← hsk] at hp
     have hs1 : s₁ = s₀ := by unfold ArithRMStep at hs; rw [hp] at hs; exact hs
     subst hs1
     exact arithRMHalts_refl hPA prog s₁ hp
-  · -- Shift the `β`-sequence left by 1 via `pa_induction`
-    have h0_lt : ltA A (zeroA A) (succA A k') :=
-      (pa_lt_succ_iff_le hPA).mpr (pa_zero_le hPA k')
-    have hstep0 := hsteps (zeroA A) h0_lt
-    rw [h0] at hstep0
-    have hb1 : betaA A a b (succA A (zeroA A)) = encodeRMStateA A s₁ :=
-      arithRMStepCode_det hPA hstep0 ⟨s₀, s₁, rfl, rfl, hs⟩
-    have hP : Definable1 A (fun m => ∃ a' b' : A,
-        ∀ j : A, leA A j m → betaA A a' b' j = betaA A a b (succA A j)) := by
-      let fm : A → A := cFstA A
-      let fa : A → A := fun u => cFstA A (cSndA A u)
-      let fb : A → A := fun u => cSndA A (cSndA A u)
-      have hfm : DefinableFun1 A fm := pa_definableFun1_cFst hPA
-      have hfa : DefinableFun1 A fa := (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
-      have hfb : DefinableFun1 A fb := (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
-      have hbeta_u : DefinableFun2 A (fun u j => betaA A (fa u) (fb u) j) := by
-        have heq : (fun u j => betaA A (fa u) (fb u) j) =
-            fun u j => modA A (fa u) (addA A (ofNatA A 1) (mulA A (succA A j) (fb u))) := by
-          funext u j; simp [betaA, pa_ofNat_succ, pa_ofNat_zero, pa_succ_add hPA, pa_zero_add hPA]
-        rw [heq]
-        exact DefinableFun2.app2 (pa_definableFun2_mod hPA) (DefinableFun2.comp_left hfa)
-          (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.const (ofNatA A 1))
-            (DefinableFun2.app2 DefinableFun2.mul (DefinableFun2.comp_right DefinableFun1.succ)
-              (DefinableFun2.comp_left hfb)))
-      have hbeta_rhs : DefinableFun1 A (fun j => betaA A a b (succA A j)) :=
-        (DefinableFun1.beta hPA a b).comp DefinableFun1.succ
-      exact Definable1.ex_pair hPA
-        (p := fun m a' b' => ∀ j : A, leA A j m → betaA A a' b' j = betaA A a b (succA A j))
-        (Definable1.all ((Definable2.app2 Definable2.le DefinableFun2.snd
-          (DefinableFun2.comp_left hfm)).imp
-          (Definable2.eq_fun2 hbeta_u (DefinableFun2.comp_right hbeta_rhs))))
-    have hshift : ∀ m : A, ∃ a' b' : A,
-        ∀ j : A, leA A j m → betaA A a' b' j = betaA A a b (succA A j) := by
-      refine pa_induction hPA (P := fun m => ∃ a' b' : A,
-        ∀ j : A, leA A j m → betaA A a' b' j = betaA A a b (succA A j)) hP ?_ ?_
-      · rcases pa_beta_extend hPA (zeroA A) (zeroA A) (zeroA A) (betaA A a b
-          (succA A (zeroA A))) with
-          ⟨a0, b0, _, h0'⟩
-        exact ⟨a0, b0, fun j hj => by rw [pa_le_antisymm hPA hj (pa_zero_le hPA j), h0']⟩
-      · rintro m ⟨a', b', ha'⟩
-        rcases pa_beta_extend hPA a' b' (succA A m) (betaA A a b (succA A (succA A m))) with
-          ⟨a'', b'', hagree, hsm⟩
-        refine ⟨a'', b'', fun j hj => ?_⟩
-        rcases (pa_le_succ_iff_le_or_eq hPA).mp hj with hjm | rfl
-        · exact (hagree j ((pa_lt_succ_iff_le hPA).mpr hjm)).trans (ha' j hjm)
-        · exact hsm
-    rcases hshift k' with ⟨a', b', ha'⟩
-    refine ⟨k', a', b', sₖ, ⟨(ha' (zeroA A) (pa_zero_le hPA k')).trans hb1, fun i hi => ?_,
-      (ha' k' (pa_le_refl hPA k')).trans hk⟩, hp⟩
-    have hsi_le : leA A (succA A i) k' := by
-      rcases hi with ⟨d, hd⟩; exact ⟨d, by rw [← hd, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]⟩
-    have hi_le : leA A i k' := ((pa_lt_iff_le_and_ne hPA).mp hi).1
-    have hsi_lt : ltA A (succA A i) (succA A k') := (pa_lt_succ_iff_le hPA).mpr hsi_le
-    rw [ha' i hi_le, ha' (succA A i) hsi_le]
-    exact hsteps (succA A i) hsi_lt
+  · obtain ⟨mid, c, d, edge, tail⟩ := BetaTraces.uncons hPA trace
+    have atMid : mid = encodeRMStateA A s₁ :=
+      arithRMStepCode_det hPA edge ⟨s₀, s₁, rfl, rfl, hs⟩
+    rw [atMid] at tail
+    exact ⟨k', c, d, sₖ, tail, hp⟩
 
 private theorem arithRMHalts_of_rmSteps_bwd {R P : ℕ} {prog : Program (Fin R) (Fin P)} :
     ∀ {k : ℕ} {s₁ s₂ : State (Fin R) (Fin P)},
@@ -258,70 +160,45 @@ theorem arithRMHalts_bypass_bwd {R P : ℕ} (prog prog' : Program (Fin R) (Fin P
   have hb' (pc : Fin P) : prog' pc = prog pc ∨ ∃ i, prog pc = .jmp i ∧ prog' pc = prog i :=
     (hb pc).imp id fun ⟨i, jump, same, _⟩ => ⟨i, jump, same⟩
   rcases hh with ⟨k, a, b, sₖ, ⟨h0, hsteps, hk⟩, hhalt⟩
-  let P_bp : A → Prop := fun d =>
-    ∀ w : A, addA A (cFstA A w) d = k → betaA A a b (cFstA A w) = cSndA A w →
-      ArithRMHaltsCode A prog (cSndA A w)
-  have hP_def : Definable1 A P_bp := by
-    refine Definable1.all ?_
-    have fi := pa_definableFun1_cFst hPA
-    have fu := pa_definableFun1_cSnd hPA
-    have hbeta1 : DefinableFun1 A (fun w => betaA A a b (cFstA A w)) :=
-      (DefinableFun1.beta hPA a b).comp fi
-    have h1 : Definable2 A (fun d w => addA A (cFstA A w) d = k) :=
-      Definable2.eq_fun2
-        (DefinableFun2.app2 DefinableFun2.add (DefinableFun2.comp_right fi) DefinableFun2.fst)
-        (DefinableFun2.const k)
-    have h2 : Definable2 A (fun _ w => betaA A a b (cFstA A w) = cSndA A w) :=
-      Definable2.of_right (Definable1.eq_funs hbeta1 fu)
-    have h3 : Definable2 A (fun _ w => ArithRMHaltsCode A prog (cSndA A w)) :=
-      Definable2.of_right (Definable1.comp_fun (pa_definable1_arithRMHaltsCode hPA prog) fu)
-    exact h1.imp (h2.imp h3)
-  have hall : ∀ d : A, P_bp d := by
-    refine pa_induction hPA (P := P_bp) hP_def ?_ ?_
-    · intro w hi hbw
-      have hik : cFstA A w = k := by simpa [(basicLaws_of_model hPA).add_zero] using hi
-      rw [hik, hk] at hbw
-      rw [← hbw]
-      rcases hb' sₖ.pc with hEq | ⟨j, hjmp, hbp⟩
-      · exact ⟨sₖ, rfl, arithRMHalts_refl hPA prog sₖ (hEq.symm.trans hhalt)⟩
-      · have hsj : ArithRMStep A prog sₖ ⟨j, sₖ.regs⟩ := by unfold ArithRMStep; rw [hjmp]
-        exact ⟨sₖ, rfl, arithRMHalts_of_step hPA prog hsj
-          (arithRMHalts_refl hPA prog ⟨j, sₖ.regs⟩ (hbp.symm.trans hhalt))⟩
-    · intro d ih w hid hbw
-      have hilt : ltA A (cFstA A w) k := ⟨d, by simpa [(basicLaws_of_model hPA).add_succ] using hid⟩
-      rcases hsteps (cFstA A w) hilt with ⟨s₁, s₂, h1, h2, hst12⟩
-      have hu_eq : cSndA A w = encodeRMStateA A s₁ := hbw.symm.trans h1
-      rw [hu_eq]
-      let w' := cPairA A (succA A (cFstA A w)) (encodeRMStateA A s₂)
-      have hid' : addA A (cFstA A w') d = k := by
-        simp only [w', cFstA, pa_cUnpair_cPair hPA, pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hid
-      have hbw' : betaA A a b (cFstA A w') = cSndA A w' := by
-        simp only [w', cFstA, cSndA, pa_cUnpair_cPair hPA]; exact h2
-      rcases ih w' hid' hbw' with ⟨s₂', hs2eq, hh2⟩
-      simp only [w', cSndA, pa_cUnpair_cPair hPA] at hs2eq
-      rw [← pa_encodeRMState_inj hPA hs2eq] at hh2
-      rcases hb' s₁.pc with hEq | ⟨j, hjmp, hbp⟩
-      · have hst_p : ArithRMStep A prog s₁ s₂ := by unfold ArithRMStep at hst12 ⊢; rwa [← hEq]
-        exact ⟨s₁, rfl, arithRMHalts_of_step hPA prog hst_p hh2⟩
-      · have hs1j : ArithRMStep A prog s₁ ⟨j, s₁.regs⟩ := by unfold ArithRMStep; rw [hjmp]
-        cases hpj : prog j with
-        | halt =>
-          exact ⟨s₁, rfl, arithRMHalts_of_step hPA prog hs1j
-            (arithRMHalts_refl hPA prog ⟨j, s₁.regs⟩ hpj)⟩
-        | _ =>
-          have hsj2 : ArithRMStep A prog ⟨j, s₁.regs⟩ s₂ := by
-            unfold ArithRMStep at hst12 ⊢
+  have closes : ArithRMHaltsCode A prog (betaA A a b (zeroA A)) := by
+    refine FinitePropagation.backward_beta hPA (P := fun _ u => ArithRMHaltsCode A prog u)
+      (Definable2.of_right (pa_definable1_arithRMHaltsCode hPA prog)) a b k ?_ ?_
+    · intro i hi later
+      obtain ⟨s₁, s₂, atFirst, atNext, edge⟩ := hsteps i hi
+      rw [atFirst]
+      rw [atNext] at later
+      obtain ⟨t, code, halted⟩ := later
+      have same := pa_encodeRMState_inj hPA code
+      subst t
+      rcases hb' s₁.pc with same | ⟨j, jump, inlined⟩
+      · have step : ArithRMStep A prog s₁ s₂ := by
+          unfold ArithRMStep at edge ⊢
+          rwa [← same]
+        exact ⟨s₁, rfl, arithRMHalts_of_step hPA prog step halted⟩
+      · have first : ArithRMStep A prog s₁ ⟨j, s₁.regs⟩ := by
+          unfold ArithRMStep
+          rw [jump]
+        have rest : ArithRMHalts A prog ⟨j, s₁.regs⟩ := by
+          cases row : prog j with
+          | halt => exact arithRMHalts_refl hPA prog _ row
+          | _ =>
+            apply arithRMHalts_of_step hPA prog _ halted
+            unfold ArithRMStep at edge ⊢
             dsimp only
-            rw [hbp, hpj] at hst12
-            rw [hpj]
-            exact hst12
-          exact ⟨s₁, rfl, arithRMHalts_of_step hPA prog hs1j
-            (arithRMHalts_of_step hPA prog hsj2 hh2)⟩
-  let w0 := cPairA A (zeroA A) (encodeRMStateA A s₀)
-  rcases hall k w0 (by simp [w0, cFstA, pa_cUnpair_cPair hPA, pa_zero_add hPA])
-      (by simp only [w0, cFstA, cSndA, pa_cUnpair_cPair hPA]; exact h0) with ⟨s0', hs0eq, hh0⟩
-  simp only [w0, cSndA, pa_cUnpair_cPair hPA] at hs0eq
-  rw [pa_encodeRMState_inj hPA hs0eq]
-  exact hh0
+            rw [inlined, row] at edge
+            rw [row]
+            exact edge
+        exact ⟨s₁, rfl, arithRMHalts_of_step hPA prog first rest⟩
+    · rw [hk]
+      rcases hb' sₖ.pc with same | ⟨j, jump, inlined⟩
+      · exact ⟨sₖ, rfl, arithRMHalts_refl hPA prog sₖ (same.symm.trans hhalt)⟩
+      · have step : ArithRMStep A prog sₖ ⟨j, sₖ.regs⟩ := by
+          unfold ArithRMStep
+          rw [jump]
+        exact ⟨sₖ, rfl, arithRMHalts_of_step hPA prog step
+          (arithRMHalts_refl hPA prog _ (inlined.symm.trans hhalt))⟩
+  rw [h0] at closes
+  obtain ⟨t, code, halted⟩ := closes
+  rwa [pa_encodeRMState_inj hPA code]
 
 end OpenTuring.RegisterMachine.ModelTransfer

@@ -4,6 +4,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 public import OpenTuring.Theory.ZF.ORear.Internal.BisimulationLift
+public import OpenTuring.Theory.ZF.ORear.Internal.Hull.BoundedDeduction
 
 /-! Soundness of predicate deduction and derived hull rules. -/
 
@@ -94,52 +95,11 @@ def AxPRaw (ψ : FOFormulaP) : Prop :=
 
 namespace Hull
 
-def NDP.noPure {Ax : FOFormulaP → Prop} : ∀ {Γ φ}, NDP Ax Γ φ → Bool
-  | _, _, .ax _ => true
-  | _, _, .hyp _ => true
-  | _, _, .weaken _ d => d.noPure
-  | _, _, .impI d => d.noPure
-  | _, _, .impE d1 d2 => d1.noPure && d2.noPure
-  | _, _, .efq _ d => d.noPure
-  | _, _, .dne d => d.noPure
-  | _, _, .allI _ d => d.noPure
-  | _, _, .allE _ _ d => d.noPure
-  | _, _, .allDist d => d.noPure
-  | _, _, .eqRefl _ => true
-  | _, _, .eqTrans _ _ _ => true
-  | _, _, .eqMemL _ _ _ => true
-  | _, _, .eqMemR _ _ _ => true
-  | _, _, .eqPred _ _ _ _ _ => true
-  | _, _, .ofPure _ _ => false
-
-def NDP.restrictBound {Ax : FOFormulaP → Prop} :
-    ∀ {Γ φ} (d : NDP Ax Γ φ) (B : ℕ), d.varBound ≤ B → d.noPure = true →
-      NDP (fun ψ ↦ Ax ψ ∧ ψ.freshVar ≤ B) Γ φ
-  | _, _, .ax h, _, hB, _ => .ax ⟨h, le_trans (le_max_left _ _) hB⟩
-  | _, _, .hyp h, _, _, _ => .hyp h
-  | _, _, .weaken ψ d, B, hB, hnp =>
-    .weaken ψ (d.restrictBound B (le_trans (le_max_right _ _) hB) hnp)
-  | _, _, .impI d, B, hB, hnp => .impI (d.restrictBound B hB hnp)
-  | _, _, .impE d1 d2, B, hB, hnp => by
-    simp only [NDP.varBound, max_le_iff] at hB
-    simp only [NDP.noPure, Bool.and_eq_true] at hnp
-    exact .impE (d1.restrictBound B hB.1 hnp.1) (d2.restrictBound B hB.2 hnp.2)
-  | _, _, .efq φ d, B, hB, hnp =>
-    .efq φ (d.restrictBound B (le_trans (le_max_right _ _) hB) hnp)
-  | _, _, .dne d, B, hB, hnp => .dne (d.restrictBound B hB hnp)
-  | _, _, .allI hfr d, B, hB, hnp =>
-    .allI hfr (d.restrictBound B (le_trans (le_max_right _ _) hB) hnp)
-  | _, _, .allE hbx hby d, B, hB, hnp =>
-    .allE hbx hby (d.restrictBound B (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hB))
-      hnp)
-  | _, _, .allDist d, B, hB, hnp =>
-    .allDist (d.restrictBound B (le_trans (le_max_right _ _) hB) hnp)
-  | _, _, .eqRefl x, _, _, _ => .eqRefl x
-  | _, _, .eqTrans x y z, _, _, _ => .eqTrans x y z
-  | _, _, .eqMemL x y z, _, _, _ => .eqMemL x y z
-  | _, _, .eqMemR x y z, _, _, _ => .eqMemR x y z
-  | _, _, .eqPred xs idx y hidx hok, _, _, _ => .eqPred xs idx y hidx hok
-  | _, _, .ofPure _ _, _, _, hnp => by simp [NDP.noPure] at hnp
+def NDP.restrictBound {Ax : FOFormulaP → Prop} {Γ φ}
+    (d : NDP Ax Γ φ) (B : ℕ) (hB : d.varBound ≤ B) (hPure : d.noPure = true) :
+    NDP (fun ψ ↦ Ax ψ ∧ ψ.freshVar ≤ B) Γ φ :=
+  (d.mapAxiomsAtBound (fun h hb => ⟨h, hb⟩) hB
+    (fun h _ => False.elim (Bool.false_ne_true (h.symm.trans hPure)))).val
 
 end Hull
 
@@ -359,24 +319,6 @@ def exI_via_eq_P {Ax : FOFormulaP → Prop} {Γ : List FOFormulaP} {x y : ℕ} {
       (by simp only [FOFormulaP.not, FOFormulaP.hasFree, hψ, Bool.or_false]) NDP.hyp0)
     (NDP.weaken1 h))
 
-private def allE_any_P {Ax : FOFormulaP → Prop} {Γ : List FOFormulaP} {x y : ℕ} {φ ψ : FOFormulaP}
-    (heq : NDP Ax [] (.imp (.eq x y) (.iff φ ψ)))
-    (hψ_eq : x = y → φ = ψ)
-    (hψ_ne : x ≠ y → ψ.hasFree x = false)
-    (hall : NDP Ax Γ (.all x φ)) : NDP Ax Γ ψ := by
-  by_cases hxy : x = y
-  · rw [← hψ_eq hxy]; exact NDP.allE_same_any hall
-  · exact allE_via_eq_P heq (hψ_ne hxy) hall
-
-private def exI_any_P {Ax : FOFormulaP → Prop} {Γ : List FOFormulaP} {x y : ℕ} {φ ψ : FOFormulaP}
-    (heq : NDP Ax [] (.imp (.eq x y) (.iff φ ψ)))
-    (hψ_eq : x = y → φ = ψ)
-    (hψ_ne : x ≠ y → ψ.hasFree x = false)
-    (h : NDP Ax Γ ψ) : NDP Ax Γ (.ex x φ) := by
-  by_cases hxy : x = y
-  · rw [← hψ_eq hxy] at h; exact NDP.exI_same h
-  · exact exI_via_eq_P heq (hψ_ne hxy) h
-
 def allCongr_free_P {Ax : FOFormulaP →
     Prop} {Γ : List FOFormulaP} {x : ℕ} {φ ψ : FOFormulaP}
     (hΓ : ∀ χ ∈ Γ, χ.hasFree x = false) (h : NDP Ax Γ (.iff φ ψ)) :
@@ -426,31 +368,10 @@ def foSingM_congrP {Γ : List FOFormulaP} {w₁ w₂ x₁ x₂ : ℕ}
     NDP AxPRaw Γ (.iff (toFormulaP (foSingM w₁ x₁)) (toFormulaP (foSingM w₂ x₂))) :=
   .impE (.impE (liftCGB2 (ND.impI (ND.impI (foSingM_congr (Ax := CGB2Ax) ND.hyp1 ND.hyp0)))) hw) hx
 
-private def foPairM_congrP {Γ : List FOFormulaP} {p₁ p₂ x₁ x₂ y₁ y₂ : ℕ}
-    (hp : NDP AxPRaw Γ (.eq p₁ p₂)) (hx : NDP AxPRaw Γ (.eq x₁ x₂)) (hy : NDP AxPRaw Γ
-      (.eq y₁ y₂)) :
-    NDP AxPRaw Γ (.iff (toFormulaP (foPairM p₁ x₁ y₁)) (toFormulaP (foPairM p₂ x₂ y₂))) :=
-  .impE (.impE (.impE (liftCGB2 (ND.impI (ND.impI (ND.impI
-    (foPairM_congr (Ax := CGB2Ax) ND.hyp2 ND.hyp1 ND.hyp0))))) hp) hx) hy
-
-private def foKPairM_congrP {Γ : List FOFormulaP} {p₁ p₂ x₁ x₂ y₁ y₂ : ℕ}
-    (hp : NDP AxPRaw Γ (.eq p₁ p₂)) (hx : NDP AxPRaw Γ (.eq x₁ x₂)) (hy : NDP AxPRaw Γ
-      (.eq y₁ y₂)) :
-    NDP AxPRaw Γ (.iff (toFormulaP (foKPairM p₁ x₁ y₁)) (toFormulaP (foKPairM p₂ x₂ y₂))) :=
-  .impE (.impE (.impE (liftCGB2 (ND.impI (ND.impI (ND.impI
-    (foKPairM_congr (Ax := CGB2Ax) ND.hyp2 ND.hyp1 ND.hyp0))))) hp) hx) hy
-
 def foMemS_congrP {Γ : List FOFormulaP} {x₁ x₂ y₁ y₂ : ℕ}
     (hx : NDP AxPRaw Γ (.eq x₁ x₂)) (hy : NDP AxPRaw Γ (.eq y₁ y₂)) :
     NDP AxPRaw Γ (.iff (toFormulaP (foMemS x₁ y₁)) (toFormulaP (foMemS x₂ y₂))) :=
   .impE (.impE (liftCGB2 (ND.impI (ND.impI (foMemS_congr (Ax := CGB2Ax) ND.hyp1 ND.hyp0)))) hx) hy
-
-private def foPairIn_congrP {Γ : List FOFormulaP} {r₁ r₂ a₁ a₂ b₁ b₂ : ℕ}
-    (hr : NDP AxPRaw Γ (.eq r₁ r₂)) (ha : NDP AxPRaw Γ (.eq a₁ a₂)) (hb : NDP AxPRaw Γ
-      (.eq b₁ b₂)) :
-    NDP AxPRaw Γ (.iff (toFormulaP (foPairIn r₁ a₁ b₁)) (toFormulaP (foPairIn r₂ a₂ b₂))) :=
-  .impE (.impE (.impE (liftCGB2 (ND.impI (ND.impI (ND.impI
-    (foPairIn_congr (Ax := CGB2Ax) ND.hyp2 ND.hyp1 ND.hyp0))))) hr) ha) hb
 
 def hullB_elim_P {Ax : FOFormulaP → Prop} {Γ : List FOFormulaP} {φ : FOFormulaP} {c d : ℕ}
     (hB : NDP Ax Γ (foHullBP φ c d)) (hex : NDP Ax Γ (.ex d φ)) :

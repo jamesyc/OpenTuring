@@ -3,7 +3,7 @@
 From the repository root, run `bash ZF155/scripts/check.sh`. The Python
 check verifies the table digest, replays startup and follows both branches
 of each decrement. It compares the resulting table, packed program image,
-checkpoints, literal runner and Challenge with the checked-in Lean files.
+startup endpoint, literal runner and Challenge with the checked-in Lean files.
 It also checks that Comparator selects both Challenge theorems and that
 the axiom audit covers them.
 Run `python3 ZF155/scripts/generate.py --write` to regenerate those five

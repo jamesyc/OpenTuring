@@ -15,14 +15,14 @@ _KEYWORDS = {word: re.compile(rf"{word}(?![\w'.!?])")
              for word in ("module", "prelude", "public", "private", "meta", "import", "all")}
 
 
-def header_space(source: str, pos: int) -> int:
-    """Skip whitespace and ordinary comments, which may be nested."""
+def header_space(source: str, pos: int, *, docs=False) -> int:
+    """Skip whitespace and nested comments; docs end an import header."""
     while True:
         pos = _SPACE.match(source, pos).end()
         if source.startswith("--", pos):
             end = source.find("\n", pos)
             pos = len(source) if end < 0 else end
-        elif source.startswith("/-", pos) and not source.startswith(("/--", "/-!"), pos):
+        elif source.startswith("/-", pos) and (docs or not source.startswith(("/--", "/-!"), pos)):
             depth, pos = 1, pos + 2
             while pos < len(source) and depth:
                 if source.startswith("/-", pos):
@@ -35,6 +35,46 @@ def header_space(source: str, pos: int) -> int:
                 raise ValueError("unterminated Lean block comment in header")
         else:
             return pos
+
+
+def module_name(name: str) -> str:
+    parts = [part.removeprefix("«").removesuffix("»")
+             for part in _COMPONENT.findall(name)]
+    if any("." in part or "/" in part or "\\" in part for part in parts):
+        raise ValueError(f"Unsupported escaped import component in {name}")
+    return ".".join(parts)
+
+
+# A command may follow a modifier and span multiple lines. Skip quoted text
+# and nested comments instead of treating documentation as assertions.
+_LITERAL = re.compile(r"""r(#*)".*?"\1|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'""", re.S)
+
+
+def negative_imports(source: str):
+    """Yield module names in assert_not_imported commands in project sources."""
+    if "assert_not_imported" not in source:
+        return
+    pos, reading = 0, False
+    while (pos := header_space(source, pos, docs=True)) < len(source):
+        if literal := _LITERAL.match(source, pos):
+            pos, reading = literal.end(), False
+        elif token := _MODULE_ID.match(source, pos):
+            pos = token.end()
+            name = token.group()
+            if name == "assert_not_imported":
+                reading = True
+            elif reading and (name[0].isupper() or name.startswith("«")):
+                yield module_name(name)
+            else:
+                reading = False
+        else:
+            pos, reading = pos + 1, False
+
+
+def forbidden_packages(source, reachable):
+    """Bare provider bans cover submodules; named module assertions stay exact in Lean."""
+    banned = {"Foundation", "Mathlib"}.intersection(negative_imports(source))
+    return sorted(name for name in reachable if name.partition(".")[0] in banned)
 
 
 def import_entries(source: str) -> list[tuple[str, bool]]:
@@ -64,11 +104,7 @@ def import_entries(source: str) -> list[tuple[str, bool]]:
         end = header_space(source, module.end())
         if end == module.end() and end < len(source) and not source.startswith(("/--", "/-!"), end):
             raise ValueError(f"Unsupported Lean import at line {source.count(chr(10), 0, end) + 1}")
-        parts = [part.removeprefix("«").removesuffix("»")
-                 for part in _COMPONENT.findall(module.group())]
-        if any("." in part or "/" in part or "\\" in part for part in parts):
-            raise ValueError(f"Unsupported escaped import component in {module.group()}")
-        result.append((".".join(parts), module_start != pos))
+        result.append((module_name(module.group()), module_start != pos))
         pos = end
 
 

@@ -1,6 +1,6 @@
 module
 public import OpenTuring.SetTheory.Classes.FiniteFormulaCompiler
-public import OpenTuring.SetTheory.ZFContext
+public import OpenTuring.Theory.ZF.Adapters.FoundationContext
 public import OpenTuring.SetTheory.Arithmetic.SetPrimitives
 public import Foundation.FirstOrder.SetTheory.Ordinal
 

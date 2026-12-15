@@ -39,83 +39,9 @@ theorem exMonoG {Ax : FOFormula → Prop} {Γ : List FOFormula} {x : Nat} {A B :
 
 theorem sepStmt : SepStmt := by
   intro Γ a b z φ hab haz hbz hφb hφz
-  obtain ⟨x, hxdef⟩ : ∃ x, x = a + b + z + φ.freshVar + 1 := ⟨_, rfl⟩
-  have hφx : φ.usesVar x = false := FOFormula.usesVar_of_ge_freshVar φ (by omega)
-  have hφy : φ.usesVar (x + 1) = false := FOFormula.usesVar_of_ge_freshVar φ (by omega)
-  have hxa : x ≠ a := by omega
-  have hxb : x ≠ b := by omega
-  have hxz : x ≠ z := by omega
-  have hya : x + 1 ≠ a := by omega
-  have hyb : x + 1 ≠ b := by omega
-  have hyz : x + 1 ≠ z := by omega
-  have hφxhb : (φ.subst z x).hasBound x = false := by
-    rw [FOFormula.hasBound_subst]; exact FOFormula.hasBound_eq_false_of_usesVar hφx
-  have hφxhbz : (φ.subst z x).hasBound z = false := by
-    rw [FOFormula.hasBound_subst]; exact hφz
-  have hφx_b : (φ.subst z x).usesVar b = false := FOFormula.usesVar_subst_ne (Ne.symm hxb) φ hφb
-  have hφx_y : (φ.subst z x).usesVar (x + 1) = false := FOFormula.usesVar_subst_ne (by omega) φ hφy
-  have hrep := repStmt [] a b x (x + 1) z (.and (.eq x z) (φ.subst z x))
-    hab (Ne.symm hxa) (Ne.symm hya) haz (Ne.symm hxb) (Ne.symm hyb) hbz
-    (by omega) hxz (by omega)
-    (by simp [FOFormula.usesVar, natEq, Ne.symm hxb, hbz, hφx_b])
-    (by simp [FOFormula.usesVar, natEq, hyz, hφx_y])
-    (by simp [FOFormula.hasBound, hφxhb])
-    (by simp [FOFormula.hasBound, hφxhbz])
-  -- antecedent `∀ x ∃ y ∀ z (R → z = y)` with witness `y := x`
-  have hant :
-    ND ZFAx [] (.all x (.ex (x + 1) (.all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z (x +
-    1)))))) := by
-    refine .allI (fun _ hm => nomatch hm) ?_
-    have hb1 : (FOFormula.all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z (x + 1)))).hasBound (x +
-      1) = false := by
-      simp [FOFormula.hasBound, natEq, hyz,
-        FOFormula.hasBound_subst, FOFormula.hasBound_eq_false_of_usesVar hφy]
-    have hb2 : (FOFormula.all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z (x + 1)))).hasBound x =
-      false := by
-      simp [FOFormula.hasBound, natEq, hxz, hφxhb]
-    refine ND.exI hb1 hb2 ?_
-    have hs : (FOFormula.all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z (x + 1)))).subst (x +
-      1) x =
-        .all z (.imp (.and (.eq x z) (φ.subst z x)) (.eq z x)) := by
-      simp [FOFormula.subst, FOFormula.and, FOFormula.not, Ne.symm hyz,
-        FOFormula.subst_noop (y := x) _ hφx_y]
-    rw [hs]
-    exact .allI (fun _ hm => nomatch hm) (.impI (ND.eqSymm (ND.andEL ND.hyp0)))
-  have hcon := ND.impE hrep hant
-  -- `∃ x (x ∈ a ∧ (x = z ∧ φ[z:=x])) ↔ (z ∈ a ∧ φ)`
-  have hkey : ND ZFAx [] (.iff (.ex x (.and (.mem x a) (.and (.eq x z) (φ.subst z x))))
-      (.and (.mem z a) φ)) := by
-    refine ND.iffI (.impI ?_) (.impI ?_)
-    · refine ND.exE_free (fun ψ hψ => ?_) ?_ ND.hyp0 ?_
-      · cases hψ with
-        | head => simp [FOFormula.hasFree, natEq_self]
-        | tail _ ht => cases ht
-      · simp [FOFormula.hasFree, natEq, hxz, hxa,
-          FOFormula.hasFree_eq_false_of_usesVar hφx]
-      · have heq : ND ZFAx [FOFormula.and (.mem x a) (.and (.eq x z) (φ.subst z x)),
-            .ex x (.and (.mem x a) (.and (.eq x z) (φ.subst z x)))] (.eq x z) :=
-          ND.andEL (ND.andER ND.hyp0)
-        have hmem : ND ZFAx [FOFormula.and (.mem x a) (.and (.eq x z) (φ.subst z x)),
-            .ex x (.and (.mem x a) (.and (.eq x z) (φ.subst z x)))] (.mem x a) := ND.andEL ND.hyp0
-        have hφ' : ND ZFAx [FOFormula.and (.mem x a) (.and (.eq x z) (φ.subst z x)),
-            .ex x (.and (.mem x a) (.and (.eq x z) (φ.subst z x)))] (φ.subst z x) :=
-          ND.andER (ND.andER ND.hyp0)
-        have hφ'' := ND.eqSubst (x := x) (y := z) hφxhb hφxhbz heq hφ'
-        rw [FOFormula.subst_subst_cancel φ hφx] at hφ''
-        exact ND.andI (ND.eqMemLE heq hmem) hφ''
-    · have hb1 : (FOFormula.and (.mem x a) (.and (.eq x z) (φ.subst z x))).hasBound x = false := by
-        simp [FOFormula.hasBound, hφxhb]
-      have hb2 : (FOFormula.and (.mem x a) (.and (.eq x z) (φ.subst z x))).hasBound z = false := by
-        simp [FOFormula.hasBound, hφxhbz]
-      refine ND.exI hb1 hb2 ?_
-      have hs : (FOFormula.and (.mem x a) (.and (.eq x z) (φ.subst z x))).subst x z =
-          .and (.mem z a) (.and (.eq z z) φ) := by
-        simp [FOFormula.subst, FOFormula.and, FOFormula.not, Ne.symm hxa,
-          FOFormula.subst_subst_cancel φ hφx]
-      rw [hs]
-      exact ND.andI (ND.andEL ND.hyp0) (ND.andI (.eqRefl z) (ND.andER ND.hyp0))
-  have hfin := ndIffMP (exCongrNil (ND.allCongr_nil (iffCongrG (ND.iffRefl _) hkey))) hcon
-  exact ND.weakenNil hfin
+  apply Internal.Hull.NDP.retract
+  exact Internal.Hull.sepStmt _ a b z (Internal.Hull.toFormulaP φ)
+    hab haz hbz (by simpa) (by simpa)
 
 /-! ## 2. Empty Set -/
 

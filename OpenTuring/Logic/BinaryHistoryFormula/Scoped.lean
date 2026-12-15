@@ -38,15 +38,25 @@ abbrev HistoryEdge := ∀ {d : Nat}, Coordinates d → Coordinates d → ScopedF
 namespace HistoryEdge
 open UncheckedSetFormula
 
-def flat {Q : Type v} (labels : StateEncoding Q) (table : Transition Q) : HistoryEdge :=
+/-- Preserve the original flat syntax for historical formula identities. -/
+def flatUnary {Q : Type v} (labels : StateEncoding Q) (table : Transition Q) : HistoryEdge :=
   fun s t => ⟨binaryStep labels.states labels.code table s.raw t.raw _,
     scope_binaryStep _ _ _ s.scope t.scope⟩
 
+/-- Flat checked edges for arbitrary, possibly sparse, state encodings. -/
+def flat {Q : Type v} (labels : StateEncoding Q) (table : Transition Q) : HistoryEdge :=
+  fun s t => ⟨binaryStepCompact labels.states labels.code table s.raw t.raw _,
+    scope_binaryStepCompact _ _ _ s.scope t.scope⟩
+
 end HistoryEdge
 
-/-- Test a coordinate against a numeral at the current binder depth. -/
-def ScopedFormula.numeral (n : Nat) (x : Level d) : ScopedFormula d :=
+/-- Recover the original coordinate test when exact unary syntax matters. -/
+def ScopedFormula.numeralUnary (n : Nat) (x : Level d) : ScopedFormula d :=
   ⟨UncheckedSetFormula.numeral n x.val d, UncheckedSetFormula.scope_numeral n x.isLt⟩
+
+/-- Typed numerals use guarded doubling by default. -/
+def ScopedFormula.numeral (n : Nat) (x : Level d) : ScopedFormula d :=
+  ScopedFormula.compactNumeral n x
 
 namespace ScopedFormula
 
@@ -71,8 +81,8 @@ def graphValue (f x y : Level d) : ScopedFormula d :=
     UncheckedSetFormula.scope_graphValue f.isLt x.isLt y.isLt⟩
 
 def move (read write right : Bool) (next : Nat) (s t : Coordinates d) : ScopedFormula d :=
-  ⟨UncheckedSetFormula.move read write right next s.raw t.raw d,
-    UncheckedSetFormula.scope_move _ _ _ _ s.scope t.scope⟩
+  ⟨UncheckedSetFormula.moveCompact read write right next s.raw t.raw d,
+    UncheckedSetFormula.scope_moveCompact _ _ _ _ s.scope t.scope⟩
 
 def successfulRow (source : Nat) (read write right : Bool) (next : Nat)
     (s t : Coordinates d) : ScopedFormula d :=

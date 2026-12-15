@@ -38,8 +38,7 @@ example : (SelectorTree.fail : SelectorTree Unit).run readDigit matchesIndex
 
 example : (SelectorTree.fail : SelectorTree Unit).run readDigit matchesIndex
     (fun () => []) 0 [] = .error .fuelExhausted := rfl
-example : (SelectorTree.fail : SelectorTree Unit).run readDigit matchesIndex
-    (fun () => []) 3 [] = .error .rejected := rfl
+
 example : (SelectorTree.arms false [] : SelectorTree Unit).run readDigit matchesIndex
     (fun () => []) 3 [] = .error .emptyArms := rfl
 

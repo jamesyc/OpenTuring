@@ -13,6 +13,7 @@ module
 
 public import OpenTuring.Machine.Binary.Zipper
 public import OpenTuring.RegisterMachine.Tape.UnaryFrame
+public import OpenTuring.RegisterMachine.Tape.UnaryRows
 
 /-! A left-shifting unary register protocol with caller-supplied transition rows. -/
 
@@ -24,10 +25,6 @@ open OpenTuring.Machine.Binary
 open OpenTuring.RegisterMachine.UnaryFrame
 
 variable {Q : Type}
-
-/-- A transition can move into an explicit terminal state. Replay then stutters
-at that terminal configuration. -/
-abbrev Rows (Q : Type) := Q → Bool → Action (Option Q)
 
 def replayStep (rows : Rows Q) (z : Zipper (Option Q)) : Zipper (Option Q) :=
   match z.state with

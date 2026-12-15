@@ -1,4 +1,5 @@
 module
+import OpenTuring.RegisterMachine.Blocks.Native
 import OpenTuring.RegisterMachine.Blocks.Comparison
 import OpenTuring.RegisterMachine.Blocks.Transfer
 
@@ -22,3 +23,7 @@ example (i : Nat) (code : UnpairBlock program i 0) (n x y : V) :
       ⟨cantorRight (cantor x y+n),0,0,0,0,0,0,cantorLeft (cantor x y+n)⟩ :=
   unpair_offset_block E code (fun u v w => ⟨u,w,0,0,0,0,0,v⟩)
     (by constructor <;> intros <;> rfl) n x y
+
+-- The native adapter supplies the same counted run relation to shared blocks.
+example {n : Nat} [NeZero n] (program : Program Reg (Fin n)) (i j : Nat) (s t : Bank Nat) :
+    (Native.execution program).run i s j t = Native.Walk program i s j t := rfl

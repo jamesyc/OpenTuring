@@ -68,18 +68,6 @@ theorem hf_cons {v : Nat} {φ : FOFormula} {Γ : List FOFormula} (h1 : φ.hasFre
   | head => exact h1
   | tail _ ht => exact h2 χ ht
 
-/-- Clean `foEmpty_elim` via `ND.allE_any` (avoids `↓reduceIte` / `Classical.choice`). -/
-theorem foEmpty_elim' {Ax : FOFormula → Prop} {Γ : List FOFormula} {e x : Nat}
-    (he : ND Ax Γ (foEmpty e)) (hm : ND Ax Γ (.mem x e)) : ND Ax Γ .bot := by
-  have himp : ND Ax Γ (.not (.mem x e)) :=
-    ND.allE_any (x := e + 1) (y := x) (φ := .not (.mem (e + 1) e)) (ψ := .not (.mem x e))
-      (.impI (ND.notCongr (ND.mem_congr_iff ND.hyp0 (.eqRefl e))))
-      (fun h => by subst h; rfl)
-      (fun hne => by simp [FOFormula.hasFree, natEq_false_of_ne hne,
-        natEq_false_of_ne (show e + 1 ≠ e by omega)])
-      he
-  exact ND.notE himp hm
-
 /-! ## 0. Hull unpackers with instance-only congruence hypotheses -/
 
 section HullPrime
@@ -319,73 +307,6 @@ theorem kit_unionSup (Γ : List FOFormula) (U X y z : Nat) (hUX : U ≠ X) (hyU 
 
 /-! ## 3. Non-singleton supply set -/
 
-theorem foSubM_of_empty' {Ax : FOFormula → Prop} {Γ : List FOFormula} {e a : Nat}
-    (he : ND Ax Γ (foEmpty e)) : ND Ax Γ (foSubM e a) := by
-  let z := max (max e a) (FOFormula.freshVarList Γ) + 1
-  refine foSubM_intro (z := z) (fun χ hχ => FOFormula.hasFree_eq_false_of_usesVar
-    (FOFormula.usesVar_mem_of_ge_freshVarList (by omega) χ hχ)) (by omega) (by omega) ?_
-  exact ND.efqE (foEmpty_elim' (ND.weaken1 he) ND.hyp0)
-
-theorem foSingM_ne_empty' {Ax : FOFormula → Prop} {Γ : List FOFormula} {w x e : Nat}
-    (hs : ND Ax Γ (foSingM w x)) (he : ND Ax Γ (foEmpty e)) (heq : ND Ax Γ (.eq w e)) :
-    ND Ax Γ .bot :=
-  foEmpty_elim' he (ND.eqMemRE heq (foSingM_mem_self hs))
-
-theorem nd_pair_ex' {Γ : List FOFormula} {p x y : Nat} (hpx : p ≠ x) (hpy : p ≠ y) :
-    ND CGB2Ax Γ (.ex p (foPairM p x y)) := by
-  let base := max p (max x y) + 1
-  let e₀ := base; let sx := base + 1; let c := base + 2; let d := base + 3; let h := base + 4
-  refine ND.weakenNil (ND.exE_free hf_nil (by hfs) (nd_empty_ex e₀) ?_)
-  refine ND.exE_free (by hfl) (by hfs) (nd_sing_ex (w := sx) (x := x) (by omega)) ?_
-  let φ : Nat → Nat → FOFormula := fun u q =>
-    .or (.and (.eq u x) (.eq q sx)) (.and (.eq u y) (.eq q e₀))
-  have hcongr : ∀ d₁ d₂ h₁ h₂,
-    ND CGB2Ax [] (.imp (.eq d₁ d₂) (.imp (.eq h₁ h₂) (.iff (φ d₁ h₁) (φ d₂ h₂)))) :=
-    fun _ _ _ _ => .impI (.impI (ND.orCongr
-      (ND.andCongr (ND.eq_congr_iff ND.hyp1 (.eqRefl x)) (ND.eq_congr_iff ND.hyp0 (.eqRefl sx)))
-      (ND.andCongr (ND.eq_congr_iff ND.hyp1 (.eqRefl y)) (ND.eq_congr_iff ND.hyp0 (.eqRefl e₀)))))
-  have hhull := nd_gb2_hull_at (Γ := [foSingM sx x, foEmpty e₀]) φ c d h sx hcongr
-    (by simp (disch := omega) [φ, FOFormula.usesVar, natEq_false_of_ne]) (by hfsx [φ])
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-  refine ND.exE_free (by hfl) (by hfs) hhull ?_
-  have hxc : ND CGB2Ax ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d), foSingM sx x,
-    foEmpty e₀]) (.mem x c) := by
-    refine hullB_elim_uniq (Γ := ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d),
-      foSingM sx x, foEmpty e₀])) (φ := fun u => φ u sx)
-      (fun d₁ d₂ => .impI (.impE (.impE (ND.weakenNil (hcongr d₁ d₂ sx sx)) ND.hyp0) (.eqRefl sx)))
-      (by hfl) (by hfsx [φ]) (by omega) (by omega) (ND.andER ND.hyp0) (ND.orIL (ND.andI (.eqRefl x)
-        (.eqRefl sx))) ?_
-    exact ND.orE ND.hyp0 (ND.andEL ND.hyp0) (ND.efqE (foSingM_ne_empty' ND.hyp3 ND.hyp4
-      (ND.andER ND.hyp0)))
-  have hyc : ND CGB2Ax ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d), foSingM sx x,
-    foEmpty e₀]) (.mem y c) := by
-    have hBe0 : ND CGB2Ax ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d), foSingM sx x,
-      foEmpty e₀]) (foHullB (φ d e₀) c d) :=
-      hullP_hullB_at hcongr (by hfsx [φ]) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega)
-        (ND.andEL ND.hyp0) hxc (foSubM_of_empty' ND.hyp2)
-    refine hullB_elim_uniq (Γ := ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d),
-      foSingM sx x, foEmpty e₀])) (φ := fun u => φ u e₀)
-      (fun d₁ d₂ => .impI (.impE (.impE (ND.weakenNil (hcongr d₁ d₂ e₀ e₀)) ND.hyp0) (.eqRefl e₀)))
-      (by hfl) (by hfsx [φ]) (by omega) (by omega) hBe0 (ND.orIR (ND.andI (.eqRefl y) (.eqRefl e₀)))
-        ?_
-    exact ND.orE ND.hyp0 (ND.efqE (foSingM_ne_empty' ND.hyp3 ND.hyp4
-      (ND.eqSymm (ND.andER ND.hyp0)))) (ND.andEL ND.hyp0)
-  have hpc : ND CGB2Ax ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d), foSingM sx x,
-    foEmpty e₀]) (foPairM c x y) := by
-    refine foPairM_intro (Γ := ([.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d), foSingM sx x,
-      foEmpty e₀]))
-      (z := d) (by hfl) (by omega) (by omega) (by omega) (ND.iffI (.impI ?_) (.impI ?_))
-    · have hex : ND CGB2Ax (.mem d c :: [.and (foHullP (φ d h) c d h) (foHullB (φ d sx) c d),
-        foSingM sx x, foEmpty e₀]) (.ex h (φ d h)) :=
-        hullP_upper (ND.andEL ND.hyp1) ND.hyp0
-      refine ND.exE_free (by hflx [φ]) (by hfs) hex ?_
-      exact ND.orE ND.hyp0 (ND.orIL (ND.andEL ND.hyp0)) (ND.orIR (ND.andEL ND.hyp0))
-    · exact ND.orE ND.hyp0 (ND.eqMemLE (ND.eqSymm ND.hyp0) (ND.weaken1 (ND.weaken1 hxc)))
-        (ND.eqMemLE (ND.eqSymm ND.hyp0) (ND.weaken1 (ND.weaken1 hyc)))
-  exact ND.exI_via_eq (x := p) (y := c) (.impI (foPairM_congr ND.hyp0 (.eqRefl x) (.eqRefl y)))
-    (by hfs) hpc
-
 /-- `∃ U, A ⊆ U ∧ U` is not an `M`-singleton. -/
 theorem nd_supply {Γ : List FOFormula} (U A t : Nat) (hUA : U ≠ A) (htU : t ≠ U) (htA : t ≠ A) :
     ND CGB2Ax Γ (.ex U (.and (foSubM A U) (.all t (.not (foSingM U t))))) := by
@@ -399,9 +320,9 @@ theorem nd_supply {Γ : List FOFormula} (U A t : Nat) (hUA : U ≠ A) (htU : t �
   apply ND.weakenNil
   refine ND.exE_free hf_nil (by hfs) (nd_empty_ex e) ?_
   refine ND.exE_free (by hfl) (by hfs) (nd_sing_ex (w := s) (x := e) (by omega)) ?_
-  refine ND.exE_free (by hfl) (by hfs) (nd_pair_ex' (p := P) (x := e) (y := s) (by omega)
+  refine ND.exE_free (by hfl) (by hfs) (nd_pair_ex (p := P) (x := e) (y := s) (by omega)
     (by omega)) ?_
-  refine ND.exE_free (by hfl) (by hfs) (nd_pair_ex' (p := Q) (x := A) (y := P) (by omega)
+  refine ND.exE_free (by hfl) (by hfs) (nd_pair_ex (p := Q) (x := A) (y := P) (by omega)
     (by omega)) ?_
   refine ND.exE_free (by hfl) (by hfs)
     (nd_transHull (C := c) (x := Q) (t := t') (by omega) (by omega) (by omega)) ?_
@@ -428,7 +349,7 @@ theorem nd_supply {Γ : List FOFormula} (U A t : Nat) (hUA : U ≠ A) (htU : t �
     have hst : ND CGB2Ax [foSingM c t, .and (.mem Q c) (.all t' (.imp (.mem t' c) (foSubM t' c))),
         foPairM Q A P, foPairM P e s, foSingM s e, foEmpty e] (.eq s t) :=
       foSingM_eq_of_mem ND.hyp0 (ND.weaken1 hsc)
-    exact foEmpty_elim' (ND.weaken1 ND.hyp4)
+    exact foEmpty_elim (ND.weaken1 ND.hyp4)
       (ND.eqMemRE (ND.eqTrans' hst (ND.eqSymm het)) (foSingM_mem_self ND.hyp4))
   exact ND.exI_via_eq (x := U) (y := c) (.impI (ND.andCongr (foSubM_congr (.eqRefl A) ND.hyp0)
     (ND.allCongr_free (by hfl) (ND.notCongr (foSingM_congr ND.hyp0 (.eqRefl t)))))) (by hfs) hbody

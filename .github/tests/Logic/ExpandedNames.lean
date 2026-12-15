@@ -1,6 +1,7 @@
 module
 import OpenTuring.Logic.NameMap
 
+set_option warningAsError true in
 assert_not_imported Foundation OpenTuring.SetTheory.Square.FromClassModel OpenTuring.Logic.SetScope
 
 open OpenTuring.Logic.Membership

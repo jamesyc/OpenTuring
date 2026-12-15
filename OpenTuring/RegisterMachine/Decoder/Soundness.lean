@@ -16,9 +16,9 @@ def ReachesFrame (target : C → Option C) (frame : State Reg Label → C → Pr
     (c : C) (finish : State Reg Label) : Prop :=
   ∃ n d, 0 < n ∧ OpenTuring.PartialRun.advance target c n = some d ∧ frame finish d
 
-/-- Soundness of the physical routines used by the decoder. The decrement
-routines receive the concrete register value for their respective branches. -/
-structure DecoderSoundness [DecidableEq Reg]
+/-- Positive-length routines only. A cut or stopped source state imposes
+no obligation on the physical controller at that point. -/
+structure DecoderStepSoundness [DecidableEq Reg]
     (accepts : Label → Instruction Reg Label → Prop) (target : C → Option C)
     (frame : State Reg Label → C → Prop) : Prop where
   increment : ∀ {s c r next}, frame s c → accepts s.pc (.inc r next) →
@@ -31,8 +31,39 @@ structure DecoderSoundness [DecidableEq Reg]
     ReachesFrame target frame c ⟨positive, Store.set s.regs r n⟩
   jump : ∀ {s c next}, frame s c → accepts s.pc (.jmp next) →
     ReachesFrame target frame c ⟨next, s.regs⟩
+
+/-- Soundness of the physical routines used by the decoder. The decrement
+routines receive the concrete register value for their respective branches. -/
+structure DecoderSoundness [DecidableEq Reg]
+    (accepts : Label → Instruction Reg Label → Prop) (target : C → Option C)
+    (frame : State Reg Label → C → Prop) : Prop where
+  steps : DecoderStepSoundness accepts target frame
   halt : ∀ {s c}, frame s c → accepts s.pc .halt →
     OpenTuring.PartialRun.Halts target c
+
+/-- Both live-site and partial simulations use this same instruction dispatch. -/
+theorem DecoderStepSoundness.reaches [DecidableEq Reg]
+    {accepts : Label → Instruction Reg Label → Prop} {target : C → Option C}
+    {frame : State Reg Label → C → Prop} (sound : DecoderStepSoundness accepts target frame)
+    {program : Program Reg Label} {s t : State Reg Label} {c : C}
+    (represented : frame s c) (next : step program s = some t) (site : accepts s.pc (program s.pc)) :
+    ReachesFrame target frame c t := by
+  cases instruction : program s.pc with
+  | halt => simp [step, instruction] at next
+  | inc register label =>
+      obtain rfl := Option.some.inj (by simpa only [step, instruction] using next)
+      exact sound.increment represented (instruction ▸ site)
+  | jmp label =>
+      obtain rfl := Option.some.inj (by simpa only [step, instruction] using next)
+      exact sound.jump represented (instruction ▸ site)
+  | decNZ register zero positive =>
+      cases value : s.regs register with
+      | zero =>
+          obtain rfl := Option.some.inj (by simpa only [step, instruction, value] using next)
+          exact sound.decrementZero represented (instruction ▸ site) value
+      | succ n =>
+          obtain rfl := Option.some.inj (by simpa only [step, instruction, value] using next)
+          exact sound.decrementPositive represented (instruction ▸ site) value
 
 /-- A live-site certificate and sound physical routines give positive-step
 simulation on the frames represented by checked sites. -/
@@ -54,23 +85,7 @@ theorem DecoderSoundness.segmentSimulation [DecidableEq Reg]
   · intro s t c hs next
     have site := checked s.pc hs.1
     have stay := preserved hs.1 next
-    have reached : ReachesFrame target frame c t := by
-      cases h : program s.pc with
-      | halt => simp [step, h] at next
-      | inc r label =>
-        obtain rfl := Option.some.inj (by simpa only [step, h] using next)
-        exact sound.increment hs.2 (h ▸ site)
-      | jmp label =>
-        obtain rfl := Option.some.inj (by simpa only [step, h] using next)
-        exact sound.jump hs.2 (h ▸ site)
-      | decNZ r zero positive =>
-        cases hv : s.regs r with
-        | zero =>
-          obtain rfl := Option.some.inj (by simpa only [step, h, hv] using next)
-          exact sound.decrementZero hs.2 (h ▸ site) hv
-        | succ n =>
-          obtain rfl := Option.some.inj (by simpa only [step, h, hv] using next)
-          exact sound.decrementPositive hs.2 (h ▸ site) hv
+    have reached := sound.steps.reaches hs.2 next site
     obtain ⟨n, d, pos, run, represented⟩ := reached
     exact ⟨n, d, pos, run, stay, represented⟩
 

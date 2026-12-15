@@ -27,6 +27,10 @@ lemma modelCantor_unique (a b z : M) (h : 2*z=(a+b)*((a+b)+1)+2*b) : z=modelCant
  apply mul_left_cancel₀ (by simp : (2:M)≠0)
  exact h.trans (modelCantor_equation a b).symm
 
+/-- The graph-selected value equals the canonical arithmetic pairing. -/
+theorem cantor_eq_modelCantor (a b : M) : OpenTuring.Internal.cantor a b = modelCantor a b :=
+  modelCantor_unique a b _ (OpenTuring.Internal.two_mul_cantor a b)
+
 omit [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 theorem exactCantorGraph_nat (z a b : Nat) : exactCantorGraph.val.Evalb ![z,a,b] ↔ z=Cantor.pair a b := by
  simp [exactCantorGraph, OpenTuring.Internal.cantor_nat]

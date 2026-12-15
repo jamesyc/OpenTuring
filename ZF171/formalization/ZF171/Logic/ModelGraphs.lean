@@ -1,7 +1,7 @@
 module
 
 public import OpenTuring.SetTheory.Membership.DefinableHistory
-public import OpenTuring.SetTheory.Membership.ZF
+public import OpenTuring.Theory.ZF.Adapters.Membership
 public import ZF171.Logic.History
 
 open OpenTuring.Logic.Membership

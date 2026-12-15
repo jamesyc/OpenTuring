@@ -5,6 +5,7 @@ public import OpenTuring.SetTheory.Classes.FiniteConstructibleSubsets
 public import OpenTuring.SetTheory.Graphs.FiniteTupleSurjection
 public import OpenTuring.SetTheory.Order.FiniteSequenceOrder
 public import OpenTuring.SetTheory.Choice.OrdinalCoverFinite
+public import OpenTuring.SetTheory.Choice.CodedTupleCover
 public import OpenTuring.SetTheory.Rank.CarrierPairs
 public import OpenTuring.SetTheory.Rank.CarrierHistories
 public import OpenTuring.FirstOrder.MembershipFragment
@@ -206,12 +207,7 @@ the carrier, its pair decoder, and its covers of tuples, itself and ω. -/
   let omega := kpair.π₂ (kpair.π₂ fixed)
   let S := kpair.π₁ state
   let previous := kpair.π₂ state
-  let α := kpair.π₁ previous
-  let ordinalChart := finiteSequenceListing (tupleUniverse α)
-  let ordinalTuples := coverComposeCode (coverOrdinalCode C (kpair.π₁ ordinalChart)) (kpair.π₂ ordinalChart)
-  let together := coverProductCode C pairs carrierTuples ordinalTuples
-  let zipped := coverComposeCode together (zippedTupleGraph C α)
-  let image := coverComposeCode zipped (tupleMapGraph (C ×ˢ α) (kpair.π₂ previous))
+  let image := coverTupleCode C pairs carrierTuples previous
   let descriptions := coverProductCode C pairs self (coverProductCode C pairs omega image)
   ⟨definableSubsets S, coverComposeCode descriptions (definableSubsetGraph C S)⟩ₖ
 
@@ -231,7 +227,7 @@ def successorCoverStateDef : SetTheorySemisentence 3 :=
 
 theorem successorCoverState_defines :
     ℒₛₑₜ-function₂[V] (successorCoverState : V → V → V) via successorCoverStateDef :=
-  .mk fun v => by simp [successorCoverStateDef, successorCoverState, kpair.π₁.defined.iff,
+  .mk fun v => by simp [successorCoverStateDef, successorCoverState, coverTupleCode, kpair.π₁.defined.iff,
     kpair.π₂.defined.iff, finiteSequenceListing_defines.iff, tupleUniverseValue_defines.iff,
     coverComposeCode_defines.iff, coverOrdinalCode_defines.iff, coverProductCode_defines.iff,
     zippedTupleGraph_defines.iff, tupleMapGraph_defines.iff, prod.defined.iff, kpair.defined.iff,
@@ -246,25 +242,13 @@ theorem successorCoverState_spec {C pairs carrierTuples self omega S previous : 
       nodeArity w i = SetTheory.succ (lh args) ∧ ∀ a ∈ S, a ∈ y ↔ Satisfies S w i (args ⁀' a)) :
     let next := successorCoverState (⟨C, pairs, carrierTuples, self, omega⟩ₖ : V) (⟨S, previous⟩ₖ : V)
     kpair.π₁ next = definableSubsets S ∧ CoverCode C (definableSubsets S) (kpair.π₂ next) := by
-  let α := pCover.1.toOrdinal
-  obtain ⟨δ, f, chart, chartOnto, exactChart⟩ := finiteSequenceListing_spec α
-  have chartRead : finiteSequenceListing (tupleUniverse (kpair.π₁ previous)) = (⟨(δ : V), f⟩ₖ : V) := by
-    rw [tupleUniverse_eq_histories]
-    exact exactChart
-  have targetEq : finiteSequences (α : V) = tupleUniverse (kpair.π₁ previous) := (tupleUniverse_eq_histories _).symm
-  have ordinalTuples : CoverCode C (tupleUniverse (kpair.π₁ previous)) (coverComposeCode (coverOrdinalCode C (δ : V)) f) :=
-    targetEq ▸ coverComposeCode_spec (coverOrdinalCode_spec C populated δ) chart chartOnto
-  have mapping := tupleMapGraph_spec pCover.2.1 pCover.2.2
-  have zipped := zippedTupleGraph_spec C (kpair.π₁ previous)
-  have together := coverProductCode_spec pairGraph pairOnto cTuples ordinalTuples
-  have throughZip := coverComposeCode_spec together zipped.1 zipped.2
-  have tuples := coverComposeCode_spec throughZip mapping.1 mapping.2
+  have tuples := coverTupleCode_spec populated pairGraph pairOnto cTuples pCover
   have describesCover := coverProductCode_spec pairGraph pairOnto cSelf
     (coverProductCode_spec pairGraph pairOnto cOmega tuples)
   have graph := definableSubsetGraph_spec (C := C) (S := S) describes
   constructor
   · simp only [successorCoverState, kpair.π₁_kpair]
-  · simpa only [successorCoverState, kpair.π₁_kpair, kpair.π₂_kpair, chartRead] using
+  · simpa only [successorCoverState, kpair.π₁_kpair, kpair.π₂_kpair] using
       coverComposeCode_spec describesCover graph.1 graph.2
 
 end OpenTuring.SetTheory.RelativeHierarchy

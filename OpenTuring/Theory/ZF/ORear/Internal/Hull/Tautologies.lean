@@ -5,7 +5,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 module
 
 public import OpenTuring.ClassicalProof.Propositional
-public import OpenTuring.Theory.ZF.ORear.Internal.Hull.Stages
+public import OpenTuring.Theory.ZF.ORear.Internal.Hull.PredicateSchemas
 public meta import Lean.Elab.Tactic
 
 /-!

@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT
 -/
 module
 
-public import OpenTuring.RegisterMachine.Tape.UnaryProtocol
+public import OpenTuring.RegisterMachine.Tape.UnaryRows
 
 /-! The checked rows of the left-shifting unary arithmetic protocol. -/
 
@@ -45,9 +45,8 @@ variable {N R : Nat} {Row : Type u}
 variable (hw : Hardware N R) (rows : Fin N → Bool → Row)
   (go : Bool → OpenTuring.Machine.Binary.Direction → Fin N → Row)
 
-/-- Required rows for selector scans and the arithmetic core. The row and
-action constructors allow this check to be used with alternate tape APIs. -/
-structure Checked : Prop where
+/-- Just the bases and selector scans, independent of all arithmetic rows. -/
+structure ChainsChecked : Prop where
   chainIBase : hw.chainI 0 = hw.copy0
   chainDBase : hw.chainD 0 = hw.delBegin
   chainRows : ∀ j, 1 ≤ j → j ≤ R + 1 →
@@ -55,6 +54,9 @@ structure Checked : Prop where
     rows (hw.chainI j) true = go true .left (hw.chainI j) ∧
     rows (hw.chainD j) false = go false .left (hw.chainD (j - 1)) ∧
     rows (hw.chainD j) true = go true .left (hw.chainD j)
+
+/-- Fourteen arithmetic rows, without either return scanner. -/
+structure CoreChecked : Prop where
   copy0Off : rows hw.copy0 false = go true .left hw.copy1
   copy0On : rows hw.copy0 true = go true .left hw.copy0
   copy1Off : rows hw.copy1 false = go true .right hw.delTest
@@ -69,6 +71,12 @@ structure Checked : Prop where
   returnSuccessOn : rows hw.retS true = go true .left hw.retS
   returnZeroOff : rows hw.retZ false = go false .right hw.delBegin
   returnZeroOn : rows hw.retZ true = go true .right hw.retZ
+
+/-- Required rows for selector scans and the arithmetic core. The row and
+action constructors allow this check to be used with alternate tape APIs. -/
+structure Checked : Prop where
+  chains : hw.ChainsChecked rows go
+  core : hw.CoreChecked rows go
   readSuccessOn : rows hw.readSuccess true = go true .right hw.readSuccess
   readZeroOn : rows hw.readZero true = go true .right hw.readZero
 
@@ -84,7 +92,8 @@ def checkChains : Bool :=
     decide (rows (hw.chainD j) false = go false .left (hw.chainD (j - 1))) &&
     decide (rows (hw.chainD j) true = go true .left (hw.chainD j)))
 
-def checkCore : Bool :=
+/-- Check up to the handoff. No assumption is made about the two read states. -/
+def checkArithmeticCore : Bool :=
   decide (rows hw.copy0 false = go true .left hw.copy1) &&
   decide (rows hw.copy0 true = go true .left hw.copy0) &&
   decide (rows hw.copy1 false = go true .right hw.delTest) &&
@@ -98,16 +107,19 @@ def checkCore : Bool :=
   decide (rows hw.retS false = go false .right hw.gateArith) &&
   decide (rows hw.retS true = go true .left hw.retS) &&
   decide (rows hw.retZ false = go false .right hw.delBegin) &&
-  decide (rows hw.retZ true = go true .right hw.retZ) &&
+  decide (rows hw.retZ true = go true .right hw.retZ)
+
+/-- The original complete core includes both rightward read loops. -/
+def checkCore : Bool :=
+  hw.checkArithmeticCore rows go &&
   decide (rows hw.readSuccess true = go true .right hw.readSuccess) &&
   decide (rows hw.readZero true = go true .right hw.readZero)
 
 /-- Check precisely the rows used by the protocol. -/
 def check : Bool := hw.checkChains rows go && hw.checkCore rows go
 
-theorem checked_of_check (h : hw.check rows go = true) : hw.Checked rows go := by
-  change (hw.checkChains rows go && hw.checkCore rows go) = true at h
-  rcases Bool.and_eq_true_iff.mp h with ⟨hChains, hCore⟩
+theorem chainsChecked_of_checkChains (hChains : hw.checkChains rows go = true) :
+    hw.ChainsChecked rows go := by
   unfold checkChains at hChains
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at hChains
   have chainRows : ∀ j, 1 ≤ j → j ≤ R + 1 →
@@ -120,17 +132,23 @@ theorem checked_of_check (h : hw.check rows go = true) : hw.Checked rows go := b
     have eq : j - 1 + 1 = j := by omega
     rw [eq] at entries
     exact ⟨entries.1.1.1, entries.1.1.2, entries.1.2, entries.2⟩
-  unfold checkCore at hCore
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hCore
-  rcases hCore with
-    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨copy0Off, copy0On⟩, copy1Off⟩, copy1On⟩,
+  exact ⟨hChains.1.1, hChains.1.2, chainRows⟩
+
+theorem coreChecked_of_checkArithmeticCore (h : hw.checkArithmeticCore rows go = true) :
+    hw.CoreChecked rows go := by
+  simp only [checkArithmeticCore, Bool.and_eq_true, decide_eq_true_eq] at h
+  rcases h with
+    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨copy0Off, copy0On⟩, copy1Off⟩, copy1On⟩,
       delBeginOff⟩, delBeginOn⟩, delTestOff⟩, delTestOn⟩, gateOff⟩, gateOn⟩,
-      returnSuccessOff⟩, returnSuccessOn⟩, returnZeroOff⟩, returnZeroOn⟩,
-      readSuccessOn⟩, readZeroOn⟩
-  exact ⟨hChains.1.1, hChains.1.2, chainRows,
-    copy0Off, copy0On, copy1Off, copy1On, delBeginOff, delBeginOn, delTestOff, delTestOn,
-    gateOff, gateOn, returnSuccessOff, returnSuccessOn, returnZeroOff, returnZeroOn,
-    readSuccessOn, readZeroOn⟩
+      returnSuccessOff⟩, returnSuccessOn⟩, returnZeroOff⟩, returnZeroOn⟩
+  exact ⟨copy0Off, copy0On, copy1Off, copy1On, delBeginOff, delBeginOn, delTestOff, delTestOn,
+    gateOff, gateOn, returnSuccessOff, returnSuccessOn, returnZeroOff, returnZeroOn⟩
+
+theorem checked_of_check (h : hw.check rows go = true) : hw.Checked rows go := by
+  simp only [check, checkCore, Bool.and_eq_true, decide_eq_true_eq] at h
+  have chains := hw.chainsChecked_of_checkChains rows go h.1
+  have core := hw.coreChecked_of_checkArithmeticCore rows go h.2.1.1
+  exact ⟨chains, core, h.2.1.2, h.2.2⟩
 
 /-- Check a native binary machine's unary arithmetic rows. -/
 def checkRows (actions : Rows (Fin N)) : Bool :=

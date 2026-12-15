@@ -19,6 +19,25 @@ def instruction? (registers labels op a b : Nat) :
   else if op = 2 * registers + 1 ∧ a = 0 ∧ b = 0 then some .halt
   else none
 
+/-- Optional low-bit-first row format: path, tag, then two equal-width labels.
+The bank function and the number of rows packed into each bank are client data. -/
+structure Layout where
+  pathBits : Nat
+  tagBits : Nat
+  labelBits : Nat
+
+def Layout.entry (l : Layout) (bank : Nat → Nat) (rows : Nat) [NeZero rows] (i : Nat) : Nat :=
+  bank (i / rows) >>> ((l.pathBits + l.tagBits + 2 * l.labelBits) * (i % rows))
+
+def Layout.path (l : Layout) (word : Nat) : List Bool :=
+  (List.range l.pathBits).map fun i => word.testBit i
+
+def Layout.decode (l : Layout) (registers labels word : Nat) :
+    Option (Instruction (Fin registers) (Fin labels)) :=
+  instruction? registers labels ((word >>> l.pathBits) % (2 ^ l.tagBits))
+    ((word >>> (l.pathBits + l.tagBits)) % (2 ^ l.labelBits))
+    ((word >>> (l.pathBits + l.tagBits + l.labelBits)) % (2 ^ l.labelBits))
+
 variable {R Q : Type}
 
 /-- A checked image has a total program without a fallback instruction. -/

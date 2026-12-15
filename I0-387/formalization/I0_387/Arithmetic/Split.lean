@@ -12,16 +12,7 @@ open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-structure SplitRows (p : Program Nat Nat) (entry exit src a b : Nat) where
-  first : Nat
-  test : Nat
-  wrap : Nat
-  credit : Nat
-  take : p entry = some (.dec src exit first)
-  incB : p first = some (.inc b test)
-  testA : p test = some (.dec a wrap entry)
-  detach : p wrap = some (.dec b entry credit)
-  back : p credit = some (.inc a wrap)
+abbrev SplitRows := OpenTuring.RegisterMachine.Observable.SplitRows (R := Nat) (L := Nat)
 
 noncomputable def unpaired (a b : Nat) (s : Store V) (n : V) : Store V :=
   OpenTuring.Store.set (OpenTuring.Store.set s a (cantorLeft n)) b (cantorRight n)

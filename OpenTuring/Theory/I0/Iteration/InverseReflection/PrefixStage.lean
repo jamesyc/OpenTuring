@@ -1,5 +1,5 @@
 module
-public import OpenTuring.SetTheory.Recursion.FoundationSequences
+public import OpenTuring.Theory.I0.Iteration.InverseReflection.PeakReserve
 public import OpenTuring.Theory.I0.Iteration.Choice.ChoiceForcingRankGroundCritical
 public import OpenTuring.Theory.I0.Iteration.InverseReflection.Choice
 public import OpenTuring.Theory.I0.Iteration.InverseReflection.ForcedRule
@@ -9,8 +9,6 @@ public import OpenTuring.Theory.I0.Iteration.Limit.LimitOrbitTransfer
 
 public section
 
-
-open OpenTuring.SetTheory.Recursion (seq_function_into)
 
 open OpenTuring.SetTheory.Classes (RelativeConstructible base_in_class class_mem relativeConstructibleStage stages_subset stages_transitive)
 
@@ -72,7 +70,7 @@ private theorem firstForcedStage {C x θ : V}
     (φ : Formula 2) (θOrd : IsOrdinal θ) (holds : ∃ a : Ordinal V, a.val ∈ θ ∧ StageTest φ C x a.val) :
     ∃ a ∈ θ, FirstTest φ C x a := by
   have defTest : ℒₛₑₜ-predicate[V] (StageTest φ C x) := by
-    letI := (stageTest_defines (V := V) φ).to_definable
+    let := (stageTest_defines (V := V) φ).to_definable
     exact DefinableRel₃.comp (P := StageTest φ) (DefinableFunction.const C)
       (DefinableFunction.const x) (DefinableFunction.projection 0)
   obtain ⟨a,ha,yes⟩ := holds
@@ -114,7 +112,7 @@ theorem _root_.OpenTuring.Theory.I0.Iteration.Witness.forced_rule_reflects [Coun
       ∃ δ : Ordinal P, δ.val ∈ H ∧ β ∈ δ.val ∧ OpenTuring.SetTheory.Rank.SuccClosed δ ∧
         forcedRuleDef.Evalb ![℘ (cumulativeLevel δ.val),γ] := by
   classical
-  letI := class_zf X
+  let := class_zf X
   let P := ConstructiblePoint X
   let C := basePoint X
   let H : P := ⟨height,OpenTuring.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
@@ -124,26 +122,11 @@ theorem _root_.OpenTuring.Theory.I0.Iteration.Witness.forced_rule_reflects [Coun
   let J := w.classMap
   let R := cumulativeLevel H
   let h := orbit.heightOrdinal.toOrdinal
-  have hEq : h.val = H := rfl
   have rankFacts := w.source_orbit_levels
   have rVal : R.val = W := (congrArg Subtype.val rankFacts.1).trans w.lowerPoint_val
-  have power : C = ℘ R := rankFacts.2.symm.trans (OpenTuring.SetTheory.Rank.level_succ h)
   have trX : IsTransitive X := by
     rw [w.carrier]
     exact OpenTuring.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ
-  have trC : IsTransitive C := (TransitiveClass.transitive_iff C).mpr trX
-  have hclosed : OpenTuring.SetTheory.Rank.SuccClosed h := by
-    intro i hi
-    change (SetTheory.succ i.val).val ∈ H.val
-    rw [TransitiveClass.succ_val]
-    exact closed ((TransitiveClass.ordinal_iff i.val).mp i.ordinal).toOrdinal hi
-  have nat : (ω : P) ⊆ R := by
-    intro i hi
-    have old : i.val ∈ (ω : V) := ((TransitiveClass.omega_val (P := RelativeConstructible X) TransitiveClass.ContainsOmega.omega_mem)) ▸ (show i.val ∈ (ω : P).val from hi)
-    change i.val ∈ R.val
-    rw [rVal,w.lowerLevel]
-    exact w.naturals_below_height i.val old
-  have ωC : (ω : P) ∈ C := power.symm ▸ mem_power_iff.mpr nat
   let βo := (orbit.criticalOrdinal.of_mem βκ).toOrdinal
   have βK : βo < orbit.criticalOrdinal.toOrdinal := βκ
   have packedFixed : J γ = γ := orbit.fixed γ (cumulativeLevel_mono βK.le _ γβ)
@@ -169,106 +152,30 @@ theorem _root_.OpenTuring.Theory.I0.Iteration.Witness.forced_rule_reflects [Coun
   have aFixed := firstTest_unique moved first
   let a := SetTheory.succ a₀
   have aOrd := first.1
-  have aθ' : a ∈ θ := by
-    change a.val ∈ θ.val
-    rw [TransitiveClass.succ_val]
-    exact θLimit ((TransitiveClass.ordinal_iff a₀).mp aOrd).toOrdinal aθ
-  have nonzero : a ≠ ∅ := by
-    intro eq
-    have member : a₀ ∈ a := mem_succ_self a₀
-    exact not_mem_empty (eq ▸ member)
-  have fixed : J a = a := by
-    have image : J (SetTheory.succ a₀) = SetTheory.succ (J a₀) :=
-      SetTheoryMap.preservesFunction w.classMap_elementary succ.defined ![a₀]
-    exact image.trans (congrArg SetTheory.succ aFixed)
   have testA : StageTest forcedStageTest C γ a :=
     forced_stage_upward (aOrd.toOrdinal.lt_succ.le) first.2.1
-  have extent (t : P) (tH : t ∈ H) : t ⊆ J t := by
-    have tOrd := (TransitiveClass.ordinal_iff t).mp (orbit.heightOrdinal.of_mem tH)
-    have jOrd : IsOrdinal (J t) := (SetTheoryMap.relation w.classMap_elementary IsOrdinal.defined ![t]).mp
-      (orbit.heightOrdinal.of_mem tH)
-    exact (TransitiveClass.subset_iff t (J t)).mpr
-      (w.ordinal_le_image tOrd.toOrdinal ((TransitiveClass.ordinal_iff _).mp jOrd).toOrdinal (w.classMap_at t))
-  let par := peakNames R C H K s
-  obtain ⟨M,str,inh,e,zf,levels,p,g,countable,elementary,record,guard,full⟩ :=
-    w.full_reserve_extension closed peakActionTest dc θ a par least aθ' nonzero fixed (fun hh pp kk rr computes => by
-      have tr := stages_transitive C (least.1.of_mem rr.2.2.2.1).toOrdinal
-      exact (peakActionTest_eval hh pp kk R C H K s).mpr
-        (peak_action_from_orbit w.classMap_elementary orbit hclosed seq len rfl power tr rr.2.2.2.2.1
-          rr.2.2.2.2.2.1 rr.2.2.2.2.2.2.1 computes extent))
-  letI : Countable M := countable (inferInstance : Countable P)
-  have acrossOne (φ : SetTheorySemisentence 1) (x : P) : φ.Evalb ![x] ↔ φ.Evalb ![e x] := by
-    have env : e ∘ (![x] : Fin 1 → P) = ![e x] := by funext i; fin_cases i; rfl
-    simpa only [env] using firstOrder_across e elementary φ ![x]
-  have acrossTwo (φ : SetTheorySemisentence 2) (x y : P) : φ.Evalb ![x,y] ↔ φ.Evalb ![e x,e y] := by
-    have env : e ∘ (![x,y] : Fin 2 → P) = ![e x,e y] := by funext i; fin_cases i <;> rfl
-    simpa only [env] using firstOrder_across e elementary φ ![x,y]
-  have acrossThree (φ : SetTheorySemisentence 3) (x y z : P) :
-      φ.Evalb ![x,y,z] ↔ φ.Evalb ![e x,e y,e z] := by
-    have env : e ∘ (![x,y,z] : Fin 3 → P) = ![e x,e y,e z] := by funext i; fin_cases i <;> rfl
-    simpa only [env] using firstOrder_across e elementary φ ![x,y,z]
-  have eMem (x y : P) : x ∈ y ↔ e x ∈ e y :=
-    elementary (.mem 0 1 : Formula 2) ![x,y]
-  have eOrdinal (x : P) (ox : IsOrdinal x) : IsOrdinal (e x) :=
-    (IsOrdinal.defined.iff ![e x]).mp
-      ((acrossOne IsOrdinal.dfn x).mp ((IsOrdinal.defined.iff ![x]).mpr ox))
-  have pack : e par = peakNames (e R) (e C) (e H) (e K) (e s) := by
-    have pair (x y : P) : e (⟨x,y⟩ₖ : P) = ⟨e x,e y⟩ₖ :=
-      (kpair.defined.iff ![e (⟨x,y⟩ₖ : P),e x,e y]).mp
-        ((acrossThree kpair.dfn (⟨x,y⟩ₖ : P) x y).mp ((kpair.defined.iff _).mpr rfl))
-    simp only [par,peakNames,pair]
-  rw [pack] at guard
-  obtain ⟨peak,action⟩ := (peakActionTest_eval levels p g (e R) (e C) (e H) (e K) (e s)).mp guard
-  have ord : IsOrdinal (e H) := eOrdinal H orbit.heightOrdinal
-  let mh := ord.toOrdinal
-  have hcl : OpenTuring.SetTheory.Rank.SuccClosed mh := (rankClosed_eval mh).mp
-    ((acrossOne rankClosedDef H).mp ((rankClosed_eval h).mpr hclosed))
-  have rank : e R = cumulativeLevel (e H) :=
-    (cumulativeLevel_defines.iff ![e R,e H]).mp
-      ((acrossTwo cumulativeLevelDef R H).mp ((cumulativeLevel_defines.iff ![R,H]).mpr rfl))
-  have powerM : e C = ℘ (e R) :=
-    (SetTheory.power.defined.iff ![e C,e R]).mp
-      ((acrossTwo SetTheory.power.dfn C R).mp ((SetTheory.power.defined.iff ![C,R]).mpr power))
-  have ωeq : e (ω : P) = (ω : M) :=
-    (ω.defined.iff ![e (ω : P)]).mp
-      ((acrossOne isω (ω : P)).mp ((ω.defined.iff ![(ω : P)]).mpr rfl))
-  have natM : (ω : M) ⊆ e R := by
-    have q := (Subset.defined_isSubsetOf.iff ![e (ω : P),e R]).mp
-      ((acrossTwo isSubsetOf (ω : P) R).mp ((Subset.defined_isSubsetOf.iff ![(ω : P),R]).mpr nat))
-    rwa [ωeq] at q
-  have ωCM : (ω : M) ∈ e C := ωeq ▸ (eMem (ω : P) C).mp ωC
-  have ordΘ : IsOrdinal (e θ) := eOrdinal θ least.1
-  have stageC : IsTransitive (e C) := (IsTransitive.defined.iff ![e C]).mp
-    ((acrossOne IsTransitive.dfn C).mp ((IsTransitive.defined.iff ![C]).mpr trC))
-  have dcM : OpenTuring.SetTheory.Choice.PointedDC M := by
-    have law := elementary (lower OpenTuring.SetTheory.Choice.pointedSentence id Empty.elim) (![] : Fin 0 → P)
-    rw [show e ∘ (![] : Fin 0 → P) = ![] from Subsingleton.elim _ _] at law
-    exact (OpenTuring.SetTheory.Choice.models_iff_pointed (V := M)).mp
-      ((closed_eval (V := M) OpenTuring.SetTheory.Choice.pointedSentence).mp (law.mp
-        ((closed_eval (V := P) OpenTuring.SetTheory.Choice.pointedSentence).mpr ((OpenTuring.SetTheory.Choice.models_iff_pointed (V := P)).mpr dc))))
-  have seqFn : s ∈ H ^ (ω : P) := len ▸ seq_function_into seq (fun x hx => by
-    obtain ⟨i,edge⟩ := mem_range_iff.mp hx
-    exact seq.znth_eq_of_mem edge ▸ orbit.stages i (len ▸ seq.lt_lh_of_mem edge))
-  have mapFn := (OpenTuring.SetTheory.Graphs.functionGraph_defines.iff ![e s,e H,e (ω : P)]).mp
-    ((acrossThree OpenTuring.SetTheory.Graphs.functionGraph s H (ω : P)).mp
-      ((OpenTuring.SetTheory.Graphs.functionGraph_defines.iff ![s,H,(ω : P)]).mpr seqFn))
-  rw [ωeq] at mapFn
-  have shifts (i : M) (hi : i ∈ (ω : M)) : znth (e s) i ∈ e H := by
-    have q : Seq (e s) := ⟨IsFunction.of_mem mapFn,ω,domain_eq_of_mem_function mapFn,inferInstance⟩
-    exact (mem_of_mem_functions mapFn (q.znth ((q.lh_eq_of (domain_eq_of_mem_function mapFn)).symm ▸ hi))).2
+  obtain ⟨M,str,inh,e,zf,levels,p,g,countable,elementary,ordinal,reserve⟩ :=
+    peak_reserve_extension w closed dc s β θ a₀ sC orbit seq len ωβ βκ least θLimit aθ aOrd aFixed
+  let : Countable M := countable (inferInstance : Countable P)
   have test : StageTest forcedStageTest (e C) (e γ) (e a) :=
-    ((stageTest_defines forcedStageTest).iff ![e C,e γ,e a]).mp
-      ((acrossThree (stageTestDef forcedStageTest) C γ a).mp
+    ((stageTest_defines forcedStageTest).iff (e ∘ ![C,γ,a])).mp
+      ((firstOrder_across e elementary (stageTestDef forcedStageTest) ![C,γ,a]).mp
         (((stageTest_defines forcedStageTest).iff ![C,γ,a]).mpr testA))
   have βrank : e (cumulativeLevel β) = cumulativeLevel (e β) :=
-    (cumulativeLevel_defines.iff ![e (cumulativeLevel β),e β]).mp
-      ((acrossTwo cumulativeLevelDef (cumulativeLevel β) β).mp ((cumulativeLevel_defines.iff _).mpr rfl))
-  obtain ⟨δ,bδ,δH,cl,ξ,lower⟩ := reflected_test_from_reserve_record record ordΘ stageC mh rfl hcl rank powerM natM ωCM dcM
-    (fun i hi live => (full i hi).choose_spec) peak action ((eMem K H).mp orbit.below) shifts ((eMem s C).mp sC)
-    ((eMem β K).mp βκ) (βrank ▸ (eMem γ (cumulativeLevel β)).mp γβ) (ωeq ▸ (eMem (ω : P) β).mp ωβ)
-    (eOrdinal a aOrd.toOrdinal.succ.ordinal) forcedStageTest test
+    (cumulativeLevel_defines.iff (e ∘ ![cumulativeLevel β,β])).mp
+      ((firstOrder_across e elementary cumulativeLevelDef ![cumulativeLevel β,β]).mp
+        ((cumulativeLevel_defines.iff _).mpr rfl))
+  have parameter : e γ ∈ cumulativeLevel (e β) :=
+    βrank ▸ (elementary (.mem 0 1 : Formula 2) ![γ,cumulativeLevel β]).mp γβ
+  obtain ⟨δ,bδ,δH,cl,ξ,lower⟩ :=
+    reflected_test_from_reserve_record reserve.record reserve.theta reserve.transitive
+      reserve.height.toOrdinal rfl reserve.closed reserve.rank reserve.power reserve.naturals
+      reserve.omega reserve.dc reserve.full reserve.peak reserve.action reserve.below reserve.shifts
+      reserve.sequence reserve.bound parameter reserve.infinite ordinal forcedStageTest test
   have moved := (forcedLower_eval (e H) (e β) (e γ)).mpr ⟨δ,δH,bδ,cl,ξ,lower⟩
-  obtain ⟨d,dH,bd,dcl,i,yes⟩ := (forcedLower_eval H β γ).mp ((acrossThree forcedLowerDef H β γ).mpr moved)
+  have names : e ∘ (![H,β,γ] : Fin 3 → P) = ![e H,e β,e γ] := by funext i; fin_cases i <;> rfl
+  obtain ⟨d,dH,bd,dcl,i,yes⟩ := (forcedLower_eval H β γ).mp
+    ((firstOrder_across e elementary forcedLowerDef ![H,β,γ]).mpr (names.symm ▸ moved))
   obtain ⟨c,a,hc,ha,truth⟩ := yes
   have result := forcedRule_out_of_stage (stages_transitive _ i) c a ((quoted forcedRuleDef ![c,a]).mp truth)
   exact ⟨d,dH,bd,dcl,hc ▸ ha ▸ result⟩
@@ -289,7 +196,7 @@ theorem _root_.OpenTuring.Theory.I0.Iteration.Witness.forced_rule_reflects_small
       x ∈ cumulativeLevel β → (ω : P) ∈ β → β ∈ H → forcedRuleDef.Evalb ![C,x] →
       ∃ δ : Ordinal P, δ.val ∈ H ∧ β ∈ δ.val ∧ OpenTuring.SetTheory.Rank.SuccClosed δ ∧
         forcedRuleDef.Evalb ![℘ (cumulativeLevel δ.val),x] := by
-  letI := class_zf X
+  let := class_zf X
   let P := ConstructiblePoint X
   dsimp only
   intro dc s x β sC orbit seq len xβ ωβ βH force
@@ -335,23 +242,19 @@ theorem _root_.OpenTuring.Theory.I0.Iteration.Witness.prefix_carrier_choice_from
       (∀ δ : Ordinal P, γ < δ → δ < h → OpenTuring.SetTheory.Rank.SuccClosed δ →
         OrdinalChoice.HistoryChoiceOn (j γ.val) (℘ (cumulativeLevel (j δ.val)))) →
       OrdinalChoice.HistoryChoiceOn (j γ.val) (℘ (cumulativeLevel (j h.val))) := by
-  letI := class_zf X
+  let := class_zf X
   let P := ConstructiblePoint X
   let C := basePoint X
   let H : P := ⟨height,OpenTuring.SetTheory.Classes.ordinal_in_class X w.heightOrdinal.toOrdinal⟩
   let h := ((TransitiveClass.ordinal_iff H).mpr w.heightOrdinal).toOrdinal
   dsimp only
   intro dc s sC orbit seq len γ γh Q o one qIn oIn supply laws G short
-  letI := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
+  let := generic_extension_zf laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
   let e := checkEmbedding laws.2.1 G laws.1 laws.2.2.1 laws.2.2.2
   let j := check laws.2.1 G laws.1 one
   let h' := (e.map_ordinal h.val h.ordinal).toOrdinal
   let γ' := (e.map_ordinal γ.val γ.ordinal).toOrdinal
-  have hClosed : OpenTuring.SetTheory.Rank.SuccClosed h := by
-    intro a ha
-    change (SetTheory.succ a.val).val ∈ H.val
-    rw [TransitiveClass.succ_val]
-    exact closed ((TransitiveClass.ordinal_iff a.val).mp a.ordinal).toOrdinal ha
+  have hClosed := source_height_closed h.ordinal w.heightOrdinal closed
   have rankFacts := w.source_orbit_levels
   have cPower : C = ℘ (cumulativeLevel h.val) := rankFacts.2.symm.trans (OpenTuring.SetTheory.Rank.level_succ h)
   have qW := (OpenTuring.SetTheory.Rank.level_transitive h).transitive _ qIn

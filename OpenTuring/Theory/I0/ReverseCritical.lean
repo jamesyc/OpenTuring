@@ -1,4 +1,5 @@
 module
+public import OpenTuring.SetTheory.Rank.StageTrace
 public import OpenTuring.Theory.I0.ReverseRank
 
 /-! Cumulative-rank traces for locating a moved ordinal in a coded rank map. -/
@@ -14,36 +15,6 @@ open FFL FFL.FirstOrder FFL.FirstOrder.SetTheory
 open OpenTuring.SetTheory.Classes OpenTuring.SetTheory.Rank
 
 variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
-
-private def StageTrace (g h W : V) : Prop :=
-  (∀ i ∈ h, ∃ a ∈ W, ⟨i,a⟩ₖ ∈ g) ∧
-    (∀ i ∈ h, ∀ a ∈ W, ⟨i,a⟩ₖ ∈ g → ∀ z,
-      z ∈ a ↔ ∃ k ∈ i, ∃ b ∈ W, ⟨k,b⟩ₖ ∈ g ∧ z ⊆ b)
-
-private theorem trace_correct (γ : Ordinal V) {g W : V} (trace : StageTrace g γ.val W) :
-    ∀ i ∈ γ.val, ∀ a ∈ W, ⟨i,a⟩ₖ ∈ g → a = cumulativeLevel i := by
-  let P (i : V) := i ∈ γ.val → ∀ a ∈ W, ⟨i,a⟩ₖ ∈ g → a = cumulativeLevel i
-  have defined : ℒₛₑₜ-predicate[V] P := by
-    have level := cumulativeLevel_defined (V := V)
-    unfold P
-    definability
-  have all : ∀ i : Ordinal V, P i := by
-    apply transfinite_induction P defined
-    intro i earlier hi a ha edge
-    apply mem_ext_iff.mpr
-    intro z
-    rw [trace.2 i hi a ha edge z, mem_cumulativeLevel i]
-    have below (k : V) (hk : k ∈ i.val) : k ∈ γ.val := γ.ordinal.toIsTransitive.transitive i.val hi k hk
-    have correct (k : V) (hk : k ∈ i.val) (b : V) (hb : b ∈ W) (atB : ⟨k,b⟩ₖ ∈ g) :
-        b = cumulativeLevel k := earlier (IsOrdinal.of_mem hk).toOrdinal hk (below k hk) b hb atB
-    constructor
-    · rintro ⟨k, hk, b, hb, atB, bound⟩
-      exact ⟨k, hk, correct k hk b hb atB ▸ bound⟩
-    · rintro ⟨k, hk, bound⟩
-      obtain ⟨b, hb, atB⟩ := trace.1 k (below k hk)
-      exact ⟨k, hk, b, hb, atB, (correct k hk b hb atB).symm ▸ bound⟩
-  intro i hi
-  exact all (IsOrdinal.of_mem hi).toOrdinal hi
 
 def rankGraphPair : SetTheorySemisentence 3 :=
   “p x y. ∃ s ∈ p, ∃ t ∈ p, x ∈ s ∧ x ∈ t ∧ y ∈ t ∧
@@ -178,15 +149,7 @@ theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : ∀ α < γ, α.s
       exact ⟨hl,rfl⟩
     · rintro ⟨hk,rfl⟩
       exact ⟨kpair_mem_level closed (OpenTuring.SetTheory.Rank.ordinal_subset_level γ _ hk) (level_in_level γ hk),k,hk,rfl⟩
-  have initial : StageTrace trace γ.val W := by
-    refine ⟨fun k hk => ⟨_,level_in_level γ hk,(read _ _).mpr ⟨hk,rfl⟩⟩, ?_⟩
-    intro k hk a _ ha z
-    have members : z ∈ cumulativeLevel k ↔ ∃ l ∈ k, z ⊆ cumulativeLevel l :=
-      mem_cumulativeLevel (IsOrdinal.of_mem hk).toOrdinal
-    rw [(read _ _).mp ha |>.2, members]
-    have earlier (l : V) (hl : l ∈ k) := γ.ordinal.toIsTransitive.transitive k hk l hl
-    exact ⟨fun ⟨l,hl,inc⟩ => ⟨l,hl,_,level_in_level γ (earlier l hl),(read _ _).mpr ⟨earlier l hl,rfl⟩,inc⟩,
-      fun ⟨l,hl,b,_,atB,inc⟩ => ⟨l,hl,((read l b).mp atB).2 ▸ inc⟩⟩
+  have initial : StageTrace trace γ.val W := StageTrace.of_graph γ read
   let c : StagePoint D := ⟨X,dShape.symm ▸ mem_power_iff.mpr (subset_refl X)⟩
   let w : StagePoint D := ⟨W,xd _ (xShape.symm ▸ mem_power_iff.mpr (subset_refl W))⟩
   have union : W = ⋃ˢ X := by rw [xShape,union_powerset]
@@ -207,7 +170,7 @@ theorem rank_graph_preserves_levels (γ : Ordinal V) (closed : ∀ α < γ, α.s
     change ![graphMap fn t,graphMap fn h,graphMap fn w] = _
     rw [fixedH,fixedW]
   rw [arguments] at transported
-  have sound := trace_correct γ ((trace_eval tr _ h w subsets).mp transported)
+  have sound := StageTrace.correct γ ((trace_eval tr _ h w subsets).mp transported)
   let a : StagePoint D := ⟨i,tr.transitive _ h.property _ hi⟩
   let b : StagePoint D := ⟨cumulativeLevel i,tr.transitive W w.property _ (level_in_level γ hi)⟩
   have iam : (graphMap fn a).val = j :=

@@ -7,7 +7,7 @@ public import OpenTuring.RegisterMachine.JumpPath
 
 namespace OpenTuring.RegisterMachine
 
-open OpenTuring.Machine.Simulation (SegmentSimulation Terminates)
+open OpenTuring.Machine.Simulation (SegmentSimulation)
 
 variable {R : Type u} {Q : Type v}
 
@@ -37,21 +37,12 @@ theorem compressJumps_path (source : Program R Q) (fuel : Nat) (q : Q) :
 /-- Each successful compressed transition advances at least one original step.
 A compressed halt replays the skipped jumps and reaches an original halt. -/
 theorem compressJumps_simulation [DecidableEq R] (source : Program R Q) (fuel : Nat) :
-    SegmentSimulation (step (compressJumps source fuel)) (step source) Eq where
-  halt := by
-    rintro s _ rfl stopped
-    obtain ⟨last, path, row⟩ := compressJumps_path source fuel s.pc
-    obtain ⟨n, ran⟩ := path.run source (fun _ h => Option.some.inj h) s.regs
-    exact ⟨n, ⟨last, s.regs⟩, ran, by simpa only [step, row] using stopped⟩
-  advance := by
-    rintro s t _ rfl moved
-    obtain ⟨last, path, row⟩ := compressJumps_path source fuel s.pc
-    obtain ⟨n, ran⟩ := path.run source (fun _ h => Option.some.inj h) s.regs
-    exact ⟨n + 1, t, Nat.zero_lt_succ _, by
-      have advanced : OpenTuring.PartialRun.advance (step source) s n = some ⟨last, s.regs⟩ := ran
-      rw [OpenTuring.PartialRun.advance_succ, advanced]
-      change step source ⟨last, s.regs⟩ = some t
-      simpa only [step, row] using moved, rfl⟩
+    SegmentSimulation (step (compressJumps source fuel)) (step source) Eq := by
+  apply SegmentSimulation.of_prefix
+  intro s
+  obtain ⟨last, path, row⟩ := compressJumps_path source fuel s.pc
+  obtain ⟨n, ran⟩ := path.run source (fun _ h => Option.some.inj h) s.regs
+  exact ⟨n, ⟨last, s.regs⟩, ran, by simp only [step, row]⟩
 
 theorem halts_compressJumps_iff [DecidableEq R] (source : Program R Q) (fuel : Nat) (s : State R Q) :
     OpenTuring.PartialRun.Halts (step (compressJumps source fuel)) s ↔ OpenTuring.PartialRun.Halts (step source) s :=

@@ -29,60 +29,18 @@ def AxPRawBound (B : ℕ) (ψ : FOFormulaP) : Prop :=
   (∃ ψ₀ : FOFormula, ψ = toFormulaP ψ₀ ∧ AxPRaw (toFormulaP ψ₀)) ∨
   (AxPRaw ψ ∧ ψ.freshVar ≤ B)
 
-def restrictBound_axPRaw :
-    ∀ {Γ φ} (d : NDP AxPRaw Γ φ) (B : ℕ), d.varBound ≤ B →
-      NDP (AxPRawBound B) Γ φ
-  | _, _, .ax h, _, hB => .ax (Or.inr ⟨h, le_trans (le_max_left _ _) hB⟩)
-  | _, _, .hyp h, _, _ => .hyp h
-  | _, _, .weaken ψ d, B, hB =>
-    .weaken ψ (restrictBound_axPRaw d B (le_trans (le_max_right _ _) hB))
-  | _, _, .impI d, B, hB => .impI (restrictBound_axPRaw d B hB)
-  | _, _, .impE d1 d2, B, hB => by
-    simp only [NDP.varBound, max_le_iff] at hB
-    exact .impE (restrictBound_axPRaw d1 B hB.1) (restrictBound_axPRaw d2 B hB.2)
-  | _, _, .efq φ d, B, hB =>
-    .efq φ (restrictBound_axPRaw d B (le_trans (le_max_right _ _) hB))
-  | _, _, .dne d, B, hB => .dne (restrictBound_axPRaw d B hB)
-  | _, _, .allI hfr d, B, hB =>
-    .allI hfr (restrictBound_axPRaw d B (le_trans (le_max_right _ _) hB))
-  | _, _, .allE hbx hby d, B, hB =>
-    .allE hbx hby (restrictBound_axPRaw d B (le_trans (le_max_right _ _) (le_trans
-      (le_max_right _ _) hB)))
-  | _, _, .allDist d, B, hB =>
-    .allDist (restrictBound_axPRaw d B (le_trans (le_max_right _ _) hB))
-  | _, _, .eqRefl x, _, _ => .eqRefl x
-  | _, _, .eqTrans x y z, _, _ => .eqTrans x y z
-  | _, _, .eqMemL x y z, _, _ => .eqMemL x y z
-  | _, _, .eqMemR x y z, _, _ => .eqMemR x y z
-  | _, _, .eqPred xs idx y hidx hok, _, _ => .eqPred xs idx y hidx hok
-  | _, _, .ofPure hpure d₀, _, _ => .ofPure (fun ψ₀ h₀ ↦ Or.inl ⟨ψ₀, rfl, hpure ψ₀ h₀⟩) d₀
+def restrictBound_axPRawWithBound {Γ φ} (d : NDP AxPRaw Γ φ) (B : ℕ)
+    (hB : d.varBound ≤ B) : { d' : NDP (AxPRawBound B) Γ φ // d'.varBound = d.varBound } :=
+  d.mapAxiomsAtBound (fun h hb => Or.inr ⟨h, hb⟩) hB
+    (fun _ h ψ hψ => Or.inl ⟨ψ, rfl, h ψ hψ⟩)
 
-theorem varBound_restrictBound_axPRaw :
-    ∀ {Γ φ} (d : NDP AxPRaw Γ φ) (B : ℕ) (hB : d.varBound ≤ B),
-      (restrictBound_axPRaw d B hB).varBound = d.varBound
-  | _, _, .ax _, _, _ => rfl
-  | _, _, .hyp _, _, _ => rfl
-  | _, _, .weaken _ d, B, hB => by
-    simp only [restrictBound_axPRaw, NDP.varBound, varBound_restrictBound_axPRaw d B _]
-  | _, _, .impI d, B, hB => varBound_restrictBound_axPRaw d B hB
-  | _, _, .impE d1 d2, B, hB => by
-    simp only [restrictBound_axPRaw, NDP.varBound,
-      varBound_restrictBound_axPRaw d1 B _, varBound_restrictBound_axPRaw d2 B _]
-  | _, _, .efq _ d, B, hB => by
-    simp only [restrictBound_axPRaw, NDP.varBound, varBound_restrictBound_axPRaw d B _]
-  | _, _, .dne d, B, hB => varBound_restrictBound_axPRaw d B hB
-  | _, _, .allI _ d, B, hB => by
-    simp only [restrictBound_axPRaw, NDP.varBound, varBound_restrictBound_axPRaw d B _]
-  | _, _, .allE _ _ d, B, hB => by
-    simp only [restrictBound_axPRaw, NDP.varBound, varBound_restrictBound_axPRaw d B _]
-  | _, _, .allDist d, B, hB => by
-    simp only [restrictBound_axPRaw, NDP.varBound, varBound_restrictBound_axPRaw d B _]
-  | _, _, .eqRefl _, _, _ => rfl
-  | _, _, .eqTrans _ _ _, _, _ => rfl
-  | _, _, .eqMemL _ _ _, _, _ => rfl
-  | _, _, .eqMemR _ _ _, _, _ => rfl
-  | _, _, .eqPred _ _ _ _ _, _, _ => rfl
-  | _, _, .ofPure _ _, _, _ => rfl
+def restrictBound_axPRaw {Γ φ} (d : NDP AxPRaw Γ φ) (B : ℕ) (hB : d.varBound ≤ B) :
+    NDP (AxPRawBound B) Γ φ :=
+  (restrictBound_axPRawWithBound d B hB).val
+
+theorem varBound_restrictBound_axPRaw {Γ φ} (d : NDP AxPRaw Γ φ) (B : ℕ)
+    (hB : d.varBound ≤ B) : (restrictBound_axPRaw d B hB).varBound = d.varBound :=
+  (restrictBound_axPRawWithBound d B hB).property
 
 private theorem noPredA_of_foFormulaPToA_eq_toFormulaP {M : Type} [PAStructure M] [PAModel M]
     {φ : FOFormulaP} {ψ₀ : FOFormula} {c d h : ℕ}

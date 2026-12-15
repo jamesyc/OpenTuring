@@ -1,5 +1,6 @@
 module
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
+import OpenTuring.Arithmetic.ProofInduction
 @[expose] public section
 
 /-! Transport of internal sequent derivations over arbitrary effective signatures.
@@ -40,30 +41,9 @@ theorem derivation_induction (P : V → Prop) (hP : 𝚷ᴬ_[1 + 1]-Predicate P)
       DerivationOf T d₂ (insert (neg L p) s) →
       P d₁ → P d₂ → P (cutRule s p d₁ d₂))
     (hRoot : ∀ s, IsFormulaSet L s → ∀ p, p ∈ s → p ∈ T.Δ₁Class → P (axm s p)) : P d := by
-  have key : ∀ d : V, Derivation T d → P d := by
-    refine InductionOnHierarchy.order_induction_sigma 𝚷 (1 + 1)
-      (P := fun d => Derivation T d → P d)
-      (.imp (Derivation.definable' (T := T) (Γ := 𝚺) (m := 1)) hP) ?_
-    intro d ih hd
-    rcases hd.case with ⟨hds,
-      (⟨s, p, rfl, hps, hnps⟩ | ⟨s, rfl, hs⟩ |
-        ⟨s, p, q, dp, dq, rfl, hpq, h₁, h₂⟩ | ⟨s, p, q, d, rfl, hpq, h⟩ |
-        ⟨s, p, d, rfl, hp, h⟩ | ⟨s, p, t, d, rfl, hp, ht, h⟩ |
-        ⟨s, d, rfl, h, hC⟩ | ⟨s, d, rfl, h, hC⟩ |
-        ⟨s, p, d₁, d₂, rfl, h₁, h₂⟩ | ⟨s, p, rfl, hs, hT⟩)⟩
-    · exact hAxL s (by simpa using hds) p hps hnps
-    · exact hVerumIntro s (by simpa using hds) hs
-    · exact hAnd s (by simpa using hds) p q dp dq hpq h₁ h₂ (ih dp (by simp) h₁.2)
-        (ih dq (by simp) h₂.2)
-    · exact hOr s (by simpa using hds) p q d hpq h (ih d (by simp) h.2)
-    · exact hAll s (by simpa using hds) p d hp h (ih d (by simp) h.2)
-    · exact hExs s (by simpa using hds) p t d hp ht h (ih d (by simp) h.2)
-    · exact hWk s (by simpa using hds) d h hC (ih d (by simp) hC)
-    · exact hShift s (by simpa using hds) d h hC (ih d (by simp) hC)
-    · exact hCut s (by simpa using hds) p d₁ d₂ h₁ h₂ (ih d₁ (by simp) h₁.2)
-        (ih d₂ (by simp) h₂.2)
-    · exact hRoot s (by simpa using hds) p hs hT
-  exact key d hd
+  obtain ⟨φ,hφ⟩ := hP
+  exact OpenTuring.ArithmeticModel.derivation_induction (P := P) ⟨φ.val,hφ⟩ hd
+    hAxL hVerumIntro hAnd hOr hAll hExs hWk hShift hCut hRoot
 
 end
 

@@ -1,4 +1,5 @@
 module
+public import OpenTuring.SetTheory.Membership.Relations
 
 /-! Finite ordinals, function graphs, and arithmetic defined using a membership
 relation. All witnesses, including the domains of finite recursions, belong
@@ -9,21 +10,8 @@ to the structure. -/
 namespace OpenTuring.SetTheory.Arithmetic
 section InternalSets
 variable {V : Type u} (E : V → V → Prop)
-/-- The empty set has no members. -/
-def Empty (a : V) : Prop := ∀ x, ¬ E x a
 /-- Von Neumann successor, obtained by adjoining the set to itself. -/
 def Succ (a b : V) : Prop := ∀ x, E x b ↔ E x a ∨ x = a
-/-- The unordered pair of two sets, allowing equal operands. -/
-def Pair (a b p : V) : Prop := ∀ x, E x p ↔ x = a ∨ x = b
-/-- Kuratowski ordered pair, the set containing the singleton and unordered pair. -/
-def OrderedPair (a b p : V) : Prop :=
- ∃ aa ab, Pair E a a aa ∧ Pair E a b ab ∧ Pair E aa ab p
-/-- The set of ordered pairs `f` contains the pair with input `x` and output `y`. -/
-def At (f x y : V) : Prop := ∃ p, E p f ∧ OrderedPair E x y p
-/-- The function and its domain are elements of the model, not external maps. -/
-def FunctionOn (f domain : V) : Prop :=
- (∀ x, E x domain → ∃ y, At E f x y ∧ ∀ z, At E f x z → z = y) ∧
- (∀ p, E p f → ∃ x y, E x domain ∧ OrderedPair E x y p)
 /-- An inductive set contains the empty set and is closed under successor. -/
 def Inductive (a : V) : Prop :=
  (∃ z, Empty E z ∧ E z a) ∧ ∀ x, E x a → ∃ y, Succ E x y ∧ E y a

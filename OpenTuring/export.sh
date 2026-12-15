@@ -20,11 +20,11 @@ fi
 
 # Export the complete Lake packages, including sources imported by other modules
 # of OpenTuring. Take the snapshot before creating the destination to avoid recursion.
-sources=(LICENSE lakefile.toml lake-manifest.json lean-toolchain OpenTuring Vendor
+sources=(.gitattributes LICENSE lakefile.toml lake-manifest.json lean-toolchain OpenTuring Vendor
   .github/ci .github/audit .github/tests .github/benchmarks)
 if [[ $machine != --library ]]; then
   sources+=("$machine/README.md" "$machine/formalization")
-  for directory in data docs licenses paper provenance scripts; do
+  for directory in adapter data docs licenses paper provenance scripts; do
     if [[ -d "$repo/$machine/$directory" ]]; then
       sources+=("$machine/$directory")
     fi
@@ -39,9 +39,14 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-# The publication planner and its routing tests require the full machine inventory.
+# Keep the portable catalog, runner and their tests. The planner and these
+# repository tests require a full machine inventory or a workflow checkout.
+# The catalog uses absence of publication.py to omit Git and CI-only cases.
 COPYFILE_DISABLE=1 tar --no-xattrs -cf "$archive" -C "$repo" \
-  --exclude=.github/ci/publication.py --exclude=.github/ci/tests/test_ci.py --exclude=.github/ci/tests/test_distribution.py \
+  --exclude=.github/ci/publication.py \
+  --exclude=.github/ci/tests/test_ci.py --exclude=.github/ci/tests/test_inventory_diff.py \
+  --exclude=.github/ci/tests/test_distribution.py --exclude=.github/ci/tests/test_portable_suite_export.py \
+  --exclude=.github/ci/tests/test_zf_preflight.py \
   --exclude=.git --exclude=.lake --exclude=__pycache__ --exclude=.DS_Store \
   --exclude='*.olean' --exclude='*.olean.*' --exclude='*.ilean' --exclude='*.trace' \
   --exclude='*.ir' --exclude='*.ir.*' \
@@ -50,6 +55,14 @@ COPYFILE_DISABLE=1 tar --no-xattrs -cf "$archive" -C "$repo" \
 destination="${destination%/}"
 stage=$(mktemp -d -- "$(dirname -- "$destination")/.openturing-export.XXXXXXXX")
 tar -xf "$archive" -C "$stage"
+cat > "$stage/README.md" <<'MARKDOWN'
+# OpenTuring source snapshot
+
+- [Install OpenTuring in another Lake project](OpenTuring/README.md#install-a-component-dependency).
+- [Choose the smallest import for your task](OpenTuring/README.md#choose-an-entry-point).
+- [Read and run the independent consumer examples](.github/ci/external/README.md).
+- [License and vendored notices](LICENSE) · [Vendored sources](Vendor/README.md).
+MARKDOWN
 if [[ $OSTYPE == darwin* ]]; then
   # BSD mv lacks the no-target-directory option. Never nest a staged export.
   python3 - "$stage" "$destination" <<'PYTHON'

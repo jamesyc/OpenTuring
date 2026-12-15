@@ -10,11 +10,13 @@ FINAL_SHA256 = "f9e2d777fe666c461d6369bba1c3ef53b0ba14fcbe48980e24982f75314dc8f2
 
 def read_table(path: Path, count: int) -> list[int]:
     lines = path.read_text().splitlines()
-    assert len(lines) == count
+    if len(lines) != count:
+        raise ValueError(f"{path}: expected {count} state rows, found {len(lines)}")
     rows = []
     for line in lines:
         tokens = line.split()
-        assert len(tokens) == 2
+        if len(tokens) != 2:
+            raise ValueError(f"{path}: each state row must have two actions: {line!r}")
         for read, token in enumerate(tokens):
             if token == "---":
                 # The explicit .named.tm convention: preserve read, move R,
@@ -22,22 +24,26 @@ def read_table(path: Path, count: int) -> list[int]:
                 rows.append(4 * count + 2 * read + 1)
             else:
                 match = re.fullmatch(r"([01])([LR])(\d+)", token)
-                assert match is not None
+                if match is None:
+                    raise ValueError(f"{path}: invalid action {token!r}")
                 write, direction, target = match.groups()
-                assert int(target) < count
+                if int(target) >= count:
+                    raise ValueError(f"{path}: working-state target {target} exceeds the table")
                 rows.append(4 * int(target) + 2 * int(write) + int(direction == "R"))
     return rows
 
 
 def packed(rows: list[int]) -> int:
-    assert all(0 <= value < 2048 for value in rows)
+    if not all(0 <= value < 2048 for value in rows):
+        raise ValueError("Action cannot be represented in 11 bits")
     return sum(value << (11 * index) for index, value in enumerate(rows))
 
 
 def run(rows: list[int], steps: int) -> tuple[int, int, int]:
     state = left = right = 0
     for _ in range(steps):
-        assert state < len(rows) // 2
+        if state >= len(rows) // 2:
+            raise ValueError("Machine halted before the expected startup step")
         row = rows[2 * state + right % 2]
         state, written, tail = row // 4, row // 2 % 2, right // 2
         if row % 2:
@@ -49,47 +55,60 @@ def run(rows: list[int], steps: int) -> tuple[int, int, int]:
 
 def natural_array(source: str, name: str) -> list[int]:
     body = re.search(rf"def {name} : Array Nat := #\[([\d\s,]+)\]", source)
-    assert body, name
+    if not body:
+        raise ValueError(f"Missing Lean array {name}")
     return [int(value.strip()) for value in body[1].split(",")]
 
 
 def numeral(source: str, name: str) -> int:
     result = re.search(rf"^def {name} : Nat := (0x[\da-fA-F]+)$", source, re.M)
-    assert result, name
+    if not result:
+        raise ValueError(f"Missing Lean packed numeral {name}")
     return int(result[1], 16)
 
 
 def check_table() -> None:
     table = PACKAGE / "data/berkeley-279.tm"
-    assert hashlib.sha256(table.read_bytes()).hexdigest() == FINAL_SHA256
+    if hashlib.sha256(table.read_bytes()).hexdigest() != FINAL_SHA256:
+        raise ValueError("Frozen B279 table SHA-256 mismatch")
     rows = read_table(table, 279)
     literal = (MACHINE / "Literal.lean").read_text()
-    assert rows == natural_array(literal, "literal")
-    assert packed(rows) == numeral(literal, "packedLiteral")
-    assert run(rows, 72604) == (
+    if rows != natural_array(literal, "literal"):
+        raise ValueError("Lean literal rows differ from the physical table")
+    if packed(rows) != numeral(literal, "packedLiteral"):
+        raise ValueError("Lean packed literal differs from the physical table")
+    if run(rows, 72604) != (
         141, 0x15D554FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF, 0xFC
-    )
+    ):
+        raise ValueError("B279 startup replay reached the wrong configuration")
 
     source = (MACHINE / "QuotientData.lean").read_text()
     original = natural_array(source, "prequotientLiteral")
     classes = natural_array(source, "quotientClasses")
-    assert len(original) == 564 and len(classes) == 282
-    assert classes[0] == 0 and set(classes) == set(range(279))
-    assert packed(original) == numeral(source, "prequotientPacked")
+    if not (len(original) == 564 and len(classes) == 282):
+        raise ValueError("B279 prequotient table or class count is incorrect")
+    if not (classes[0] == 0 and set(classes) == set(range(279))):
+        raise ValueError("B279 quotient does not preserve the initial state or cover the working states")
+    if packed(original) != numeral(source, "prequotientPacked"):
+        raise ValueError("Lean packed prequotient differs from its rows")
     for i, action in enumerate(original):
         target, flags = divmod(action, 4)
-        assert target <= 282
+        if target > 282:
+            raise ValueError(f"Prequotient action {i} has an invalid target: {target}")
         target = 279 if target == 282 else classes[target]
-        assert 4 * target + flags == rows[2 * classes[i // 2] + i % 2]
+        if 4 * target + flags != rows[2 * classes[i // 2] + i % 2]:
+            raise ValueError(f"Prequotient action {i} does not map to its literal action")
     mirror = (MACHINE / "MirrorData.lean").read_text()
-    assert packed([action ^ 1 for action in original]) == numeral(mirror, "mirrorBits")
+    if packed([action ^ 1 for action in original]) != numeral(mirror, "mirrorBits"):
+        raise ValueError("Mirrored actions differ from the Lean mirror numeral")
 
 
 def check_decoder() -> None:
     source = (MACHINE / "DecoderData.lean").read_text()
     nodes = dict(re.findall(r"^def node(\d+) : ProgramTree 9 := (.+)$", source, re.M))
     root = re.search(r"def graph : ProgramTree 9 := node(\d+)", source)
-    assert len(nodes) == 285 and root
+    if not (len(nodes) == 285 and root):
+        raise ValueError("Decoder definitions or root are missing")
     flags = numeral(source, "nativeSites")
     digest = hashlib.sha256()
     count = 0
@@ -100,26 +119,29 @@ def check_decoder() -> None:
         branch = re.fullmatch(r"\.node (\d+) node(\d+) node(\d+)", nodes[node])
         if branch:
             size, left, right = branch.groups()
-            assert max(int(left), int(right)) < int(node)
+            if max(int(left), int(right)) >= int(node):
+                raise ValueError(f"Decoder node {node} points forward or has a cycle")
             visit(left, path + "0")
             visit(right, path + "1")
-            assert count - start == int(size)
+            if count - start != int(size):
+                raise ValueError(f"Decoder node {node} does not cover its declared site count")
         else:
             leaf = re.fullmatch(r"\.leaf \(?\.(\w+)(.*?)\)?", nodes[node])
-            assert leaf, nodes[node]
+            if not leaf:
+                raise ValueError(f"Invalid decoder leaf {node}: {nodes[node]}")
             fields = [path, leaf[1], *re.findall(r"\d+", leaf[2]), str((flags >> count) & 1)]
             digest.update((" ".join(fields) + "\n").encode())
             count += 1
 
     visit(root[1], "")
-    assert count == 7332 and flags >> count == 0
+    if not (count == 7332 and flags >> count == 0):
+        raise ValueError("Decoder site or flag count differs from the reference")
     # The reference enumerates (path, instruction, operands, bypass bit) in native program order.
-    assert digest.hexdigest() == "4401be6787ae3f1dba8caab2c63e898458d112928c7abdf6e6faa3d3d8a5d29d"
+    if digest.hexdigest() != "4401be6787ae3f1dba8caab2c63e898458d112928c7abdf6e6faa3d3d8a5d29d":
+        raise ValueError("Ordered decoder-site digest differs from the reference")
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        raise SystemExit("Run without -O to enable the input checks.")
     check_table()
     check_decoder()
     print("Verified 558 literal actions, the 282-to-279 quotient, 72,604 startup steps and 7,332 decoder sites.")

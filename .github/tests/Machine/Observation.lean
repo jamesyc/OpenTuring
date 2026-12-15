@@ -52,4 +52,25 @@ example (valuation : Nat → ZFSet.{0}) :
 
 example : (Zipper.step continuing observed).isSome = true := rfl
 
+open UncheckedSetFormula
+
+-- Left [0, 1, 1] packs to 6; the scanned 1 precedes right [1, 1, 0, 1],
+-- giving 23. Extra trailing blanks on both sides make no difference.
+example {d} (c : Coordinates d) :
+    zipperStart labels.code ⟨true, -12, [false, true, true, false], true, [true, true, false, true, false]⟩
+        c.raw d = (Observation.atConfiguration labels true 6 23 c).formula := rfl
+
+private def unaryEndpoint (q : Bool) (l r : Nat) : Observation := fun c =>
+  (ScopedFormula.numeralUnary (labels.code q) c.state).both
+    ((ScopedFormula.numeralUnary l c.left).both (ScopedFormula.numeralUnary r c.right))
+
+-- Change the row encoding, initial tape and terminal tests together.
+example {V : Type u} (E : V → V → Prop) (v : Nat → V) (z : Zipper Bool) (q : Bool) (l r : Nat) :
+    eval E (binaryObservationSentence labels table z (Observation.atConfiguration labels q l r)).formula v ↔
+      eval E (binaryObservationUnary labels table z (Observation.erase (unaryEndpoint q l r))) v := by
+  refine eval_binaryObservation_iff_unary labels table z (Observation.reads_atConfiguration labels q l r)
+    (old := unaryEndpoint q l r) ?_ v
+  intro d c env default hc
+  exact and_congr (holds_numeral _ hc.1) (and_congr (holds_numeral _ hc.2.1) (holds_numeral _ hc.2.2))
+
 end ObservationCheck

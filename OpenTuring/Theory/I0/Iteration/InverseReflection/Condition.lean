@@ -412,7 +412,7 @@ theorem supported_family_interpolation {T W C H orbit levels locks cuts names q 
   have covering (x y : V) (xy : (⟨x,y⟩ₖ : V) ∈ p) : ∃ u, (head u).val = y := by
     have entry := part _ xy
     obtain ⟨xA,yC⟩ := mem_of_mem_functions fFn entry
-    letI := IsFunction.of_mem fFn
+    let := IsFunction.of_mem fFn
     let u : Domain (fun a b : V => a ∈ b) C := ⟨value r x,(mem_of_mem_functions rest.map (function_value_entry rest.map xA)).2⟩
     exact ⟨u,(headRead u).trans ((split x xA).symm.trans ((oldValues x xA).symm.trans (value_of_entry entry)))⟩
   refine ⟨initial,elem,fixed,head,prior,onto',act,nat,covering,?_⟩
@@ -439,7 +439,7 @@ theorem supported_family_interpolation {T W C H orbit levels locks cuts names q 
     obtain ⟨y,_,z,_,eq⟩ := mem_prod_iff.mp (entries _ he)
     subst e
     have h := (mem_of_mem_functions fFn (part _ he)).1
-    letI := IsFunction.of_mem fFn
+    let := IsFunction.of_mem fFn
     have eq : value k y = z := by
       rw [splitNew y h,same,keeps y z he,tailValues y h,← split y h,← oldValues y h]
       exact value_of_entry (part _ he)
@@ -447,10 +447,8 @@ theorem supported_family_interpolation {T W C H orbit levels locks cuts names q 
   · rw [splitNew x hx,same,hit]
     exact (headRead b).symm
 
-set_option maxHeartbeats 800000 in
-/-- Reflect the fixed bad-rule sentence from the first reserve. The
-forcing uses the actual supported family constructed from the seed. -/
-theorem reflected_stage_from_supported_tower [Countable V] {T W C H orbit levels locks cuts names q seed γ : V}
+section
+variable [Countable V] {T W C H orbit levels locks cuts names q seed γ : V}
     (height δ : Ordinal V) (high : height.val = H) (below : δ ≤ height)
     (closed : OpenTuring.SetTheory.Rank.SuccClosed height) (lowerClosed : OpenTuring.SetTheory.Rank.SuccClosed δ)
     (rank : W = cumulativeLevel height.val) (power : C = ℘ W) (ωW : (ω : V) ⊆ W) (ωC : (ω : V) ∈ C)
@@ -470,15 +468,26 @@ theorem reflected_stage_from_supported_tower [Countable V] {T W C H orbit levels
     (starts : znth names 0 = q) (namesIn : ∀ n ∈ (ω : V), znth names n ∈ znth levels 2)
     (chartFn : q ∈ (znth levels 1) ^ C) (onto : range q = znth levels 1)
     (tower : SupportedTower W C H orbit levels locks cuts names seed)
-    (ωD : (ω : V) ∈ cumulativeLevel δ.val) (γCut : γ ∈ znth cuts 0)
-    (cS : C ∈ znth levels 1) (γS : γ ∈ znth levels 1)
-    (bad : (lower locatedBadDef id Empty.elim).eval (OpenTuring.SetTheory.Coding.SetElementarity.domainMem (znth levels 1))
-      (![⟨C,cS⟩,⟨γ,γS⟩] : Fin 2 → Domain (fun a b : V => a ∈ b) (znth levels 1))) :
-    ∃ ξ : Ordinal V, StageHasBadRule (cumulativeLevel δ.val) (℘ (cumulativeLevel δ.val)) γ
-      (relativeConstructibleStage (℘ (cumulativeLevel δ.val)) ξ.val) := by
+    (ωD : (ω : V) ∈ cumulativeLevel δ.val)
+include high below closed lowerClosed rank power ωW ωC dc levelSeq levelLen cutSeq cutLen cutSup
+  cutIn Co values geometry upper full starts namesIn chartFn onto tower ωD
+
+omit [Countable V] in
+set_option maxHeartbeats 800000 in
+/-- Evaluate the tower at a parameter in the first rank cut. The resulting
+nonempty family has the interpolation and preservation laws for either
+reflection argument, independently of the sentence being reflected. -/
+theorem supported_reflection_family
+    (γCut : γ ∈ cumulativeLevel (znth cuts 0))
+    (trS : IsTransitive (znth levels 1)) (cS : C ∈ znth levels 1) :
+    let A := ℘ (cumulativeLevel δ.val)
+    IsTransitive A ∧ IsTransitive C ∧ (ω : V) ∈ A ∧ γ ∈ A ∧
+    ∃ family : V, IsNonempty family ∧ (∀ k ∈ family, k ∈ C ^ A) ∧
+      (∀ k ∈ family, value k γ = γ) ∧
+      (∀ k ∈ family, ∀ x ∈ A, ∀ y ∈ A, x ∈ y ↔ value k x ∈ value k y) ∧
+      PrefixInterpolation A C (znth levels 1) family q trS cS := by
   let D := cumulativeLevel δ.val
   let A := ℘ D
-  let S := znth levels (1 : V)
   have trD := OpenTuring.SetTheory.Rank.level_transitive δ
   have trW : IsTransitive W := rank.symm ▸ OpenTuring.SetTheory.Rank.level_transitive height
   have inc : D ⊆ W := rank.symm ▸ cumulativeLevel_mono below
@@ -486,12 +495,8 @@ theorem reflected_stage_from_supported_tower [Countable V] {T W C H orbit levels
     ⟨fun a ha b hb => mem_power_iff.mpr (trD.transitive b ((mem_power_iff.mp ha) b hb))⟩
   have trC : IsTransitive C := power.symm ▸
     (show IsTransitive (℘ W) from ⟨fun a ha b hb => mem_power_iff.mpr (trW.transitive b ((mem_power_iff.mp ha) b hb))⟩)
-  have one : (1 : V) ∈ (ω : V) := ofNat_mem_ω 1
-  have trS : IsTransitive S := (geometry 1 one).1
-  letI : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,cS⟩⟩
-  letI : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := full 1 one 0 zero_mem_ω rfl inferInstance
-  have γD : γ ∈ D := OpenTuring.SetTheory.Rank.ordinal_subset_level δ γ
-    (δ.ordinal.toIsTransitive.transitive _ (cutIn 0 zero_mem_ω) _ γCut)
+  have γD : γ ∈ D := cumulativeLevel_mono
+    (show (δ.ordinal.of_mem (cutIn 0 zero_mem_ω)).toOrdinal ≤ δ from le_of_lt (cutIn 0 zero_mem_ω)) _ γCut
   have γA : γ ∈ A := mem_power_iff.mpr (trD.transitive γ γD)
   obtain ⟨family,familyRead⟩ := supported_tower_family W C H orbit levels locks cuts names D
   have rankDef : ℒₛₑₜ-function₁[V] (fun n => cumulativeLevel (znth cuts n)) := by
@@ -501,7 +506,7 @@ theorem reflected_stage_from_supported_tower [Countable V] {T W C H orbit levels
   have gSmall : γ ⊆ znth rankCuts 0 := by
     rw [rankAt 0 zero_mem_ω]
     let alpha := (δ.ordinal.of_mem (cutIn 0 zero_mem_ω)).toOrdinal
-    exact subset_trans (alpha.ordinal.toIsTransitive.transitive γ γCut) (OpenTuring.SetTheory.Rank.ordinal_subset_level alpha)
+    exact (OpenTuring.SetTheory.Rank.level_transitive alpha).transitive γ γCut
   have levelsStage (i : V) (hi : i ∈ (ω : V)) (_ : (2 : V) ∈ i) :=
     And.intro (geometry i hi).1 (geometry i hi).2.1
   obtain ⟨f,m,J,e⟩ := tower_graph_exists height δ rank power below cutSeq cutLen cutSup cutIn levelsStage tower rankAt
@@ -530,9 +535,35 @@ theorem reflected_stage_from_supported_tower [Countable V] {T W C H orbit levels
     exact law.2 x hx y hy
   have dense := supported_family_interpolation height δ high below closed rank power ωW ωC dc levelSeq levelLen cutSeq cutLen
     cutSup cutIn Co values geometry upper full starts namesIn chartFn onto familyRead trS cS
-  have smaller := reflected_stage_from_family trA trC trS cS (mem_power_iff.mpr (trD.transitive _ ωD)) γA γS chartFn live
-    (fun k hk => ((familyRead k).mp hk).1) (fun k hk => (facts k hk).1) (fun k hk => (facts k hk).2) dense bad
-  simpa only [A,D,RelativeSetOperations.union_power] using smaller
+  exact ⟨trA,trC,mem_power_iff.mpr (trD.transitive _ ωD),γA,family,live,
+    fun k hk => ((familyRead k).mp hk).1,fun k hk => (facts k hk).1,
+    fun k hk => (facts k hk).2,dense⟩
+
+set_option maxHeartbeats 800000 in
+/-- Reflect the fixed bad-rule sentence from the first reserve. The
+forcing uses the actual supported family constructed from the seed. -/
+theorem reflected_stage_from_supported_tower
+    (γCut : γ ∈ znth cuts 0)
+    (cS : C ∈ znth levels 1) (γS : γ ∈ znth levels 1)
+    (bad : (lower locatedBadDef id Empty.elim).eval (OpenTuring.SetTheory.Coding.SetElementarity.domainMem (znth levels 1))
+      (![⟨C,cS⟩,⟨γ,γS⟩] : Fin 2 → Domain (fun a b : V => a ∈ b) (znth levels 1))) :
+    ∃ ξ : Ordinal V, StageHasBadRule (cumulativeLevel δ.val) (℘ (cumulativeLevel δ.val)) γ
+      (relativeConstructibleStage (℘ (cumulativeLevel δ.val)) ξ.val) := by
+  let S := znth levels (1 : V)
+  have one : (1 : V) ∈ (ω : V) := ofNat_mem_ω 1
+  have trS : IsTransitive S := (geometry 1 one).1
+  let : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,cS⟩⟩
+  let : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := full 1 one 0 zero_mem_ω rfl inferInstance
+  have γRank : γ ∈ cumulativeLevel (znth cuts 0) :=
+    OpenTuring.SetTheory.Rank.ordinal_subset_level (δ.ordinal.of_mem (cutIn 0 zero_mem_ω)).toOrdinal γ γCut
+  obtain ⟨trA,trC,ωA,γA,family,live,functions,fixed,mem,dense⟩ :=
+    supported_reflection_family height δ high below closed lowerClosed rank power ωW ωC dc
+      levelSeq levelLen cutSeq cutLen cutSup cutIn Co values geometry upper full starts namesIn
+      chartFn onto tower ωD γRank trS cS
+  have smaller := reflected_stage_from_family trA trC trS cS ωA γA γS chartFn live functions fixed mem dense bad
+  simpa only [RelativeSetOperations.union_power] using smaller
+
+end
 
 set_option maxHeartbeats 800000 in
 /-- A reserve record with the original peak action reflects its named
@@ -585,8 +616,8 @@ theorem reflected_stage_from_reserve_record [Countable V] {C a θ seed h p g W H
     exact chart.2.2.2.1
   have gamma : γ ∈ S := g1.2.1.transitive _ earlier _ bad.2.2.2.1
   have omega : (ω : V) ∈ S := g1.2.1.transitive C g1.2.2.1 _ ωC
-  letI : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,g1.2.2.1⟩⟩
-  letI : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=
+  let : Nonempty (Domain (fun a b : V => a ∈ b) S) := ⟨⟨C,g1.2.2.1⟩⟩
+  let : (Domain (fun a b : V => a ∈ b) S)↓[ℒₛₑₜ] ⊧* 𝗭𝗙 :=
     stage_zf_of_eq sEq (full _ (.inr ⟨0,zero_mem_ω,rfl⟩)) inferInstance
   let c : Domain (fun a b : V => a ∈ b) S := ⟨C,g1.2.2.1⟩
   let τ : Domain (fun a b : V => a ∈ b) S := ⟨γ,gamma⟩

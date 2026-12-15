@@ -33,31 +33,15 @@ private theorem guard (w t p a d h : V) :
   · simp only [he, ↓reduceIte, true_or]
     have dest : decAt program 2175 4 2178 2187 := by decide +kernel
     exact E.zero dest _ rfl
-  · have drain (x y : V) :
-        E.run 2178 ⟨w,a,t,p,0,x,y,0⟩ 2176 ⟨w,a,t,p,0,0,y+x,0⟩ := by
-      have test : decAt program 2178 5 2179 2176 := by decide +kernel
-      have inc : incAt program 2179 6 2178 := by decide +kernel
-      induction x using E.induction generalizing y with
-      | defined => frame_loop
-      | zero => simpa only [add_zero] using E.zero test ⟨w,a,t,p,0,0,y,0⟩ rfl
-      | succ x ih =>
-        rw [← add_assoc y x 1, add_right_comm y x 1]
-        exact (E.dec test _ x rfl).trans ((E.inc inc _).trans (ih _))
-    have move (x y : V) :
-        E.run 2176 ⟨w,x,t,p,0,0,d,y⟩ 2180 ⟨w,0,t,p,0,0,d,y+x⟩ := by
-      have test : decAt program 2176 1 2177 2180 := by decide +kernel
-      have inc : incAt program 2177 7 2176 := by decide +kernel
-      induction x using E.induction generalizing y with
-      | defined => frame_loop
-      | zero => simpa only [add_zero] using E.zero test ⟨w,0,t,p,0,0,d,y⟩ rfl
-      | succ x ih =>
-        rw [← add_assoc y x 1, add_right_comm y x 1]
-        exact (E.dec test _ x rfl).trans ((E.inc inc _).trans (ih _))
+  · have drain := move_block_to E (i := 2178) (exit := 2176) (r := 5) (s := 6)
+      (by decide +kernel) (by decide +kernel) (fun x y => ⟨w,a,t,p,0,x,y,0⟩)
+      (by intros; rfl) (by intros; rfl) (by intros; rfl) (by intros; rfl) d 0
+    have move := move_block_to E (i := 2176) (exit := 2180) (r := 1) (s := 7)
+      (by decide +kernel) (by decide +kernel) (fun x y => ⟨w,x,t,p,0,0,d,y⟩)
+      (by intros; rfl) (by intros; rfl) (by intros; rfl) (by intros; rfl) a 0
+    rw [zero_add] at drain move
     have second := secondGuard.run E (by decide +kernel) w 0 t p 0 0 d a
-    have moved := (drain d 0).trans (show
-      E.run 2176 ⟨w,a,t,p,0,0,0+d,0⟩ 2180 ⟨w,0,t,p,0,0,d,a⟩ by
-        simpa only [zero_add] using move a 0)
-    simpa only [he, ite_false, false_or, secondGuard] using moved.trans second
+    simpa only [he, ite_false, false_or, secondGuard] using drain.trans (move.trans second)
 
 theorem axiom_collision (w t p a d h : V) (hit : h = a ∨ d = a) :
     let input := cantor 0 (if h = a then a else 0) + p

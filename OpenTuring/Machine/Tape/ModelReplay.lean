@@ -115,14 +115,14 @@ theorem symbolic_step {machine : Machine format} {straightRows : List (Nat × Bo
         (fromLeft q y (pushBit false (repeatBit true n x))))
     {c t} (ok : symStep machine straightRows carryStates c = some t) :
     RealizesIn (M := M) machine c t := by
-  apply symStep_sound_of (relation := RealizesIn (M := M) machine) _ _ _ _ ok
+  apply symStep_sound_cases (relation := RealizesIn (M := M) machine) _ _ _ _ ok
   · intro q dir rear b rest valid v
     exact single_bit valid dir rear b rest v
   · intro q dir rear rest i listed v
     exact straightStep listed (v i) (word v rear) (word v rest)
-  · intro q rear rest i listed v
+  · intro q rear rest i _ listed v
     exact carryStep listed (v i) (word v rear) (word v rest)
-  · intro q dir rear i rest tail valid pulled v
+  · intro q dir rear i rest tail _ _ valid pulled v
     change Reaches machine (pose q dir _ (repeatBit true (v i) (word v rest))) _
     rw [take_one pulled, repeatBit_push]
     exact single_bit valid dir rear true (.rep i :: tail) v

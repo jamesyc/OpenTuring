@@ -1,6 +1,6 @@
 module
 public import OpenTuring.Logic.Refutation
-public import OpenTuring.SetTheory.Omega.FoundationCoherence
+public import OpenTuring.Theory.ZF.Adapters.FoundationOmega
 public import OpenTuring.Theory.ZF.ArithmeticSentences
 public import OpenTuring.Theory.ZF.FoundationModels
 

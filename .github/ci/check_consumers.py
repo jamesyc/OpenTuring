@@ -10,12 +10,14 @@ import sys
 import tempfile
 from time import monotonic
 
+from consumer_workspace import check_compiled_closure, isolated_lake_env, link_pinned_git_cache
 from library_graph import closure, graph, imports
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_GROUPS = ("minimal", "library", "host")
 CASES = {
     "minimal": [("run", "Machine/PartialRun.lean"), ("membership", "Logic/Membership.lean"),
+                ("compact-numeral", "Logic/CompactNumeral.lean"),
              ("unary-simulation", "RegisterMachine/UnarySimulation.lean"),
              ("observation-syntax", "Logic/ObservationSyntax.lean"),
              ("grouped-syntax", "Logic/GroupedSyntax.lean"),
@@ -27,6 +29,47 @@ CASES = {
              ("forcing-language", "SetTheory/ForcingTranslation.lean"),
              ("finite-prefix", "Calculus/FiniteBeforeAX.lean"),
              ("counter-expressions", "Calculus/CounterExpressions.lean"),
+             ("postfix", "Encoding/Postfix.lean"),
+             ("detachment", "Calculus/Detachment.lean"),
+             ("binary-implication", "Calculus/BinaryImplication.lean"),
+             ("source-proof-commands", "Search/ProofCommands.lean"),
+             ("command-plans", "Search/CommandPlans.lean"),
+             ("command-plan-framing", "Search/CommandPlanFraming.lean"),
+             ("register-support", "RegisterMachine/Support.lean"),
+             ("partial-decoder", "RegisterMachine/PartialDecoder.lean"),
+             ("packed-decoder", "RegisterMachine/PackedDecoder.lean"),
+             ("native-macros", "RegisterMachine/NativeMacros.lean"),
+             ("native-walk", "RegisterMachine/NativeWalk.lean"),
+             ("finite-forward", "Machine/ForwardSimulation.lean"),
+             ("cantor-stack", "Encoding/CantorStack.lean"),
+             ("cantor-stack-registers", "RegisterMachine/CantorStack.lean"),
+             ("chunk-lookup", "Encoding/ChunkLookup.lean"),
+             ("graph-accessibility", "Machine/GraphAccessibility.lean"),
+             ("nf", "Theory/NF.lean"),
+             ("nf-singletons", "Theory/NFSingletons.lean"),
+             ("cantorian", "SetTheory/Cantorian.lean"),
+             ("nf-cs", "Theory/NFCS.lean"),
+             ("nf-quine-atom", "Theory/NFQuineAtom.lean"),
+             ("nf-applicative-cs", "Theory/NFApplicativeCS.lean"),
+             ("nfu-inhabited", "Theory/NFUInhabited.lean"),
+             ("nfu-stratified", "Theory/NFUStratified.lean"),
+             ("nf-finite-cardinal", "Theory/NFFiniteCardinal.lean"),
+             ("nf-chart", "Theory/NFChart.lean"),
+             ("nf-cardinals", "Theory/NFCardinals.lean"),
+             ("nf-infinity", "Theory/NFInfinity.lean"),
+             ("nf-arithmetic", "Theory/NFArithmetic.lean"),
+             ("nfu-relation-graph", "Theory/NFURelationGraph.lean"),
+             ("nfu-infinity", "Theory/NFUInfinity.lean"),
+             ("nfu-cantorian-graphs", "Theory/NFUCantorianGraphs.lean"),
+             ("nfu-fixed-zf", "Theory/NFUFixedZF.lean"),
+             ("nfu-classes", "Theory/NFUClasses.lean"),
+             ("recurrent-patterns", "SetTheory/RecurrentPatterns.lean"),
+             ("class-partition", "SetTheory/ClassPartition.lean"),
+             ("class-preparation", "SetTheory/ClassPreparation.lean"),
+             ("nfu-partition", "Theory/NFUPartition.lean"),
+             ("nfu-recurrent-patterns", "Theory/NFURecurrentPatterns.lean"),
+             ("nfu-raw-relation-codes", "Theory/NFURawRelationCodes.lean"),
+             ("nfu-fixed-infinity", "Theory/NFUFixedInfinity.lean"),
              ("expanded-names", "Logic/ExpandedNames.lean"),
              ("class-model-universes", "SetTheory/ClassModelUniverses.lean"),
              ("register-placement", "RegisterMachine/StorePlacement.lean"),
@@ -34,10 +77,90 @@ CASES = {
              ("cgb2-interpreter", "Calculus/CGB2Interpreter.lean"),
              ("cgb2-finite-execution", "Calculus/CGB2FiniteExecution.lean")],
     "library": [("machine", "Machine/NewMachine.lean"), ("language", "Arithmetic/ArithmeticLanguage.lean"),
+                ("compact-history", "Logic/CompactHistory.lean"),
+                ("zipper-replay", "Machine/ZipperReplay.lean"),
+                ("native-handoff", "RegisterMachine/NativeHandoff.lean"),
+                ("model-tree-loops", "RegisterMachine/ModelTreeLoops.lean"),
+                ("square-tags", "Encoding/SquareTags.lean"),
+                ("ordinary-syntax-api", "Arithmetic/OrdinarySyntaxAPI.lean"),
+                ("neutral-cardinal", "SetTheory/NeutralCardinal.lean"),
+                ("nf-pa", "Theory/NFPA.lean"),
+                ("nf-arithmetic-reading", "Theory/NFArithmeticReading.lean"),
+                ("nf-arithmetic-interpretation", "Theory/NFArithmeticInterpretation.lean"),
+                ("nfcs-arithmetic-companion", "Theory/NFCSArithmeticCompanion.lean"),
+                ("internal-proof", "FirstOrder/InternalProof.lean"),
+                ("internal-finite-elimination", "FirstOrder/InternalFiniteElimination.lean"),
+                ("internal-herbrand", "FirstOrder/InternalHerbrand.lean"),
+                ("internal-term-evaluation", "FirstOrder/InternalTermEvaluation.lean"),
+                ("nf-finite-core-completeness", "Theory/NFFiniteCoreCompleteness.lean"),
+                ("nf-finite-proofs", "Theory/NFFiniteProofs.lean"),
+                ("nf-finite-presentation", "Theory/NFFinitePresentation.lean"),
+                ("nf-finite-herbrand", "Theory/NFFiniteHerbrand.lean"),
+                ("nf-finite-local", "Theory/NFFiniteLocal.lean"),
+                ("nf-finite-numerical", "Theory/NFFiniteNumerical.lean"),
+                ("nf-finite-satisfaction", "Theory/NFFiniteSatisfaction.lean"),
+                ("nf-finite-satisfaction-transport", "Theory/NFFiniteSatisfactionTransport.lean"),
+                ("nf-internal-evaluation", "Theory/NFInternalEvaluation.lean"),
+                ("nf-cantorian-evaluation", "Theory/NFCantorianEvaluation.lean"),
+                ("nf-supported-local-clauses", "Theory/NFSupportedLocalClauses.lean"),
+                ("nf-supported-window-satisfaction", "Theory/NFSupportedWindowSatisfaction.lean"),
+                ("nf-prepared-rigidity", "Theory/NFPreparedRigidity.lean"),
+                ("nf-prepared-geometry", "Theory/NFPreparedGeometry.lean"),
+                ("nfu-finite-evaluation-preparation", "Theory/NFUFiniteEvaluationPreparation.lean"),
+                ("nfu-source-finite-bank", "Theory/NFUSourceFiniteBank.lean"),
+                ("internal-propositional", "FirstOrder/InternalPropositional.lean"),
+                ("internal-formula-interpretation", "FirstOrder/InternalFormulaInterpretation.lean"),
+                ("internal-boolean-evaluation", "FirstOrder/InternalBooleanEvaluation.lean"),
+                ("internal-splitting", "Calculus/InternalSplitting.lean"),
+                ("applicative-first-order", "Calculus/ApplicativeFirstOrder.lean"),
+                ("applicative-finite-core", "Calculus/ApplicativeFiniteCore.lean"),
+                ("applicative-finite-readback", "Calculus/ApplicativeFiniteReadback.lean"),
+                ("nf-bounded-reading", "Theory/NFBoundedReading.lean"),
+                ("row-algebra", "Calculus/RowAlgebra.lean"),
+                ("numerical-operations", "Calculus/NumericalOperations.lean"),
+                ("applicative-nfu", "Integration/ApplicativeNFU.lean"),
+                ("applicative-nfu-cs", "Integration/ApplicativeNFUCS.lean"),
+                ("applicative-nfu-coding", "Integration/ApplicativeNFUCoding.lean"),
+                ("applicative-core-transfer", "Integration/ApplicativeCoreTransfer.lean"),
+                ("applicative-transfer", "Integration/ApplicativeTransfer.lean"),
+                ("supported-derivatives", "SetTheory/SupportedDerivatives.lean"),
+                ("graph-conjugation", "SetTheory/GraphConjugation.lean"),
+                ("supported-singleton-lowering", "SetTheory/SupportedSingletonLowering.lean"),
+                ("supported-singleton-actions", "SetTheory/SupportedSingletonActions.lean"),
+                ("supported-preobjects", "SetTheory/SupportedPreobjects.lean"),
+                ("supported-tower", "SetTheory/SupportedTower.lean"),
+                ("supported-typed-tower", "SetTheory/SupportedTypedTower.lean"),
+                ("supported-typed-operations", "SetTheory/SupportedTypedOperations.lean"),
+                ("supported-typed-relations", "SetTheory/SupportedTypedRelations.lean"),
+                ("supported-canonical-graphs", "SetTheory/SupportedCanonicalGraphs.lean"),
+                ("supported-rigidity", "SetTheory/SupportedRigidity.lean"),
+                ("preparation-finite-avoidance", "SetTheory/PreparationFiniteAvoidance.lean"),
+                ("finite-inverse-chains", "SetTheory/FiniteInverseChains.lean"),
+                ("positioned-evaluation", "SetTheory/PositionedEvaluation.lean"),
+                ("positioned-evaluation-transport", "SetTheory/PositionedEvaluationTransport.lean"),
+                ("internal-local-evaluation", "SetTheory/InternalLocalEvaluation.lean"),
+                ("canonical-index-tables", "SetTheory/CanonicalIndexTables.lean"),
+                ("inner-class-colorings", "SetTheory/InnerClassColorings.lean"),
+                ("nfu-partition-printer", "Integration/NFUPartitionPrinterAssumptions.lean"),
+                ("nfu-numeral-calculation", "Integration/NFUNumeralCalculationAssumptions.lean"),
+                ("nfu-finite-clause", "Integration/NFUFiniteClauseAssumptions.lean"),
+                ("nfu-height-bridge", "Integration/NFUHeightBridgeAssumptions.lean"),
+                ("nfu-bank-printer", "Integration/NFUBankPrinterAssumptions.lean"),
+                ("nfu-finite-bank-transfer", "Integration/NFUFiniteBankTransfer.lean"),
+                ("refutation-forcing", "Logic/RefutationForcing.lean"),
+                ("finite-collection", "Arithmetic/FiniteCollection.lean"),
                 ("history-syntax", "Arithmetic/HistorySyntax.lean"),
                 ("bounded-history", "Arithmetic/BoundedHistory.lean"),
                 ("binary-bounds", "SetTheory/BinaryBounds.lean"),
                 ("arithmetic-blocks", "RegisterMachine/ArithmeticBlocks.lean"),
+                ("model-macros", "RegisterMachine/ModelMacros.lean"),
+                ("model-iteration", "Arithmetic/ModelIteration.lean"),
+                ("model-cantor-epochs", "Arithmetic/ModelCantorEpochs.lean"),
+                ("model-foundation", "Arithmetic/ModelFoundation.lean"),
+                ("totalized-direct", "Arithmetic/TotalizedDirect.lean"),
+                ("model-command-plans", "Search/ModelCommandPlans.lean"),
+                ("model-detachment", "Calculus/ModelDetachment.lean"),
+                ("model-simulation", "RegisterMachine/ModelSimulation.lean"),
                 ("membership-closed", "SetTheory/MembershipClosed.lean"),
                 ("generic-compiler", "Search/GenericCompiler.lean"),
                 ("weak-laws", "Arithmetic/ArithmeticLaws.lean"),
@@ -55,12 +178,22 @@ CASES = {
                 ("proof-search", "Logic/ProofCompilerSearch.lean"),
                 ("interval-syntax", "Machine/VerifyInterval.lean"),
                 ("packed-replay-tactic", "Machine/PackedReplay.lean"),
+                ("terminal-packed", "Machine/TerminalPacked.lean"),
+                ("terminal-forward", "Machine/TerminalForward.lean"),
                 ("coercion", "Logic/CoercionBehavior.lean"),
                 ("cgb2-model-operations", "Calculus/CGB2ModelOperations.lean"),
                 ("named-definability", "Arithmetic/NamedDefinability.lean"),
                 ("tree-algebra-data", "Arithmetic/TreeAlgebraData.lean"),
                 ("binary-universes", "SetTheory/BinaryUniverses.lean"),
                 ("relative-constructible-model", "SetTheory/RelativeConstructibleModel.lean"),
+                ("constructible-order", "SetTheory/ConstructibleOrder.lean"),
+                ("constructible-preparation", "SetTheory/ConstructiblePreparation.lean"),
+                ("coded-isomorphism", "SetTheory/CodedIsomorphism.lean"),
+                ("nfu-preparation", "Theory/NFUPreparation.lean"),
+                ("nfu-proof-theory", "Theory/NFUProofTheory.lean"),
+                ("nfu-proof-extensions", "Theory/NFUProofExtensions.lean"),
+                ("internal-cardinals", "SetTheory/InternalCardinals.lean"),
+                ("supported-pool", "SetTheory/SupportedPool.lean"),
                 ("class-operations-universes", "SetTheory/ClassOperationsUniverses.lean"),
                 ("calibration-theory", "Theory/CalibrationTheory.lean"),
                 ("i3", "Theory/I3Extension.lean"), ("berkeley", "Theory/BerkeleyExtension.lean"),
@@ -83,15 +216,23 @@ script packagePaths do
 
 def expected_modules(edges, source, minimal):
     reachable = closure(edges, imports(source.read_text()))
+    core_modules = {m for m in reachable if m.partition(".")[0] == "OpenTuring"}
+    if missing := core_modules - edges.keys():
+        raise ValueError(f"{source}: missing OpenTuring sources: {sorted(missing)}")
     if minimal:
+        # Test support must never introduce a provider or library import.
+        if "OTAxiomCheck" in reachable:
+            if imports((ROOT / ".github/ci/OTAxiomCheck.lean").read_text()) != ["Lean"]:
+                raise ValueError("OTAxiomCheck must import only Lean")
+            reachable = reachable - {"OTAxiomCheck"}
         unexpected = {m for m in reachable if m not in edges and
                       m.split(".")[0] not in {"Init", "Std", "Lean"}}
         if unexpected:
             raise ValueError(f"{source}: unexpected minimal dependencies: {sorted(unexpected)}")
-    return {m for m in reachable if m.startswith("OpenTuring.")}
+    return core_modules
 
 
-def check_artifacts(consumer, source, group, name, env, edges=None):
+def check_artifacts(consumer, source, group, name, env, edges=None, git_ref=None):
     result = subprocess.check_output(
         ["lake", "script", "run", "packagePaths"], cwd=consumer, env=env, text=True)
     packages = {package: (Path(directory), Path(build))
@@ -107,6 +248,10 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
     if not (packages["Consumer"][1] / "Consumer.olean").is_file():
         raise RuntimeError(f"{group}/{name}: missing compiled consumer")
     library, build = packages["OpenTuring"]
+    if git_ref:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=library, env=env, text=True).strip()
+        if head != git_ref:
+            raise RuntimeError(f"{group}/{name}: expected Git revision {git_ref}, got {head}")
     if group == "host":
         if not {"Foundation", "mathlib"} <= packages.keys():
             raise RuntimeError(f"{group}/{name}: missing host-declared providers")
@@ -117,21 +262,8 @@ def check_artifacts(consumer, source, group, name, env, edges=None):
         if not edges:
             raise RuntimeError(f"{group}/{name}: no OpenTuring source modules under {library}")
     core_modules = expected_modules(edges, source, group == "minimal")
-    for module in closure(edges, imports(source.read_text())):
-        package = module.split(".")[0]
-        if package == "OpenTuring" and (
-            module not in edges or package not in packages or
-            not packages[package][1].joinpath(*module.split(".")).with_suffix(".olean").is_file()
-        ):
-            raise RuntimeError(f"{group}/{name}: missing source or compiled module {module}")
-    actual = {".".join(p.relative_to(build).with_suffix("").parts)
-              for p in (build / "OpenTuring").rglob("*.olean")}
-    if not core_modules or not actual:
-        raise RuntimeError(f"{group}/{name}: expected a nonempty compiled OpenTuring closure")
-    if actual != core_modules:
-        raise RuntimeError(f"{group}/{name}: unexpected {sorted(actual - core_modules)}, "
-                           f"missing {sorted(core_modules - actual)}")
-    print(f"Verified {group}/{name}: {len(actual)} compiled OpenTuring components.", flush=True)
+    count = check_compiled_closure(build, core_modules, f"{group}/{name}")
+    print(f"Verified {group}/{name}: {count} compiled OpenTuring components.", flush=True)
     return edges
 
 
@@ -166,11 +298,12 @@ def measure_build(consumer, env, label):
           f"{built} observed builds ({openturing} OpenTuring)", flush=True)
 
 
-def check_group(work, cases, dependency_cache, git_ref, git_url):
+def check_group(work, cases, dependency_cache, git_ref, git_url, *, warm=False):
     library = work / "library"
+    env = isolated_lake_env()
     edges = None
     if not git_ref:
-        subprocess.run(["bash", str(ROOT / "OpenTuring/export.sh"), "--library", str(library)], check=True)
+        subprocess.run(["bash", str(ROOT / "OpenTuring/export.sh"), "--library", str(library)], env=env, check=True)
     for kind, name, fixture in cases:
         consumer = work / name
         consumer.mkdir()
@@ -193,29 +326,22 @@ def check_group(work, cases, dependency_cache, git_ref, git_url):
             f'{requirement}\nlean_lib Consumer\n{PACKAGE_PATHS}')
         source = ROOT / ".github/tests" / fixture
         shutil.copyfile(source, consumer / "Consumer.lean")
-        if dependency_cache:
-            packages = consumer / ".lake/packages"
-            packages.mkdir(parents=True)
-            for dependency in json.loads((ROOT / "lake-manifest.json").read_text())["packages"]:
-                cached = dependency_cache / dependency["name"]
-                if dependency["type"] == "git" and cached.is_dir():
-                    (packages / cached.name).symlink_to(cached.resolve(), target_is_directory=True)
-        if not git_ref:
-            # Dependencies may retain builds from this exported source, but each
-            # case starts without any compiled OpenTuring component.
-            shutil.rmtree(library / ".lake/build", ignore_errors=True)
-        env = os.environ.copy()
-        env.pop("LEAN_PATH", None)
-        env.pop("LEAN_SRC_PATH", None)
-        env["MATHLIB_NO_CACHE_ON_UPDATE"] = "1"
+        if dependency_cache is not None:
+            link_pinned_git_cache(ROOT if git_ref else library, consumer, dependency_cache, env)
+        build = library / ".lake/build"
+        if not git_ref and (build.exists() or build.is_symlink()):
+            # Dependencies may retain builds; compiled OpenTuring files may not.
+            shutil.rmtree(build)
         measure_build(consumer, env, f"{kind}/{name} clean OpenTuring")
-        edges = check_artifacts(consumer, source, kind, name, env, edges)
-        measure_build(consumer, env, f"{kind}/{name} warm")
+        edges = check_artifacts(consumer, source, kind, name, env, edges, git_ref)
+        if warm:
+            measure_build(consumer, env, f"{kind}/{name} warm")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dependency-cache", type=Path)
+    parser.add_argument("--warm", action="store_true", help="also benchmark a second build after verification")
     parser.add_argument("--group", choices=[*PUBLIC_GROUPS, "public"], default="public")
     parser.add_argument("--git-url", help="URL for the tested Git checkout (defaults to the published repository)")
     parser.add_argument("--git-ref", help="test the documented Git requirement at an immutable commit")
@@ -242,4 +368,4 @@ if __name__ == "__main__":
     if temp_root.is_relative_to(ROOT):
         temp_root = ROOT.parent
     with tempfile.TemporaryDirectory(prefix="openturing-consumers-", dir=temp_root) as tmp:
-        check_group(Path(tmp), cases, args.dependency_cache, args.git_ref, args.git_url)
+        check_group(Path(tmp), cases, args.dependency_cache, args.git_ref, args.git_url, warm=args.warm)

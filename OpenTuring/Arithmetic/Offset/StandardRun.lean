@@ -12,15 +12,12 @@ open OpenTuring.Machine.Offset
 /-- Leave a terminal configuration unchanged so the arithmetic clock is total. -/
 def totalStep (table : Table format) (c : Config) : Config := (step table c).getD c
 
-def totalRun (table : Table format) : Nat → Config → Config
-  | 0, c => c
-  | n + 1, c => totalRun table n (totalStep table c)
+def totalRun (table : Table format) : Nat → Config → Config :=
+  OpenTuring.PartialRun.freeze (step table)
 
 theorem totalRun_last (table : Table format) (n : Nat) (c : Config) :
-    totalRun table (n + 1) c = totalStep table (totalRun table n c) := by
-  induction n generalizing c with
-  | zero => rfl
-  | succ n ih => exact ih (totalStep table c)
+    totalRun table (n + 1) c = totalStep table (totalRun table n c) :=
+  OpenTuring.PartialRun.freeze_succ (step table) n c
 
 noncomputable def encodeConfig (c : Config) : Nat := FFL.FirstOrder.Arithmetic.pair c.state (FFL.FirstOrder.Arithmetic.pair c.left c.right)
 
@@ -93,7 +90,7 @@ theorem modelTick_nat (table : Table format) (c : Config) :
 
 theorem atTime_nat (table : Table format) (n : Nat) : atTime table n = encodeConfig (totalRun table n (blank 0)) := by
   induction n with
-  | zero => simp [encodeConfig, totalRun, blank, FFL.FirstOrder.Arithmetic.pair]
+  | zero => simp [encodeConfig, totalRun, OpenTuring.PartialRun.freeze, blank, FFL.FirstOrder.Arithmetic.pair]
   | succ n ih => rw [atTime_succ, ih, modelTick_nat, totalRun_last]
 
 private theorem step_none_iff_row (table : Table format) (c : Config) :
@@ -101,31 +98,8 @@ private theorem step_none_iff_row (table : Table format) (c : Config) :
   cases h : OpenTuring.Machine.Offset.row table c.state (OpenTuring.Machine.Offset.bit c.right) <;> simp [step, h]
 
 theorem halts_iff_totalRun (table : Table format) (start : Config) :
-    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Offset.step table) start ↔ ∃ n, step table (totalRun table n start) = none := by
-  constructor
-  · rintro ⟨n, last, reach, stop⟩
-    have same : totalRun table n start = last := by
-      induction n generalizing start with
-      | zero =>
-        simp only [OpenTuring.PartialRun.advance, Option.some.injEq] at reach
-        exact reach
-      | succ n ih =>
-        cases h : step table start with
-        | none => simp [OpenTuring.PartialRun.advance, h] at reach
-        | some next =>
-          simp only [totalRun, totalStep, h, Option.getD_some]
-          exact ih next (by simpa [OpenTuring.PartialRun.advance, h] using reach)
-    exact ⟨n, by rw [same]; exact stop⟩
-  · rintro ⟨n, stop⟩
-    induction n generalizing start with
-    | zero => exact ⟨0, start, rfl, stop⟩
-    | succ n ih =>
-      cases h : step table start with
-      | none => exact ⟨0, start, rfl, h⟩
-      | some next =>
-        obtain ⟨m, last, reach, terminal⟩ := ih (start := next)
-          (by simpa [totalRun, totalStep, h] using stop)
-        exact ⟨m + 1, last, by simp [OpenTuring.PartialRun.advance, h, reach], terminal⟩
+    OpenTuring.PartialRun.Halts (OpenTuring.Machine.Offset.step table) start ↔ ∃ n, step table (totalRun table n start) = none :=
+  OpenTuring.PartialRun.halts_iff_freeze (step table) start
 
 /-- The arithmetic sentence says exactly that the supplied tape machine
 halts from the blank tape in the standard natural numbers. -/

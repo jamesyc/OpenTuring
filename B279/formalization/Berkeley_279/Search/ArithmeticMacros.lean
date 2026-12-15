@@ -59,171 +59,57 @@ theorem dagNd_56_zero_zeroA (np w ar d h k pl : A) :
     subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (dagNd_16_zeroA hPA np (zeroA A) w ar d h k pl) h54
   exact subExecA_nodeSeqContBrkEsc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h55 (subExecA_decCont1_zero (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA ⟨6, by decide⟩ rfl)
 
-theorem dagNd_57_step_diag_reachesA (np w ar d h pl m r_s2 : A)
-    {pref : List Bool} {k₀ tgt : Fin registerDAG.size}
-    (hsub : ProgramTree.subtree registerDAG pref = some registerNode_57)
-    (hloc : registerDAG.locate pref 0 = some k₀.val)
-    (_htgt : ProgramTree.exitTarget registerDAG pref .norm = some tgt) :
-    ∀ c t_c k_c : A, addA A t_c c = succA A m →
-      SubReachesRegsA A k₀ tgt
-        (registers np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
-      SubReachesRegsA A k₀ tgt
-        (registers np t_c w ar d h c k_c pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
-  intro c t_c k_c hsum hnext
-  have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun c => ∀ t_c k_c : A, addA A t_c c = succA A m →
-      SubReachesRegsA A k₀ tgt
-        (registers np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
-      SubReachesRegsA A k₀ tgt
-        (registers np t_c w ar d h c k_c pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl))) (arguments 0)) := by
-    apply FiniteDefinable.all
-    apply FiniteDefinable.all
-    have hfc : FiniteDefinableFunction L_arith A (fun xs : Fin 3 → A => xs 0) := .proj 0
-    have hft : FiniteDefinableFunction L_arith A (fun xs : Fin 3 → A => xs 1) := .proj 1
-    have hfk : FiniteDefinableFunction L_arith A (fun xs : Fin 3 → A => xs 2) := .proj 2
-    have heq := (definable_add.app₂ hft hfc).eq (FiniteDefinableFunction.const (succA A m))
-    have hr1 := subReaches_registers_defined hPA k₀ tgt
-      (FiniteDefinableFunction.const np) (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.const w)
-      (FiniteDefinableFunction.const ar) (FiniteDefinableFunction.const d) (FiniteDefinableFunction.const h)
-      (FiniteDefinableFunction.const m) (definable_succ.comp (definable_add.app₂ hfk hfc))
-      (FiniteDefinableFunction.const pl)
-      (FiniteDefinableFunction.const np) (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.const w)
-      (FiniteDefinableFunction.const ar) (FiniteDefinableFunction.const d) (FiniteDefinableFunction.const h)
-      (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.const r_s2) (FiniteDefinableFunction.const pl)
-    have hr2 := subReaches_registers_defined hPA k₀ tgt
-      (FiniteDefinableFunction.const np) hft (FiniteDefinableFunction.const w)
-      (FiniteDefinableFunction.const ar) (FiniteDefinableFunction.const d) (FiniteDefinableFunction.const h)
-      hfc hfk (FiniteDefinableFunction.const pl)
-      (FiniteDefinableFunction.const np) (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.const w)
-      (FiniteDefinableFunction.const ar) (FiniteDefinableFunction.const d) (FiniteDefinableFunction.const h)
-      (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.const r_s2) (FiniteDefinableFunction.const pl)
-    exact heq.imp (hr1.imp hr2)
-  refine (pa_induction hPA (P := fun c => ∀ t_c k_c : A, addA A t_c c = succA A m →
-      SubReachesRegsA A k₀ tgt
-        (registers np (zeroA A) w ar d h m (succA A (addA A k_c c)) pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) →
-      SubReachesRegsA A k₀ tgt
-        (registers np t_c w ar d h c k_c pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl)) hP ?_ ?_) c t_c k_c hsum hnext
-  · intro t' k' htc hnx
-    rw [(basicLaws_of_model hPA).add_zero] at htc hnx
-    have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np t' w ar d h (zeroA A) k' pl) .norm
-        (registers np (succA A t') w ar d h (zeroA A) k' pl) := by
-      dsimp only [Berkeley_279.Search.registers]
-      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (zeroA A), k', pl⟩ (succA A t'))]
-      exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
-    have h54 := dagNd_54_runsA hPA np w ar d h k' pl (succA A t') (zeroA A)
-    rw [pa_zero_add hPA] at h54
-    have h55 : SubExecA registerDAG (fun _ => .halt) A registerNode_55 (registers np (succA A t') w ar d h (zeroA A) k' pl) .norm
-        (registers np (zeroA A) w ar d h (succA A t') k' pl) :=
-      subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (dagNd_16_zeroA hPA np (succA A t') w ar d h k' pl) h54
-    have hdec6 : SubExecA registerDAG (fun _ => .halt) A registerNode_38 (registers np (zeroA A) w ar d h (succA A t') k' pl) (.cont 1)
-        (registers np (zeroA A) w ar d h t' k' pl) := by
-      dsimp only [Berkeley_279.Search.registers]
-      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (succA A t'), k', pl⟩ t')]
-      exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
-    have h56s : SubExecA registerDAG (fun _ => .halt) A registerNode_56 (registers np (zeroA A) w ar d h t' k' pl) (.cont 1)
-        (registers np (zeroA A) w ar d h m (succA A k') pl) := by
-      rw [htc]
-      exact dagNd_56_step_succA hPA np (zeroA A) w ar d h m k' pl
-    have h56_full :
-      SubExecA registerDAG (fun _ => .halt) A registerNode_56 (registers np (succA A t') w ar d h (zeroA A) k' pl) (.cont 1)
-        (registers np (zeroA A) w ar d h m (succA A k') pl) :=
-      subExecA_nodeSeqContLoop (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h55 hdec6 h56s
-    have hloop := subReachesRegsA_nodeLoop hPA hinc1 h56_full hsub hloc
-    exact subReachesRegsA_trans hPA hloop hnx
-  · intro c' ihc t' k' htc hnx
-    have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np t' w ar d h (succA A c') k' pl) .norm
-        (registers np (succA A t') w ar d h (succA A c') k' pl) := by
-      dsimp only [Berkeley_279.Search.registers]
-      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, t', w, ar, d, h, (succA A c'), k', pl⟩ (succA A t'))]
-      exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
-    have h56s := dagNd_56_step_succA hPA np (succA A t') w ar d h c' k' pl
-    have hloop := subReachesRegsA_nodeLoop hPA hinc1 h56s hsub hloc
-    have htc' : addA A (succA A t') c' = succA A m := by
-      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact htc
-    have hnx' : SubReachesRegsA A k₀ tgt
-        (registers np (zeroA A) w ar d h m (succA A (addA A (succA A k') c')) pl)
-        (registers np (zeroA A) w ar d h (zeroA A) r_s2 pl) := by
-      rw [pa_succ_add hPA, ← (basicLaws_of_model hPA).add_succ]; exact hnx
-    exact subReachesRegsA_trans hPA hloop (ihc (succA A t')
-      (succA A k') htc' hnx')
+/-- With a zero second coordinate the right subtree transfers the incremented
+top back to scratch, consumes the extra unit, and resumes at the axis. -/
+private theorem dagNd_56_reset (np w ar d h pl x k : A)
+    {ex : ProgramTree.Exit} {out : Fin registerCount → A}
+    (rest : SubExecA registerDAG (fun _ => .halt) A registerNode_56
+      (registers np (zeroA A) w ar d h x k pl) ex out) :
+    SubExecA registerDAG (fun _ => .halt) A registerNode_56
+      (registers np (succA A x) w ar d h (zeroA A) k pl) ex out := by
+  have moved := dagNd_54_runsA hPA np w ar d h k pl (succA A x) (zeroA A)
+  rw [pa_zero_add hPA] at moved
+  have left := subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) (n := 4) hPA
+    (dagNd_16_zeroA hPA np (succA A x) w ar d h k pl) moved
+  have right : SubExecA registerDAG (fun _ => .halt) A registerNode_38
+      (registers np (zeroA A) w ar d h (succA A x) k pl) (.cont 1)
+      (registers np (zeroA A) w ar d h x k pl) := by
+    dsimp only [registers]
+    rw [← Registers.assembleTotal_set registerPlacement registerPlacement_covers
+      .scratch₁ ⟨np, zeroA A, w, ar, d, h, succA A x, k, pl⟩ x]
+    exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
+  exact subExecA_nodeSeqContLoop (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA left right rest
 
 /-- `PAIR_CORE_5` (`registerNode_57`) inside `A ⊨ PA`: `(t, s1, k) → (0, 0, k + pairC A t s1)`. -/
 theorem dagNd_57_runsA (np w ar d h pl : A) :
     ∀ t s1 k : A, SubExecA registerDAG (fun _ => .halt) A registerNode_57 (registers np t w ar d h s1 k pl) .norm
       (registers np (zeroA A) w ar d h (zeroA A) (addA A k (pairC A t s1)) pl) := by
-  intro t s1 k pref k₀ hsub hloc tgt htgt
-  rw [← subReachesRegsA_iff hPA]
-  have hP : FiniteDefinable L_arith A (fun arguments : Fin 1 → A => ((fun S => ∀ t0 s10 k0 : A, addA A t0 s10 = S →
-      SubReachesRegsA A k₀ tgt
-        (registers np t0 w ar d h s10 k0 pl)
-        (registers np (zeroA A) w ar d h (zeroA A) (addA A k0 (pairC A t0 s10)) pl))) (arguments 0)) := by
-    apply FiniteDefinable.all
-    apply FiniteDefinable.all
-    apply FiniteDefinable.all
-    have hS : FiniteDefinableFunction L_arith A (fun xs : Fin 4 → A => xs 0) := .proj 0
-    have hft : FiniteDefinableFunction L_arith A (fun xs : Fin 4 → A => xs 1) := .proj 1
-    have hfs1 : FiniteDefinableFunction L_arith A (fun xs : Fin 4 → A => xs 2) := .proj 2
-    have hfk : FiniteDefinableFunction L_arith A (fun xs : Fin 4 → A => xs 3) := .proj 3
-    have heq := (definable_add.app₂ hft hfs1).eq hS
-    have hpc := (pa_definableFun2_pairC hPA).app₂ hft hfs1
-    have hr := subReaches_registers_defined hPA k₀ tgt
-      (FiniteDefinableFunction.const np) hft (FiniteDefinableFunction.const w) (FiniteDefinableFunction.const ar)
-      (FiniteDefinableFunction.const d) (FiniteDefinableFunction.const h) hfs1 hfk (FiniteDefinableFunction.const pl)
-      (FiniteDefinableFunction.const np) (FiniteDefinableFunction.const (zeroA A)) (FiniteDefinableFunction.const w)
-      (FiniteDefinableFunction.const ar) (FiniteDefinableFunction.const d) (FiniteDefinableFunction.const h)
-      (FiniteDefinableFunction.const (zeroA A)) (definable_add.app₂ hfk hpc) (FiniteDefinableFunction.const pl)
-    exact heq.imp hr
-  refine (pa_induction hPA (P := fun S => ∀ t0 s10 k0 : A, addA A t0 s10 = S →
-      SubReachesRegsA A k₀ tgt
-        (registers np t0 w ar d h s10 k0 pl)
-        (registers np (zeroA A) w ar d h (zeroA A) (addA A k0 (pairC A t0 s10)) pl)) hP ?_ ?_) (addA A t s1) t s1 k rfl
-  · intro t0 s10 k0 h0
-    rcases (pa_add_eq_zero_iff hPA).mp h0 with ⟨rfl, rfl⟩
-    have hinc1 : SubExecA registerDAG (fun _ => .halt) A registerNode_52 (registers np (zeroA A) w ar d h (zeroA A) k0 pl) .norm
-        (registers np (ofNatA A 1) w ar d h (zeroA A) k0 pl) := by
-      dsimp only [Berkeley_279.Search.registers]
-      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .top ⟨np, (zeroA A), w, ar, d, h, (zeroA A), k0, pl⟩ (ofNatA A 1))]
-      exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
-    have h54 := dagNd_54_runsA hPA np w ar d h k0 pl (ofNatA A 1) (zeroA A)
-    rw [pa_zero_add hPA] at h54
-    have h55 : SubExecA registerDAG (fun _ => .halt) A registerNode_55 (registers np (ofNatA A 1) w ar d h (zeroA A) k0 pl) .norm
-        (registers np (zeroA A) w ar d h (ofNatA A 1) k0 pl) :=
-      subExecA_nodeSeqNorm (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (dagNd_16_zeroA hPA np (ofNatA A 1) w ar d h k0 pl) h54
-    have hdec6 : SubExecA registerDAG (fun _ => .halt) A registerNode_38 (registers np (zeroA A) w ar d h (ofNatA A 1) k0 pl) (.cont 1)
-        (registers np (zeroA A) w ar d h (zeroA A) k0 pl) := by
-      dsimp only [Berkeley_279.Search.registers]
-      rw [← (OpenTuring.Calculus.CGB2.Registers.assembleTotal_set Berkeley_279.Search.registerPlacement Berkeley_279.Search.registerPlacement_covers .scratch₁ ⟨np, (zeroA A), w, ar, d, h, (ofNatA A 1), k0, pl⟩ (zeroA A))]
-      exact subExecA_decCont1_succ (root := registerDAG) (wellFormed := registerDAG_wellFormed) (resolved := registerDAG_instruction id) hPA rfl
-    have hcp0 : pairC A (zeroA A) (zeroA A) = zeroA A := by
-      change cPairA A (zeroA A) (zeroA A) = zeroA A
-      simp [cPairA, (basicLaws_of_model hPA).add_zero, pa_tri_zero hPA]
-    rw [hcp0, (basicLaws_of_model hPA).add_zero]
-    exact subReachesRegsA_of_subExecA hPA
-      (subExecA_nodeSeqContBrk1 (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA hinc1
-        (subExecA_nodeSeqContLoop (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA h55 hdec6 (dagNd_56_zero_zeroA hPA np w ar d h k0 pl)))
-      hsub hloc htgt
-  · intro m ih t0 s10 k0 hsum
-    have ih' := ih (zeroA A) m (succA A (addA A k0 s10)) (pa_zero_add hPA m)
-    have hcp_eq : addA A (succA A (addA A k0 s10)) (pairC A (zeroA A) m) =
-        addA A k0 (pairC A t0 s10) := by
-      change addA A (succA A (addA A k0 s10)) (addA A (triA A (addA A m (zeroA A))) m) =
-        addA A k0 (addA A (triA A (addA A s10 t0)) s10)
-      rw [(basicLaws_of_model hPA).add_zero, pa_add_comm hPA s10 t0, hsum, pa_tri_succ hPA]
-      calc addA A (succA A (addA A k0 s10)) (addA A (triA A m) m)
-          = succA A (addA A (addA A k0 s10) (addA A (triA A m) m)) := pa_succ_add hPA _ _
-        _ = addA A (addA A k0 s10) (succA A (addA A (triA A m) m)) := ((basicLaws_of_model hPA).add_succ _ _).symm
-        _ = addA A (addA A k0 s10) (addA A (triA A m) (succA A m)) := by rw [← (basicLaws_of_model hPA).add_succ]
-        _ = addA A k0 (addA A s10 (addA A (triA A m) (succA A m))) := pa_add_assoc hPA _ _ _
-        _ = addA A k0 (addA A (addA A (triA A m) (succA A m)) s10) := by
-            rw [pa_add_comm hPA s10 _]
-    rw [hcp_eq] at ih'
-    exact dagNd_57_step_diag_reachesA hPA np w ar d h pl m (addA A k0 (pairC A t0 s10))
-      hsub hloc htgt s10 t0 k0 hsum ih'
+  have inc (x y k : A) : SubExecA registerDAG (fun _ => .halt) A registerNode_52
+      (registers np x w ar d h y k pl) .norm
+      (registers np (succA A x) w ar d h y k pl) := by
+    dsimp only [registers]
+    rw [← Registers.assembleTotal_set registerPlacement registerPlacement_covers
+      .top ⟨np, x, w, ar, d, h, y, k, pl⟩ (succA A x)]
+    exact subExecA_inc (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA ⟨1, by decide⟩ _
+  refine OpenTuring.RegisterMachine.ModelTree.Loops.pair
+    (root := registerDAG) (fallback := fun _ => .halt) (size := 6)
+    (l := registerNode_52) (r := registerNode_56) hPA registerDAG_wellFormed
+    (fun x y k => registers np x w ar d h y k pl) ?_ ?_ inc ?_ ?_
+  · intro f g u hf hg hu reg
+    match reg with
+    | ⟨1, _⟩ => exact hf
+    | ⟨6, _⟩ => exact hg
+    | ⟨7, _⟩ => exact hu
+    | ⟨0, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨8, _⟩ => exact .const _
+  · intro k
+    exact subExecA_nodeSeqContBrk1 (root := registerDAG) (wellFormed := registerDAG_wellFormed) hPA (inc _ _ k)
+      (dagNd_56_reset hPA np w ar d h pl (zeroA A) k
+        (dagNd_56_zero_zeroA hPA np w ar d h k pl))
+  · intro y k
+    exact dagNd_56_reset hPA np w ar d h pl (succA A y) k
+      (dagNd_56_step_succA hPA np (zeroA A) w ar d h y k pl)
+  · intro x y k
+    exact dagNd_56_step_succA hPA np (succA A x) w ar d h y k pl
 
 theorem dagNd_59_runsA (np t w a d h pl : A) :
     SubExecA registerDAG (fun _ => .halt) A registerNode_59 (registers np t w a d h (zeroA A) (zeroA A) pl) .norm

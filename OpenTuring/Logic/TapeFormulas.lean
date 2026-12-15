@@ -1,5 +1,5 @@
 module
-public import OpenTuring.Logic.SetScope
+public import OpenTuring.Logic.Membership.CompactNumeral
 public import OpenTuring.Logic.History
 
 open OpenTuring.Logic.Membership
@@ -31,6 +31,13 @@ def leftMove (write head : Bool) (s t : Levels) (tail : Nat) : UncheckedSetFormu
 def move (read write right : Bool) (next : Nat) (s t : Levels) : UncheckedSetFormula :=
   someSet fun tail =>
     allOf [bitCons read tail s.right, numeral next t.state,
+      if right then both (bitCons write s.left t.left) (eq t.right tail)
+      else either (leftMove write false s t tail) (leftMove write true s t tail)]
+
+/-- Keep the tape operation unchanged; print the destination label by guarded doubling. -/
+def moveCompact (read write right : Bool) (next : Nat) (s t : Levels) : UncheckedSetFormula :=
+  someSet fun tail =>
+    allOf [bitCons read tail s.right, compactNumeral next t.state,
       if right then both (bitCons write s.left t.left) (eq t.right tail)
       else either (leftMove write false s t tail) (leftMove write true s t tail)]
 
@@ -80,6 +87,15 @@ theorem holds_move (read write right : Bool) (next : Nat) {s t : Levels}
       · exact ⟨tail, hr, hn, Or.inl ⟨left, middle, h₁, h₂, h₃, h₄⟩⟩
       · exact ⟨tail, hr, hn, Or.inr ⟨left, middle, h₁, h₂, h₃, h₄⟩⟩
 
+theorem holds_moveCompact (read write right : Bool) (next : Nat) {s t : Levels}
+    (hs : inScope d s) (ht : inScope d t) :
+    holds E (moveCompact read write right next s t) d env default ↔
+      OpenTuring.Logic.FirstOrder.Internal.Move E read write right next (levelValue env s) (levelValue env t) := by
+  refine Iff.trans ?_ (holds_move (default := default) read write right next hs ht)
+  have hq := ht.1
+  simp (disch := omega) only [moveCompact, move, holds_someSet, allOf, holds_both,
+    holds_compactNumeral, holds_numeral]
+
 theorem scope_configCode {d : Nat} {c : Levels} {code : Nat}
     (hc : inScope d c) (hp : code < d) : Scoped d (configCode c code) := by
   obtain ⟨hq, hl, hr⟩ := hc
@@ -102,6 +118,17 @@ theorem scope_move (read write right : Bool) (next : Nat) {d : Nat} {s t : Level
   cases right <;>
     simp (disch := omega) only [move, allOf, scope_someSet, scope_both, scope_either,
       scope_bitCons, scope_numeral, scope_eq, scope_neg, scope_falsity, scope_leftMove _ _ hs' ht',
+      Bool.false_eq_true, ↓reduceIte, and_self]
+
+theorem scope_moveCompact (read write right : Bool) (next : Nat) {d : Nat} {s t : Levels}
+    (hs : inScope d s) (ht : inScope d t) : Scoped d (moveCompact read write right next s t) := by
+  obtain ⟨hsq, hsl, hsr⟩ := hs
+  obtain ⟨htq, htl, htr⟩ := ht
+  have hs' : inScope (d + 1) s := by unfold inScope; omega
+  have ht' : inScope (d + 1) t := by unfold inScope; omega
+  cases right <;>
+    simp (disch := omega) only [moveCompact, allOf, scope_someSet, scope_both, scope_either,
+      scope_bitCons, scope_compactNumeral, scope_eq, scope_neg, scope_falsity, scope_leftMove _ _ hs' ht',
       Bool.false_eq_true, ↓reduceIte, and_self]
 
 end UncheckedSetFormula

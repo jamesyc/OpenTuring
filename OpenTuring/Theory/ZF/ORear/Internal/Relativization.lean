@@ -4,6 +4,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 public import OpenTuring.Theory.ZF.ORear.Internal.AxiomRenaming
+public import OpenTuring.ClassicalProof.Arithmetic.Internal.CGB2Code
 public import OpenTuring.ClassicalProof.Arithmetic.Internal.ProofTransform
 public import OpenTuring.ClassicalProof.Arithmetic.CertificateVerification
 public import OpenTuring.Theory.ZF.ORear.Internal.Axioms
@@ -27,7 +28,7 @@ theorem pam_nat_lt {j k : ℕ} (h : j < k) : (j : PAM M) < (k : PAM M) :=
   natCast_lt_iff.mpr h
 
 theorem pam_nat_ne {j k : ℕ} (h : j ≠ k) : (j : PAM M) ≠ (k : PAM M) :=
-  fun e ↦ h (natCast_inj_pam.mp e)
+  PAM.natCast_ne h
 
 theorem pam_add_nat_lt_add (a : PAM M) {j k : ℕ} (h : j < k) :
     a + (j : PAM M) < a + (k : PAM M) :=
@@ -138,21 +139,11 @@ theorem fListHasA_tail_eq_one {x y xs : PAM M} (h : fListHasA x xs = 1) :
   rw [fListHasA_cons, bOrA_eq_one_iff]
   exact Or.inr (by rw [h]; exact one_ne_zero_pam)
 
-theorem fstC_pam_eq (z : PAM M) : fstC (PAM M) z = (mUnpair z).2 := by
-  have hre : pairC (PAM M) (fstC (PAM M) z) (sndC (PAM M) z) = z :=
-    pa_pairC_unpairC pam_models_PA z
-  rw [pairC_pam_eq] at hre
-  have heq : mPair (sndC (PAM M) z) (fstC (PAM M) z) = mPair (mUnpair z).1 (mUnpair z).2 :=
-    hre.trans (mPair_mUnpair z).symm
-  exact (mPair_injective heq).2
+theorem fstC_pam_eq (z : PAM M) : fstC (PAM M) z = (mUnpair z).2 :=
+  congrArg Prod.snd (cUnpairA_pam_eq z)
 
-theorem sndC_pam_eq (z : PAM M) : sndC (PAM M) z = (mUnpair z).1 := by
-  have hre : pairC (PAM M) (fstC (PAM M) z) (sndC (PAM M) z) = z :=
-    pa_pairC_unpairC pam_models_PA z
-  rw [pairC_pam_eq] at hre
-  have heq : mPair (sndC (PAM M) z) (fstC (PAM M) z) = mPair (mUnpair z).1 (mUnpair z).2 :=
-    hre.trans (mPair_mUnpair z).symm
-  exact (mPair_injective heq).1
+theorem sndC_pam_eq (z : PAM M) : sndC (PAM M) z = (mUnpair z).1 :=
+  congrArg Prod.fst (cUnpairA_pam_eq z)
 
 theorem paFun_pairC {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
     (hf : PAFunN k f) (hg : PAFunN k g) :
@@ -161,23 +152,23 @@ theorem paFun_pairC {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
 
 theorem paFun_fstC {k : ℕ} {f : (Fin k → PAM M) → PAM M} (hf : PAFunN k f) :
     PAFunN k (fun xs ↦ fstC (PAM M) (f xs)) :=
-  paFunN_congr (fun xs ↦ (fstC_pam_eq (f xs)).symm) (paFun_mUnpair_snd hf)
+  CGB2Code.paFun_fstC hf
 
 theorem paFun_sndC {k : ℕ} {f : (Fin k → PAM M) → PAM M} (hf : PAFunN k f) :
     PAFunN k (fun xs ↦ sndC (PAM M) (f xs)) :=
-  paFunN_congr (fun xs ↦ (sndC_pam_eq (f xs)).symm) (paFun_mUnpair_fst hf)
+  CGB2Code.paFun_sndC hf
 
 theorem fstC_pairC_pam (x y : PAM M) : fstC (PAM M) (pairC (PAM M) x y) = x :=
-  pa_fstC_pairC pam_models_PA x y
+  CGB2Code.fstC_pairC x y
 
 theorem sndC_pairC_pam (x y : PAM M) : sndC (PAM M) (pairC (PAM M) x y) = y :=
-  pa_sndC_pairC pam_models_PA x y
+  CGB2Code.sndC_pairC x y
 
 theorem fstC_le_pam (z : PAM M) : fstC (PAM M) z ≤ z :=
-  (leA_pam_iff _ _).mp (pa_fstC_le pam_models_PA z)
+  CGB2Code.fstC_le z
 
 theorem sndC_le_pam (z : PAM M) : sndC (PAM M) z ≤ z :=
-  (leA_pam_iff _ _).mp (pa_sndC_le pam_models_PA z)
+  CGB2Code.sndC_le z
 
 theorem left_le_pairC_pam (x y : PAM M) : x ≤ pairC (PAM M) x y :=
   (leA_pam_iff _ _).mp (pa_left_le_pairC pam_models_PA x y)
@@ -193,11 +184,6 @@ theorem pairC_eq_zero_iff_pam (x y : PAM M) : pairC (PAM M) x y = 0 ↔ x = 0 �
   · rintro ⟨rfl, rfl⟩
     rw [pairC_pam_eq, mPair_zero_zero]
 
-private theorem mul_four_le_of_div4 (c : PAM M) : 4 * (c / 4) ≤ c := by
-  have hdm := div_add_mod_pam c (4 : PAM M)
-  have hle : 4 * (c / 4) ≤ 4 * (c / 4) + c % 4 := le_add_right_pam (4 * (c / 4)) (c % 4)
-  rwa [hdm] at hle
-
 private theorem div4_lt_of_pos {c : PAM M} (hc : 0 < c) : c / 4 < c := by
   by_cases hq : c / 4 = 0
   · rw [hq]; exact hc
@@ -212,7 +198,7 @@ private theorem div4_lt_of_pos {c : PAM M} (hc : 0 < c) : c / 4 < c := by
         rw [← hr, ← hd]
         ring
       simpa [mul_one, mul_comm] using h1
-    exact lt_of_lt_of_le hmul (mul_four_le_of_div4 c)
+    exact lt_of_lt_of_le hmul (CGB2Code.mul_four_le_of_div4 c)
 
 theorem fstC_div4_lt {c : PAM M} (hc : 0 < c) : fstC (PAM M) (c / 4) < c :=
   lt_of_le_of_lt (fstC_le_pam _) (div4_lt_of_pos hc)
@@ -220,20 +206,20 @@ theorem fstC_div4_lt {c : PAM M} (hc : 0 < c) : fstC (PAM M) (c / 4) < c :=
 theorem sndC_div4_lt {c : PAM M} (hc : 0 < c) : sndC (PAM M) (c / 4) < c :=
   lt_of_le_of_lt (sndC_le_pam _) (div4_lt_of_pos hc)
 
-theorem cFA_pam_eq : cFA (PAM M) = (2 : PAM M) := by
-  simp [cFA, ofNatA_pam]
+theorem cFA_pam_eq : cFA (PAM M) = (2 : PAM M) :=
+  cFA_pam_eqR
 
-theorem cIA_pam_eq (a b : PAM M) : cIA (PAM M) a b = 4 * pairC (PAM M) a b + 4 := by
-  simp [cIA, ofNatA_pam]
+theorem cIA_pam_eq (a b : PAM M) : cIA (PAM M) a b = 4 * pairC (PAM M) a b + 4 :=
+  cIA_pam_eqR a b
 
-theorem cMA_pam_eq (x y : PAM M) : cMA (PAM M) x y = 4 * pairC (PAM M) x y + 6 := by
-  simp [cMA, ofNatA_pam]
+theorem cMA_pam_eq (x y : PAM M) : cMA (PAM M) x y = 4 * pairC (PAM M) x y + 6 :=
+  cMA_pam_eqR x y
 
-theorem cQA_pam_eq (x a : PAM M) : cQA (PAM M) x a = 4 * pairC (PAM M) a x + 5 := by
-  simp [cQA, ofNatA_pam]
+theorem cQA_pam_eq (x a : PAM M) : cQA (PAM M) x a = 4 * pairC (PAM M) a x + 5 :=
+  cQA_pam_eqR x a
 
-theorem cEA_pam_eq (x y : PAM M) : cEA (PAM M) x y = 4 * pairC (PAM M) x y + 7 := by
-  simp [cEA, ofNatA_pam]
+theorem cEA_pam_eq (x y : PAM M) : cEA (PAM M) x y = 4 * pairC (PAM M) x y + 7 :=
+  cEA_pam_eqR x y
 
 private theorem four_mul_add_nat_ne_zero (p : PAM M) {k : ℕ} (hk : 0 < k) :
     4 * p + (k : PAM M) ≠ 0 := by
@@ -268,55 +254,29 @@ theorem left_le_cQA (d a : PAM M) : d ≤ cQA (PAM M) d a :=
 theorem right_le_cQA (d a : PAM M) : a ≤ cQA (PAM M) d a :=
   (leA_pam_iff _ _).mp (pa_right_le_cQ pam_models_PA d a)
 
-private theorem le_four_mul_self (x : PAM M) : x ≤ 4 * x := by
-  have h : x * 1 ≤ x * 4 := by
-    have h14 : (1 : PAM M) ≤ (4 : PAM M) := by
-      simpa using natCast_le_iff.mpr (by decide : 1 ≤ 4)
-    rcases h14 with ⟨d, hd⟩
-    refine ⟨x * d, ?_⟩
-    rw [← hd]; ring
-  simpa [mul_one, mul_comm] using h
+theorem left_lt_cMA (x y : PAM M) : x < cMA (PAM M) x y :=
+  (CGB2Code.fields_lt (CGB2Code.decode_cM x y)).1
 
-private theorem lt_four_mul_add_nat {x p : PAM M} (hx : x ≤ p) {k : ℕ} (hk : 0 < k) :
-    x < 4 * p + (k : PAM M) := by
-  have hlt : 4 * p < 4 * p + (k : PAM M) := by
-    simpa using pam_add_nat_lt_add (4 * p) hk
-  exact lt_of_le_of_lt (le_trans hx (le_four_mul_self _)) hlt
+theorem right_lt_cMA (x y : PAM M) : y < cMA (PAM M) x y :=
+  (CGB2Code.fields_lt (CGB2Code.decode_cM x y)).2
 
-theorem left_lt_cMA (x y : PAM M) : x < cMA (PAM M) x y := by
-  rw [cMA_pam_eq]; simpa using lt_four_mul_add_nat (left_le_pairC_pam x y) (k := 6) (by decide)
+theorem left_lt_cQA (d a : PAM M) : d < cQA (PAM M) d a :=
+  (CGB2Code.fields_lt (CGB2Code.decode_cQ d a)).2
 
-theorem right_lt_cMA (x y : PAM M) : y < cMA (PAM M) x y := by
-  rw [cMA_pam_eq]; simpa using lt_four_mul_add_nat (right_le_pairC_pam x y) (k := 6) (by decide)
+theorem right_lt_cQA (d a : PAM M) : a < cQA (PAM M) d a :=
+  (CGB2Code.fields_lt (CGB2Code.decode_cQ d a)).1
 
-theorem left_lt_cQA (d a : PAM M) : d < cQA (PAM M) d a := by
-  rw [cQA_pam_eq]; simpa using lt_four_mul_add_nat (right_le_pairC_pam a d) (k := 5) (by decide)
+theorem left_lt_cEA (x y : PAM M) : x < cEA (PAM M) x y :=
+  (CGB2Code.fields_lt (CGB2Code.decode_cE x y)).1
 
-theorem right_lt_cQA (d a : PAM M) : a < cQA (PAM M) d a := by
-  rw [cQA_pam_eq]; simpa using lt_four_mul_add_nat (left_le_pairC_pam a d) (k := 5) (by decide)
-
-theorem left_lt_cEA (x y : PAM M) : x < cEA (PAM M) x y := by
-  rw [cEA_pam_eq]; simpa using lt_four_mul_add_nat (left_le_pairC_pam x y) (k := 7) (by decide)
-
-theorem right_lt_cEA (x y : PAM M) : y < cEA (PAM M) x y := by
-  rw [cEA_pam_eq]; simpa using lt_four_mul_add_nat (right_le_pairC_pam x y) (k := 7) (by decide)
-
-private theorem sub4_lt_self {c : PAM M} (hc : 4 ≤ c) : c - 4 < c := by
-  have hadd : 4 + (c - 4) = c := add_sub_of_le_pam hc
-  have hlt : c - 4 < c - 4 + 4 := by
-    simpa using pam_add_nat_lt_add (c - 4) (j := 0) (k := 4) (by decide)
-  calc c - 4 < c - 4 + 4 := hlt
-    _ = 4 + (c - 4) := add_comm _ _
-    _ = c := hadd
-
-private theorem sub4_div4_lt {c : PAM M} (hc : 4 ≤ c) : (c - 4) / 4 < c :=
-  lt_of_le_of_lt (le_trans (le_four_mul_self _) (mul_four_le_of_div4 _)) (sub4_lt_self hc)
+theorem right_lt_cEA (x y : PAM M) : y < cEA (PAM M) x y :=
+  (CGB2Code.fields_lt (CGB2Code.decode_cE x y)).2
 
 theorem fstC_sub4_lt {c : PAM M} (hc : 4 ≤ c) : fstC (PAM M) ((c - 4) / 4) < c :=
-  lt_of_le_of_lt (fstC_le_pam _) (sub4_div4_lt hc)
+  fstC_sub4_ltR hc
 
 theorem sndC_sub4_lt {c : PAM M} (hc : 4 ≤ c) : sndC (PAM M) ((c - 4) / 4) < c :=
-  lt_of_le_of_lt (sndC_le_pam _) (sub4_div4_lt hc)
+  sndC_sub4_ltR hc
 
 /-! ### Connective & Substitution Helpers -/
 
@@ -366,14 +326,6 @@ theorem ndProvA_topI (Ax : PAM M → Prop) (Γ : PAM M) :
     NDProvA Ax Γ (fImpA (fBotA M) (fBotA M)) :=
   ndProvA_id Ax Γ (fBotA M)
 
-private theorem ndProvA_impTrans {Ax : PAM M → Prop} {Γ φ ψ χ : PAM M}
-    (h1 : NDProvA Ax Γ (fImpA φ ψ)) (h2 : NDProvA Ax Γ (fImpA ψ χ)) :
-    NDProvA Ax Γ (fImpA φ χ) :=
-  ndProvA_impI (ndProvA_impE
-    (ndProvA_weaken (ctxSubsetA_cons_tail _ Γ) h2)
-    (ndProvA_impE (ndProvA_weaken (ctxSubsetA_cons_tail _ Γ) h1)
-      (ndProvA_hyp (ctxMemA_head φ Γ))))
-
 theorem hyp0A {Ax : PAM M → Prop} {Γ a : PAM M} :
     NDProvA Ax (fConsA a Γ) a :=
   ndProvA_hyp (ctxMemA_head a Γ)
@@ -397,15 +349,6 @@ theorem hyp4A {Ax : PAM M → Prop} {Γ a b c d e : PAM M} :
 theorem weaken1A {Ax : PAM M → Prop} {Γ a φ : PAM M}
     (d : NDProvA Ax Γ φ) : NDProvA Ax (fConsA a Γ) φ :=
   ndProvA_weaken (ctxSubsetA_cons_tail a Γ) d
-
-private theorem weakenSkip1A {Ax : PAM M → Prop} {Γ a b φ : PAM M}
-    (d : NDProvA Ax (fConsA a Γ) φ) : NDProvA Ax (fConsA a (fConsA b Γ)) φ :=
-  ndProvA_weaken (fun ψ hψ ↦ by
-    rw [ctxMemA_cons_iff] at hψ
-    rw [ctxMemA_cons_iff, ctxMemA_cons_iff]
-    rcases hψ with rfl | ht
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inr ht)) d
 
 /-! ### Exact `ZFKits` Internal Macros (`fSubA`, `fRegOnA`, `fIsHierA`, `fWFA`) -/
 

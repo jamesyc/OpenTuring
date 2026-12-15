@@ -8,7 +8,7 @@ open OpenTuring.Arithmetic.InternalTrace (Chain)
 namespace OpenTuring.Equational.SearchProgram
 
 open OpenTuring.Calculus.RelationEquations
-open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Pattern Equation equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -26,14 +26,9 @@ theorem modelSubstitution_definable : 𝚺ᴬ₁-Predicate (ModelSubstitution (M
 def modelMatch (p : Pattern) (values front rest word : M) : Prop :=
   word = contextWord front (modelTemplate values p) rest
 
-def modelInstance (e : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) (old new : M) : Prop :=
-  ∃ values front rest : M, ModelSubstitution values ∧
-    ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
-      (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
-
 theorem modelMatch_definable (p : Pattern) : 𝚺ᴬ₁-Relation₄ (modelMatch (M := M) p) := by
-  letI : 𝚺ᴬ₁-Function₁ (fun v : M => modelTemplate v p) := modelTemplate_definable p
-  letI : 𝚺ᴬ₁-Function₃ (contextWord (M := M)) := contextWord_definable
+  let : 𝚺ᴬ₁-Function₁ (fun v : M => modelTemplate v p) := modelTemplate_definable p
+  let : 𝚺ᴬ₁-Function₃ (contextWord (M := M)) := contextWord_definable
   have value : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 3 → M => modelTemplate (v 0) p) :=
     Bounding.HierarchySymbol.DefinableFunction₁.comp (F := fun u => modelTemplate u p) (.var 0)
   have word : 𝚺ᴬ₁-Function₃ (fun (v l r : M) => contextWord l (modelTemplate v p) r) :=
@@ -42,12 +37,24 @@ theorem modelMatch_definable (p : Pattern) : 𝚺ᴬ₁-Relation₄ (modelMatch 
       v 0 = contextWord (v 2) (modelTemplate (v 1) p) (v 3)) := word
   exact graph.retraction (![3,0,1,2] : Fin 4 → Fin 4)
 
-theorem modelInstance_definable (e : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (modelInstance (M := M) e) := by
-  have values := modelSubstitution_definable (M := M)
+/-! Contextual rewriting of coded words in IΣ₁. A guard accepts one entire
+substitution, so its four slots need not be independent. Definability of the
+guard is needed only to prove definability of the generated relations. -/
+namespace CodedRewrite
+
+variable (allowed : M → Prop)
+
+def Row (e : Equation) (old new : M) : Prop :=
+  ∃ values front rest : M, allowed values ∧
+    ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
+      (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
+
+theorem row_definable (values : 𝚺ᴬ₁-Predicate allowed) (e : Equation) :
+    𝚺ᴬ₁-Relation (Row allowed e) := by
   have lhs := modelMatch_definable (M := M) e.1
   have rhs := modelMatch_definable (M := M) e.2
   have body : 𝚺ᴬ₁.Definable (fun v : Fin 5 → M =>
-      ModelSubstitution (v 2) ∧
+      allowed (v 2) ∧
         ((modelMatch e.1 (v 2) (v 1) (v 0) (v 3) ∧ modelMatch e.2 (v 2) (v 1) (v 0) (v 4)) ∨
          (modelMatch e.2 (v 2) (v 1) (v 0) (v 3) ∧ modelMatch e.1 (v 2) (v 1) (v 0) (v 4)))) :=
     (values.retraction (fun _ => 2)).and
@@ -55,77 +62,117 @@ theorem modelInstance_definable (e : OpenTuring.Calculus.RelationEquations.Guard
         ((rhs.retraction ![2,1,0,3]).and (lhs.retraction ![2,1,0,4])))
   exact body.exs.exs.exs
 
-/-- A rewrite record includes both the context and the syntactic guard on
-the fourth substitution. All witnesses may be internal arithmetic words. -/
-def ModelRewrite (old new : M) : Prop :=
-  ∃ e ∈ equations, modelInstance e old new
+variable (rules : List Equation)
 
-theorem modelRewrite_definable : 𝚺ᴬ₁-Relation (ModelRewrite (M := M)) := by
-  have group (es : List OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) :
-      𝚺ᴬ₁-Relation (fun a b : M => ∃ e ∈ es, modelInstance e a b) := by
-    induction es with
-    | nil => simp [List.not_mem_nil]
-    | cons e rest ih =>
-      have head := modelInstance_definable (M := M) e
-      have expand : (fun a b : M => ∃ x ∈ e :: rest, modelInstance x a b) =
-          fun a b => modelInstance e a b ∨ ∃ x ∈ rest, modelInstance x a b := by
-        funext a b
-        apply propext
-        constructor
-        · rintro ⟨x,listed,val⟩
-          rcases List.mem_cons.mp listed with rfl | member
-          · exact Or.inl val
-          · exact Or.inr ⟨x,member,val⟩
-        · rintro (value | ⟨x,h,value⟩)
-          · exact ⟨e,List.mem_cons_self,value⟩
-          · exact ⟨x,List.mem_cons_of_mem _ h,value⟩
-      rw [expand]
-      definability
-  exact group equations
+def Step (old new : M) : Prop :=
+  ∃ e ∈ rules, Row allowed e old new
 
-theorem modelRewrite_symm {s t : M} (run : ModelRewrite s t) : ModelRewrite t s := by
+theorem step_definable (values : 𝚺ᴬ₁-Predicate allowed) :
+    𝚺ᴬ₁-Relation (Step allowed rules) := by
+  unfold Step
+  induction rules with
+  | nil => simp [List.not_mem_nil]
+  | cons e rest ih =>
+    have head := row_definable allowed values e
+    simp only [List.mem_cons, or_and_right, exists_or, exists_eq_left]
+    definability
+
+variable {allowed rules}
+
+theorem Step.symm {s t : M} (run : Step allowed rules s t) : Step allowed rules t s := by
   obtain ⟨e,inTable,v,p,q,good,direction⟩ := run
   exact ⟨e,inTable,v,p,q,good,direction.elim (fun h => .inr h.symm) (fun h => .inl h.symm)⟩
 
-theorem modelRewrite_context {s t : M} (run : ModelRewrite s t) (front rest : M) :
-    ModelRewrite (contextWord front s rest) (contextWord front t rest) := by
+theorem Step.context {s t : M} (run : Step allowed rules s t) (front rest : M) :
+    Step allowed rules (contextWord front s rest) (contextWord front t rest) := by
   obtain ⟨e,inTable,v,p,q,good,direction⟩ := run
   refine ⟨e,inTable,v,appendVector front p,appendVector q rest,good,?_⟩
-  simp only [modelMatch] at direction
-  simp only [modelMatch]
+  simp only [modelMatch] at direction ⊢
   rcases direction with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   · apply Or.inl
     simp [contextWord,appendVector_assoc]
   · apply Or.inr
     simp [contextWord,appendVector_assoc]
 
-def ModelDerives (old new : M) : Prop := ∃ n : M, Chain ModelRewrite n old new
+variable (allowed rules)
 
-theorem modelDerives_definable : 𝚺ᴬ₁-Relation (ModelDerives (M := M)) := by
-  have step := modelRewrite_definable (M := M)
-  unfold ModelDerives Chain
+/-- The length and trace are internal to the model, not external Lean lists. -/
+def Derives (old new : M) : Prop := ∃ n : M, Chain (Step allowed rules) n old new
+
+theorem derives_definable (values : 𝚺ᴬ₁-Predicate allowed) :
+    𝚺ᴬ₁-Relation (Derives allowed rules) := by
+  have step := step_definable allowed rules values
+  unfold Derives Chain
   definability
 
-theorem ModelDerives.refl (s : M) : ModelDerives s s := ⟨0,Chain.refl _ _⟩
+variable {allowed rules}
 
-theorem ModelDerives.single {s t : M} (step : ModelRewrite s t) : ModelDerives s t :=
+theorem Derives.refl (s : M) : Derives allowed rules s s := ⟨0,Chain.refl _ _⟩
+
+theorem Derives.single {s t : M} (step : Step allowed rules s t) : Derives allowed rules s t :=
   ⟨1,Chain.single step⟩
 
-theorem ModelDerives.trans {s t u : M} (first : ModelDerives s t) (last : ModelDerives t u) :
-    ModelDerives s u := by
+theorem Derives.trans {s t u : M} (first : Derives allowed rules s t) (last : Derives allowed rules t u) :
+    Derives allowed rules s u := by
   obtain ⟨n,path⟩ := first
   obtain ⟨m,rest⟩ := last
   exact ⟨n+m,path.trans rest⟩
 
-theorem ModelDerives.symm {s t : M} (run : ModelDerives s t) : ModelDerives t s := by
+theorem Derives.symm {s t : M} (run : Derives allowed rules s t) : Derives allowed rules t s := by
   obtain ⟨n,trace⟩ := run
-  exact ⟨n,trace.reverse (fun _ _ => modelRewrite_symm)⟩
+  exact ⟨n,trace.reverse (fun _ _ => Step.symm)⟩
 
-theorem ModelDerives.context {s t : M} (run : ModelDerives s t) (front rest : M) :
-    ModelDerives (contextWord front s rest) (contextWord front t rest) := by
+theorem Derives.context {s t : M} (run : Derives allowed rules s t) (front rest : M) :
+    Derives allowed rules (contextWord front s rest) (contextWord front t rest) := by
   obtain ⟨n,trace⟩ := run
   let translate := fun v : M => contextWord front v rest
   have graph : 𝚺ᴬ₁-Function₁ translate := by unfold translate contextWord; definability
-  exact ⟨n,Chain.map trace translate graph (fun _ _ step => modelRewrite_context step front rest)⟩
+  exact ⟨n,Chain.map trace translate graph (fun _ _ step => Step.context step front rest)⟩
+
+end CodedRewrite
+
+def modelInstance (e : Equation) (old new : M) : Prop :=
+  CodedRewrite.Row ModelSubstitution e old new
+
+theorem modelInstance_definable (e : Equation) :
+    𝚺ᴬ₁-Relation (modelInstance (M := M) e) :=
+  CodedRewrite.row_definable _ modelSubstitution_definable e
+
+/-- The standard equation table with the four closed-vector checks. -/
+def ModelRewrite (old new : M) : Prop :=
+  CodedRewrite.Step ModelSubstitution equations old new
+
+theorem modelRewrite_definable : 𝚺ᴬ₁-Relation (ModelRewrite (M := M)) :=
+  CodedRewrite.step_definable _ _ modelSubstitution_definable
+
+theorem modelRewrite_symm {s t : M} (run : ModelRewrite s t) : ModelRewrite t s :=
+  CodedRewrite.Step.symm run
+
+theorem modelRewrite_context {s t : M} (run : ModelRewrite s t) (front rest : M) :
+    ModelRewrite (contextWord front s rest) (contextWord front t rest) :=
+  CodedRewrite.Step.context run front rest
+
+def ModelDerives (old new : M) : Prop :=
+  CodedRewrite.Derives ModelSubstitution equations old new
+
+theorem modelDerives_definable : 𝚺ᴬ₁-Relation (ModelDerives (M := M)) :=
+  CodedRewrite.derives_definable _ _ modelSubstitution_definable
+
+theorem ModelDerives.refl (s : M) : ModelDerives s s :=
+  CodedRewrite.Derives.refl s
+
+theorem ModelDerives.single {s t : M} (step : ModelRewrite s t) : ModelDerives s t :=
+  CodedRewrite.Derives.single step
+
+theorem ModelDerives.trans {s t u : M} (first : ModelDerives s t) (last : ModelDerives t u) :
+    ModelDerives s u :=
+  CodedRewrite.Derives.trans first last
+
+theorem ModelDerives.symm {s t : M} (run : ModelDerives s t) : ModelDerives t s :=
+  CodedRewrite.Derives.symm run
+
+theorem ModelDerives.context {s t : M} (run : ModelDerives s t) (front rest : M) :
+    ModelDerives (contextWord front s rest) (contextWord front t rest) :=
+  CodedRewrite.Derives.context run front rest
 
 end OpenTuring.Equational.SearchProgram

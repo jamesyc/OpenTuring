@@ -28,9 +28,6 @@ variable {height κ W X U graph : V}
 local notation "Point" => ConstructiblePoint X
 local notation "E" => (fun (a b : Point) => a ∈ b)
 
-private theorem Representative.admissible (f : Representative X) : Admissible X f.graph.val :=
-  (representative_eval X _).mpr ⟨f, rfl⟩
-
 private theorem Witness.representative_value_exists (w : Witness height κ W X U graph) (f : Representative X) :
     ∃! y, RelativeConstructible X y ∧ ValueAt X U f.graph.val y :=
   ((realizes_ultrapower_eval X U).mp w.collapse).1 _ f.admissible

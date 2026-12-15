@@ -1,7 +1,7 @@
 module
 public import OpenTuring.Arithmetic.OmegaZFC
 public import OpenTuring.Calibration.Filters.ModelRecovery
-public import OpenTuring.SetTheory.Classes.ActiveSets
+public import OpenTuring.Theory.ZF.Adapters.RecoveredZFC
 public import OpenTuring.Calibration.Interpretation.ReadFilterArithmetic
 
 open OpenTuring.Logic.Membership
@@ -21,8 +21,8 @@ theorem graphTheory_reads {A : Type} [Nonempty A] [structure' : Tarski.Structure
     ∃ (B : Type) (arithmetic : ORingStructure B) (project : A → B),
       ∀ e, @Reads GraphLanguage filterInterpretation A B structure' arithmetic e project := by
   let graphs := graphTheory_has_operations model
-  letI : Tarski.Structure FilterLanguage A := OpenTuring.FirstOrder.Relationalization.restoreStructure graphs
-  letI : Tarski.Structure.Eq FilterLanguage A := OpenTuring.FirstOrder.Relationalization.restoreStructure_eq graphs
+  let : Tarski.Structure FilterLanguage A := OpenTuring.FirstOrder.Relationalization.restoreStructure graphs
+  let : Tarski.Structure.Eq FilterLanguage A := OpenTuring.FirstOrder.Relationalization.restoreStructure_eq graphs
   have restored : @OpenTuring.FirstOrder.Relationalization.graphStructure FilterLanguage A (OpenTuring.FirstOrder.Relationalization.restoreStructure graphs) = structure' :=
     OpenTuring.FirstOrder.Relationalization.restoreStructure_relational graphs
   obtain ⟨C,N,membership⟩ := named_model_of_filterTheory (filterTheory_of_graph model)
@@ -47,7 +47,7 @@ theorem graphTheory_proves_of_reads (p : FFL.FirstOrder.Sentence GraphLanguage)
   apply consequence_iff_eq.mpr
   intro A _ _ _ model
   obtain ⟨B,arithmetic,project,reads⟩ := graphTheory_reads model
-  letI : ORingStructure B := arithmetic
+  let : ORingStructure B := arithmetic
   exact valid A B project reads
 
 theorem interpretation_facts : InterpFacts filterInterpretation graphTheory := by
@@ -62,7 +62,7 @@ theorem interpretation_facts : InterpFacts filterInterpretation graphTheory := b
     have multiplication (e a b c : A) := (interpretation e).mul a b c
     have onto : Function.Surjective project := (interpretation (Classical.arbitrary A)).surj
     simp [models_iff,eq,dom,zero,one,addition,multiplication,Semiformula.eval_substs,
-      Semiterm.val,Function.comp_def,Matrix.comp_vecCons',Matrix.constant_eq_singleton] <;>
-      first | (intros; apply onto) | (intros; exact (onto _).imp fun _ h => h.symm) | (intros; aesop))
+      Semiterm.val,Function.comp_def,Matrix.comp_vecCons',Matrix.constant_eq_singleton]) <;>
+    first | (intros; apply onto) | (intros; exact (onto _).imp fun _ h => h.symm) | (intros; aesop)
 
 end OpenTuring.Calibration

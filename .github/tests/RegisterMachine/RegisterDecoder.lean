@@ -48,18 +48,19 @@ def target : Label → Option Label
 def frame (s : State Unit Label) (c : Label) : Prop := s.pc = c
 
 private theorem sound : checks.Sound target frame := by
-  constructor
-  · intro s c r next represented checked
-    obtain rfl := represented
-    cases pc : s.pc <;> simp [checks, DecoderChecks.checkInstruction, pc] at checked
-    subst next
-    exact ⟨1, .terminal, by decide, rfl, rfl⟩
-  · intro s c r zero positive _ checked _
-    cases pc : s.pc <;> simp [checks, DecoderChecks.checkInstruction, pc] at checked
-  · intro s c r zero positive n _ checked _
-    cases pc : s.pc <;> simp [checks, DecoderChecks.checkInstruction, pc] at checked
-  · intro s c next _ checked
-    simp [checks, DecoderChecks.checkInstruction] at checked
+  refine ⟨?_, ?_⟩
+  · constructor
+    · intro s c r next represented checked
+      obtain rfl := represented
+      cases pc : s.pc <;> simp [checks, DecoderChecks.checkInstruction, pc] at checked
+      subst next
+      exact ⟨1, .terminal, by decide, rfl, rfl⟩
+    · intro s c r zero positive _ checked _
+      cases pc : s.pc <;> simp [checks, DecoderChecks.checkInstruction, pc] at checked
+    · intro s c r zero positive n _ checked _
+      cases pc : s.pc <;> simp [checks, DecoderChecks.checkInstruction, pc] at checked
+    · intro s c next _ checked
+      simp [checks, DecoderChecks.checkInstruction] at checked
   · intro s c represented checked
     obtain rfl := represented
     have terminal : s.pc = .terminal := by simpa [checks, DecoderChecks.checkInstruction] using checked

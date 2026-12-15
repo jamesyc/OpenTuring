@@ -1,5 +1,5 @@
 module
-public import OpenTuring.SetTheory.Membership.ExpandedZF
+public import OpenTuring.Theory.ZF.Adapters.ExpandedMembership
 public import OpenTuring.SetTheory.Square.FromClassModel
 public import OpenTuring.SetTheory.Membership.ZFC
 

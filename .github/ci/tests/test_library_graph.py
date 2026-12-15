@@ -4,11 +4,35 @@ import tempfile
 import unittest
 
 from check_consumers import lake_jobs
-from check_library import caller_import_errors
-from library_graph import build_times, component_report, closure, graph, import_entries, imports
+from check_library import MACHINE_NAME, caller_import_errors, check
+from library_graph import build_times, component_report, closure, graph, import_entries, imports, negative_imports
 
 
 class ImportScanner(unittest.TestCase):
+    def test_machine_policy_accepts_theories_but_not_numbered_machines(self):
+        for name in ("NFCS149", "nfcs-149", "NF_CS_149", "NF132", "NFU_149", "ZF155", "I3-276"):
+            self.assertRegex(name, MACHINE_NAME)
+        for name in ("NF", "NFU", "NFCS", "NF.CantorianSets", "NF.FiniteAxioms.Core", "CGB2"):
+            self.assertNotRegex(name, MACHINE_NAME)
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "OpenTuring").mkdir()
+            (root / "OpenTuring/A.lean").write_text("module\nimport Std\n-- NFCS149\n")
+            with self.assertRaisesRegex(SystemExit, "machine-specific name NFCS149"):
+                check(root)
+
+    def test_indirect_theory_import_cannot_leak_into_the_pure_finite_core(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            nf = root / "OpenTuring/Theory/NF"
+            (nf / "FiniteAxioms").mkdir(parents=True)
+            (nf / "CantorianSets.lean").write_text("module\nimport Std\n")
+            (nf / "Bridge.lean").write_text("module\nimport OpenTuring.Theory.NF.CantorianSets\n")
+            (nf / "FiniteAxioms/CoreCompleteness.lean").write_text(
+                "module\nimport OpenTuring.Theory.NF.Bridge\n")
+            with self.assertRaisesRegex(SystemExit, "CoreCompleteness -> .*Bridge -> .*CantorianSets"):
+                check(root)
+
     def test_job_count_includes_cached_work_without_calling_it_a_build(self):
         self.assertEqual(lake_jobs(["✔ [2/5] Built OpenTuring.A (3s)", "⚠ [3/5] Replayed OpenTuring.B",
                                     "✔ [4/5] Built Consumer (1s)", "Build completed successfully (5 jobs)."]),
@@ -68,6 +92,48 @@ def raw := r##"\nimport False.Raw\n"##
             (root / "OpenTuring").mkdir()
             (root / "OpenTuring/A.lean").write_text("module\n  import Std\n")
             self.assertEqual(graph(root), {"OpenTuring.A": {"Std"}})
+
+    def test_negative_targets_include_continuations_but_not_quoted_or_commented_text(self):
+        source = '''module
+-- assert_not_imported OpenTuring.Comment
+/-! /- note -/ assert_not_imported OpenTuring.Doc -/
+def note := "assert_not_imported OpenTuring.Text"
+def raw := r##"
+assert_not_imported OpenTuring.Raw
+"##
+set_option warningAsError true in
+assert_not_imported Mathlib /- nested /- note -/ -/ OpenTuring.Real
+  -- continuation
+  «OpenTuring».«AlsoReal» OpenTuring.Third
+open OpenTuring.NotAModule
+assert_not_imported
+  Turing.Deleted
+'''
+        self.assertEqual(list(negative_imports(source)),
+                         ["Mathlib", "OpenTuring.Real", "OpenTuring.AlsoReal", "OpenTuring.Third", "Turing.Deleted"])
+
+    def test_negative_targets_must_exist_as_sources_not_artifacts(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "OpenTuring").mkdir()
+            (root / "OpenTuring/A.lean").write_text("module\nimport Std\n")
+            (root / "OpenTuring/B.lean").write_text(
+                "module\nimport Std\nassert_not_imported OpenTuring.LibraryTypo\n")
+            (root / "OpenTuring/Deleted.olean").touch()
+            (root / "Consumer.lean").write_text(
+                "module\nimport Std\nassert_not_imported Mathlib OpenTuring.A\n"
+                "  OpenTuring.Deleted «Turing».Old\n")
+            machine = root / "I3-276/formalization"
+            (machine / "I3_276").mkdir(parents=True)
+            (machine / "lakefile.toml").touch()
+            (machine / "Challenge.lean").write_text("module\n")
+            (machine / "Consumer.lean").write_text(
+                "module\nassert_not_imported Challenge Solution I3_276.Gone\n")
+            with self.assertRaises(SystemExit) as error:
+                check(root)
+            self.assertCountEqual([s.split()[-1] for s in str(error.exception).splitlines()],
+                                  ["OpenTuring.LibraryTypo", "OpenTuring.Deleted", "Turing.Old",
+                                   "Solution", "I3_276.Gone"])
 
     def test_stale_artifact_cannot_hide_a_deleted_caller_import(self):
         with tempfile.TemporaryDirectory() as work:

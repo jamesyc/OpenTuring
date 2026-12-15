@@ -1,6 +1,7 @@
 module
 public import OpenTuring.SetTheory.Rank.LimitEmbedding
 public import OpenTuring.Theory.I3.Witness
+public import OpenTuring.Theory.ZF.Adapters.RecoveredZFC
 public import OpenTuring.SetTheory.Embeddings.CriticalPoint
 
 open OpenTuring.Logic.Membership

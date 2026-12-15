@@ -1,6 +1,7 @@
 module
 import OpenTuring.SetTheory.SetModel
 
+set_option warningAsError true in
 assert_not_imported Foundation OpenTuring.SetTheory.Classes.ActiveDomain OpenTuring.SetTheory.Rank.StageGrowth
 
 open OpenTuring.Calculus.RelationEquations OpenTuring.SquareRepresentation

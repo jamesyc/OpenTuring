@@ -1,7 +1,9 @@
 module
 import OpenTuring.SetTheory.Membership.GraphRestriction
 
+set_option warningAsError true in
 assert_not_imported Foundation OpenTuring.SetTheory.Square.Context OpenTuring.Theory.ZF.Axioms
+  OpenTuring.Logic.History OpenTuring.SetTheory.Arithmetic.Internal
 
 open OpenTuring.SetTheory.Membership OpenTuring.SetTheory.Arithmetic
 universe u

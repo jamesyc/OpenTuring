@@ -1,7 +1,7 @@
 module
-public import OpenTuring.SetTheory.Membership.ExpandedZF
+public import OpenTuring.Theory.ZF.Adapters.ExpandedMembership
 public import OpenTuring.Arithmetic.OmegaContext
-public import OpenTuring.SetTheory.Membership.ZF
+public import OpenTuring.Theory.ZF.Adapters.Membership
 
 open OpenTuring.Logic.Membership
 @[expose] public section

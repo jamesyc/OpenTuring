@@ -1,6 +1,7 @@
 module
 import OpenTuring.SetTheory.Square.FromClassModel
 
+set_option warningAsError true in
 assert_not_imported Foundation OpenTuring.Theory.ZF.Axioms OpenTuring.SetTheory.Membership.ZFC
 
 open OpenTuring.Logic.FirstOrder.Expanded OpenTuring.SetTheory.Membership OpenTuring.SquareRepresentation

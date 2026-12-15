@@ -35,3 +35,15 @@ example : ∃ n, 4 ≤ n ∧ advance next 0 n = some 4 := by
     | succ k ih => rw [advance_succ, ih]; rfl
   have eq := Option.some.inj ((length n).symm.trans ran)
   exact ⟨n, by omega, ran⟩
+
+-- Inlining a jump to a halt changes the terminal state and the elapsed time.
+private def slow : Bool → Option Bool
+  | false => some true
+  | true => none
+
+example : SegmentSimulation (fun _ => none) slow Eq := by
+  apply SegmentSimulation.of_prefix
+  intro x
+  cases x
+  · exact ⟨1, true, rfl, rfl⟩
+  · exact ⟨0, true, rfl, rfl⟩

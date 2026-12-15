@@ -56,6 +56,14 @@ private theorem finite_preimage {D S map t : V} (function : map ∈ S ^ D) (onto
   have edge := edges i (eq ▸ fs.lt_lh_of_mem iy)
   exact (fs.znth_eq_of_mem iy) ▸ (mem_of_mem_functions function edge).1
 
+/-- An internal set surjection lifts an entire internally finite tuple.
+The displayed graph entries are available to satisfaction transports. -/
+theorem tuple_preimage_spec {D S map t : V} (function : map ∈ S ^ D) (onto : range map = S)
+    (tuple : t ∈ tupleUniverse S) :
+    ∃ f ∈ tupleUniverse D, Seq t ∧ lh t = lh f ∧
+      ∀ i ∈ lh f, (⟨znth f i, znth t i⟩ₖ : V) ∈ map :=
+  finite_preimage function onto tuple
+
 def tupleUniverseValueDef : SetTheorySemisentence 2 := “out D. ∀ t, t ∈ out ↔ !tupleUniverseDef D t”
 
 theorem tupleUniverseValue_defines : ℒₛₑₜ-function₁[V] (tupleUniverse : V → V) via tupleUniverseValueDef := by
@@ -102,15 +110,17 @@ private theorem tupleMapValue_definable : ℒₛₑₜ-function₂[V] (tupleMapV
 noncomputable def tupleMap (map t : V) : V :=
   parameterGraph tupleMapValue tupleMapValue_definable (lh t) ⟨map, t⟩ₖ
 
-private def tupleMapDef : SetTheorySemisentence 3 :=
+/-- Fixed syntax for coordinatewise application of an internal function
+graph to an internally finite tuple. -/
+def tupleMapDef : SetTheorySemisentence 3 :=
   “out g t. ∃ length p, !lh.dfn length t ∧ !kpair.dfn p g t ∧ !(parameterGraphDef tupleMapValueDef) out length p”
 
-private theorem tupleMap_defines : ℒₛₑₜ-function₂[V] (tupleMap : V → V → V) via tupleMapDef := by
+theorem tupleMap_defines : ℒₛₑₜ-function₂[V] (tupleMap : V → V → V) via tupleMapDef := by
   have graph := parameterGraph_defines (tupleMapValue_defines (V := V))
   exact .mk fun v => by simp [tupleMapDef, tupleMap, lh.defined.iff, kpair.defined.iff, graph.iff,
     Matrix.comp_vecCons', Function.comp_def, Matrix.vec_single_eq_const]
 
-private theorem tupleMap_definable : ℒₛₑₜ-function₂[V] (tupleMap : V → V → V) :=
+theorem tupleMap_definable : ℒₛₑₜ-function₂[V] (tupleMap : V → V → V) :=
   tupleMap_defines.to_definable
 
 noncomputable def tupleMapGraph (D map : V) : V := parameterGraph tupleMap tupleMap_definable (tupleUniverse D) map
@@ -133,6 +143,28 @@ private theorem TupleImage.unique {map f t a : V} [IsFunction map]
   exact (one.1.znth_eq_of_mem ix).symm.trans
     ((IsFunction.unique (one.2.2 i inside) (two.2.2 i inside)).trans (two.1.znth_eq_of_mem iy))
 
+/-- The canonical tuple map reads each source coordinate through the
+original internal function graph. -/
+theorem tupleMap_spec {D S map f : V} (function : map ∈ S ^ D) (inside : f ∈ tupleUniverse D) :
+    tupleMap map f ∈ tupleUniverse S ∧ Seq (tupleMap map f) ∧
+      lh (tupleMap map f) = lh f ∧
+      ∀ i ∈ lh f, (⟨znth f i, znth (tupleMap map f) i⟩ₖ : V) ∈ map := by
+  let _ : IsFunction map := IsFunction.of_mem function
+  obtain ⟨fs, finite, contents⟩ := (mem_tupleUniverse D f).mp inside
+  have support (i : V) (available : i ∈ lh f) : znth f i ∈ D :=
+    contents _ (mem_range_of_kpair_mem (fs.znth available))
+  obtain ⟨bounded, length, mapping⟩ := parameterTuple_spec S (lh f) ⟨map, f⟩ₖ finite tupleMapValue
+    tupleMapValue_definable (fun i hi => by
+      have present : value map (znth f i) ∈ S :=
+        (mem_of_mem_functions function (function_value_entry function (support i hi))).2
+      simpa only [tupleMapValue, kpair.π₁_kpair, kpair.π₂_kpair] using present)
+  have ts : Seq (tupleMap map f) := ((mem_tupleUniverse S _).mp bounded).1
+  refine ⟨bounded, ts, length, fun i hi => ?_⟩
+  have current : znth (tupleMap map f) i = value map (znth f i) := by
+    simpa only [tupleMap, tupleMapValue, kpair.π₁_kpair, kpair.π₂_kpair] using mapping i hi
+  rw [current]
+  exact function_value_entry function (support i hi)
+
 /-- A set surjection induces a surjection on internally finite tuples.
 The map on tuples has a first-order definable graph. -/
 theorem tupleMapGraph_spec {D S map : V} (function : map ∈ S ^ D) (onto : range map = S) :
@@ -140,21 +172,7 @@ theorem tupleMapGraph_spec {D S map : V} (function : map ∈ S ^ D) (onto : rang
       range (tupleMapGraph D map) = tupleUniverse S := by
   letI : IsFunction map := IsFunction.of_mem function
   have computes (f : V) (inside : f ∈ tupleUniverse D) : tupleMap map f ∈ tupleUniverse S ∧
-      TupleImage map f (tupleMap map f) := by
-    obtain ⟨fs, finite, contents⟩ := (mem_tupleUniverse D f).mp inside
-    have support (i : V) (available : i ∈ lh f) : znth f i ∈ D :=
-      contents _ (mem_range_of_kpair_mem (fs.znth available))
-    obtain ⟨bounded, length, mapping⟩ := parameterTuple_spec S (lh f) ⟨map, f⟩ₖ finite tupleMapValue
-      tupleMapValue_definable (fun i hi => by
-        have present : value map (znth f i) ∈ S := onto ▸ value_mem_range function (support i hi)
-        simpa only [tupleMapValue, kpair.π₁_kpair, kpair.π₂_kpair] using
-          present)
-    have ts : Seq (tupleMap map f) := ((mem_tupleUniverse S _).mp bounded).1
-    refine ⟨bounded, ts, length, fun i hi => ?_⟩
-    have current : znth (tupleMap map f) i = value map (znth f i) := by
-      simpa only [tupleMap, tupleMapValue, kpair.π₁_kpair, kpair.π₂_kpair] using mapping i hi
-    obtain ⟨y, _, edge⟩ := exists_of_mem_function function (znth f i) (support i hi)
-    rwa [current, value_of_entry edge]
+      TupleImage map f (tupleMap map f) := tupleMap_spec function inside
   have graph : tupleMapGraph D map ∈ (tupleUniverse S) ^ (tupleUniverse D) := by
     unfold tupleMapGraph
     exact parameterGraph_function tupleMap tupleMap_definable _ _ map (fun f hf => (computes f hf).1)

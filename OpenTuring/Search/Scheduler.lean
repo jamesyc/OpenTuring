@@ -2,6 +2,7 @@ module
 
 public import OpenTuring.Machine.Simulation
 public import Mathlib.Logic.Relation
+import OpenTuring.Search.QueueFairness
 
 /-! Fair enumeration of finite chains over an arbitrary candidate type. Failure
 is `none`, independently of the candidate domain; goals are caller predicates.
@@ -119,34 +120,6 @@ private theorem evaluate_bounded
   | some value => exact bounded value input
 
 /-- The outer queue reaches every fresh proof number unless a goal was already found. -/
-private theorem seek (bounded : ∀ old input, (trial input old).2 ≤ input)
-    (indexTarget : Nat) (s : State Candidate) (bound : s.index ≤ indexTarget)
-    (finish : ∀ a : State Candidate, a.index = indexTarget → a.pending = 0 →
-      Terminates (next initial goal trial) a) : Terminates (next initial goal trial) s := by
-  induction size : (indexTarget-s.index)*(indexTarget+1)+s.pending using Nat.strongRecOn generalizing s with
-  | ind measure ih =>
-    by_cases arrived : s.index = indexTarget ∧ s.pending = 0
-    · exact finish s arrived.1 arrived.2
-    · by_cases hit : s.winning initial goal = true
-      · exact .stop (by simp [next, hit])
-      · let mark := evaluate trial (s.begin initial).pending (s.begin initial).incumbent
-        let after : State Candidate := ⟨(s.begin initial).index, mark.2, mark.1⟩
-        have moved : next initial goal trial s = some after := by simp [next, hit, after, mark]
-        have limit : mark.2 ≤ (s.begin initial).pending := evaluate_bounded bounded _ _
-        have less : after.index ≤ indexTarget ∧ (indexTarget-after.index)*(indexTarget+1)+after.pending < measure := by
-          by_cases empty : s.pending = 0
-          · have before : s.index < indexTarget := by omega
-            have sub : indexTarget-s.index = indexTarget-(s.index+1)+1 := by omega
-            have permitted : mark.2 ≤ s.index := by simpa [State.begin, empty] using limit
-            have eq : measure = (indexTarget-(s.index+1))*(indexTarget+1)+(indexTarget+1) := by
-              rw [← size, sub, Nat.add_mul, Nat.one_mul, empty, Nat.add_zero]
-            simp only [after, State.begin, empty, ↓reduceIte, eq]
-            exact ⟨by omega, by omega⟩
-          · have permitted : mark.2 ≤ s.pending-1 := by simpa [State.begin, empty] using limit
-            simp only [after, State.begin, empty, ↓reduceIte]
-            exact ⟨bound, by omega⟩
-        exact .advance moved (ih _ less.2 after less.1 rfl)
-
 private theorem encode_chain (targetGoal : goal target = true)
     (complete : ∀ {old proposal}, step old proposal → ∀ tail,
       ∃ input, trial input old = (some proposal, tail))
@@ -188,11 +161,18 @@ theorem termination_complete
   · exact .stop (initial_goal initialGoal)
   · obtain equality | ⟨input, run⟩ := encode_chain (step := step) (initial := initial) targetGoal complete chain
     · exact (initialGoal (by simpa only [equality] using targetGoal)).elim
-    · apply seek bounded input _ (Nat.zero_le input)
-      intro s index empty
-      apply run s
-      · simp [State.begin, empty]
-      · simp [State.begin, empty, index]
+    · refine QueueFairness.seek State.index State.pending ?_ input _ (Nat.zero_le input) ?_
+      · intro s t moved
+        unfold next at moved
+        split at moved
+        · contradiction
+        · cases moved
+          have limit := evaluate_bounded bounded (s.begin initial).incumbent (s.begin initial).pending
+          by_cases empty : s.pending = 0 <;> simp [State.begin, empty] at limit ⊢ <;> exact limit
+      · intro s index empty
+        apply run s
+        · simp [State.begin, empty]
+        · simp [State.begin, empty, index]
 
 /-- Fair search halts precisely when a reachable candidate satisfies the caller's
 goal. No candidate value is reserved, and no distinctness or nonzero hypothesis

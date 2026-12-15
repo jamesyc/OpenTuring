@@ -13,4 +13,10 @@ The register tree and parts of the unary decoder derive from James Chang’s
 and Google’s [adaptations](https://github.com/google-deepmind/cryptids/blob/272ee417001e81d245a497d6b3ceb1e8ecd0a380/third_party/jamesyc_busybeaver/README.md).
 Files marked MIT retain their original notices.
 
+[Applicative splitting](Calculus/Applicative/Splitting.lean) and its
+[quotient](Calculus/Applicative/SplittingQuotient.lean) adapt, respectively,
+`Rising.lean` and `RisingQuot.lean` from the authorized
+[NF132 predecessor](https://github.com/elliotglazer/busy-beaver/tree/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/nf132-20261210/predecessor/lean)
+at revision `0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b`.
+
 The repository’s [MIT license](../LICENSE) applies to the original OpenTuring code.

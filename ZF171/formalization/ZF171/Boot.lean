@@ -6,7 +6,7 @@ public import ZF171.Verification.Boot
 /-!
 # The concrete boot certificate
 
-The shared checkpoint proof supplies the exact zipper run. Projection
+The shared zipper replay tactic proves the exact zipper run. Projection
 transfers it to the public machine defined on Mathlib tapes.
 -/
 

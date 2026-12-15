@@ -12,17 +12,6 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private theorem totalRun_of_run {table : Table format} {n : Nat} {first last : Config}
-    (ran : OpenTuring.PartialRun.advance (OpenTuring.Machine.Offset.step table) first n = some last) : totalRun table n first = last := by
-  induction n generalizing first with
-  | zero => exact Option.some.inj ran
-  | succ n ih =>
-    cases edge : step table first with
-    | none => simp [OpenTuring.PartialRun.advance,edge] at ran
-    | some next =>
-      simpa [totalRun,totalStep,edge] using ih (show OpenTuring.PartialRun.advance (OpenTuring.Machine.Offset.step table) next n = some last by
-        simpa [OpenTuring.PartialRun.advance,edge] using ran)
-
 private theorem checkpoint_eval (table : Table format) (state n : V) :
     (machineBlueprint table).resultDef.val.Evalb ![state,n] ↔ state = atTime table n := by
   have empty : (fun _ : Fin 0 => n) = (![] : Fin 0 → V) := Subsingleton.elim _ _
@@ -36,7 +25,7 @@ theorem replay_of_run {table : Table format} {n : Nat} {c : Config}
   have standard : (machineBlueprint table).resultDef.val.Evalb (![code,n] : Fin 2 → Nat) := by
     apply (checkpoint_eval table code n).mpr
     rw [atTime_nat]
-    exact (congrArg encodeConfig (totalRun_of_run ran)).symm
+    exact (congrArg encodeConfig (OpenTuring.PartialRun.freeze_of_advance ran)).symm
   have lifted := bold_sigma_one_completeness' (M := V)
     (machineBlueprint table).resultDef.sigma_prop standard
   have reads : (machineBlueprint table).resultDef.val.Evalb (![↑code,↑n] : Fin 2 → V) := by

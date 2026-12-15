@@ -26,6 +26,16 @@ theorem scope_successfulRow (source : Nat) (read write right : Bool) (next : Nat
     Scoped d (successfulRow source read write right next s t) :=
   (scope_both _ _ _).mpr ⟨scope_numeral _ hs.1, scope_move _ _ _ _ hs ht⟩
 
+/-- Both occurrences of a state label use the compact numeral compiler. -/
+def successfulRowCompact (source : Nat) (read write right : Bool) (next : Nat)
+    (s t : Levels) : UncheckedSetFormula :=
+  both (compactNumeral source s.state) (moveCompact read write right next s t)
+
+theorem scope_successfulRowCompact (source : Nat) (read write right : Bool) (next : Nat)
+    {s t : Levels} {d : Nat} (hs : inScope d s) (ht : inScope d t) :
+    Scoped d (successfulRowCompact source read write right next s t) :=
+  (scope_both _ _ _).mpr ⟨scope_compactNumeral _ hs.1, scope_moveCompact _ _ _ _ hs ht⟩
+
 variable {Q : Type v} (states : List Q) (code : Q → Nat) (table : Transition Q)
 
 /-- List transitions in input enumeration order, with false before true. An
@@ -44,6 +54,22 @@ theorem scope_binaryStep {s t : Levels} {d : Nat} (hs : inScope d s) (ht : inSco
   cases table q read with
   | none => exact scope_falsity d
   | some a => exact scope_successfulRow _ _ _ _ _ hs ht
+
+/-- The same ordered disjunction as `binaryStep`, with compact source and destination. -/
+def binaryStepCompact (s t : Levels) : UncheckedSetFormula :=
+  anyOf (states.map fun q => anyOf ([false, true].map fun read =>
+    match table q read with
+    | none => falsity
+    | some a => successfulRowCompact (code q) read a.write
+        (match a.direction with | .right => true | .left => false) (code a.next) s t))
+
+theorem scope_binaryStepCompact {s t : Levels} {d : Nat} (hs : inScope d s) (ht : inScope d t) :
+    Scoped d (binaryStepCompact states code table s t) := by
+  simp only [binaryStepCompact, scope_anyOf, List.forall_mem_map]
+  intro q _ read _
+  cases table q read with
+  | none => exact scope_falsity d
+  | some a => exact scope_successfulRowCompact _ _ _ _ _ hs ht
 
 /-- Read all three configuration coordinates at one time in the history. -/
 def atConfiguration (graphs : Levels) (time : Nat) (body : Levels → UncheckedSetFormula) : UncheckedSetFormula :=
@@ -87,6 +113,17 @@ theorem binaryHistory_closed (initial : Nat → Levels → UncheckedSetFormula) 
     (terminalScope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
     Closed (binaryHistory states code table initial terminal 0) :=
   binaryHistoryWith_closed _ (scope_binaryStep states code table) initial terminal initialScope terminalScope
+
+/-- Flat compact edges; the caller controls the two endpoint formulas. -/
+def binaryHistoryCompact (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula) :
+    UncheckedSetFormula :=
+  binaryHistoryWith (binaryStepCompact states code table) initial terminal
+
+theorem binaryHistoryCompact_closed (initial : Nat → Levels → UncheckedSetFormula) (terminal : Levels → UncheckedSetFormula)
+    (initialScope : ∀ {d z c}, z < d → inScope d c → Scoped d (initial z c))
+    (terminalScope : ∀ {d c}, inScope d c → Scoped d (terminal c)) :
+    Closed (binaryHistoryCompact states code table initial terminal 0) :=
+  binaryHistoryWith_closed _ (scope_binaryStepCompact states code table) initial terminal initialScope terminalScope
 
 /-- The standard enumeration and inclusion into naturals for finite labels. -/
 def finBinaryHistory {n : Nat} (table : Transition (Fin n))

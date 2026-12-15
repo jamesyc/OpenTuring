@@ -132,7 +132,7 @@ theorem nd_sgen {Γ : List FOFormula} (R : Nat → Nat → FOFormula) (K T C w y
     refine ND.exE_free (by hz) (by hz0) (hullB_elim hBe hex) ?_
     refine ND.orE (ND.andEL ND.hyp0) (ND.eqMemLE (ND.andEL ND.hyp0) (ND.andER ND.hyp1)) ?_
     refine ND.exE_free (by hz) (by hz0) ND.hyp0 ?_
-    exact ND.efqE (foEmpty_elim' (wkHs (by simp) hE) (foSingM_mem_self (ND.andEL
+    exact ND.efqE (foEmpty_elim (wkHs (by simp) hE) (foSingM_mem_self (ND.andEL
       (ND.andER ND.hyp0))))
   -- Clause 1.
   have hC1 : ND CGB2Ax [Hs] (sgenC1 R T c w y) := by
@@ -169,7 +169,7 @@ theorem nd_sgen {Γ : List FOFormula} (R : Nat → Nat → FOFormula) (K T C w y
         (by hz0) (ND.orIR hW)
     refine ND.exE_free (by hz) (by hz0) (hullB_elim (ND.weaken1 (ND.weaken1 hBp)) hex) ?_
     refine ND.orE (ND.andEL ND.hyp0) ?_ ?_
-    · exact ND.efqE (foEmpty_elim' (wkHs (by simp) hE) (ND.eqMemRE (ND.andER ND.hyp0)
+    · exact ND.efqE (foEmpty_elim (wkHs (by simp) hE) (ND.eqMemRE (ND.andER ND.hyp0)
         (foSingM_mem_self ND.hyp4)))
     · refine ND.exE_free (by hz) (by hz0) ND.hyp0 ?_
       refine ND.exE_free (by hz) (by hz0) (ND.andER (ND.andER ND.hyp0)) ?_

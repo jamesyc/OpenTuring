@@ -1,6 +1,6 @@
 module
 public import OpenTuring.SetTheory.Square.SquareSets
-public import OpenTuring.Logic.SetPairs
+public import OpenTuring.SetTheory.Membership.Relations
 public import OpenTuring.Logic.SetScope
 
 open OpenTuring.Logic.Membership

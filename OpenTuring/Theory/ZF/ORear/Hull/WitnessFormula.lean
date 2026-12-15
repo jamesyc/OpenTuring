@@ -6,6 +6,10 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 public import OpenTuring.Theory.ZF.ORear.Hull.Naturals
 
+public import OpenTuring.Theory.ZF.ORear.Internal.Hull.Closure
+import OpenTuring.Theory.ZF.ORear.Internal.Hull.LiftBasicSets
+import OpenTuring.Theory.ZF.ORear.Internal.Hull.Stages
+
 /-!
 # Hull G-module I: ψ-specific macros, substitution algebra, schematic instances
 (`OpenTuring.Theory.ZF.ORear.Hull.WitnessFormula`)
@@ -17,13 +21,12 @@ NOTE: `fMinW` uses `fIsHier (K + 61)` (not `K + 60`) so that its hierarchy claus
 `MinWitStmt` applied at base `K + 61` and the hierarchy obtained by unfolding `fWF (K + 60) x`.
 -/
 
-
 @[expose] public section
 
 namespace OpenTuring.Theory.ZF.ORear
 
 open OpenTuring.ClassicalProof.Named OpenTuring.Calculus.ORear
-
+open Internal.Hull (NDP toFormulaP liftBasicSetsKit liftStagesKit)
 
 /-- `w` is a *minimal* well-founded `ψ(·, p)`-witness: it lies in every stage containing one. -/
 def fMinW (K : Nat) (ψ : FOFormula) (d h w p : Nat) : FOFormula :=
@@ -55,6 +58,12 @@ structure PsiOK (K : Nat) (ψ : FOFormula) (d h : Nat) : Prop where
   bd : ψ.hasBound d = false
   bh : ψ.hasBound h = false
 
+theorem PsiOK.toSchema {K d h : Nat} {ψ : FOFormula} (ok : PsiOK K ψ d h) :
+    Internal.Hull.PsiOK K (toFormulaP ψ) d h :=
+  ⟨by simpa only [Internal.Hull.toFormulaP_freshVar] using ok.fresh,
+    ok.hd, ok.hh, ok.dh, by simpa only [Internal.Hull.toFormulaP_hasBound] using ok.bd,
+    by simpa only [Internal.Hull.toFormulaP_hasBound] using ok.bh⟩
+
 namespace GH
 
 open H
@@ -63,81 +72,34 @@ open H
 
 theorem ite_chain (u x a y : Nat) (hu : u ≠ a) :
     (if (if u = x then a else u) = a then y else (if u = x then a else u)) =
-      (if u = x then y else u) := by
-  if h : u = x then simp only [ite_eq_left h, ↓reduceIte] else simp only [ite_eq_right h,
-    ite_eq_right hu]
+      (if u = x then y else u) :=
+  Internal.Hull.GH.ite_chain u x a y hu
 
 theorem subst_chain {x a y : Nat} :
-    ∀ (φ : FOFormula), φ.usesVar a = false → (φ.subst x a).subst a y = φ.subst x y
-  | .bot, _ => rfl
-  | .eq u v, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at h
-    simp only [FOFormula.subst, ite_chain u x a y (Ne.symm h.1), ite_chain v x a y (Ne.symm h.2)]
-  | .mem u v, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at h
-    simp only [FOFormula.subst, ite_chain u x a y (Ne.symm h.1), ite_chain v x a y (Ne.symm h.2)]
-  | .imp φ ψ, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff] at h
-    simp only [FOFormula.subst, subst_chain φ h.1, subst_chain ψ h.2]
-  | .all z φ, h => by
-    simp only [FOFormula.usesVar, Bool.or_eq_false_iff, natEq_eq_false] at h
-    if hz : z = x then
-      simp only [FOFormula.subst, ite_eq_left hz, ite_eq_right (Ne.symm h.1),
-        FOFormula.subst_noop φ h.2]
-    else
-      simp only [FOFormula.subst, ite_eq_right hz, ite_eq_right (Ne.symm h.1), subst_chain φ h.2]
+    ∀ (φ : FOFormula), φ.usesVar a = false → (φ.subst x a).subst a y = φ.subst x y := by
+  intro φ h
+  have e := Internal.Hull.GH.subst_chain (x := x) (a := a) (y := y)
+    (toFormulaP φ) (by simpa using h)
+  simpa only [Internal.Hull.toFormulaP_subst, Internal.Hull.FOFormulaP.erase_toFormulaP]
+    using congrArg Internal.Hull.FOFormulaP.erase e
 
 theorem ite_comm (u x1 y1 x2 y2 : Nat) (h12 : x1 ≠ x2) (hy1 : y1 ≠ x2) (hy2 : y2 ≠ x1) :
     (if (if u = x1 then y1 else u) = x2 then y2 else (if u = x1 then y1 else u)) =
-      (if (if u = x2 then y2 else u) = x1 then y1 else (if u = x2 then y2 else u)) := by
-  if h1 : u = x1 then
-    have h2 : u ≠ x2 := fun h => h12 (h1.symm.trans h)
-    simp only [ite_eq_left h1, ite_eq_right hy1, ite_eq_right h2]
-  else if h2 : u = x2 then
-    simp only [ite_eq_right h1, ite_eq_left h2, ite_eq_right hy2]
-  else
-    simp only [ite_eq_right h1, ite_eq_right h2]
+      (if (if u = x2 then y2 else u) = x1 then y1 else (if u = x2 then y2 else u)) :=
+  Internal.Hull.GH.ite_comm u x1 y1 x2 y2 h12 hy1 hy2
 
 theorem subst_comm {x1 y1 x2 y2 : Nat} (h12 : x1 ≠ x2) (hy1 : y1 ≠ x2) (hy2 : y2 ≠ x1) :
-    ∀ φ : FOFormula, (φ.subst x1 y1).subst x2 y2 = (φ.subst x2 y2).subst x1 y1
-  | .bot => rfl
-  | .eq u v => by
-    simp only [FOFormula.subst, ite_comm u x1 y1 x2 y2 h12 hy1 hy2,
-      ite_comm v x1 y1 x2 y2 h12 hy1 hy2]
-  | .mem u v => by
-    simp only [FOFormula.subst, ite_comm u x1 y1 x2 y2 h12 hy1 hy2,
-      ite_comm v x1 y1 x2 y2 h12 hy1 hy2]
-  | .imp φ ψ => by
-    simp only [FOFormula.subst, subst_comm h12 hy1 hy2 φ, subst_comm h12 hy1 hy2 ψ]
-  | .all z φ => by
-    if hz1 : z = x1 then
-      have hz2 : z ≠ x2 := fun h => h12 (hz1.symm.trans h)
-      simp only [FOFormula.subst, ite_eq_left hz1, ite_eq_right hz2]
-    else if hz2 : z = x2 then
-      simp only [FOFormula.subst, ite_eq_right hz1, ite_eq_left hz2]
-    else
-      simp only [FOFormula.subst, ite_eq_right hz1, ite_eq_right hz2, subst_comm h12 hy1 hy2 φ]
+    ∀ φ : FOFormula, (φ.subst x1 y1).subst x2 y2 = (φ.subst x2 y2).subst x1 y1 := by
+  intro φ
+  have e := Internal.Hull.GH.subst_comm h12 hy1 hy2 (toFormulaP φ)
+  simpa only [Internal.Hull.toFormulaP_subst, Internal.Hull.FOFormulaP.erase_toFormulaP]
+    using congrArg Internal.Hull.FOFormulaP.erase e
 
 theorem freshVar_subst_le {x y : Nat} :
-    ∀ φ : FOFormula, (φ.subst x y).freshVar ≤ max φ.freshVar (y + 1)
-  | .bot => Nat.zero_le _
-  | .eq u v => by
-    simp only [FOFormula.subst, FOFormula.freshVar]
-    split <;> split <;> omega
-  | .mem u v => by
-    simp only [FOFormula.subst, FOFormula.freshVar]
-    split <;> split <;> omega
-  | .imp φ ψ => by
-    have h1 := freshVar_subst_le (x := x) (y := y) φ
-    have h2 := freshVar_subst_le (x := x) (y := y) ψ
-    simp only [FOFormula.subst, FOFormula.freshVar]
-    omega
-  | .all z φ => by
-    have h1 := freshVar_subst_le (x := x) (y := y) φ
-    simp only [FOFormula.subst]
-    split
-    · simp only [FOFormula.freshVar]; omega
-    · simp only [FOFormula.freshVar]; omega
+    ∀ φ : FOFormula, (φ.subst x y).freshVar ≤ max φ.freshVar (y + 1) := by
+  intro φ
+  simpa only [Internal.Hull.toFormulaP_subst, Internal.Hull.toFormulaP_freshVar]
+    using Internal.Hull.GH.freshVar_subst_le (x := x) (y := y) (toFormulaP φ)
 
 /-! ## `psi2` lemmas -/
 
@@ -193,29 +155,16 @@ theorem psi2_fresh (hψ : PsiOK K ψ d h) {a b K' : Nat} (ha : a < K') (hb : b <
 theorem wfElemAny (kS : StagesKit) (Γ : List FOFormula) (K x y : Nat)
     (hx : x < K + 60 ∨ K + 65 ≤ x) (hy : y < K + 60 ∨ K + 65 ≤ y)
     (hx50 : x ≠ K + 50) (hx51 : x ≠ K + 51) :
-    ND ZFAx Γ (.imp (fWF (K + 60) x) (.imp (.mem y x) (fWF (K + 60) y))) := by
-  have base := kS.elem [] (K + 60) (K + 50) (K + 51) (by omega) (by omega) (by omega)
-  have g : ND ZFAx [] (.all (K + 50) (.all (K + 51) (.imp (fWF (K + 60) (K + 50))
-      (.imp (.mem (K + 51) (K + 50)) (fWF (K + 60) (K + 51)))))) :=
-    allI (by hyg) (allI (by hyg) base)
-  refine ofNil ?_
-  have g1 : ND ZFAx [] (.all (K + 51) (.imp (fWF (K + 60) x)
-      (.imp (.mem (K + 51) x) (fWF (K + 60) (K + 51))))) :=
-    allE' (x := K + 50) (y := x) (by hyg [fWF, fIsHier, fRegOn, fSub])
-      (by hyg [fWF, fIsHier, fRegOn, fSub]) (by hyg [fWF, fIsHier, fRegOn, fSub]) g
-  exact allE' (x := K + 51) (y := y) (by hyg [fWF, fIsHier, fRegOn, fSub])
-    (by hyg [fWF, fIsHier, fRegOn, fSub]) (by hyg [fWF, fIsHier, fRegOn, fSub]) g1
+    ND ZFAx Γ (.imp (fWF (K + 60) x) (.imp (.mem y x) (fWF (K + 60) y))) :=
+  NDP.retract (Internal.Hull.GH.wfElemAny (liftStagesKit basicSetsKit kS) (Γ.map toFormulaP) K x y
+    hx hy hx50 hx51)
 
 theorem wfSetAny (kS : StagesKit) (Γ : List FOFormula) (K c u : Nat)
     (hc : c < K + 60 ∨ K + 65 ≤ c) (hc50 : c ≠ K + 50) (hcu : c ≠ u) (hu : u < K + 60)
     (hu50 : u ≠ K + 50) :
-    ND ZFAx Γ (.imp (.all u (.imp (.mem u c) (fWF (K + 60) u))) (fWF (K + 60) c)) := by
-  have base := kS.set [] (K + 60) (K + 50) u (by omega) hu (Ne.symm hu50)
-  have g : ND ZFAx [] (.all (K + 50) (.imp (.all u (.imp (.mem u (K + 50)) (fWF (K + 60) u)))
-      (fWF (K + 60) (K + 50)))) := allI (by hyg) base
-  refine ofNil ?_
-  exact allE' (x := K + 50) (y := c) (by hyg [fWF, fIsHier, fRegOn, fSub])
-    (by hyg [fWF, fIsHier, fRegOn, fSub]) (by hyg [fWF, fIsHier, fRegOn, fSub]) g
+    ND ZFAx Γ (.imp (.all u (.imp (.mem u c) (fWF (K + 60) u))) (fWF (K + 60) c)) :=
+  NDP.retract (Internal.Hull.GH.wfSetAny (liftStagesKit basicSetsKit kS) (Γ.map toFormulaP) K c u
+    hc hc50 hcu hu hu50)
 
 /-! ## Schematic instances (G1, G2) -/
 

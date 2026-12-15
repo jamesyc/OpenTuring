@@ -1,4 +1,4 @@
-# Assumptions in the set-theory and arithmetic APIs
+# Assumptions in the logic, arithmetic, and execution APIs
 
 ## Lean axioms
 
@@ -19,6 +19,171 @@ The table records the exact transitive Lean axiom dependencies expected by the r
 | `Witness.preserves_finite_formula`, `choiceSetup_of_countable_model` | `propext`, `Classical.choice`, `Quot.sound` |
 
 Choosing a Lean inhabitant of the carrier or selecting a witness to the existence of a pair can introduce `Classical.choice` in this report. To prove Choice **in the set model**, one must construct an internal graph that chooses from each member of an arbitrary internal family. The named ZFC adapter obtains that graph from `ordinary.choice`; the generic square and guarded arithmetic contexts do not require it. [Audit source](../.github/tests/SetTheory/AssumptionReport.lean) · [ZFC adapter](SetTheory/ExpandedZFCContext.lean)
+
+The finite source interfaces, terminal replay, and NF model interfaces have a
+separate exact regression check. Run
+`lake env lean .github/tests/Integration/SourceInterfaceAssumptions.lean` after
+building its imports. The expected transitive dependencies are:
+[Audit source](../.github/tests/Integration/SourceInterfaceAssumptions.lean)
+
+| Declarations | Lean axioms |
+| --- | --- |
+| `Detachment.Derived.sound`, `Detachment.Safe.mp`, `Membership.Bijection.inverse`, `Cantorian.SingletonGraph.value` | None |
+| `Postfix.run_frame`, `Postfix.run_map` | `propext` |
+| `NF.stratifiedAt_rename` | `Quot.sound` |
+| `Search.ProofCommands.compile`, `.hit_sound`, `.compiled_detects` | `propext`, `Quot.sound` |
+| `NF.comprehension_closed`, `NF.setModel_iff_assignmentValid`, `NF.SetModel.inverseGraph_exists`, `NF.SetModel.cantorian_of_reverseBijection`, `NF.SetModel.stronglyCantorian_implies_cantorian` | `propext`, `Quot.sound` |
+| `BinaryImplication.holds_mp`, `Terminal.PackedAgreement.steps`, `.replay`, `.prefix_not_halted`, `Cantorian.eval_axiomSentence`, `Cantorian.assignmentValid_withAxiom_iff`, `NF.csModel_iff_assignmentValid` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NF.SetModel.finiteCardinal_exists`, `.finite_subset`, `.natural_disjoint`, `.powerset_not_injects_singletons`, `.singletons_powerset_exchange`, `.universal_not_finite`, `.extensionalChart_exists` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NF.SetModel.naturalSystem_exists`, `NF.NaturalSystem.iteration_oneStep`, `.recurse_defined`, `.operationLaws`, `.paModel` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NFU.FunctionModel.doubleSingleton_function_bound`, `NFU.SetModel.doubleSingleton_power_bound`, `.terminal_tower_of_not_infinity`, `NFU.applicative_infinity`, `NFU.applicative_cantorian` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NF.SingletonGraphs.cycle_strongCantorian`, `NFU.SetModel.periodic_function_defined`, `.graph_stable_fixed`, `.graph_extend_root`, `.graphNaturals_exists` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NFU.SetModel.graph_glue_stable`, `.stableFixed_iff_fixedMembers`, `.fixedInfinity_of_adjunctionInfinity`, `.fixed_inductive_of_adjunctionInfinity` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NFU.SetModel.graph_class_representation_of_definable`, `.tupleTrace_class_representation_core`, `.fixedRelation_code_exists_core`, `.fixedRelationOfCode_surjective_core`, `.forall_fixedRelation_iff_core`, `.exists_fixedRelation_iff_core` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NFU.SetModel.graphRank_initial`, `.graph_projection`, `.fixed_formula_trace`, `.fixed_replacement`, `.fixed_zf` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NFU.SetModel.fixed_class_comprehension`, `.fixedSquareContext` | `propext`, `Classical.choice`, `Quot.sound` |
+| `NFU.SetModel.coherent_recurrent_pattern`, `.coherent_recurrent_class` | `propext`, `Classical.choice`, `Quot.sound` |
+| `SquareContext.recurrent_patterns_on_family` | `propext`, `Classical.choice`, `Quot.sound` |
+
+The [NFU Infinity construction](Theory/NFU/Infinity.lean) requires only a
+Boolean applicative context at its final entry point. The core NFU model has
+no Infinity or CS field. Every finite-family induction, cardinal injection,
+and function-model bound used by the proof is constructed internally.
+The separate [CS theorem](Theory/NFU/ApplicativeCantorian.lean) requires its
+explicit readback hypotheses. These distinctions are enforced by the
+[NFU consumer](../.github/tests/Theory/NFUInfinity.lean).
+
+The [fixed inductive set](Theory/NFU/FixedInfinity.lean) needs the inhabited
+core NFU model and adjunction Infinity, not CS. Setwise stability of the
+represented collection fixes the glued root. Zero and successors of fixed
+elements are fixed separately. Pointwise fixedness of every element is
+a stronger conclusion and is not used here.
+[Independent consumer and audit](../.github/tests/Theory/NFUFixedInfinity.lean)
+
+The [fixed graph-type interpretation](Theory/NFU/FixedZF.lean) proves the
+existing ordinary `Theory.ZF.Model` predicate from core NFU, full CS, and the
+exact adjunction-Infinity sentence. It constructs all pure schema witnesses
+and uses the inductive set above. [Rank projection](Theory/NFU/CantorianRanks.lean)
+uses internal well-foundedness only on represented sets. The fixed domain is
+an external subtype; no stratified definition of the entire fixed class is
+assumed. The [partial Replacement proof](Theory/NFU/FixedSchemas.lean)
+constructs its represented domain and least-rank outputs, so it needs neither
+totality nor uniqueness outside the fixed domain. These interpretation
+theorems do not assert external well-foundedness or object-model Choice.
+[Consumer](../.github/tests/Theory/NFUFixedZF.lean)
+
+The [class comprehension theorem](Theory/NFU/ClassComprehension.lean) constructs
+a coherent raw graph representative for each first-order predicate over fixed
+sets with represented class parameters. It uses CS for fixed-domain
+projection when interpreting quantifiers. Given an ambient stratified
+predicate or tuple trace, [direct gluing](Theory/NFU/GraphCollections.lean)
+already gives the raw representative in core NFU, without rank overspill
+or an external comprehension assumption. Quantifiers in these formulas
+range over sets. The class representative may be nonfixed. The associated
+`fixedSquareContext` reuses the generic square interface and supports schemas
+with these class parameters. Neither Infinity nor the ZF assembly is imported
+by this class component. [Consumer](../.github/tests/Theory/NFUClasses.lean)
+
+The [coherent recurrence construction](Theory/NFU/RecurrentPatterns.lean)
+derives one trace class recurring on every fixed test set above every internal
+ordinal bound. The [generic set-indexed argument](SetTheory/Classes/RecurrentPatternBounds.lean)
+uses actual Separation and Replacement in the square context, including its
+class parameters; it does not assume the desired bounds or select a sequence
+indexed by all ordinals. The NFU proof then uses its represented good-pattern
+condition and the proved graph-rank overspill theorem. Its import boundary
+still excludes the optional Infinity and ZF assemblies.
+[Consumer](../.github/tests/Theory/NFURecurrentPatterns.lean)
+
+### Ordinal partitions and preparation
+
+`Classes.Partition` proves the zero and successor cases using internal
+order-isomorphism graphs for samples, class comprehension, and coherent
+recurrence. `partition_succ` accepts an arbitrary internal size ordinal;
+`partition_numeral` is external finite iteration. Neither theorem applies
+object-model induction to a predicate quantifying over all represented
+classes. The corresponding NFU instances derive the two class capabilities
+from core NFU and full CS.
+[Partition](SetTheory/Classes/Partition.lean) ·
+[NFU instance](Theory/NFU/Partition.lean) ·
+[Exact audit](../.github/tests/Integration/ClassPartitionAssumptions.lean)
+
+`Classes.HostedSampleBounds` requires a class containing ordinals and closed
+under Pairing and Union, plus internal omega and an unbounded ordinal class.
+It constructs host-contained finite samples and their host-contained graph
+witnesses for every internal natural. Replacement collects their least
+bounds into a single ordinal. `Classes.Preparation` adds a host order with
+actual internal ordinal graphs for its predecessor sets, a successor
+partition property, and a set bound for each section of the admitted
+relation. The two-stage proof and least failing-pair argument then produce
+one ordinal working for every pair of host function graphs. These neutral
+modules import no NF, NFU, or Cantorian theory.
+[Common bounds](SetTheory/Classes/HostedSampleBounds.lean) ·
+[Class order](SetTheory/Classes/ClassWellOrder.lean) ·
+[Uniform preparation](SetTheory/Classes/Preparation.lean) ·
+[Import-boundary consumer](../.github/tests/SetTheory/ClassPreparation.lean)
+
+`Classes.ConstructiblePreparation` constructs both host capabilities from
+ambient ZF and the existing relative-constructible hierarchy. It transfers
+actual predecessor collapse graphs from the host before taking minima with
+ambient class parameters. `NFU.Preparation` supplies that ambient ZF model
+from core NFU, adjunction Infinity, and full CS; it retains the successor
+partition hypothesis explicitly. No condensation, tower, or finite
+valuation theorem is included in this contract.
+[Constructed host](SetTheory/Classes/ConstructiblePreparation.lean) ·
+[NFU instance](Theory/NFU/Preparation.lean)
+
+The exact audit records `propext` and `Quot.sound` for
+`OrderTypeWitness.wellOrder`. The audited common-bound, class-selection,
+two-stage, uniform-preparation, transitive-class collapse, actual
+constructible-host, and NFU preparation declarations each use exactly
+`propext`, `Classical.choice`, and `Quot.sound`. These are Lean dependencies;
+the object-model hypotheses remain the explicit arguments above.
+[Exact audit](../.github/tests/Integration/ClassPreparationAssumptions.lean)
+
+These Lean dependencies are separate from the explicit model, row-validity,
+and table-agreement hypotheses described below. In particular, a conditional
+model theorem does not assert that its model exists.
+
+### NFU source syntax and raw class codes
+
+The NFU source theory has an explicit set predicate, membership-implies-sethood,
+set-guarded extensionality, and all parameterized stratified comprehension
+instances. `Foundation.Theory.models_theory_iff` proves its exact agreement
+with `NFU.SetModel`; Foundation supplies ordinary logical equality.
+Infinity and full CS are independent optional sentence extensions. The
+combined model theorem states exactly core NFU, adjunction-family Infinity,
+and full CS. Ordinary completeness produces ordinary source proofs; it does
+not supply an internal proof-code transformation or a uniform satisfaction
+predicate.
+[Core axioms](Theory/NFU/Axioms.lean) ·
+[Proof backend](Theory/NFU/Foundation/Theory.lean) ·
+[Optional composition](Theory/NFU/Foundation/InfinityCS.lean)
+
+The independent pure and extended source consumers check the exact axiom set
+`propext`, `Classical.choice`, and `Quot.sound` for their completeness roots.
+The pure consumer also rejects imports of the Cantorian component and the NFU
+Infinity construction. The raw-class-code consumer checks that same exact
+three-axiom set for `fixedRelation_code_exists_core`.
+[Core raw codes](Theory/NFU/RawRelationCodes.lean)
+give a surjective reading of ambient objects as the already admitted
+represented binary classes. Neither CS nor Infinity is a premise of
+`fixedRelation_code_exists_core` or the resulting quantifier equivalences.
+[Independent core consumer and audit](../.github/tests/Theory/NFURawRelationCodes.lean) ·
+[Pure proof consumer](../.github/tests/Theory/NFUProofTheory.lean) ·
+[Extended proof consumer](../.github/tests/Theory/NFUProofExtensions.lean)
+
+### Internally coded satisfaction and isomorphisms
+
+`Classes.satisfaction_of_graph_isomorphism` transports coded satisfaction
+through an actual internal function graph that is onto the target and reflects
+both equality and membership. Formula words, parse indices, and tuple lengths
+range over the model, including nonstandard values. The proof uses internal
+ordinal induction on formula nodes and proves the reverse existential step
+from surjectivity. Its independent consumer verifies exactly `propext`,
+`Classical.choice`, and `Quot.sound`, with ambient ZF stated explicitly and no
+NF, NFU, or constructible-order import.
+[Isomorphism theorem](SetTheory/Classes/FoundationIsomorphism.lean) ·
+[Consumer and exact audit](../.github/tests/SetTheory/CodedIsomorphism.lean)
 
 ## Component-wide audit
 
@@ -51,10 +216,13 @@ selected declarations and their Lean axioms.
 
 The `kind` field describes the exported `ConstantInfo` form, not the source keyword.
 For example, the proved `PartialRun.advance_append` theorem is exported with an
-axiom-form constant after its proof body is erased. Its recorded transitive
-dependencies are still `propext` and `Quot.sound`. The audit uses `collectAxioms`
-and the serialized dependency extension, rather than counting axiom-form exports
-as new assumptions. [Theorem source](Machine/PartialRun.lean) ·
+axiom-form constant after its proof body is erased. Its proof by cases on the first
+transition needs **no Lean axioms**, as does `advance_join`. The native register
+theorems `Macros.clear` and `Macros.Walk.halts_iff` now need only `propext`,
+as do `PartialRun.advance_freeze`, `SegmentSimulation.of_prefix` and
+`halts_bypass_iff`. The [exact native audit](../.github/tests/Integration/NativeMacroAssumptions.lean)
+checks these dependencies. The audit uses `collectAxioms` and the serialized
+dependency extension rather than counting axiom-form exports as new assumptions. [Theorem source](Machine/PartialRun.lean) ·
 [Audit implementation](../.github/audit/ModuleContracts.lean)
 
 `--baseline FILE` strictly compares the audited components with an earlier report.
@@ -111,6 +279,33 @@ axiom membership. [Completeness hypotheses](Logic/Completeness.lean)
 
 ### Definable calculi and effective presentations
 
+The ordinary finite interfaces in [`Calculus.Detachment`](Calculus/Detachment.lean)
+and [`Search.ProofCommands`](Search/ProofCommands.lean) assume no arithmetic or
+set theory. `Derived.sound` takes validity of the basis and closure under modus
+ponens. Administrative `Safe` headers become usable in detachment only after
+the caller proves constructor injectivity, disjointness from the selected
+atomic class, and the atomic-antecedent property of proved implications.
+Being stored safely is not itself a derivation of the stored header.
+
+`ProofCommands.compile` takes a retained-row family with a fixed rank-zero
+length and an injective, nonzero implication constructor. It compiles an
+ordinary finite derivation into an ordinary finite command list above arbitrary
+incoming data. `compiled_detects` observes a cache value immediately before a
+pop. Conversely, `hit_sound` requires a supplied invariant holding at zero and
+all rows at positive cache values, and preserved by headers and detachment.
+These obligations are explicit theorem arguments. No link to a register
+program, physical tape, fair enumeration, or nonstandard coded derivation is
+part of these statements. [Compiler consumer](../.github/tests/Search/ProofCommands.lean)
+
+[`BinaryImplication.Holds`](Calculus/BinaryImplication.lean) recursively
+interprets the shared even/odd Cantor coding with an additional numerical
+guard: at `imp a b`, its reading is `1 < b ∧ (Holds relation a → Holds relation b)`.
+Its exclusion of
+codes one and three therefore follows from the guard for every supplied
+relation. It is not a proof of consistency of a row system or a set theory.
+An application must prove its own row validity and any relation facts used
+to exclude a different code. [Guard consumer](../.github/tests/Calculus/BinaryImplication.lean)
+
 `Internal.Tait.IntLogic V` defaults to a Σ₁ provability predicate. A calculus
 can instead use a first-order formula with parameters in the arithmetic model.
 Its translation theorems use full PA
@@ -144,6 +339,118 @@ theorems under IΣ₁; these are distinct from an internal proof-code translatio
 [Craig padding](Arithmetic/Presentation/CraigPadding.lean) ·
 [Search construction](Logic/ProofTransfer/Search.lean) ·
 [Transfer contracts](Logic/ProofTransfer.lean)
+
+### Pure NF and full Cantorian sets
+
+[`Logic.Stratification`](Logic/Stratification.lean) is a syntactic
+predicate on the existing membership formulas. Equality preserves integer
+type labels, membership raises the label by one, and each binder selects its
+own label. Bound variables continue to quantify over the entire carrier.
+Renaming and substitution theorems record the corresponding type conditions.
+They assume no membership structure or model existence.
+
+[`NF.SetAxiom`](Theory/NF/Axioms.lean) consists of extensionality and universal
+closures of stratified-comprehension instances with scope checks. `NF.Axiom`
+adds the four ordinary logical equality sentences used by the shared
+natural-deduction calculus. The latter hold under ordinary equality for any
+membership relation and are separate from the set-existence axioms.
+
+`NF.SetModel E` supplies a nonempty carrier, extensionality, and comprehension
+for those stratified membership formulas. `setModel_iff_assignmentValid`
+proves equivalence with the displayed axiom predicate. Universal sets, empty
+sets, pairs, and ordered pairs are constructed from the supplied model. The
+axiom and semantic modules import no Cantorian component, ZF schema,
+Foundation model, or object-theory Choice principle.
+[Model interface](Theory/NF/Semantics.lean) ·
+[NF-only consumer](../.github/tests/Theory/NF.lean)
+
+The independent [`SetTheory.Cantorian`](SetTheory/Cantorian/README.md)
+component defines `IsCantorian` through a singleton image and a set-coded
+bijection, and `IsStronglyCantorian` through the singleton map's set graph.
+An external bijection is insufficient. Its full-CS sentence `axiomSentence`
+says every Cantorian set is strongly Cantorian, with no well-orderability
+restriction. `eval_axiomSentence` proves the exact reading. `withAxiom base`
+adjoins it to any membership theory, and
+`assignmentValid_withAxiom_iff` decomposes its models over a nonempty carrier.
+The component imports neither NF nor ZF.
+[Definitions](SetTheory/Cantorian/Basic.lean) ·
+[Sentence](SetTheory/Cantorian/Sentence.lean) ·
+[Generic extension](SetTheory/Cantorian/Extension.lean) ·
+[Definition source](https://randall-holmes.github.io/Papers/foundations3.pdf),
+printed pages 27 and 32.
+
+`NF.SetModel.inverseGraph_exists` constructs the inverse of a set graph by
+stratified comprehension. `singletonImage_exists` similarly constructs a
+singleton image. These enable `stronglyCantorian_implies_cantorian` and
+`cantorian_of_reverseBijection` under pure NF. No CS sentence or additional
+model field enters either theorem.
+[Inverse graph construction](Theory/NF/Graphs.lean) ·
+[Pure-NF Cantorian client](Theory/NF/Cantorian.lean) ·
+[Import-boundary consumer](../.github/tests/Theory/NFSingletons.lean)
+
+The pure-NF finite-cardinal development constructs zero, successor classes,
+and their least internal closure. Its induction principles apply to internal
+sets or to predicates accompanied by actual stratified formulas. This
+distinction is retained in finite-subset closure, injection comparison, and
+finite-family maxima. It does not identify internal finiteness with external
+finiteness. [Construction](Theory/NF/FiniteCardinal.lean) ·
+[Comparison](Theory/NF/FiniteCardinal/Comparison.lean)
+
+`SetModel.universal_not_finite` derives Infinity from the same pure-NF model
+fields. Its three-tag descent uses actual set-coded cardinal maps and three
+least internal sets. Both induction predicates carry explicit definability
+witnesses. `SetModel.extensionalChart_exists` then derives the homogeneous
+pair and the typed extensional chart from the resulting internal universe
+injection. Neither theorem takes Infinity, a chart, CS, or an arithmetic
+interpretation as an additional hypothesis. The chart represents internal
+total function graphs, not arbitrary external functions.
+[Infinity](Theory/NF/Infinity.lean) ·
+[Chart](Theory/NF/FiniteCardinal/Chart.lean) ·
+[Import-boundary consumer](../.github/tests/Theory/NFInfinity.lean)
+
+`SetModel.naturalSystem_exists` constructs a homogeneous Peano domain from
+the same finite-cardinal objects. The generic iteration relation quantifies
+over internal graphs. Its inversion, totality, uniqueness, and extracted
+function equations are proved using explicit stratified predicates.
+Addition and multiplication instantiate this recursion and satisfy the
+shared six operation laws on the natural subtype. Structural translation of
+every named PA formula into a stratified guarded membership predicate
+establishes `NaturalSystem.paModel`; applying it to the constructed domain
+requires only `SetModel E`. This does not assert correctness of any separate
+machine or proof compiler on internal proof codes.
+[Recursion](Theory/NF/PrimitiveRecursion.lean) ·
+[Arithmetic laws](Theory/NF/Arithmetic.lean) ·
+[Full formula induction](Theory/NF/PAInduction.lean) ·
+[PA consumer](../.github/tests/Theory/NFPA.lean)
+
+`NF.arithmeticSentence` supplies a fixed, closed membership formula for each
+bounded arithmetic sentence. Its zero, natural domain, and operation graphs
+are explicit finite-cardinal definitions. `arithmeticSentence_eval` and
+`SetModel.canonicalNaturals_paModel` prove the exact reading and full PA from
+the pure NF model fields. The separate `NF.SigmaOneSound T` hypothesis says
+that every sentence certified by the positive syntactic `IsSigmaOne` grammar
+whose displayed translation is derivable in `T` is true in the standard
+natural numbers. That grammar is a sufficient Σ₁ criterion, not a normalizer.
+The soundness hypothesis implies consistency;
+no soundness hypothesis is required to construct or verify the translation.
+The generic template-correctness theorem uses exactly `propext` and
+`Quot.sound`. The canonical NF reading and the soundness consequences use
+exactly `propext`, `Classical.choice`, and `Quot.sound`.
+[Reading](Theory/NF/ArithmeticReading.lean) ·
+[Soundness definition](Theory/NF/ArithmeticSoundness.lean) ·
+[Exact audit](../.github/tests/Integration/NFArithmeticReadingAssumptions.lean)
+
+Only the optional [`NF.CantorianSets`](Theory/NF/CantorianSets.lean) module
+selects `withCS` and `CSModel`. `csModel_iff_assignmentValid` identifies that
+model interface with a nonempty model of the displayed extension.
+`CSModel.cantorian_iff_stronglyCantorian` uses the additional CS field for one
+direction and the pure-NF construction for the other. These are semantic
+consequences, not supplied natural-deduction derivations of the corresponding
+sentences. `nf_consistent_of_withCS` transfers consistency downward, not
+unprovability upward. Model existence, effective arithmetic interpretation,
+internal proof compilation, and independence require separate proofs.
+[Optional-composition consumer](../.github/tests/Theory/NFCS.lean) ·
+[Module guide](Theory/NF/README.md)
 
 ### What the I₀ sentence expresses
 
@@ -266,6 +573,17 @@ model or induction hypothesis. [Native syntax](Search/CounterExpressions.lean) �
 
 ### Internal machine histories and proof search
 
+[`Terminal.PackedAgreement`](Machine/Binary/Terminal/Packed.lean) is a checked
+table correspondence, with equal working-state counts and exact agreement on
+each row's destination, write, and movement. Its step and replay theorems
+retain the final write and move before entering the terminal code. The packed
+partial runner then stops; the native terminal runner and `totalPackedStep`
+stutter. `prefix_not_halted` requires a successful finite packed replay to
+a live endpoint and proves only the corresponding finite nonhalting prefix.
+The projection records relative tape contents and drops the absolute head
+coordinate. These execution theorems assume no object theory and establish
+no unbounded nonhalting claim. [Final-action and time consumer](../.github/tests/Machine/TerminalPacked.lean)
+
 The [seven-head proof compiler](Theory/ZF/ORear/SevenHead/Compiler.lean) assumes
 a model of full PA. Its conclusion is an internal O’Rear natural deduction
 of falsity, with proof length measured in that model.
@@ -379,3 +697,470 @@ conversion.
 [Stage laws](SetTheory/Classes/RelativeConstructibleStages.lean) ·
 [Finite subset adapter](SetTheory/Classes/FiniteConstructibleSubsets.lean) ·
 [Syntax equivalence](FirstOrder/MembershipFragment.lean)
+
+`Classes.ConstructibleEnumeration` constructs internally represented
+ordinal covers of every constructible stage and derives the object-model
+Choice axiom in `ConstructiblePoint ∅` from ambient ZF alone. Its recursion
+uses model ordinals and represented histories. It does not assume external
+well-foundedness of the source membership relation. The generic
+`Choice.EnumeratedHierarchy` interface then gives a definable order by first
+appearance and least enumeration position. This order respects membership,
+has minima on every nonempty internally definable class, and has internally
+represented predecessor segments. `Classes.ConstructibleUniverse` proves
+that every member of this host is internally constructible, using the
+existing transitive-class stage-absoluteness theorem. The selected hierarchy
+retains its proved stage equation, which bounds the canonical order's
+predecessor segments by actual constructible levels.
+[Stage covers and Choice](SetTheory/Classes/ConstructibleEnumeration.lean) ·
+[Global order](SetTheory/Classes/ConstructibleOrder.lean) ·
+[Internal constructibility](SetTheory/Classes/ConstructibleUniverse.lean) ·
+[Independent consumer and exact axiom audit](../.github/tests/SetTheory/ConstructibleOrder.lean)
+
+The audited declarations `constructible_enumerated_hierarchy`,
+`constructible_choice`, `constructible_zfc`, `constructibleGlobalWellOrder`,
+and `constructible_universe` each use exactly `propext`, `Classical.choice`,
+and `Quot.sound` as Lean axioms. The displayed ambient ZF hypothesis remains
+an explicit argument of each construction; Lean's `Classical.choice` is not
+used as an unproved object-model Choice principle.
+
+`Order.InfiniteSquare.infinite_ordinal_square` constructs internal injections
+in both directions between every infinite model ordinal and its square,
+under ZF alone. Its proof orders pairs by their largest coordinate and uses
+internal transfinite induction, with finite pigeonhole bounds proved by
+internal natural-number induction. `Order.SuccessorCardinal` obtains the
+successor from the existing Hartogs construction. With a definable global
+order, it constructs the injection graphs for unions and proves that every
+represented function from a domain of predecessor cardinality into that
+successor has a bounded range. `Classes.ConstructibleCardinality` uses the
+actual normalized formula descriptors and finite tuple graphs to prove the
+constructible-stage cardinal bound. These results do not use external
+well-foundedness, external cardinal arithmetic, or an assumed condensation
+principle. The initial segments of the global order also have actual
+internally represented order-type graphs, via `segment_collapse`.
+[Infinite squares](SetTheory/Order/InfiniteSquare.lean) ·
+[Successor range bounds](SetTheory/Order/SuccessorCardinal.lean) ·
+[Constructible stage bounds](SetTheory/Classes/ConstructibleCardinality.lean) ·
+[Consumer and exact axiom audit](../.github/tests/SetTheory/InternalCardinals.lean)
+
+`Classes.Coded.Condensation` proves the small-hull condensation theorem
+internally. Its hull is obtained by omega iteration of a finite catalogue
+of actual definable witness queries. The catalogue includes stage
+appearance, bounded appearance, normalized descriptions, parameter tuples,
+and set satisfaction witnesses. It is not an assumed expanded elementary
+submodel. Internal node induction proves coded elementarity, and the
+Mostowski graph preserves all internally coded formulas, including words
+that may be nonstandard externally. The proof then derives the exact
+Def-image equation and the stage-image equation by internal ordinal
+induction. A represented image of the hull's ordinals gives the collapse
+height. No external well-foundedness or standard-only truth argument is
+used.
+[Finite witness hulls](SetTheory/Recursion/FiniteWitnessHull.lean) ·
+[Actual query catalogue](SetTheory/Classes/Coded/CondensationQueries.lean) ·
+[Def-image equation](SetTheory/Classes/Coded/CondensationDefImage.lean) ·
+[Stage-image induction](SetTheory/Classes/Coded/CondensationStages.lean) ·
+[Condensation](SetTheory/Classes/Coded/Condensation.lean)
+
+`Classes.ConstructibleHereditary` uses this actual collapse to prove that
+membership in the constructible level at the successor of an infinite
+ordinal bound is equivalent to the transitive closure of the singleton
+having cardinality at most that bound. This gives subset closure.
+`Classes.ConstructibleRangeBounds` selects represented appearance ordinals
+and applies the proved successor range bound. The retained hierarchy stage
+equation gives predecessor-segment closure. Together these prove all five
+fields of `Order.ClosedPool` for the actual constructible host. Its range
+clause quantifies over internal function graphs. `ClosedPoolOperations`
+derives closure under internally finite subsets and ordinary set operations.
+[Hereditary bounds](SetTheory/Classes/ConstructibleHereditary.lean) ·
+[Range bounds](SetTheory/Classes/ConstructibleRangeBounds.lean) ·
+[Actual closed pools](SetTheory/Classes/ConstructibleClosedPools.lean) ·
+[Reusable closed-pool operations](SetTheory/Order/ClosedPoolOperations.lean)
+
+`Classes.ConstructibleLadder` constructs closed levels for every internal
+ordinal of that host. A represented transfinite history bounds the current
+index and all previous cardinal heights; two Hartogs successors give the
+next height. This choice satisfies the required index and earlier-level
+membership clauses and is independent of a terminal tower height.
+`ClosedLadder.initialGraph` represents each prefix, and `prefix_agrees`
+proves equality after restriction. This supplies a closed-pool ladder; it
+does not by itself construct the supported permutation tower or the finite
+satisfaction interpretation.
+[Canonical internal ladder](SetTheory/Classes/ConstructibleLadder.lean) ·
+[Prefix graphs and coherence](SetTheory/Order/ClosedLadders.lean) ·
+[Independent host consumer and axiom audit](../.github/tests/SetTheory/ConstructibleOrder.lean)
+
+## Actual pool automorphisms
+
+`SetTheory.Supported` supplies explicit pool codes, internally finite paths,
+token tuples, descriptor coordinates, and fixed source formulas for their
+relations. `tokenClosure_exists` derives the least internally finite closed
+token set. Marked-path and smaller-pool preservation are proved from the
+actual coordinate relation.
+
+`partialIso_extension` derives extension of a represented closed partial
+isomorphism inside a closed pool. Its atom and label witnesses realize the
+transported positive and negative incidence sets; coloured labels use
+proved coordinate recovery and reconstruction. The dependency induction
+is first-order, and its finite iteration uses internally finite sets.
+
+`automorphism_extension_exists` then constructs an actual total represented
+automorphism by internal ordinal recursion. The predecessor history range
+is pulled back to the host's actual predecessor segment before applying the
+closed-pool range clause. This avoids assuming that the index ordinal or
+history graph belongs to the pool. The resulting graph is a subset of the
+pool and therefore belongs to any outer closed pool containing it.
+
+These geometric theorems take the represented lower-code family as data.
+The separate stage constructors below derive retained objects and the next
+complete name/decoder pair from the earlier-stage invariants. The internal
+ordinal tower is constructed and verified. Its finite-satisfaction client is
+proved separately by `Evaluation.PreparedSatisfaction`, as described below.
+[Component and scope](SetTheory/Supported/README.md) ·
+[Actual partial-map extension](SetTheory/Supported/Extension.lean) ·
+[Internal back-and-forth](SetTheory/Supported/BackAndForth.lean) ·
+[Represented automorphisms](SetTheory/Supported/Automorphisms.lean) ·
+[Independent consumer and exact axiom audit](../.github/tests/SetTheory/SupportedPool.lean)
+
+The stronger finite geometry is now derived in
+`SetTheory/Supported/FreshCopies.lean`, `SupportCopies.lean`, and
+`SupportAmalgam.lean`. These construct actual fresh automorphisms and their
+compatible finite amalgams. `supports_inter` proves intersection of closed
+internally finite supports for any subgroup predicate. `fixed_tokens_iff`
+identifies pointwise fixed tokens with coordinate closure, and
+`least_support_exists` constructs least supports when the fixed-object
+predicate is first-order definable. The group algebra is neutral in
+`SetTheory/Actions`; the least-intersection proof is generic in
+`SetTheory/Hulls/FiniteIntersection.lean` and uses internal finite iteration.
+No arbitrary-intersection principle for stabilizers is assumed.
+
+The represented derivatives and their internally finite iterations are
+proved in `Supported/Derivatives.lean` and `DerivativeChains.lean`.
+`small_pool_conjugation` constructs the smaller-pool image from the actual
+earlier-code bounds. `raw_decoding` constructs the raw decoder itself.
+The labelled alternate extension is an actual separated and replaced set;
+its injectivity and multiplicity give the functional `Supported.Inverse`
+relation. `Inverse.literalDescent` proves the strict label decrease from
+actual coordinate closure and nested slot codes, using the earlier decoder
+equivariance invariant. `InverseTermination` applies the generic internal
+finite-chain construction, and `Retained` selects only objects with an
+actual terminating even chain. Proper-level extensionality and full
+symmetric comprehension, preserving the original support, are proved in
+`RetainedExtensionality` and `SymmetricComprehension`.
+
+`StageActionFamilies` constructs the actual represented graph actions;
+`InducedActions` derives the next lower action family by derivative lookup.
+`PatternInjectivity` proves small-pattern injectivity on a common finite
+support. `Names`, `NamedDecoder`, and `NamedSurjectivity` construct a total
+surjective orbit decoder, including its equivariance and tuple supports.
+`StageDecoderBounds.stage_objects_in_outer` derives the proper-stage type
+bound from this actual decoder and the closed-pool range clause. These are
+stage-induction steps with explicit earlier-stage hypotheses. `UniformPreobjects`
+and `UniformNames` prove joint definability in an internal history. `StageRecursion`
+constructs the actual four-component histories, and `StageRecursionPrefixes`
+proves their earlier equations remain valid in each longer history.
+`TowerVerification.closedLadder_verified` discharges the ordinary invariant by
+internal definable ordinal induction. `Tower` then derives extensionality and
+symmetric comprehension for the actual constructed stages. This layer assumes
+only the existing ZF host and a closed ladder, not a tower or finite-bank premise.
+The fixed-formula singleton-lowering adapters and internally finite common
+frame constructions are exposed separately. These interfaces do not assume
+the finite-satisfaction endpoint that their later client constructs.
+[Derivative consumer](../.github/tests/SetTheory/SupportedDerivatives.lean) ·
+[Preobject consumer](../.github/tests/SetTheory/SupportedPreobjects.lean) ·
+[Tower consumer and exact axiom audit](../.github/tests/SetTheory/SupportedTower.lean)
+
+`Actions.finite_support_union` assumes an internally finite represented
+parameter set, a definable two-argument predicate, and the existence of a
+finite support for each parameter. Internal finite-set induction constructs
+a common finite support in the same host. It has no selected-support-function
+premise and no object-theory choice hypothesis beyond ZF.
+[Finite common supports](SetTheory/Actions/FiniteSupports.lean)
+
+`Tower.chain_group_action`, `chain_support_exists`, `chain_least_support_exists`,
+and `chain_actions_agree` use an actual represented `LevelChain`, with its
+internally finite length and endpoint inside the constructed tower. The
+least-support argument applies the existing subgroup intersection theorem to
+the proved chain action. `mixed_chain_least_support_exists` additionally takes
+definable chain, length and object functions indexed by a represented
+internally finite parameter set, and constructs one least closed common frame.
+The host's ZF axioms, definable well-order and closed ladder remain explicit.
+[Chain actions](SetTheory/Supported/TowerChainSupports.lean) ·
+[Mixed frames](SetTheory/Supported/TowerMixedSupports.lean)
+
+`selectFamilySupport` uses the supplied definable global well-order to select
+a least common frame, with an explicit fallback when no such frame exists.
+Its specification requires existence of a least common frame and is proved
+from that premise. `Tower.mixedFrame_spec` discharges that existence premise
+for the represented internally finite tower families described above, using
+`mixed_chain_least_support_exists`. `mixedFrame_defined` proves uniform
+first-order definability in the height and represented parameter-set
+arguments, with the definable chain and object getter functions fixed.
+[Generic selection](SetTheory/Supported/FiniteSupportSelection.lean) ·
+[Actual tower specialization](SetTheory/Supported/TowerFrameSelection.lean)
+
+`marked_support_rigidity` requires a genuine group action, setwise support of
+the member family, marked supports of its members, and an unmarked support of
+the selected member. Fresh-copy construction and support intersection remove
+the marked part. This is the marker-elimination implication, not an assertion
+that the finite-bank selectors or their marked supports have been constructed.
+[Rigidity implication](SetTheory/Supported/MarkedRigidity.lean) ·
+[Typed consumer and axiom audit](../.github/tests/SetTheory/SupportedTypedTower.lean)
+
+`Tower.singleton_chain_marked_support` constructs the marked support of an
+actual singleton after an internally finite derivative chain. Its hypotheses
+give a represented `LevelChain`, a bounded endpoint above a proper lower
+level, and a typed lower object. `liftChainSupport_marked` and the existing
+token-closure lemma preserve the endpoint marker while raising and closing
+that support. This does not assert an unmarked support for an arbitrary
+selector output.
+[Chain markers](SetTheory/Supported/DerivativeChainMarkers.lean) ·
+[Singleton chain supports](SetTheory/Supported/TowerChainSingletons.lean)
+
+`Tower.TypedOperations` works in the same ZF host, definable global well-order,
+and actual closed ladder. The levels satisfy `upper ∈ succ top`, `lower ≠ 0`,
+and `lower ∈ upper`. Typed comprehension proves the extension witnesses for
+unordered pairs, intersection, and relative complement. `extensionChoice`
+uses the supplied order to select an object inside the actual upper domain;
+on invalid requests its domain-membership result uses nonemptiness, not an
+assertion of the requested extension. Definability of these three operations
+is proved in their object arguments with the two levels fixed.
+[Concrete operations](SetTheory/Supported/TypedOperations.lean) ·
+[Selection specification](SetTheory/Supported/TypedOperationSelection.lean)
+
+`singleton_action_value`, `unordered_action_value`,
+`intersection_action_value`, and `complement_action_value` take an actual
+upper-level automorphism and typed operands. Singleton and unordered-pair
+operands are at the lower level and use the derivative of that automorphism;
+intersection and complement operands are at the upper level. The equalities
+are proved from membership transport and extensionality. They have no
+invariance premise for the selecting order and no hypothetical selector
+equivariance field. The graph and algebraic laws use these actual operations.
+[Action compatibility](SetTheory/Supported/TypedOperationActions.lean) ·
+[Consumer and exact axiom audit](../.github/tests/SetTheory/SupportedTypedOperations.lean)
+
+`PositionedEvaluation.eval_relates` uses definable position and value
+relations between two recursive algebras. Its hypotheses give domain bounds,
+agreement of readiness tests, related defaults and child positions, and
+preservation by the selection operation. Definable ordinal induction proves
+the relation for the represented evaluation at every internal ordinal code;
+external well-foundedness is not assumed. `eval_commutes` is the functional
+specialization.
+[Evaluation transport](SetTheory/Recursion/PositionedEvaluationTransport.lean) ·
+[Consumer and axiom audit](../.github/tests/SetTheory/PositionedEvaluationTransport.lean)
+
+`NF.FiniteAxioms.Numerical.eval_congr_on_atoms` needs only the ordered-ring
+signature structure and quantifier-free syntax, without PA or set-theory
+axioms. `FiniteSatisfaction.Satisfied.restrict` and `exists_bounded_iff` operate
+in an arbitrary ZF host. They restrict or normalize an existing bounded truth
+witness. The explicit empty-cutoff witness does not establish the positive
+cutoff cases and does not discharge the NFU source-bank sentence.
+[Truth restriction](Theory/NF/FiniteAxioms/FiniteSatisfaction/Restriction.lean) ·
+[Consumer and axiom audit](../.github/tests/Theory/NFFiniteSatisfaction.lean)
+
+`Tower.TypedRelations.formulaObject_spec` and its concrete constructors use
+the same ZF host, definable global well-order, closed ladder, and proper
+finite slice. Their witnesses are constructed by typed comprehension or
+bounded definable selection. The ordered-pair action theorem is proved from
+the actual singleton and unordered-pair actions. It does not assume that
+the selecting order commutes with automorphisms. The public relation
+consumer permits only `propext`, `Classical.choice`, and `Quot.sound` and
+requires the audited declarations to exist.
+[Typed comprehension](SetTheory/Supported/TypedRelationsComprehension.lean) ·
+[Concrete witnesses](SetTheory/Supported/TypedRelationsWitnessOperations.lean) ·
+[Relation consumer](../.github/tests/SetTheory/SupportedTypedRelations.lean)
+
+`Evaluation.SupportedWindow.Window.satisfied` proves bounded satisfaction
+of the actual forty-clause list. Its explicit premises are the valid
+six-center window, common bounded atom truth on that window, bounded
+flag-conditioned member supports, and flag-conditioned named-index
+agreement. The twenty-two core clauses and fifteen local Cantorian clauses
+need only the window and common truth. Every assignment ranges over the
+full internal omega. The consumer checks exact equality with the standard
+three-axiom set for the final theorem and each of its three clause-family
+endpoints; this kernel audit is separate from proving the displayed
+geometric premises in a source model. The following prepared construction
+discharges those premises.
+[All-clause theorem](Theory/NF/FiniteAxioms/Evaluation/WindowSatisfaction.lean) ·
+[Local-clause consumer](../.github/tests/Theory/NFSupportedLocalClauses.lean) ·
+[All-clause consumer](../.github/tests/Theory/NFSupportedWindowSatisfaction.lean)
+
+### Constructed source finite bank
+
+`Evaluation.MarkerColors.prepared_satisfaction` assumes the displayed actual
+two-stage preparation in an ambient ZF model and a transitive inner ZF
+class containing its ordinals and omega. The inner class carries a definable
+global well-order and its closed ladder. Both coloring graphs and the
+admission relation are the concrete graphs in the theorem's type. The
+theorem constructs a represented truth set satisfying all forty clauses.
+It does not take an evaluation, support, index-bound, or bounded-satisfaction
+witness as an additional premise.
+[Prepared satisfaction](Theory/NF/FiniteAxioms/Evaluation/PreparedSatisfaction.lean)
+
+The preparation's first homogeneity yields the actual common atomic truth
+and marker exclusions. The graph and member families are represented and
+internally finite; their selected common frame is constructed. Marked
+support descent, the proved exclusions, and support raising yield pointwise
+supports for the mixed graph. The auxiliary hosted prefix construction and
+canonical-domain propagation prove the exact admission bound. The second
+homogeneity then identifies the named indices under their bounded true-flag
+conditions. No selection-equivariance premise or external finiteness premise
+is used.
+[Support endpoint](Theory/NF/FiniteAxioms/Evaluation/PreparedRigidity.lean) ·
+[Domain bound](Theory/NF/FiniteAxioms/Evaluation/PreparedPrefixBounds.lean) ·
+[Index endpoint](Theory/NF/FiniteAxioms/Evaluation/PreparedNamedAlignment.lean) ·
+[Geometry audit](../.github/tests/Theory/NFPreparedGeometry.lean)
+
+`NFU.SetModel.fixed_finite_satisfaction` constructs that preparation in the
+constructible class of the actual NFU fixed-point universe. Its object-theory
+assumptions are core NFU, the separate adjunction Infinity capability, full
+CS, and the displayed partition property at height `10 * cutoff + 16`.
+Every cutoff is an arbitrary member of the fixed-point model's internal
+omega. The proved omega correspondence and finite-satisfaction transport
+return the witness to the fixed-point universe.
+[NFU realization](Theory/NFU/FiniteEvaluationSatisfaction.lean) ·
+[Actual preparation](Theory/NFU/FiniteEvaluationPreparation.lean)
+
+`NFU.Foundation.FiniteBank.proves_bank` is an ordinary derivation
+`withInfinityCS ⊢ FiniteSatisfaction.bankSentence`. Completeness is applied
+to actual equality models of the displayed source theory. The bank sentence
+is the conclusion, not an extra theory axiom or theorem argument. The final
+source consumer directly checks this derivation, rejects machine imports,
+and audits each of the four assembly endpoints for exactly `propext`,
+`Classical.choice`, and `Quot.sound`.
+[Source theorem](Theory/NFU/Foundation/FiniteBank.lean) ·
+[Exact source audit](../.github/tests/Theory/NFUSourceFiniteBank.lean)
+
+
+## Ordered PA views and internal epoch synchronization
+
+`Arithmetic.Model.OrderedCarrier` gives a nominal ordered-semiring view of
+an existing PA model. Addition, multiplication, order, and truncated
+subtraction are its existing `addA`, `mulA`, `leA`, `ltA`, and `subA`.
+The algebraic instances are proved from the displayed PA model hypothesis.
+This view changes neither the original carrier's instance search nor the
+model's induction schema. `definableInduction` requires an actual arithmetic
+definability witness for its predicate.
+[Ordered carrier](Arithmetic/Model/PA/OrderedCarrier.lean) ·
+[Definable induction](Arithmetic/Model/PA/OrderedInduction.lean)
+
+`OrderedCarrier.Cantor.double_tail_bound` and the diagonal-band theorem
+use the existing model `pairC`, `fstC`, and `sndC`, without assuming that an
+inverse coordinate is monotone. `Search.Arithmetic.CantorEpochs.synchronize_beta`
+uses the client's residual bound and exhaustion law, the beta sequence's
+initial value and recurrence below a displayed model bound, and a prefix
+parameter at least three. It proves that the cursor at the precise coded
+index equals that prefix code. Every index, length, and command word is a
+model element. The proof performs arithmetic definable induction twice;
+it does not replace internal lengths by external natural numbers.
+[Internal Cantor bounds](Arithmetic/Model/PA/CantorBounds.lean) ·
+[Exact internal synchronization](Search/Arithmetic/CantorEpochs.lean)
+
+`FinitePropagation.backward` propagates an arithmetically definable binary
+predicate backward along an arithmetically definable sequence of arbitrary
+model-valued length. `backward_beta` supplies the existing beta-definability
+witness. Neither theorem assumes induction for arbitrary external
+properties. The independent consumer audits definable induction, the
+Cantor tail bound, both synchronization interfaces, and beta backward
+propagation. Each audited root uses exactly `propext`, `Classical.choice`,
+and `Quot.sound`.
+[Finite backward propagation](Arithmetic/Model/FinitePropagation.lean) ·
+[Consumer and exact axiom audit](../.github/tests/Arithmetic/ModelCantorEpochs.lean)
+
+`IndexedIteration.exists_sequence` reuses beta-coded iteration on a pair
+of index and value to construct a definable sequence for any arithmetically
+definable index-dependent transition. This supplies
+`CantorEpochs.cursor_exists` from residual definability, rather than asking
+clients to postulate the existence of a cursor history. Both roots have the
+same exact three-axiom audit in the model-epoch consumer. The underlying
+`Iteration` interface is universe-polymorphic, as are `BetaTraces` and the
+arithmetic definability interfaces it uses.
+[Indexed iteration](Arithmetic/Model/IndexedIteration.lean)
+
+## Arithmetic syntax bridges and the NF companion
+
+`OrderedCarrier.foundation_paModel` interprets the existing bounded PA
+model in Foundation's ordered-ring language. Every Foundation formula is
+proved finitely definable on the original carrier before its induction
+instance is derived. `NativePA.ofBoundedSentence_ordered` uses the existing
+named-variable translator and an actual structure isomorphism to preserve
+each closed bounded sentence. Both interfaces retain arbitrary nonstandard
+model elements. Their independent consumer audits exactly `propext`,
+`Classical.choice`, and `Quot.sound`.
+[Foundation PA model](Arithmetic/Model/PA/Foundation.lean) ·
+[Sentence bridge](Arithmetic/NativePA/BoundedSyntax.lean) ·
+[Consumer](../.github/tests/Arithmetic/ModelFoundation.lean)
+
+`Interpretation.TotalizedDirect` derives a total-domain arithmetic reading
+from any direct arithmetic model reading. Retraction is specified by fixed
+formulas: domain members represent themselves, and objects outside the
+domain represent zero. Its projection is a semantic construction, never a
+model-dependent formula. This is independent of NF, NFU, CS, and machines.
+[Generic adapter](Arithmetic/Interpretation/TotalizedDirect.lean) ·
+[Independent consumer](../.github/tests/Arithmetic/TotalizedDirect.lean)
+
+`NF.ArithmeticInterpretation` constructs the direct arithmetic templates
+from pure NF's uniquely specified finite-cardinal presentation, applies
+that generic adapter, and reuses the existing effective companion and
+proof-code transport. The PA base, preservation of consistency, template
+facts, inhabited marker, and internal refutation translation are all
+derived. A caller supplies the actual effective source theory extending
+NF and, for the consistency conclusion, source consistency. The original
+bounded arithmetic reading agrees with the companion reading for both
+positive and negative sentences. The pure-NF consumer rejects CS and NFU
+imports and checks the exact three logical axioms on every assembled root.
+[Reading](Theory/NF/ArithmeticInterpretation/Reading.lean) ·
+[Companion](Theory/NF/ArithmeticInterpretation/Companion.lean) ·
+[Sentence and proof agreement](Theory/NF/ArithmeticInterpretation/BoundedSentences.lean) ·
+[Consumer](../.github/tests/Theory/NFArithmeticInterpretation.lean)
+
+The separate optional `ArithmeticInterpretation.Cantorian` module
+specializes this construction to the finite NF+CS presentation. Its
+`internal_refutation_to_finite` composes actual companion refutation
+transport with the proved finite-source translation to the forty-clause
+weak theory. This conclusion is not yet a translation from that weak
+theory to a selected machine's numerical proof predicate.
+[Optional composition](Theory/NF/ArithmeticInterpretation/Cantorian.lean) ·
+[Consumer](../.github/tests/Theory/NFCSArithmeticCompanion.lean)
+
+## Internal cut elimination, Herbrand extraction, and atomic replacement
+
+`InternalProof.cut_elimination` normalizes actual coded sequent proofs in
+arbitrary PA models. Its proved prerequisites include height-preserving
+free substitution, conjunction and universal inversion, and cut-rank
+reduction. `discharge_and_normalize` uses a client's actual finite, formed,
+shift-closed axiom context and its coverage proof. Neither theorem assumes
+the existence of a normalizer or standardness of the proof code.
+[Projection inversion](FirstOrder/InternalProof/Projection.lean) preserves the
+cut bound for either conjunct or any well-formed universal instance. The
+principal universal case first selects a fresh parameter, then substitutes
+the requested term. Inversion does not promise the same proof height.
+[Cut elimination](FirstOrder/InternalProof/CutElimination.lean) ·
+[Independent audit](../.github/tests/FirstOrder/InternalProof.lean)
+
+`InternalHerbrand.normalize_and_extract` combines that result with a
+definable induction on the normalized proof. It returns a coded finite
+quantifier-free sequent, an actual proof of that sequent, and explicit
+finite certificates for its existential instances. The typed quotation
+bridge identifies every fixed universal quantifier-free source axiom with
+the required prefix recognizer. These results pass an exact audit allowing
+only `propext`, `Classical.choice`, and `Quot.sound`.
+[Normalization and extraction](FirstOrder/InternalHerbrand/Normalization.lean) ·
+[Instance certificates](FirstOrder/InternalHerbrand/Instances.lean) ·
+[Independent audit](../.github/tests/FirstOrder/InternalHerbrand.lean)
+
+`InternalPropositional.AtomAssignment.transport` performs actual proof
+transport under an atomic replacement with an explicit arithmetic graph,
+well-formedness proof, and shift-invariance proof. Quantifier-freeness and
+cut-freeness exclude the inapplicable source rules; the replacement formulas
+may themselves contain quantifiers. This construction is independent of NF,
+NFU, ZF, Cantorian sets, and machines. Its independent audit allows exactly
+the same three logical axioms.
+[Atomic proof transport](FirstOrder/InternalPropositional/Proofs.lean) ·
+[Independent audit](../.github/tests/FirstOrder/InternalPropositional.lean)
+
+The literal WK22 and WK40 Herbrand endpoints use their actual finite axiom
+recognizers and negative contexts. They make no consistency assertion. The
+separate `FiniteBankTransfer.applicative_refutation` composes the finite stock,
+the proved source bank, and the internal proof transports when a client
+supplies `FiniteBank.proves_bank` as its bank derivation.
+[Finite-theory endpoints](Theory/NF/FiniteAxioms/Herbrand.lean) ·
+[Internal refutation transfer](Theory/NFU/Foundation/FiniteBankTransfer.lean)

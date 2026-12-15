@@ -1,6 +1,7 @@
 module
 import OpenTuring.SetTheory.Choice.PointedSentence
 
+set_option warningAsError true in
 assert_not_imported OpenTuring.SetTheory.Choice.FromChoice OpenTuring.SetTheory.Choice.DependentChoice
   OpenTuring.SetTheory.Choice.OrdinalEnumeration Foundation.FirstOrder.SetTheory.ZF.ZF
 

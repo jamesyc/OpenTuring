@@ -15,23 +15,32 @@ noncomputable section
 private theorem four_zero (x : V) : x+4*0+4 = x+1+1+1+1 := by ring
 private theorem four_succ (x b : V) : x+4*(b+1)+4 = x+1+1+1+1+4*b+4 := by ring
 
-theorem move_block {i : Nat} {r s : Reg} (code : MoveBlock program i r s)
+/-- Transfer to a single destination, with an arbitrary zero-branch exit. -/
+theorem move_block_to {i exit : Nat} {r s : Reg}
+    (test : decAt program i r (i+1) exit) (inc : incAt program (i+1) s i)
     (f : V → V → Bank V)
     (rd : ∀ x y, (f x y).get r = x) (wr : ∀ x y z, (f x y).put r z = f z y)
     (rd' : ∀ x y, (f x y).get s = y) (wr' : ∀ x y z, (f x y).put s z = f x z)
-    (x y : V) : E.run i (f x y) (i+2) (f 0 (y+x)) := by
+    (x y : V) : E.run i (f x y) exit (f 0 (y+x)) := by
   induction x using E.induction generalizing y with
   | defined =>
     rename_i df
     apply Language.Definable.all
     apply df <;> apply view₂ wr wr' <;> definability
-  | zero => simp only [add_zero]; exact E.zero code.1 _ (rd ..)
+  | zero => simp only [add_zero]; exact E.zero test _ (rd ..)
   | succ x ih =>
-    refine (E.dec code.1 _ x (rd ..)).trans ?_
+    refine (E.dec test _ x (rd ..)).trans ?_
     rw [wr]
-    refine (E.inc code.2 _).trans ?_
+    refine (E.inc inc _).trans ?_
     rw [rd', wr']
     simpa only [add_assoc, add_comm 1 x] using ih (y+1)
+
+theorem move_block {i : Nat} {r s : Reg} (code : MoveBlock program i r s)
+    (f : V → V → Bank V)
+    (rd : ∀ x y, (f x y).get r = x) (wr : ∀ x y z, (f x y).put r z = f z y)
+    (rd' : ∀ x y, (f x y).get s = y) (wr' : ∀ x y z, (f x y).put s z = f x z)
+    (x y : V) : E.run i (f x y) (i+2) (f 0 (y+x)) :=
+  move_block_to E code.1 code.2 f rd wr rd' wr' x y
 
 /-- Drain one register, adding its value to each of two destinations. -/
 theorem move_double_block {i : Nat} {r s t : Reg}

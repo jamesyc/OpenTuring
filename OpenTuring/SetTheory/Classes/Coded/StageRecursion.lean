@@ -1,6 +1,7 @@
 module
 public import OpenTuring.SetTheory.Coding.TupleHistories
 public import OpenTuring.SetTheory.Classes.Coded.StageEnumeration
+public import OpenTuring.SetTheory.Classes.Coded.StageHistory
 
 public section
 
@@ -181,78 +182,20 @@ private theorem history_covers (C : Point)
   intro i hi
   exact each (((isOrdinal_lh f).of_mem hi).toOrdinal) hi
 
-private theorem ambient_stage_of_history {data start f : Point} (initial : (kpair.π₁ start).val = relativeConstructibleStage X (∅ : V))
+private theorem ambient_stage_of_history {data start f : Point}
+    (initial : (kpair.π₁ start).val = relativeConstructibleStage X (∅ : V))
     (records : IsAttempt (stageCoverNext data start) f) :
     ∀ i ∈ lh f.val, kpair.π₁ (znth f.val i) = relativeConstructibleStage X i := by
-  let P (i : V) := i ∈ lh f.val → kpair.π₁ (znth f.val i) = relativeConstructibleStage X i
-  have defined : ℒₛₑₜ-predicate[V] P := by
-    have levels := (relativeConstructibleStage_defines (V := V)).to_definable
-    unfold P
-    definability
-  have each : ∀ i : Ordinal V, P (i : V) := by
-    apply transfinite_induction P defined
-    intro i earlier hi
-    have member : (i : V) ∈ (lh f).val := (class_lh_val f).symm ▸ hi
-    let p : Point := ⟨i, class_mem (lh f).property member⟩
-    have hp : p ∈ lh f := member
-    letI : IsOrdinal p := (TransitiveClass.ordinal_iff p).mpr i.ordinal
-    let prior := f ↾ p
-    have sub : p ⊆ lh f := (isOrdinal_lh f).toIsTransitive.transitive _ hp
-    have len : lh prior = p := records.1.lh_restrict sub
-    have read : znth f p = stageCoverNext data start prior := (records.2 _ hp _).mp (records.1.znth hp)
-    have nth : (znth f p).val = znth f.val (i : V) := class_nth_val records.1 hp
-    change kpair.π₁ (znth f.val (i : V)) = relativeConstructibleStage X (i : V)
-    rw [← nth, ← class_pi1_val, read]
-    by_cases zero : p = ∅
-    · have index : (i : V) = ∅ := (congrArg Subtype.val zero).trans TransitiveClass.empty_val
-      simpa only [stageCoverNext, len, zero, ite_true, index] using initial
-    by_cases next : p = SetTheory.succ (⋃ˢ p)
-    · let j := ⋃ˢ p
-      have jIn : j ∈ p := next.symm ▸ mem_succ_self j
-      have jPast : j ∈ lh f := sub j jIn
-      have jInV : j.val ∈ (i : V) := jIn
-      let β := (IsOrdinal.of_mem jInV).toOrdinal
-      have correct := earlier β jInV (class_lh_val f ▸ (show j.val ∈ (lh f).val from jPast))
-      let previous := kpair.π₁ (znth f j)
-      have priorVal : previous.val = relativeConstructibleStage X (β : V) := by
-        exact (class_pi1_val (znth f j)).trans
-          ((congrArg kpair.π₁ (class_nth_val records.1 jPast)).trans correct)
-      have level : (i : V) = SetTheory.succ (β : V) :=
-        (congrArg Subtype.val next).trans (TransitiveClass.succ_val j)
-      have stage : relativeConstructibleStage X (i : V) = definableSubsets (relativeConstructibleStage X (β : V)) :=
-        (congrArg (relativeConstructibleStage X) level).trans (stage_successor X β)
-      rw [stageCoverNext, len, ite_eq_right zero, ite_eq_left next]
-      change (kpair.π₁ (successorCoverState data (znth prior j))).val = relativeConstructibleStage X (i : V)
-      rw [(prior_reads records.1 hp jIn).1]
+  let update : StageUpdate (stageCoverNext data start) := {
+    zero := fun prior empty => by
+      simpa only [stageCoverNext, empty, ite_true] using initial
+    successor := fun prior nonzero next => by
+      rw [stageCoverNext, ite_eq_right nonzero, ite_eq_left next]
       simp only [successorCoverState, kpair.π₁_kpair]
-      change (definableSubsets previous).val = relativeConstructibleStage X (i : V)
-      rw [definableSubsets_val, priorVal, stage]
-    · have nonzero : (i : V) ≠ ∅ := fun e => zero (Subtype.ext (e.trans TransitiveClass.empty_val.symm))
-      have limit : (i : V) ≠ SetTheory.succ (⋃ˢ (i : V)) := fun e => next (Subtype.ext (by
-        rw [TransitiveClass.succ_val, class_sUnion_val]; exact e))
-      have previous (j : Point) (h : j ∈ p) : (indexedSet prior j).val = relativeConstructibleStage X j.val := by
-        have jIn : j ∈ lh f := sub j h
-        have jInV : j.val ∈ (i : V) := h
-        have correct := earlier ((IsOrdinal.of_mem jInV).toOrdinal) jInV (class_lh_val f ▸ (show j.val ∈ (lh f).val from jIn))
-        have atJ : value prior j = znth f j := (prior_reads records.1 hp h).2
-        rw [indexedSet, atJ, class_pi1_val, class_nth_val records.1 jIn]
-        exact correct
-      rw [stageCoverNext, len, ite_eq_right zero, ite_eq_right next, kpair.π₁_kpair]
-      apply mem_ext_iff.mpr
-      intro x
-      rw [mem_stage_limit X i nonzero limit]
-      constructor
-      · intro found
-        let y : Point := ⟨x, class_mem (indexedUnion p prior).property found⟩
-        obtain ⟨j, hj, applies⟩ := mem_indexedUnion.mp (show y ∈ indexedUnion p prior from found)
-        exact ⟨j.val, hj, previous j hj ▸ applies⟩
-      · rintro ⟨j, hj, applies⟩
-        let q : Point := ⟨j, class_mem p.property hj⟩
-        have found : x ∈ (indexedSet prior q).val := (previous q hj).symm ▸ applies
-        let y : Point := ⟨x, class_mem (indexedSet prior q).property found⟩
-        exact (mem_indexedUnion.mpr ⟨q, hj, found⟩ : y ∈ indexedUnion p prior)
-  intro i hi
-  exact each (((isOrdinal_lh f.val).of_mem hi).toOrdinal) hi
+    limit := fun prior nonzero limit => by
+      rw [stageCoverNext, ite_eq_right nonzero, ite_eq_right limit, kpair.π₁_kpair]
+  }
+  exact update.ambient_history records
 
 /-- The uniformly defined recursion enumerates each stage from its
 fixed input charts. The carrier may belong to a larger class. -/

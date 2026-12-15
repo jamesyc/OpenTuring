@@ -3,18 +3,15 @@ public import I3_276.Proof.ModelPackedDictionary
 public import I3_276.Proof.ModelRelabel
 public import OpenTuring.Calculus.GuardedEquations.Search.Model.CodedRewrite
 
-open OpenTuring.Arithmetic.CodedVector (appendVector appendVector_assoc)
-open OpenTuring.Arithmetic.InternalTrace (Chain)
 @[expose] public section
 
 open OpenTuring
 
 namespace I3_276.CodedPacked
 open OpenTuring.Equational
-open OpenTuring.Equational.SearchProgram (ClosedVector modelTemplate modelMatch contextWord modelMatch_definable contextWord_definable)
-open OpenTuring.Calculus.RelationEquations
+open OpenTuring.Equational.SearchProgram (contextWord)
 open OpenTuring.Arithmetic.Machine.SourceCantor
-open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Pattern equations)
+open OpenTuring.Calculus.RelationEquations.Guarded.Templates (Equation equations)
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
@@ -47,95 +44,48 @@ theorem substitution_definable : 𝚺ᴬ₁-Predicate (Substitution (M := M)) :=
     definability
   exact ok.of_iff (fun x => (typed x))
 
-def packedInstance (e : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) (old new : M) : Prop :=
-  ∃ values front rest : M, Substitution values ∧
-    ((modelMatch e.1 values front rest old ∧ modelMatch e.2 values front rest new) ∨
-      (modelMatch e.2 values front rest old ∧ modelMatch e.1 values front rest new))
+def packedInstance (e : Equation) (old new : M) : Prop :=
+  SearchProgram.CodedRewrite.Row Substitution e old new
 
-theorem packedInstance_definable (e : OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) : 𝚺ᴬ₁-Relation (packedInstance (M := M) e) := by
-  have values := substitution_definable (M := M)
-  have lhs := modelMatch_definable (M := M) e.1
-  have rhs := modelMatch_definable (M := M) e.2
-  have body : 𝚺ᴬ₁.Definable (fun v : Fin 5 → M =>
-      Substitution (v 2) ∧
-        ((modelMatch e.1 (v 2) (v 1) (v 0) (v 3) ∧ modelMatch e.2 (v 2) (v 1) (v 0) (v 4)) ∨
-         (modelMatch e.2 (v 2) (v 1) (v 0) (v 3) ∧ modelMatch e.1 (v 2) (v 1) (v 0) (v 4)))) :=
-    (values.retraction (fun _ => 2)).and
-      (((lhs.retraction ![2,1,0,3]).and (rhs.retraction ![2,1,0,4])).or
-        ((rhs.retraction ![2,1,0,3]).and (lhs.retraction ![2,1,0,4])))
-  exact body.exs.exs.exs
+theorem packedInstance_definable (e : Equation) :
+    𝚺ᴬ₁-Relation (packedInstance (M := M) e) :=
+  SearchProgram.CodedRewrite.row_definable _ substitution_definable e
 
-/-- A rewrite record includes both the context and the syntactic guard on
-the fourth substitution. All witnesses may be internal arithmetic words. -/
+/-- The standard equation table with one joint physical dictionary witness. -/
 def Rewrite (old new : M) : Prop :=
-  ∃ e ∈ equations, packedInstance e old new
+  SearchProgram.CodedRewrite.Step Substitution equations old new
 
-theorem rewrite_definable : 𝚺ᴬ₁-Relation (Rewrite (M := M)) := by
-  have group (es : List OpenTuring.Calculus.RelationEquations.Guarded.Templates.Equation) :
-      𝚺ᴬ₁-Relation (fun a b : M => ∃ e ∈ es, packedInstance e a b) := by
-    induction es with
-    | nil => simp [List.not_mem_nil]
-    | cons e rest ih =>
-      have head := packedInstance_definable (M := M) e
-      have expand : (fun a b : M => ∃ x ∈ e :: rest, packedInstance x a b) =
-          fun a b => packedInstance e a b ∨ ∃ x ∈ rest, packedInstance x a b := by
-        funext a b
-        apply propext
-        constructor
-        · rintro ⟨x,listed,val⟩
-          rcases List.mem_cons.mp listed with rfl | member
-          · exact Or.inl val
-          · exact Or.inr ⟨x,member,val⟩
-        · rintro (value | ⟨x,h,value⟩)
-          · exact ⟨e,List.mem_cons_self,value⟩
-          · exact ⟨x,List.mem_cons_of_mem _ h,value⟩
-      rw [expand]
-      definability
-  exact group equations
+theorem rewrite_definable : 𝚺ᴬ₁-Relation (Rewrite (M := M)) :=
+  SearchProgram.CodedRewrite.step_definable _ _ substitution_definable
 
-theorem rewrite_symm {s t : M} (run : Rewrite s t) : Rewrite t s := by
-  obtain ⟨e,inTable,v,p,q,good,direction⟩ := run
-  exact ⟨e,inTable,v,p,q,good,direction.elim (fun h => .inr h.symm) (fun h => .inl h.symm)⟩
+theorem rewrite_symm {s t : M} (run : Rewrite s t) : Rewrite t s :=
+  SearchProgram.CodedRewrite.Step.symm run
 
 theorem rewrite_context {s t : M} (run : Rewrite s t) (front rest : M) :
-    Rewrite (contextWord front s rest) (contextWord front t rest) := by
-  obtain ⟨e,inTable,v,p,q,good,direction⟩ := run
-  refine ⟨e,inTable,v,appendVector front p,appendVector q rest,good,?_⟩
-  simp only [modelMatch] at direction
-  simp only [modelMatch]
-  rcases direction with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · apply Or.inl
-    simp [contextWord,appendVector_assoc]
-  · apply Or.inr
-    simp [contextWord,appendVector_assoc]
+    Rewrite (contextWord front s rest) (contextWord front t rest) :=
+  SearchProgram.CodedRewrite.Step.context run front rest
 
-def Derives (old new : M) : Prop := ∃ n : M, Chain Rewrite n old new
+def Derives (old new : M) : Prop :=
+  SearchProgram.CodedRewrite.Derives Substitution equations old new
 
-theorem derives_definable : 𝚺ᴬ₁-Relation (Derives (M := M)) := by
-  have step := rewrite_definable (M := M)
-  unfold Derives Chain
-  definability
+theorem derives_definable : 𝚺ᴬ₁-Relation (Derives (M := M)) :=
+  SearchProgram.CodedRewrite.derives_definable _ _ substitution_definable
 
-theorem Derives.refl (s : M) : Derives s s := ⟨0,Chain.refl _ _⟩
+theorem Derives.refl (s : M) : Derives s s :=
+  SearchProgram.CodedRewrite.Derives.refl s
 
 theorem Derives.single {s t : M} (step : Rewrite s t) : Derives s t :=
-  ⟨1,Chain.single step⟩
+  SearchProgram.CodedRewrite.Derives.single step
 
 theorem Derives.trans {s t u : M} (first : Derives s t) (last : Derives t u) :
-    Derives s u := by
-  obtain ⟨n,path⟩ := first
-  obtain ⟨m,rest⟩ := last
-  exact ⟨n+m,path.trans rest⟩
+    Derives s u :=
+  SearchProgram.CodedRewrite.Derives.trans first last
 
-theorem Derives.symm {s t : M} (run : Derives s t) : Derives t s := by
-  obtain ⟨n,trace⟩ := run
-  exact ⟨n,trace.reverse (fun _ _ => rewrite_symm)⟩
+theorem Derives.symm {s t : M} (run : Derives s t) : Derives t s :=
+  SearchProgram.CodedRewrite.Derives.symm run
 
 theorem Derives.context {s t : M} (run : Derives s t) (front rest : M) :
-    Derives (contextWord front s rest) (contextWord front t rest) := by
-  obtain ⟨n,trace⟩ := run
-  let translate := fun v : M => contextWord front v rest
-  have graph : 𝚺ᴬ₁-Function₁ translate := by unfold translate contextWord; definability
-  exact ⟨n,Chain.map trace translate graph (fun _ _ step => rewrite_context step front rest)⟩
+    Derives (contextWord front s rest) (contextWord front t rest) :=
+  SearchProgram.CodedRewrite.Derives.context run front rest
 
 end I3_276.CodedPacked

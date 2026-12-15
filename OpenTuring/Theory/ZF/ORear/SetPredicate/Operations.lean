@@ -92,7 +92,7 @@ theorem kit_pair (Γ : List FOFormula) (p x y z : Nat) (hpx : p ≠ x) (hpy : p 
   let X := B
   let W := B + 1
   apply ND.weakenNil
-  refine ND.exE_free hf_nil (by hfs) (nd_pair_ex' (p := X) (x := x) (y := y) (by omega)
+  refine ND.exE_free hf_nil (by hfs) (nd_pair_ex (p := X) (x := x) (y := y) (by omega)
     (by omega)) ?_
   refine ND.exE_free (by hfl) (by hfs) (kit_wrap [foPairM X x y] W X z (by omega) (by omega)
     (by omega)) ?_

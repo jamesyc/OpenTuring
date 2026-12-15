@@ -12,6 +12,19 @@ open OpenTuring.Logic.Membership
 
 @[expose] public section
 
+namespace OpenTuring.Logic.Membership.UncheckedSetFormula
+open OpenTuring.Machine.Packed
+
+/-- The two packed encodings have the same meaning even for nonstandard
+histories. No assumption on the membership structure is needed. -/
+theorem eval_packedHaltingCompact_iff_packedHalting {format : RowFormat}
+    (m : Machine format) (start : Nat) {V : Type u} (E : V → V → Prop) (valuation : Nat → V) :
+    eval E (packedHaltingCompact m start) valuation ↔ eval E (packedHalting m start) valuation :=
+  (eval_binaryHaltingCompact (stateEncoding m start) (symbolicTable m start)
+    (startLabel m start) E valuation).trans (eval_binaryHalting _ _ _ E valuation).symm
+
+end OpenTuring.Logic.Membership.UncheckedSetFormula
+
 namespace OpenTuring.SetTheory.Standard
 
 open OpenTuring.Logic.FirstOrder
@@ -42,5 +55,24 @@ theorem eval_packedHalting_iff_halts (m : Machine format) (start : Nat)
 theorem eval_packedBlankHalting_iff_run (m : Machine format) (valuation : Nat → ZFSet.{0}) :
     eval memSet (packedBlankHalting m) valuation ↔ ∃ n, OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step m) blank n = none :=
   eval_packedHalting_iff_run_none m 0 valuation
+
+theorem eval_packedHaltingCompact_iff_run_none (m : Machine format) (start : Nat)
+    (valuation : Nat → ZFSet.{0}) :
+    eval memSet (packedHaltingCompact m start) valuation ↔
+      ∃ n, OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step m) ⟨start, 0, 0⟩ n = none :=
+  (eval_packedHaltingCompact_iff_packedHalting m start memSet valuation).trans
+    (eval_packedHalting_iff_run_none m start valuation)
+
+theorem eval_packedHaltingCompact_iff_halts (m : Machine format) (start : Nat)
+    (valuation : Nat → ZFSet.{0}) :
+    eval memSet (packedHaltingCompact m start) valuation ↔
+      OpenTuring.PartialRun.Halts (OpenTuring.Machine.Packed.step m) ⟨start, 0, 0⟩ :=
+  (eval_packedHaltingCompact_iff_packedHalting m start memSet valuation).trans
+    (eval_packedHalting_iff_halts m start valuation)
+
+theorem eval_packedBlankHaltingCompact_iff_run (m : Machine format) (valuation : Nat → ZFSet.{0}) :
+    eval memSet (packedBlankHaltingCompact m) valuation ↔
+      ∃ n, OpenTuring.PartialRun.advance (OpenTuring.Machine.Packed.step m) blank n = none :=
+  eval_packedHaltingCompact_iff_run_none m 0 valuation
 
 end OpenTuring.SetTheory.Standard

@@ -1,7 +1,7 @@
 module
 
 public import OpenTuring.SetTheory.Arithmetic.OmegaPresentation
-public import OpenTuring.SetTheory.Membership.ZF
+public import OpenTuring.Theory.ZF.Adapters.Membership
 public import OpenTuring.Arithmetic.Model.Curried
 
 open OpenTuring.SetTheory.Axioms

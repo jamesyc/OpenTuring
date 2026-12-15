@@ -71,6 +71,13 @@ theorem halts_map_iff_of_invariant {S : Type u} {T : Type v}
     {s : S} (hs : valid s) : Halts source s ↔ Halts target (project s) := by
   simpa only [Terminates.iff_halts] using Terminates.map_iff project valid same preserved hs
 
+/-- Each defined source transition consumes a positive finite target segment.
+No condition is imposed on undefined source transitions. -/
+structure ForwardSimulation {S : Type u} {C : Type v}
+    (source : S → Option S) (target : C → Option C) (frame : S → C → Prop) : Prop where
+  advance : ∀ {s t c}, frame s c → source s = some t →
+    ∃ n d, 0 < n ∧ PartialRun.advance target c n = some d ∧ frame t d
+
 /-- A source instruction consumes a nonempty finite segment of the target run.
 The exit frame can depend on the entry frame. In particular, untouched tape
 can be carried through the relation. -/
@@ -81,6 +88,38 @@ structure SegmentSimulation {S : Type u} {C : Type v} (source : S → Option S) 
     ∃ n d, 0 < n ∧ PartialRun.advance target c n = some d ∧ frame t d
 
 variable {S : Type u} {C : Type v} {source : S → Option S} {target : C → Option C} {frame : S → C → Prop}
+
+/-- A complete segment simulation also supplies the finite-prefix interface. -/
+theorem SegmentSimulation.toForward (simulation : SegmentSimulation source target frame) :
+    ForwardSimulation source target frame := ⟨simulation.advance⟩
+
+/-- Lift a finite source run without interpreting its endpoint as a halt. -/
+theorem ForwardSimulation.lift_run (simulation : ForwardSimulation source target frame)
+    {s t c} {n : Nat} (represented : frame s c)
+    (run : PartialRun.advance source s n = some t) :
+    ∃ k d, n ≤ k ∧ PartialRun.advance target c k = some d ∧ frame t d := by
+  induction n generalizing s c with
+  | zero =>
+      obtain rfl := Option.some.inj run
+      exact ⟨0, c, Nat.le_refl 0, rfl, represented⟩
+  | succ n ih =>
+      rw [PartialRun.advance_succ_left] at run
+      cases edge : source s with
+      | none => simp [edge] at run
+      | some middle =>
+          obtain ⟨first, afterFirst, positive, firstRun, firstFrame⟩ := simulation.advance represented edge
+          obtain ⟨last, result, bound, lastRun, resultFrame⟩ := ih firstFrame (by simpa [edge] using run)
+          exact ⟨first + last, result, by omega, PartialRun.advance_join firstRun lastRun, resultFrame⟩
+
+/-- Compose finite-prefix interfaces through an arbitrary intermediate frame. -/
+theorem ForwardSimulation.comp {D : Type w} {next : D → Option D} {output : C → D → Prop}
+    (first : ForwardSimulation source target frame) (second : ForwardSimulation target next output) :
+    ForwardSimulation source next (fun s d => ∃ c, frame s c ∧ output c d) where
+  advance := by
+    rintro s t d ⟨c, represented, related⟩ step
+    obtain ⟨n, middle, positive, run, middleFrame⟩ := first.advance represented step
+    obtain ⟨k, result, bound, resultRun, resultFrame⟩ := second.lift_run related run
+    exact ⟨k, result, Nat.lt_of_lt_of_le positive bound, resultRun, middle, middleFrame, resultFrame⟩
 
 /-- Forward halting only needs finite segments. Zero-cost instructions are allowed. -/
 theorem halts_of_segments
@@ -96,6 +135,23 @@ theorem halts_of_segments
     exact ⟨n + k, terminal, advance_join first last, stopped⟩
 
 namespace SegmentSimulation
+
+/-- A fast step may skip a finite slow prefix, then execute the next slow
+transition. If that transition is undefined, the slow run halts at the
+prefix endpoint, not necessarily at the fast machine's current state. -/
+theorem of_prefix {fast slow : S → Option S}
+    (prefixRun : ∀ x, ∃ n y, PartialRun.advance slow x n = some y ∧ fast x = slow y) :
+    SegmentSimulation fast slow Eq where
+  halt := by
+    rintro x _ rfl stopped
+    obtain ⟨n, y, ran, same⟩ := prefixRun x
+    exact ⟨n, y, ran, same.symm.trans stopped⟩
+  advance := by
+    rintro x t _ rfl moved
+    obtain ⟨n, y, ran, same⟩ := prefixRun x
+    refine ⟨n + 1, t, Nat.zero_lt_succ _, ?_, rfl⟩
+    rw [advance_succ, ran]
+    exact same.symm.trans moved
 
 variable (sim : SegmentSimulation source target frame)
 include sim
@@ -141,19 +197,8 @@ namespace SegmentSimulation
 bound on the number of target transitions. -/
 theorem lift_run (sim : SegmentSimulation source target frame) {s t c} {n : Nat}
     (hf : frame s c) (run : PartialRun.advance source s n = some t) :
-    ∃ k d, n ≤ k ∧ PartialRun.advance target c k = some d ∧ frame t d := by
-  induction n generalizing s c with
-  | zero =>
-    obtain rfl := Option.some.inj run
-    exact ⟨0, c, Nat.le_refl 0, rfl, hf⟩
-  | succ n ih =>
-    rw [advance_succ_left] at run
-    cases edge : source s with
-    | none => simp [edge] at run
-    | some mid =>
-      obtain ⟨j, b, positive, first, related⟩ := sim.advance hf edge
-      obtain ⟨k, d, bound, last, output⟩ := ih related (by simpa [edge] using run)
-      exact ⟨j + k, d, by omega, advance_join first last, output⟩
+    ∃ k d, n ≤ k ∧ PartialRun.advance target c k = some d ∧ frame t d :=
+  sim.toForward.lift_run hf run
 
 /-- Compose two simulations by relating the source and target through a
 common intermediate configuration. -/
@@ -163,11 +208,7 @@ theorem comp {D : Type w} {next : D → Option D} {output : C → D → Prop}
   halt := by
     rintro s d ⟨c, left, right⟩ stopped
     exact (second.halts_iff right).mpr (first.halt left stopped)
-  advance := by
-    rintro s t d ⟨c, left, right⟩ edge
-    obtain ⟨n, b, positive, run, related⟩ := first.advance left edge
-    obtain ⟨k, out, bound, lifted, represented⟩ := second.lift_run right run
-    exact ⟨k, out, Nat.lt_of_lt_of_le positive bound, lifted, b, related, represented⟩
+  advance := (first.toForward.comp second.toForward).advance
 
 end SegmentSimulation
 /-- Segment refinement with an explicit relation between source and target

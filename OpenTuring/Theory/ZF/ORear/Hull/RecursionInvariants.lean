@@ -6,18 +6,20 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 public import OpenTuring.Theory.ZF.ORear.Hull.Recursion
 
+import OpenTuring.Theory.ZF.ORear.Internal.Hull.RecursionRelation
+import OpenTuring.Theory.ZF.ORear.Internal.Hull.LiftBasicSets
+
 /-!
 # Hull recursion II: uniqueness, invariants, and the orbit set
 (`OpenTuring.Theory.ZF.ORear.Hull.RecursionInvariants`)
 -/
-
 
 @[expose] public section
 
 namespace OpenTuring.Theory.ZF.ORear
 
 open OpenTuring.ClassicalProof.Named OpenTuring.Calculus.ORear
-
+open Internal.Hull (NDP toFormulaP liftBasicSetsKit)
 
 theorem Sch2.usesVar_false {L H s1 s2 : Nat} (Φ : Sch2 L H s1 s2) (a b v : Nat)
     (ha : L ≤ a ∧ a < H ∨ a = s1 ∨ a = s2) (hb : L ≤ b ∧ b < H ∨ b = s1 ∨ b = s2)
@@ -152,253 +154,20 @@ theorem allE3' {Γ : List FOFormula} {x1 y1 x2 y2 x3 y3 : Nat} {φ ψ : FOFormul
   rw [e2] at d2
   exact heq ▸ ND.allE h5 h6 d2
 
-set_option maxHeartbeats 8000000 in
--- large proof term elaboration
 theorem uniq (kB : BasicSetsKit) (Γ : List FOFormula) (B N e c : Nat) (hN : N < B) (he : e < B)
     (hc : c < B) (hNe : N ≠ e) (_hNc : N ≠ c) (_hec : e ≠ c) (Φ : Sch2 B (B + 40) e c) :
     ND ZFAx Γ (.imp (fNatB N e B) (.imp (fFuncB B Φ.f)
-      (.all B (.imp (.mem B N) (fUB B e c B Φ.f))))) := by
-  refine ofNil (.impI (.impI ?_))
-  have ni := natInd kB [fFuncB B Φ.f, fNatB N e B] B N e hN he hNe (uSch B e c he hc Φ)
-  -- base
-  have base : ND ZFAx [fFuncB B Φ.f, fNatB N e B] (fUB e e c B Φ.f) := by
-    refine allI (by hygs [fFuncB, fNatB, fIndB, fSing, Φ.free, Φ.bound])
-      (allI (by hygs [fFuncB, fNatB, fIndB, fSing, Φ.free, Φ.bound])
-      (allI (by hygs [fFuncB, fNatB, fIndB, fSing, Φ.free, Φ.bound])
-      (allI (by hygs [fFuncB, fNatB, fIndB, fSing, Φ.free, Φ.bound])
-      (.impI (.impI (.impI (.impI ?_)))))))
-    have y1 : ND ZFAx [fKPmB (B + 18) e (B + 26) B, fKPmB (B + 17) e (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fKPmB (B + 17) e (B + 25) B) (.eq (B + 25) c)) :=
-      allE' (x := B + 12) (y := B + 25) (by hygs [fKPmB, fKP, fSing, fUPair])
-        (by hygs [fKPmB, fKP, fSing, fUPair]) (by hygs [fKPmB, fKP, fSing, fUPair])
-        (ND.andEL ND.hyp3)
-    have y2 : ND ZFAx [fKPmB (B + 18) e (B + 26) B, fKPmB (B + 17) e (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fKPmB (B + 18) e (B + 26) B) (.eq (B + 26) c)) :=
-      allE' (x := B + 12) (y := B + 26) (by hygs [fKPmB, fKP, fSing, fUPair])
-        (by hygs [fKPmB, fKP, fSing, fUPair]) (by hygs [fKPmB, fKP, fSing, fUPair])
-        (ND.andEL ND.hyp2)
-    exact ND.eqTrans' (mp y1 ND.hyp1) (ND.eqSymm (mp y2 ND.hyp0))
-  -- step
-  have step : ND ZFAx [fFuncB B Φ.f, fNatB N e B]
-      (.all (B + 2) (.imp (.mem (B + 2) N) (.imp (fUB (B + 2) e c B Φ.f)
-        (.all (B + 3) (.imp (fSing (B + 3) (B + 2) (B + 8)) (fUB (B + 3) e c B Φ.f)))))) := by
-    refine allI (by hygs [fFuncB, fNatB, fIndB, fSing, Φ.free, Φ.bound]) (.impI (.impI ?_))
-    refine allI (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-      Φ.free, Φ.bound]) (.impI ?_)
-    refine allI (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-        Φ.free, Φ.bound])
-      (allI (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-        Φ.free, Φ.bound])
-      (allI (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-        Φ.free, Φ.bound])
-      (allI (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-        Φ.free, Φ.bound])
-      (.impI (.impI (.impI (.impI ?_)))))))
-    -- ctx: [k2, k1, att18, att17, SG, IH, inN, Func, Nat]
-    have a10 : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.all (B + 16) (.imp (fSing (B + 16) (B + 2) (B + 8)) (.all (B + 13)
-          (.imp (fKPmB (B + 17) (B + 16) (B + 13) B)
-            (.ex (B + 12) (.and (fKPmB (B + 17) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 13)))))))) :=
-      allE' (x := B + 15) (y := B +
-        2) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) (ND.andER ND.hyp3)
-    have a1 : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fSing (B + 3) (B + 2) (B + 8)) (.all (B + 13) (.imp (fKPmB (B + 17) (B + 3) (B +
-          13) B)
-          (.ex (B + 12) (.and (fKPmB (B + 17) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 13))))))) :=
-      allE' (x := B + 16) (y := B +
-        3) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) a10
-    have a3 : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fKPmB (B + 17) (B + 3) (B + 25) B)
-          (.ex (B + 12) (.and (fKPmB (B + 17) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 25))))) :=
-      allE' (x := B + 13) (y := B +
-        25) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) (mp a1 hyp4)
-    have E1 := mp a3 ND.hyp1
-    have b10 : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.all (B + 16) (.imp (fSing (B + 16) (B + 2) (B + 8)) (.all (B + 13)
-          (.imp (fKPmB (B + 18) (B + 16) (B + 13) B)
-            (.ex (B + 12) (.and (fKPmB (B + 18) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 13)))))))) :=
-      allE' (x := B + 15) (y := B +
-        2) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) (ND.andER ND.hyp2)
-    have b1 : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fSing (B + 3) (B + 2) (B + 8)) (.all (B + 13) (.imp (fKPmB (B + 18) (B + 3) (B +
-          13) B)
-          (.ex (B + 12) (.and (fKPmB (B + 18) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 13))))))) :=
-      allE' (x := B + 16) (y := B +
-        3) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) b10
-    have b3 : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fKPmB (B + 18) (B + 3) (B + 26) B)
-          (.ex (B + 12) (.and (fKPmB (B + 18) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 26))))) :=
-      allE' (x := B + 13) (y := B +
-        26) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) (mp b1 hyp4)
-    have E2 := mp b3 ND.hyp0
-    have E1' : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.ex (B + 23) (.and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 25)))) :=
-      exRen (x := B + 12) (y := B + 23) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Sch2.usesVar_false Φ])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) E1
-    have E2' : ND ZFAx [fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.ex (B + 24) (.and (fKPmB (B + 18) (B + 2) (B + 24) B) (Φ.f (B + 24) (B + 26)))) :=
-      exRen (x := B + 12) (y := B + 24) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Sch2.usesVar_false Φ])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) E2
-    refine exE (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-      Φ.free, Φ.bound]) (by hygs) E1' ?_
-    refine exE (by hygs [fUB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fFuncB, fNatB, fIndB, fSing,
-      Φ.free, Φ.bound]) (by hygs) (ND.weaken1 E2') ?_
-    -- ctx: [p2, p1, k2, k1, att18, att17, SG, IH, inN, Func, Nat]
-    have ih : ND ZFAx [.and (fKPmB (B + 18) (B + 2) (B + 24) B) (Φ.f (B + 24) (B + 26)),
-        .and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 25)),
-        fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.imp (fAttB (B + 17) e c B Φ.f) (.imp (fAttB (B + 18) e c B Φ.f)
-          (.imp (fKPmB (B + 17) (B + 2) (B + 23) B) (.imp (fKPmB (B + 18) (B + 2) (B + 24) B)
-            (.eq (B + 23) (B + 24)))))) :=
-      allE2' (x1 := B + 25) (y1 := B + 23) (x2 := B + 26) (y2 := B + 24)
-        (by hygs [fAttB, fA2B, fA3B, fKPmB, fKP, fSing, fUPair, Φ.bound, FOFormula.hasBound_subst])
-        (by hygs [fAttB, fA2B, fA3B, fKPmB, fKP, fSing, fUPair, Φ.bound, FOFormula.hasBound_subst])
-        (by hygs [fAttB, fA2B, fA3B, fKPmB, fKP, fSing, fUPair, Φ.bound, FOFormula.hasBound_subst])
-        (by hygs [fAttB, fA2B, fA3B, fKPmB, fKP, fSing, fUPair, Φ.bound, FOFormula.hasBound_subst])
-        (by odisch) (by hygs [fAttB, fA2B, fA3B, fKPmB, fKP, fSing, fUPair, Φ.subst])
-        (ND.allE_same_any (ND.allE_same_any hyp7))
-    have e34 := mp4 ih hyp5 hyp4 (ND.andEL ND.hyp1) (ND.andEL ND.hyp0)
-    have ph : ND ZFAx [.and (fKPmB (B + 18) (B + 2) (B + 24) B) (Φ.f (B + 24) (B + 26)),
-        .and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 25)),
-        fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (Φ.f (B + 23) (B + 26)) :=
-      eqSub' (x := B + 24) (y := B + 23) (by hygs [Φ.bound]) (by hygs [Φ.bound]) (by hygs [Φ.subst])
-        (ND.eqSymm e34) (ND.andER ND.hyp0)
-    have fu : ND ZFAx [.and (fKPmB (B + 18) (B + 2) (B + 24) B) (Φ.f (B + 24) (B + 26)),
-        .and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 25)),
-        fKPmB (B + 18) (B + 3) (B + 26) B, fKPmB (B + 17) (B + 3) (B + 25) B,
-        fAttB (B + 18) e c B Φ.f, fAttB (B + 17) e c B Φ.f, fSing (B + 3) (B + 2) (B + 8),
-        fUB (B + 2) e c B Φ.f, .mem (B + 2) N, fFuncB B Φ.f, fNatB N e B]
-        (.imp (Φ.f (B + 23) (B + 25)) (.imp (Φ.f (B + 23) (B + 26)) (.eq (B + 25) (B + 26)))) :=
-      allE3' (x1 := B + 20) (y1 := B + 23) (x2 := B + 21) (y2 := B + 25) (x3 := B + 22) (y3 := B +
-        26)
-        (by hygs [Φ.bound]) (by hygs [Φ.bound]) (by hygs [Φ.bound, Φ.subst])
-          (by hygs [Φ.bound, Φ.subst])
-        (by hygs [Φ.bound, Φ.subst]) (by hygs [Φ.bound, Φ.subst]) (by odisch) (by odisch)
-          (by odisch)
-        (by hygs [Φ.subst]) hyp9
-    exact mp2 fu (ND.andER ND.hyp1) ph
-  exact mp3 ni ND.hyp1 base step
+      (.all B (.imp (.mem B N) (fUB B e c B Φ.f))))) :=
+  NDP.retract (Internal.Hull.H.uniq (liftBasicSetsKit kB) (Γ.map toFormulaP) B N e c hN he hc hNe
+    _hNc _hec Φ.toSchema)
 
 theorem inv (kB : BasicSetsKit) (Γ : List FOFormula) (B N e c : Nat) (hN : N < B) (he : e < B)
     (hc : c < B) (hNe : N ≠ e) (_hNc : N ≠ c) (_hec : e ≠ c) (Φ : Sch2 B (B + 40) e c)
     (P : Sch1 B (B + 40) e c) :
     ND ZFAx Γ (.imp (fNatB N e B) (.imp (P.f c) (.imp (fPresB B Φ.f P.f)
-      (.all B (.imp (.mem B N) (fInvB B e c B Φ.f P.f)))))) := by
-  refine ofNil (.impI (.impI (.impI ?_)))
-  have ni := natInd kB [fPresB B Φ.f P.f, P.f c, fNatB N e B] B N e hN he hNe
-    (invSch B e c he hc Φ P)
-  have base : ND ZFAx [fPresB B Φ.f P.f, P.f c, fNatB N e B] (fInvB e e c B Φ.f P.f) := by
-    refine allI (by hygs [fPresB, fNatB, fIndB, fSing, Φ.free, Φ.bound, P.free, P.bound])
-      (.impI (allI (by hygs [fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fPresB, fNatB, fIndB, fSing,
-        Φ.free, Φ.bound, P.free, P.bound]) (.impI ?_)))
-    have y : ND ZFAx [fKPmB (B + 17) e (B + 13) B, fAttB (B + 17) e c B Φ.f,
-        fPresB B Φ.f P.f, P.f c,
-          fNatB N e B] (.imp (fKPmB (B + 17) e (B + 13) B) (.eq (B + 13) c)) :=
-      allE' (x := B + 12) (y := B + 13) (by hygs [fKPmB, fKP, fSing, fUPair])
-        (by hygs [fKPmB, fKP, fSing, fUPair]) (by hygs [fKPmB, fKP, fSing, fUPair])
-        (ND.andEL ND.hyp1)
-    exact eqSubRev' (x := B + 13) (y := c) (by hygs [P.bound]) (by hygs [P.bound])
-      (by hygs [P.subst]) (mp y ND.hyp0) ND.hyp3
-  have step : ND ZFAx [fPresB B Φ.f P.f, P.f c, fNatB N e B]
-      (.all (B + 2) (.imp (.mem (B + 2) N) (.imp (fInvB (B + 2) e c B Φ.f P.f)
-        (.all (B + 3) (.imp (fSing (B + 3) (B + 2) (B + 8)) (fInvB (B + 3) e c B Φ.f P.f)))))) := by
-    refine allI (by hygs [fPresB, fNatB, fIndB, fSing, Φ.free, Φ.bound, P.free, P.bound])
-      (.impI (.impI ?_))
-    refine allI (by hygs [fInvB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fPresB, fNatB, fIndB, fSing,
-      Φ.free, Φ.bound, P.free, P.bound]) (.impI ?_)
-    refine allI (by hygs [fInvB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fPresB, fNatB, fIndB, fSing,
-        Φ.free, Φ.bound, P.free, P.bound])
-      (.impI (allI (by hygs [fInvB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fPresB, fNatB, fIndB,
-        fSing, Φ.free, Φ.bound, P.free, P.bound]) (.impI ?_)))
-    -- ctx: [k, att17, SG, IH, inN, Pres, Pc, Nat]
-    have a10 : ND ZFAx [fKPmB (B + 17) (B + 3) (B + 13) B, fAttB (B + 17) e c B Φ.f,
-        fSing (B + 3) (B + 2) (B + 8), fInvB (B + 2) e c B Φ.f P.f, .mem (B + 2) N,
-        fPresB B Φ.f P.f, P.f c, fNatB N e B]
-        (.all (B + 16) (.imp (fSing (B + 16) (B + 2) (B + 8)) (.all (B + 13)
-          (.imp (fKPmB (B + 17) (B + 16) (B + 13) B)
-            (.ex (B + 12) (.and (fKPmB (B + 17) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 13)))))))) :=
-      allE' (x := B + 15) (y := B +
-        2) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) (ND.andER ND.hyp1)
-    have a1 : ND ZFAx [fKPmB (B + 17) (B + 3) (B + 13) B, fAttB (B + 17) e c B Φ.f,
-        fSing (B + 3) (B + 2) (B + 8), fInvB (B + 2) e c B Φ.f P.f, .mem (B + 2) N,
-        fPresB B Φ.f P.f, P.f c, fNatB N e B]
-        (.imp (fSing (B + 3) (B + 2) (B + 8)) (.all (B + 13) (.imp (fKPmB (B + 17) (B + 3) (B +
-          13) B)
-          (.ex (B + 12) (.and (fKPmB (B + 17) (B + 2) (B + 12) B) (Φ.f (B + 12) (B + 13))))))) :=
-      allE' (x := B + 16) (y := B +
-        3) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) a10
-    have E1 := mp (ND.allE_same_any (mp a1 ND.hyp2)) ND.hyp0
-    have E1' : ND ZFAx [fKPmB (B + 17) (B + 3) (B + 13) B, fAttB (B + 17) e c B Φ.f,
-        fSing (B + 3) (B + 2) (B + 8), fInvB (B + 2) e c B Φ.f P.f, .mem (B + 2) N,
-        fPresB B Φ.f P.f, P.f c, fNatB N e B]
-        (.ex (B + 23) (.and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 13)))) :=
-      exRen (x := B + 12) (y := B + 23) (by hygs [fKPmB, fKP, fSing, fUPair, Φ.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Sch2.usesVar_false Φ])
-        (by hygs [fKPmB, fKP, fSing, fUPair, Φ.subst]) E1
-    refine exE (by hygs [fInvB, fAttB, fA2B, fA3B, fKPmB, fKP, fUPair, fPresB, fNatB, fIndB, fSing,
-      Φ.free, Φ.bound, P.free, P.bound]) (by hygs [P.free]) E1' ?_
-    -- ctx: [p, k, att17, SG, IH, inN, Pres, Pc, Nat]
-    have ih : ND ZFAx [.and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 13)),
-        fKPmB (B + 17) (B + 3) (B + 13) B, fAttB (B + 17) e c B Φ.f,
-        fSing (B + 3) (B + 2) (B + 8), fInvB (B + 2) e c B Φ.f P.f, .mem (B + 2) N,
-        fPresB B Φ.f P.f, P.f c, fNatB N e B]
-        (.imp (fKPmB (B + 17) (B + 2) (B + 23) B) (P.f (B + 23))) :=
-      allE' (x := B + 13) (y := B + 23) (by hygs [fKPmB, fKP, fSing, fUPair, P.bound])
-        (by hygs [fKPmB, fKP, fSing, fUPair, P.bound])
-          (by hygs [fKPmB, fKP, fSing, fUPair, P.subst])
-        (mp (ND.allE_same_any hyp4) ND.hyp2)
-    have pr : ND ZFAx [.and (fKPmB (B + 17) (B + 2) (B + 23) B) (Φ.f (B + 23) (B + 13)),
-        fKPmB (B + 17) (B + 3) (B + 13) B, fAttB (B + 17) e c B Φ.f,
-        fSing (B + 3) (B + 2) (B + 8), fInvB (B + 2) e c B Φ.f P.f, .mem (B + 2) N,
-        fPresB B Φ.f P.f, P.f c, fNatB N e B]
-        (.imp (P.f (B + 23)) (.imp (Φ.f (B + 23) (B + 13)) (P.f (B + 13)))) :=
-      allE2' (x1 := B + 20) (y1 := B + 23) (x2 := B + 21) (y2 := B + 13)
-        (by hygs [Φ.bound, P.bound]) (by hygs [Φ.bound, P.bound])
-          (by hygs [Φ.bound, P.bound, Φ.subst, P.subst])
-        (by hygs [Φ.bound, P.bound, Φ.subst, P.subst]) (by odisch) (by hygs [Φ.subst, P.subst]) hyp6
-    exact mp2 pr (mp ih (ND.andEL ND.hyp0)) (ND.andER ND.hyp0)
-  exact mp3 ni ND.hyp2 base step
+      (.all B (.imp (.mem B N) (fInvB B e c B Φ.f P.f)))))) :=
+  NDP.retract (Internal.Hull.H.inv (liftBasicSetsKit kB) (Γ.map toFormulaP) B N e c hN he hc hNe
+    _hNc _hec Φ.toSchema P.toSchema)
 
 end H
 

@@ -1,4 +1,5 @@
 module
+public import OpenTuring.Theory.I0.OrdinalAction
 public import OpenTuring.SetTheory.Classes.TransitiveClassRanks
 public import OpenTuring.SetTheory.Classes.Coded.TupleSemantics
 public import OpenTuring.SetTheory.Classes.RelativeConstructibleModel
@@ -28,7 +29,7 @@ variable {V : Type} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭�
 local notation "E" => (fun (x y : V) => x ∈ y)
 local notation "Point" => Domain E
 
-@[expose] def stageSetStructure {D : V} : SetStructure (Point D) where
+@[expose, instance_reducible] def stageSetStructure {D : V} : SetStructure (Point D) where
   mem y x := domainMem D x y
 
 section
@@ -57,21 +58,8 @@ theorem Witness.map_mem_iff {height κ lower X U graph a b a' b' : V} (w : Witne
 /-- The map on the constructible model's ordinals is nondecreasing
 relative to the identity, by induction in the ambient model. -/
 theorem Witness.ordinal_le_image {height κ lower X U graph : V} (w : Witness height κ lower X U graph)
-    (α β : Ordinal V) (edge : MapAt X U α β) : α ≤ β := by
-  let R (a : V) := ∀ b, IsOrdinal b → MapAt X U a b → a ⊆ b
-  have defined : ℒₛₑₜ-predicate[V] R := by
-    have maps := map_at_definable X U
-    unfold R
-    definability
-  have leImage : ∀ a : Ordinal V, R a.val := by
-    apply transfinite_induction R defined
-    intro a previous b bOrdinal atB x hx
-    let i := (IsOrdinal.of_mem hx).toOrdinal
-    obtain ⟨j, _, jOrdinal, mapped, _, _, _⟩ := (stage_graphs X U).mp w.stages i i.ordinal
-    have mappedIn : j ∈ b := (w.map_mem_iff (OpenTuring.SetTheory.Classes.ordinal_in_class X i) (OpenTuring.SetTheory.Classes.ordinal_in_class X a) mapped atB).mp hx
-    have earlier : i ≤ jOrdinal.toOrdinal := previous i hx j jOrdinal mapped
-    exact lt_of_le_of_lt earlier (show jOrdinal.toOrdinal < bOrdinal.toOrdinal from mappedIn)
-  exact leImage α β β.ordinal edge
+    (α β : Ordinal V) (edge : MapAt X U α β) : α ≤ β :=
+  I0.Witness.ordinal_le_image w α β edge
 
 private def powerFormula : Formula 2 :=
   .universal ((Formula.imp (.mem 0 1) (.universal (.imp (.mem 0 1) (.mem 0 3)))).conjunction
@@ -92,7 +80,7 @@ the stage-index image is at least its preimage. -/
 theorem Witness.fixes_class_power {height κ lower X U graph : V} (w : Witness height κ lower X U graph) :
     letI := class_zf X
     MapAt X U (℘ (basePoint X)).val (℘ (basePoint X)).val := by
-  letI := class_zf X
+  let := class_zf X
   let Xpoint := basePoint X
   let P := ℘ Xpoint
   obtain ⟨α, inP, inX⟩ := same_stage P.property Xpoint.property
@@ -130,7 +118,7 @@ theorem Witness.restricts_class_power {height κ lower X U graph : V} (w : Witne
       CodedElementary (℘ (basePoint X)).val h ∧
       (∀ x ∈ (℘ (basePoint X)).val, ∀ y, At E h x y ↔ MapAt X U x y) ∧
       ∃ x ∈ X, ¬At E h x x := by
-  letI := class_zf X
+  let := class_zf X
   let C := basePoint X
   let P := ℘ C
   have carrierTransitive : IsTransitive X := w.carrier.symm ▸ OpenTuring.SetTheory.Rank.level_transitive w.heightOrdinal.toOrdinal.succ

@@ -27,20 +27,9 @@ theorem depth_guard (w u v t p a d : V) :
     (fun x y => ⟨z,0,t,p,a,x,y,0⟩)
     (by intros; rfl) (by intros; rfl) (by intros; rfl) (by intros; rfl) d 0
   rw [zero_add] at move
-  have start (x y f : V) : E.run 2196 ⟨z,0,y,p,x,0,d,f⟩ 2199 ⟨z,0,y+x,p,0,0,d,f+x⟩ := by
-    have k : decAt 2196 4 2197 2199 := by decide +kernel
-    have l : incAt 2197 2 2198 := by decide +kernel
-    have m : incAt 2198 7 2196 := by decide +kernel
-    induction x using E.induction generalizing y f with
-    | defined =>
-      rename_i df
-      repeat' apply Language.Definable.all
-      apply df <;> unfold z <;> defined_frame
-    | zero => simp only [add_zero]; exact E.zero k _ rfl
-    | succ x ih =>
-      rw [← add_assoc y x 1, add_right_comm y x 1, ← add_assoc f x 1, add_right_comm f x 1]
-      exact (E.dec k _ x rfl).trans ((E.inc l _).trans ((E.inc m _).trans (ih _ _)))
-  have push := start a t 0
+  have push := Eight.move_double_block E (i := 2196) (r := 4) (s := 2) (t := 7)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (fun x y f => ⟨z,0,y,p,x,0,d,f⟩) (by constructor <;> intros <;> rfl) a t 0
   have restore := Eight.move_block E (i := 2199) (r := 7) (s := 5) (by decide +kernel)
     (fun x y => ⟨z,0,t+a,p,0,y,d,x⟩)
     (by intros; rfl) (by intros; rfl) (by intros; rfl) (by intros; rfl) a 0

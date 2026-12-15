@@ -13,6 +13,12 @@ the Solution and Challenge and checks every declaration in `Audit.lean`.
 Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. The single
 intentional Challenge placeholder is excluded from the Solution imports.
 
+Each package runs independently: `check.py` pins its own table, SHA-256,
+row count and compared theorem. To update the shared checks in the full
+repository, edit `ZF207/scripts/zf_preflight.py` and run
+`cp ZF207/scripts/zf_preflight.py ZF209/scripts/` at the repository root.
+CI checks that the two standalone copies match byte for byte.
+
 The Lake configuration caps each Lean process at 1536 MiB and one worker
 thread. Independent modules can build concurrently. A clean build of the
 package, with Mathlib's cached build, took about 21 minutes on a ten-core

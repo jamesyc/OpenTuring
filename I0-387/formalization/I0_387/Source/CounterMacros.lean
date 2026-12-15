@@ -1,5 +1,5 @@
 module
-public import OpenTuring.RegisterMachine.Observable
+public import OpenTuring.RegisterMachine.CantorRows
 public import I0_387.MacroProgram
 public import OpenTuring.Encoding.Pairing.Cantor
 
@@ -93,21 +93,8 @@ private theorem gather {x incA incC exit} (debit : p x = some (.dec m.b exit inc
     have three := inc .c ⟨a+1,b,c⟩ snd
     simpa only [Nat.add_succ, Nat.succ_add] using ((one.trans two).trans three).trans (ih (a+1) (c+1))
 
-/-- Positive and zero successors of the seven local rows emitted by `pairing`. -/
-structure PairLayout (p : Program Nat Nat) (m : Slots) (entry exit : Nat) where
-  first : Nat
-  second : Nat
-  test : Nat
-  move : Nat
-  credit : Nat
-  finish : Nat
-  debit : p entry = some (.dec m.b test first)
-  incA : p first = some (.inc m.a second)
-  incC : p second = some (.inc m.c entry)
-  guard : p test = some (.dec m.a exit move)
-  transfer : p move = some (.dec m.a finish credit)
-  back : p credit = some (.inc m.b move)
-  bump : p finish = some (.inc m.c entry)
+abbrev PairLayout (p : Program Nat Nat) (m : Slots) (entry exit : Nat) :=
+  PairRows p entry exit m.a m.b m.c
 
 theorem PairLayout.run {entry exit} (r : PairLayout p m entry exit) (a b c : Nat) :
     Moves p m entry ⟨a,b,c⟩ exit ⟨0,0,c + pair a b⟩ := by
@@ -117,9 +104,9 @@ theorem PairLayout.run {entry exit} (r : PairLayout p m entry exit) (a b c : Nat
     have ha : a = 0 := by omega
     have hb : b = 0 := by omega
     subst a; subst b
-    exact (gather r.debit r.incA r.incC 0 0 c).trans (skip .a _ r.guard rfl)
+    exact (gather r.debit r.incA r.incOut 0 0 c).trans (skip .a _ r.guard rfl)
   | succ n ih =>
-    have g := gather r.debit r.incA r.incC a b c
+    have g := gather r.debit r.incA r.incOut a b c
     rw [total] at g
     have d := take .a ⟨n+1,0,c+b⟩ r.guard (Nat.succ_ne_zero n)
     have t := transferAB r.transfer r.back n 0 (c+b)
@@ -141,16 +128,8 @@ private theorem transferCB {x up exit} (d : p x = some (.dec m.c exit up))
     have credit := inc .b ⟨a,b,c⟩ i
     simpa only [Nat.add_succ, Nat.succ_add] using (spent.trans credit).trans (ih (b+1))
 
-structure SplitLayout (p : Program Nat Nat) (m : Slots) (entry exit : Nat) where
-  first : Nat
-  test : Nat
-  wrap : Nat
-  credit : Nat
-  debit : p entry = some (.dec m.a exit first)
-  incC : p first = some (.inc m.c test)
-  testB : p test = some (.dec m.b wrap entry)
-  detach : p wrap = some (.dec m.c entry credit)
-  back : p credit = some (.inc m.b wrap)
+abbrev SplitLayout (p : Program Nat Nat) (m : Slots) (entry exit : Nat) :=
+  SplitRows p entry exit m.a m.b m.c
 
 /-- The split loop works even if the two scratch registers are nonempty. -/
 theorem SplitLayout.run {entry exit} (r : SplitLayout p m entry exit) (n b c : Nat) :
@@ -158,21 +137,21 @@ theorem SplitLayout.run {entry exit} (r : SplitLayout p m entry exit) (n b c : N
     Moves p m entry ⟨n,b,c⟩ exit ⟨0,v.1,v.2⟩ := by
   dsimp only
   induction n generalizing b c with
-  | zero => simpa only [Nat.add_zero, unpair_pair] using (skip .a ⟨0,b,c⟩ r.debit rfl)
+  | zero => simpa only [Nat.add_zero, unpair_pair] using (skip .a ⟨0,b,c⟩ r.take rfl)
   | succ n ih =>
-    have pull := take .a ⟨n+1,b,c⟩ r.debit (Nat.succ_ne_zero n)
-    have bump := inc .c ⟨n,b,c⟩ r.incC
+    have pull := take .a ⟨n+1,b,c⟩ r.take (Nat.succ_ne_zero n)
+    have bump := inc .c ⟨n,b,c⟩ r.incB
     have same : pair (advance (b,c)).1 (advance (b,c)).2 + n = pair b c + (n+1) := by
       rw [pair_advance]; change pair b c + 1 + n = pair b c + (n+1); omega
     rw [← same]
     cases b with
     | zero =>
-      have empty := skip .b ⟨n,0,c+1⟩ r.testB rfl
+      have empty := skip .b ⟨n,0,c+1⟩ r.testA rfl
       have move := transferCB r.detach r.back n 0 (c+1)
       rw [Nat.zero_add] at move
       exact (((pull.trans bump).trans empty).trans move).trans (ih (c+1) 0)
     | succ b =>
-      have debit := take .b ⟨n,b+1,c+1⟩ r.testB (Nat.succ_ne_zero b)
+      have debit := take .b ⟨n,b+1,c+1⟩ r.testA (Nat.succ_ne_zero b)
       exact ((pull.trans bump).trans debit).trans (ih b (c+1))
 
 end I0_387.Source.CounterMacros

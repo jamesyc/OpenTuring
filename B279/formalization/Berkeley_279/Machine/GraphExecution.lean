@@ -45,11 +45,11 @@ theorem valid_of_verifySite {pc instr} (h : verifySite pc instr = true) : Valid 
   cases instr with
   | inc r dst =>
     simp only [verifySite, verifySiteNames, OpenTuring.RegisterMachine.Instruction.map, id_eq,
-      Header.regCheck, Bool.and_eq_true, decide_eq_true_eq, String.length_toList] at h
+      Header.regCheck, OpenTuring.RegisterMachine.DecoderFrame.PackedDecoder.regCheck, Bool.and_eq_true, decide_eq_true_eq, String.length_toList] at h
     exact ⟨h.1.1.1, h.1.2⟩
   | decNZ r z nz =>
     simp only [verifySite, verifySiteNames, OpenTuring.RegisterMachine.Instruction.map, id_eq,
-      Header.decCheck_eq, Header.regCheck, Bool.and_eq_true, decide_eq_true_eq,
+      Header.decCheck_eq, Header.regCheck, OpenTuring.RegisterMachine.DecoderFrame.PackedDecoder.regCheck, Bool.and_eq_true, decide_eq_true_eq,
       String.length_toList] at h
     exact ⟨h.2.1.1.1, h.2.1.2⟩
   | jmp | halt => trivial

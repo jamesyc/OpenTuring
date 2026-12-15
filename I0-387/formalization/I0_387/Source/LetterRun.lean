@@ -143,9 +143,7 @@ theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : (Store Na
       | dec j e p =>
         by_cases h : pairRows c pc e <;> simp [resolve,row,h] at ok
         subst y
-        obtain ⟨r₀,r₁,r₂,r₃,r₄,r₅,r₆⟩ := h
-        let layout : PairLayout (code c) pairSlots pc e :=
-          ⟨pc+6,pc+5,pc+4,pc+2,pc+3,pc+1,r₀,r₁,r₂,r₃,r₄,r₅,r₆⟩
+        let layout := pairRows.layout h
         have run := layout.run (s 1) (s 6) (s 7) s
         rw [show embed pairSlots s ⟨s 1,s 6,s 7⟩ = s from embed_self pairSlots s] at run
         exact run
@@ -153,9 +151,7 @@ theorem resolve_sound {c pc op y} (ok : resolve c pc op = some y) (s : (Store Na
   | split =>
     by_cases h : splitRows c pc <;> simp [resolve,h] at ok
     subst y
-    obtain ⟨r₀,r₁,r₂,r₃,r₄⟩ := h
-    let layout : SplitLayout (code c) splitSlots pc (pc-2) :=
-      ⟨pc+4,pc+3,pc+1,pc+2,r₀,r₁,r₂,r₃,r₄⟩
+    let layout := splitRows.layout h
     have run := layout.run (s 2) (s 6) (s 7) s
     rw [show embed splitSlots s ⟨s 2,s 6,s 7⟩ = s from embed_self splitSlots s] at run
     exact run
@@ -209,17 +205,6 @@ def alphabet : Array Char := #['0','1','2','3','4','5','6','7','8','9','a','b','
 
 set_option maxHeartbeats 5000000 in
 theorem letter_checks : ∀ i : Fin 23, checks alphabet[i.val]! = true := by decide +kernel
-
-theorem starts_before_exit {c pc} (supported : c ∈ alphabet.toList) (hs : start c = some pc) :
-    pc ≠ MacroProgram.exit := by
-  obtain ⟨i,hi,e⟩ := List.mem_iff_getElem.mp supported
-  have spelling : alphabet[i]! = c := by simpa [getElem!_pos,show i < alphabet.size from hi] using e
-  have small : ∀ i : Fin 23, (start alphabet[i.val]!).getD 63 < 63 := by decide +kernel
-  have bound := small ⟨i,hi⟩
-  rw [spelling,hs] at bound
-  change pc < 63 at bound
-  change pc ≠ 63
-  omega
 
 theorem letter_run {c pc g} (verified : checks c) (entry : start c = some pc)
     (h : glyph c = some g) (s : (Store Nat)) :

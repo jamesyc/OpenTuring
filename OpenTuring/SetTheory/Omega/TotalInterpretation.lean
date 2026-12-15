@@ -105,7 +105,7 @@ theorem kaxS_iff {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] �
     rw [kaxS_spec, models_iff, Semiformula.eval_emb]
   rw [changeSentence]
   simp only [kaxP, Semiformula.eval_all, LogicalConnective.HomClass.map_or,
-    LogicalConnective.HomClass.map_neg, eval_tpl]
+    LogicalConnective.HomClass.map_neg, GraphInputSemantics.eval_template]
   have marker : ∀ x : V, (fun i => Semiterm.val ![x] (fun _ => Classical.arbitrary V)
       ((![#0] : Fin 1 → Semiterm ℒₛₑₜ ℕ 1) i)) = ![x] := by
     intro x

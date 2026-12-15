@@ -1,5 +1,6 @@
 /- The trace definitions and their codings follow Cryptids CProofArith (Apache 2.0). -/
 module
+public import OpenTuring.Arithmetic.Model.PA.Packing
 public import OpenTuring.Calculus.CGB2.BeforeAX.Internal.Arithmetic
 public import OpenTuring.ClassicalProof.Arithmetic.CertificateVerification
 
@@ -15,10 +16,8 @@ include hPA
 /-- A fixed finite stack prefix preserves definability at every source arity. -/
 theorem stack_defined (xs : List A) {n : Nat} {f : (Fin n → A) → A}
     (hf : FiniteDefinableFunction L_arith A f) :
-    FiniteDefinableFunction L_arith A (fun args => xs.foldr (pairC A) (f args)) := by
-  induction xs with
-  | nil => exact hf
-  | cons p ps ih => exact (pa_definableFun2_pairC hPA).app₂ (.const p) ih
+    FiniteDefinableFunction L_arith A (fun args => xs.foldr (pairC A) (f args)) :=
+  pa_packListC_defined hPA xs hf
 
 /-- Encoding a memory after prefix insertion preserves arbitrary finite arity. -/
 theorem prepend_defined (E : AxiomPrefix A) {n : Nat} {f : (Fin n → A) → A}

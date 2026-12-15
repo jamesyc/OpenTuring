@@ -1,0 +1,3 @@
+module
+public import OpenTuring.FirstOrder.InternalFormulaInterpretation.Proofs
+public import OpenTuring.FirstOrder.InternalFormulaInterpretation.Quotes

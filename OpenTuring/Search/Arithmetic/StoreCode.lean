@@ -1,6 +1,6 @@
 module
 public import OpenTuring.Compiler.Program
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Typed
+public import OpenTuring.Arithmetic.MatrixCode
 @[expose] public section
 
 open OpenTuring
@@ -44,14 +44,8 @@ theorem _root_.OpenTuring.Store.code_ofCode {code : M} (wellFormed : len code = 
 sequences of such stores use the separate trace lemmas. -/
 theorem matrixToVec_definable₁ {n : Nat} (fields : Fin n → M → M)
     (defined : ∀ i, 𝚺ᴬ₁-Function₁ (fields i)) :
-    𝚺ᴬ₁-Function₁ (fun x => matrixToVec (fun i => fields i x)) := by
-  induction n with
-  | zero => simp only [matrixToVec_nil]; definability
-  | succ n ih =>
-    have head := defined 0
-    have tail := ih (fun i => fields i.succ) (fun i => defined i.succ)
-    simp only [matrixToVec_succ,Matrix.vecHead,Matrix.vecTail]
-    definability
+    𝚺ᴬ₁-Function₁ (fun x => matrixToVec (fun i => fields i x)) :=
+  OpenTuring.Arithmetic.MatrixCode.definable fields defined
 
 theorem _root_.OpenTuring.Store.read_definable (r : (Fin count)) :
     𝚺ᴬ₁-Function₁ (fun code : M => Store.ofCode code r) := by
@@ -79,7 +73,7 @@ theorem _root_.OpenTuring.Store.writeCode_definable (r : (Fin count)) :
     funext i
     simp only [Store.set,Store.ofCode,fields,Arithmetic.pi₁_pair,Arithmetic.pi₂_pair]
   have pairDefinable : 𝚺ᴬ₁.DefinableFunction (fun v : Fin 2 → M => ⟪v 0,v 1⟫) := by definability
-  letI : 𝚺ᴬ₁-Function₁ build := function
+  let : 𝚺ᴬ₁-Function₁ build := function
   exact reduce.symm ▸
     Bounding.HierarchySymbol.DefinableFunction₁.comp (F := build) pairDefinable
 

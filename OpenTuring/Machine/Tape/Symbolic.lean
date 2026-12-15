@@ -186,24 +186,6 @@ theorem symStep_sound_cases {machine : Machine format} {straightRows : List (Nat
           exact pull dir rear i listed carries valid pulled
       · simp [symStep, listed, carries, valid] at ok
 
-theorem symStep_sound_of {machine : Machine format} {straightRows : List (Nat × Bool)}
-    {carryStates : List Nat} {relation : WordConfig → WordConfig → Prop}
-    (single : ∀ {q} (dir : Bool) (rear : List Atom) (b : Bool) (rest : List Atom),
-      q < machine.workingStates →
-      relation ⟨q, dir, rear, .bit b :: rest⟩ (moveBit machine q dir rear b rest))
-    (straight : ∀ {q dir} (rear rest : List Atom) (i : Nat),
-      (q, dir) ∈ straightRows →
-      relation ⟨q, dir, rear, .rep i :: rest⟩ ⟨q, dir, .rep i :: rear, rest⟩)
-    (carry : ∀ {q} (rear rest : List Atom) (i : Nat),
-      q ∈ carryStates → relation ⟨q, false, .bit false :: rear, .rep i :: rest⟩
-        ⟨q, false, .bit false :: .rep i :: rear, rest⟩)
-    (pull : ∀ {q} (dir : Bool) (rear : List Atom) (i : Nat) {rest tail : List Atom},
-      q < machine.workingStates → takeOne rest = some tail →
-      relation ⟨q, dir, rear, .rep i :: rest⟩ (moveBit machine q dir rear true (.rep i :: tail)))
-    {c t} (ok : symStep machine straightRows carryStates c = some t) : relation c t :=
-  symStep_sound_cases single straight (fun rear rest i _ => carry rear rest i)
-    (fun {q} dir rear i {rest tail} _ _ => pull (q := q) dir rear i (rest := rest) (tail := tail)) ok
-
 /-- Add arbitrary unread tape on both sides of a bounded symbolic window. -/
 def extend (c : WordConfig) (l r : List Atom) : WordConfig :=
   if c.right then { c with rear := c.rear ++ l, front := c.front ++ r }
@@ -224,40 +206,15 @@ private theorem takeOne_append {xs ys : List Atom} (h : takeOne xs = some ys) (t
 theorem symStep_extend {machine : Machine format} {straightRows : List (Nat × Bool)}
     {carryStates : List Nat} {a b} (h : symStep machine straightRows carryStates a = some b) (l r) :
     symStep machine straightRows carryStates (extend a l r) = some (extend b l r) := by
-  rcases a with ⟨q,d,back,front⟩
-  cases front with
-  | nil => simp [symStep] at h
-  | cons a front =>
-    cases a with
-    | bit b =>
-      by_cases hq : q < machine.workingStates
-      · simp [symStep,hq] at h
-        subst_vars
-        cases d <;> simp [extend,symStep,hq,moveBit] <;> split <;> simp_all
-      · simp [symStep,hq] at h
-    | rep i =>
-      by_cases straight : (q,d) ∈ straightRows
-      · simp [symStep, straight] at h
-        subst_vars
-        cases d <;> simp_all [extend,symStep]
-      by_cases car : q ∈ carryStates ∧ d = false
-      · obtain ⟨listed, rfl⟩ := car
-        cases back with
-        | nil => simp [symStep, straight, listed] at h
-        | cons a back =>
-          cases a with
-          | rep => simp [symStep, straight, listed] at h
-          | bit v =>
-            cases v <;> simp [symStep, straight, listed] at h
-            subst_vars
-            simp [extend, symStep, straight, listed]
-      by_cases valid : q < machine.workingStates
-      · cases hOne : takeOne front with
-        | none => simp [symStep,straight,car,valid,hOne] at h
-        | some t =>
-          simp [symStep,straight,car,valid,hOne] at h
-          subst_vars
-          cases d <;> simp_all [extend,symStep,takeOne_append hOne,moveBit] <;> split <;> simp_all
-      · simp [symStep,straight,car,valid] at h
+  apply symStep_sound_cases (relation := fun a b =>
+    symStep machine straightRows carryStates (extend a l r) = some (extend b l r)) _ _ _ _ h
+  · intro q d back bit front valid
+    cases d <;> simp [extend, symStep, valid, moveBit] <;> split <;> simp_all
+  · intro q d back front i straight
+    cases d <;> simp_all [extend, symStep]
+  · intro q back front i notStraight listed
+    simp [extend, symStep, notStraight, listed]
+  · intro q d back i front tail notStraight notCarry valid pulled
+    cases d <;> simp_all [extend, symStep, takeOne_append pulled, moveBit] <;> split <;> simp_all
 
 end OpenTuring.Machine.Tape

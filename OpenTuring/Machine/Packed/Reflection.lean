@@ -28,6 +28,33 @@ structure Mirrors (source : Machine f) (target : Machine g) : Prop where
   rows : ∀ (q : Fin source.workingStates) (b : Fin 2),
     MirroredRow (source.table.lookup (2 * q.val + b.val)) (target.table.lookup (2 * q.val + b.val))
 
+/-- One low bit per row, independent of the target state width. -/
+def RowFormat.directionMask (format : RowFormat) (rows : Nat) : Table format :=
+  format.pack (List.replicate rows ⟨1, Nat.one_lt_two_pow (by simp [RowFormat.width])⟩)
+
+private theorem mirrored_xor_one (x : Nat) : MirroredRow x (x ^^^ 1) := by
+  have high : (x ^^^ 1) / 2 = x / 2 := by
+    change (x ^^^ 1) >>> 1 = x >>> 1
+    rw [Nat.shiftRight_xor_distrib, show (1 : Nat) >>> 1 = 0 from rfl, Nat.xor_zero]
+  have low := @Nat.xor_mod_two_eq_one x 1
+  unfold MirroredRow
+  omega
+
+/-- A single packed equality certifies reflection on all live states. -/
+theorem Mirrors.of_directionMask {m n : Machine f} (states : n.workingStates = m.workingStates)
+    (mask : n.table.bits = m.table.bits ^^^ (f.directionMask (2*m.workingStates)).bits) :
+    Mirrors m n := by
+  refine ⟨states, fun q b => ?_⟩
+  let i := 2*q.val + b.val
+  have h : (f.directionMask (2*m.workingStates)).lookup i = 1 := by
+    unfold RowFormat.directionMask
+    rw [RowFormat.lookup_pack _ _ _ (by rw [List.length_replicate]; dsimp [i]; omega)]
+    simp
+  have row : n.table.lookup i = m.table.lookup i ^^^ 1 := by
+    rw [← h]
+    simp only [Table.lookup, mask, Nat.shiftRight_xor_distrib, RowFormat.radix, Nat.xor_mod_two_pow]
+  exact row.symm ▸ mirrored_xor_one (m.table.lookup i)
+
 /-- Direction reflection commutes with a literal step for every tape. -/
 theorem Mirrors.step_map (h : Mirrors source target) (c : Configuration) :
     (step source c).map reflectConfiguration =

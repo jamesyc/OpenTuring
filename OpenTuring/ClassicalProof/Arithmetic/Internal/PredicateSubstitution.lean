@@ -4,6 +4,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 public import OpenTuring.ClassicalProof.Arithmetic.Internal.SimultaneousSubstitution
+public import OpenTuring.ClassicalProof.Arithmetic.Internal.GroupedFormulaStep
 
 /-! Instantiate predicate atoms and discharge equality obligations. -/
 
@@ -30,165 +31,38 @@ def instPredStep (L : PAM M → PAM M → PAM M → Prop) (c arg res : PAM M) : 
   (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) arg r₁ ∧ L (fArg2A c) arg r₂ ∧ res = fImpA r₁ r₂) ∨
   (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) arg r₁ ∧ res = fAllA (fArg1A c) r₁)
 
-theorem instPredStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg res : PAM M}
-    (hm : ∀ c' a' r', c' < c → L₁ c' a' r' → L₂ c' a' r')
-    (h : instPredStep L₁ c arg res) : instPredStep L₂ c arg res := by
-  dsimp only [instPredStep] at h ⊢
-  rcases h with h0 | h1 | h2 | h3 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h0
-  · exact Or.inr (Or.inl h1)
-  · exact Or.inr (Or.inr (Or.inl h2))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl h3)))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁,
-      hm _ _ _ hlt.2 hr₂, rfl⟩))))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩))))
-
-theorem instPredStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r₁ r₂ : PAM M}
-    (hd : ∀ c' a' s₁ s₂, c' < c → L₁ c' a' s₁ → L₂ c' a' s₂ → s₁ = s₂)
-    (h1 : instPredStep L₁ c arg r₁) (h2 : instPredStep L₂ c arg r₂) : r₁ = r₂ := by
-  dsimp only [instPredStep] at h1 h2
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ |
-      ⟨ht1, a₁, a₂, ha₁, ha₂, rfl⟩ | ⟨ht1, a₁, ha₁, rfl⟩ <;>
-  rcases h2 with ⟨ht2, rfl⟩ | ⟨ht2, rfl⟩ | ⟨ht2, rfl⟩ | ⟨ht2, rfl⟩ |
-      ⟨ht2, b₁, b₂, hb₁, hb₂, rfl⟩ | ⟨ht2, b₁, hb₁, rfl⟩ <;>
-  first
-  | rfl
-  | (exfalso; have heq := ht1.symm.trans ht2;
-     first
-     | exact pne01 heq | exact pne01 heq.symm | exact pne02 heq | exact pne02 heq.symm
-     | exact pne03 heq | exact pne03 heq.symm | exact pne04 heq | exact pne04 heq.symm
-     | exact pne05 heq | exact pne05 heq.symm | exact pne12 heq | exact pne12 heq.symm
-     | exact pne13 heq | exact pne13 heq.symm | exact pne14 heq | exact pne14 heq.symm
-     | exact pne15 heq | exact pne15 heq.symm | exact pne23 heq | exact pne23 heq.symm
-     | exact pne24 heq | exact pne24 heq.symm | exact pne25 heq | exact pne25 heq.symm
-     | exact pne34 heq | exact pne34 heq.symm | exact pne35 heq | exact pne35 heq.symm
-     | exact pne45 heq | exact pne45 heq.symm)
-  | (have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1));
-     rw [hd _ _ _ _ hlt.1 ha₁ hb₁, hd _ _ _ _ hlt.2 ha₂ hb₂])
-  | (have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1));
-     rw [hd _ _ _ _ hlt.2 ha₁ hb₁])
-
-noncomputable def instPredSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := instPredStep
-  mono := instPredStep_mono
-  det := instPredStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfa := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hpIdx := paFun_mUnpair_fst (paFun_mUnpair_fst hfa)
-    have hd := paFun_mUnpair_fst (paFun_mUnpair_snd (paFun_mUnpair_fst hfa))
-    have hh := paFun_mUnpair_snd (paFun_mUnpair_snd (paFun_mUnpair_fst hfa))
-    have htmpl := paFun_mUnpair_snd hfa
-    have hsub2 := paFun_subst2A hd hh
-      (paFun_fListGetA ha2 (paFun_const 0)) (paFun_fListGetA ha2 (paFun_const 1)) htmpl
-    have hd0 := paDef_and (paDef_eq htag (paFun_const 0)) (paDef_eq hfr (paFun_const 0))
-    have hd1 := paDef_and (paDef_eq htag (paFun_const 1))
-      (paDef_eq hfr (paFun_fEqA ha1 ha2))
-    have hd2 := paDef_and (paDef_eq htag (paFun_const 2))
-      (paDef_eq hfr (paFun_fMemA ha1 ha2))
-    have hd3 := paDef_and (paDef_eq htag (paFun_const 3))
-      (paDef_or
-        (paDef_and (paDef_eq ha1 hpIdx) (paDef_eq hfr hsub2))
-        (paDef_and (paDef_not (paDef_eq ha1 hpIdx)) (paDef_eq hfr hfc)))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfa)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfa)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_fImpA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfa) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_fAllA (paFun_weaken ha1) (paFun_proj (Fin.last 3))))))
-    refine paDefN_congr (fun xs ↦ ?_)
-      (paDef_or hd0 (paDef_or hd1 (paDef_or hd2 (paDef_or hd3 (paDef_or hd4 hd5)))))
-    dsimp only [instPredStep]
-    refine or_congr_right (or_congr_right (or_congr_right (or_congr_left ?_)))
-    refine and_congr_right fun _ ↦ ?_
-    split_ifs with he
-    · constructor
-      · rintro (⟨_, hr⟩ | ⟨hne, _⟩) <;> [exact hr; exact absurd he hne]
-      · intro hr; exact Or.inl ⟨he, hr⟩
-    · constructor
-      · rintro (⟨heq, _⟩ | ⟨_, hr⟩) <;> [exact absurd heq he; exact hr]
-      · intro hr; exact Or.inr ⟨he, hr⟩
-  step_ex c arg ih := by
+noncomputable def instPredAlgebra (M : Type) [PAStructure M] [PAModel M] : FormulaAlgebra M where
+  childArg _ arg := arg
+  bottom _ _ := fBotA M
+  equality c _ := fEqA (fArg1A c) (fArg2A c)
+  membership c _ := fMemA (fArg1A c) (fArg2A c)
+  predicate c arg :=
     let pIdx := (mUnpair (mUnpair arg).1).1
     let d := (mUnpair (mUnpair (mUnpair arg).1).2).1
     let h := (mUnpair (mUnpair (mUnpair arg).1).2).2
     let tmpl := (mUnpair arg).2
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d', res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := instPredStep) instPredStep_mono c arg (fBotA M) (Or.inl ⟨ht,
-          rfl⟩)
-      exact ⟨n, a, d', res, htr, hb⟩
-    · obtain ⟨n, a, d', res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := instPredStep) instPredStep_mono c arg
-          (fEqA (fArg1A c) (fArg2A c)) (Or.inr (Or.inl ⟨ht, rfl⟩))
-      exact ⟨n, a, d', res, htr, hb⟩
-    · obtain ⟨n, a, d', res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := instPredStep) instPredStep_mono c arg
-          (fMemA (fArg1A c) (fArg2A c)) (Or.inr (Or.inr (Or.inl ⟨ht, rfl⟩)))
-      exact ⟨n, a, d', res, htr, hb⟩
-    · let val := if fArg1A c = pIdx then
-        subst2A d h (fListGetA (fArg2A c) 0) (fListGetA (fArg2A c) 1) tmpl else c
-      obtain ⟨n, a, d', res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := instPredStep) instPredStep_mono c arg val
-          (Or.inr (Or.inr (Or.inr (Or.inl ⟨ht, rfl⟩))))
-      exact ⟨n, a, d', res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 arg
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 arg
-      obtain ⟨n, a, d', res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := instPredStep) instPredStep_mono ht1 hl1 ht2 hl2 c arg
-          (fImpA r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩)))))
-      exact ⟨n, a, d', res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 arg
-      obtain ⟨n, a, d', res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := instPredStep) instPredStep_mono ht1 hl1 c arg
-          (fAllA (fArg1A c) r1) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩)))))
-      exact ⟨n, a, d', res, htr, hb⟩
+    if fArg1A c = pIdx then
+      subst2A d h (fListGetA (fArg2A c) 0) (fListGetA (fArg2A c) 1) tmpl else c
+  imp := fImpA
+  quantify c _ r := fAllA (fArg1A c) r
+  childArg_fun _ h := h
+  bottom_fun _ _ := paFun_const (fBotA M)
+  equality_fun hc _ := paFun_fEqA (paFun_fArg1A hc) (paFun_fArg2A hc)
+  membership_fun hc _ := paFun_fMemA (paFun_fArg1A hc) (paFun_fArg2A hc)
+  predicate_fun hc ha := by
+    have ha2 := paFun_fArg2A hc
+    have hp := paFun_mUnpair_fst (paFun_mUnpair_fst ha)
+    have hd := paFun_mUnpair_fst (paFun_mUnpair_snd (paFun_mUnpair_fst ha))
+    have hh := paFun_mUnpair_snd (paFun_mUnpair_snd (paFun_mUnpair_fst ha))
+    have htmpl := paFun_mUnpair_snd ha
+    exact paFun_ite (paDef_eq (paFun_fArg1A hc) hp)
+      (paFun_subst2A hd hh (paFun_fListGetA ha2 (paFun_const 0))
+        (paFun_fListGetA ha2 (paFun_const 1)) htmpl) hc
+  imp_fun := paFun_fImpA
+  quantify_fun hc _ hr := paFun_fAllA (paFun_fArg1A hc) hr
+
+noncomputable def instPredSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M :=
+  (instPredAlgebra M).toSpecAs instPredStep rfl
 
 /-- Instantiate predicate atom `fPredA pIdx xs` with `subst2A d h (fListGetA xs 0) (fListGetA xs 1)
 tmpl`. -/
@@ -416,23 +290,6 @@ def predLenBadStep (L : PAM M → PAM M → PAM M → Prop) (c arg res : PAM M) 
   (fTagA c = 4 ∧ ∃ r₁ r₂ : PAM M, L (fArg1A c) arg r₁ ∧ L (fArg2A c) arg r₂ ∧ res = bOrA r₁ r₂) ∨
   (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) arg r₁ ∧ res = r₁)
 
-theorem predLenBadStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg res : PAM M}
-    (hm : ∀ c' a' r', c' < c → L₁ c' a' r' → L₂ c' a' r')
-    (h : predLenBadStep L₁ c arg res) : predLenBadStep L₂ c arg res := by
-  rcases h with h02 | h3 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h02
-  · exact Or.inr (Or.inl h3)
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂, rfl⟩))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr (Or.inr ⟨h5, res, hm _ _ _ hlt.2 hr₁, rfl⟩))
-
 private theorem tag02_disj {t : PAM M} (h : t = 0 ∨ t = 1 ∨ t = 2) {k : ℕ}
     (hk : t = ((k : ℕ) : PAM M)) (h3 : k ≠ 0 ∧ k ≠ 1 ∧ k ≠ 2) : False := by
   rcases h with rfl | rfl | rfl
@@ -440,151 +297,32 @@ private theorem tag02_disj {t : PAM M} (h : t = 0 ∨ t = 1 ∨ t = 2) {k : ℕ}
   · exact h3.2.1 (natCast_inj_pam.mp (by simpa only [Nat.cast_one] using hk.symm))
   · exact h3.2.2 (natCast_inj_pam.mp (by simpa only [Nat.cast_ofNat] using hk.symm))
 
-theorem predLenBadStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c arg r₁ r₂ : PAM M}
-    (hd : ∀ c' a' s₁ s₂, c' < c → L₁ c' a' s₁ → L₂ c' a' s₂ → s₁ = s₂)
-    (h1 : predLenBadStep L₁ c arg r₁) (h2 : predLenBadStep L₂ c arg r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, rfl⟩ | ⟨ht1, a₁, a₂, ha₁, ha₂, rfl⟩ | ⟨ht1, a₁, ha₁, rfl⟩ <;>
-  rcases h2 with ⟨ht2, rfl⟩ | ⟨ht2, rfl⟩ | ⟨ht2, b₁, b₂, hb₁, hb₂, rfl⟩ | ⟨ht2, b₁, hb₁, rfl⟩
-  · rfl
-  · exact False.elim (tag02_disj ht1 (k := 3) (by simpa only [Nat.cast_ofNat] using ht2)
-      (by decide))
-  · exact False.elim (tag02_disj ht1 (k := 4) (by simpa only [Nat.cast_ofNat] using ht2)
-      (by decide))
-  · exact False.elim (tag02_disj ht1 (k := 5) (by simpa only [Nat.cast_ofNat] using ht2)
-      (by decide))
-  · exact False.elim (tag02_disj ht2 (k := 3) (by simpa only [Nat.cast_ofNat] using ht1)
-      (by decide))
-  · rfl
-  · exact False.elim (pne34 (ht1.symm.trans ht2))
-  · exact False.elim (pne35 (ht1.symm.trans ht2))
-  · exact False.elim (tag02_disj ht2 (k := 4) (by simpa only [Nat.cast_ofNat] using ht1)
-      (by decide))
-  · exact False.elim (pne34 (ht2.symm.trans ht1))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1))
-    rw [hd _ _ _ _ hlt.1 ha₁ hb₁, hd _ _ _ _ hlt.2 ha₂ hb₂]
-  · exact False.elim (pne45 (ht1.symm.trans ht2))
-  · exact False.elim (tag02_disj ht2 (k := 5) (by simpa only [Nat.cast_ofNat] using ht1)
-      (by decide))
-  · exact False.elim (pne35 (ht2.symm.trans ht1))
-  · exact False.elim (pne45 (ht2.symm.trans ht1))
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using ht1))
-    exact hd _ _ _ _ hlt.2 ha₁ hb₁
+noncomputable def predLenBadAlgebra (M : Type) [PAStructure M] [PAModel M] : FormulaAlgebra M where
+  childArg _ arg := arg
+  bottom _ _ := 0
+  equality _ _ := 0
+  membership _ _ := 0
+  predicate c arg := if fArg1A c = arg then
+      (if fArg2A c = 0 ∨ fListTailA (fArg2A c) = 0 then 1 else 0) else 0
+  imp := bOrA
+  quantify _ _ r := r
+  childArg_fun _ h := h
+  bottom_fun _ _ := paFun_const 0
+  equality_fun _ _ := paFun_const 0
+  membership_fun _ _ := paFun_const 0
+  predicate_fun hc ha :=
+    paFun_ite (paDef_eq (paFun_fArg1A hc) ha)
+      (paFun_ite (paDef_or (paDef_eq (paFun_fArg2A hc) (paFun_const 0))
+        (paDef_eq (paFun_fListTailA (paFun_fArg2A hc)) (paFun_const 0)))
+        (paFun_const 1) (paFun_const 0)) (paFun_const 0)
+  imp_fun := paFun_bOrA
+  quantify_fun _ _ hr := hr
 
-noncomputable def predLenBadSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := predLenBadStep
-  mono := predLenBadStep_mono
-  det := predLenBadStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfa := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd02 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 0))
-        (paDef_or (paDef_eq htag (paFun_const 1)) (paDef_eq htag (paFun_const 2))))
-      (paDef_eq hfr (paFun_const 0))
-    have hshort :=
-      paDef_or (paDef_eq ha2 (paFun_const 0)) (paDef_eq (paFun_fListTailA ha2) (paFun_const 0))
-    have hd3 := paDef_and (paDef_eq htag (paFun_const 3))
-      (paDef_or
-        (paDef_and (paDef_eq ha1 hfa)
-          (paDef_or
-            (paDef_and hshort (paDef_eq hfr (paFun_const 1)))
-            (paDef_and (paDef_not hshort) (paDef_eq hfr (paFun_const 0)))))
-        (paDef_and (paDef_not (paDef_eq ha1 hfa)) (paDef_eq hfr (paFun_const 0))))
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfa)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfa)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_bOrA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfa) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr) (paFun_proj (Fin.last 3)))))
-    refine paDefN_congr (fun xs ↦ ?_) (paDef_or hd02 (paDef_or hd3 (paDef_or hd4 hd5)))
-    dsimp only [predLenBadStep]
-    refine or_congr_right (or_congr_left (and_congr_right fun _ ↦ ?_))
-    split_ifs with he hs
-    · constructor
-      · rintro (⟨_, (⟨_, h⟩ | ⟨hns, _⟩)⟩ | ⟨hne, _⟩)
-        · exact h
-        · exact absurd hs hns
-        · exact absurd he hne
-      · intro h; exact Or.inl ⟨he, Or.inl ⟨hs, h⟩⟩
-    · constructor
-      · rintro (⟨_, (⟨hs', _⟩ | ⟨_, h⟩)⟩ | ⟨hne, _⟩)
-        · exact absurd hs' hs
-        · exact h
-        · exact absurd he hne
-      · intro h; exact Or.inl ⟨he, Or.inr ⟨hs, h⟩⟩
-    · constructor
-      · rintro (⟨heq, _⟩ | ⟨_, h⟩)
-        · exact absurd heq he
-        · exact h
-      · intro h; exact Or.inr ⟨he, h⟩
-  step_ex c arg ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := predLenBadStep) predLenBadStep_mono c arg 0 (Or.inl ⟨Or.inl ht,
-          rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := predLenBadStep) predLenBadStep_mono c arg 0
-          (Or.inl ⟨Or.inr (Or.inl ht), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := predLenBadStep) predLenBadStep_mono c arg 0
-          (Or.inl ⟨Or.inr (Or.inr ht), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · let val : PAM M := if fArg1A c = arg then
-        (if fArg2A c = 0 ∨ fListTailA (fArg2A c) = 0 then 1 else 0) else 0
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := predLenBadStep) predLenBadStep_mono c arg val
-          (Or.inr (Or.inl ⟨ht, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 arg
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 arg
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := predLenBadStep) predLenBadStep_mono ht1 hl1 ht2 hl2 c arg
-          (bOrA r1 r2) hlt.1 hlt.2
-          (fun _ l1 l2 ↦ Or.inr (Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩)))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 arg
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := predLenBadStep) predLenBadStep_mono ht1 hl1 c arg
-          r1 hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩)))
-      exact ⟨n, a, d, res, htr, hb⟩
+noncomputable def predLenBadSpec (M : Type) [PAStructure M] [PAModel M] : TreeRecSpec M :=
+  (predLenBadAlgebra M).toSpecAs predLenBadStep (by
+    funext L c arg res
+    simp only [predLenBadStep, FormulaAlgebra.step, formulaStep, predLenBadAlgebra,
+      or_and_right, or_assoc])
 
 /-- Returns `0` iff every `fPredA pIdx xs` subformula of `φ` has length `≥ 2` (`xs ≠ 0 ∧ fListTailA
 xs ≠ 0`). -/

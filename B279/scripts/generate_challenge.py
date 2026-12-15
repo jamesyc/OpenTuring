@@ -4,10 +4,14 @@
 import argparse
 from pathlib import Path
 import re
+import sys
 
 MACHINE = Path(__file__).resolve().parents[1]
 ROOT = MACHINE.parent
 PROJECT = MACHINE / "formalization"
+
+sys.path.insert(0, str(ROOT / "OpenTuring/scripts"))
+from frozen_membership_projection import frozen_internal_source
 
 # Selections are in dependency order. Keep the proof-calibration modules out
 # of the Challenge, while preserving the exact source spelling of each definition.
@@ -106,6 +110,8 @@ def project_section(source: Path, module: str, names: str) -> str:
     if module == "OpenTuring/Machine/Binary":
         text = (source / module / "Transition.lean").read_text()
         text = text.replace("direction : Direction", "direction : Turing.Dir")
+    elif module == "OpenTuring/SetTheory/Arithmetic/Internal":
+        text = frozen_internal_source(source / "OpenTuring")
     else:
         text = (source / f"{module}.lean").read_text()
     if module == "OpenTuring/Logic/BinaryHaltingFormula":

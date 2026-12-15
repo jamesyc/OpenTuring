@@ -5,6 +5,8 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 module
 
 public import OpenTuring.ClassicalProof.Arithmetic.Definability
+public import OpenTuring.ClassicalProof.Arithmetic.ModelTheory
+public import OpenTuring.Arithmetic.Model.PA.Sequences
 public import Mathlib.Tactic.Ring
 
 /-! Arithmetic operations and first-order induction on the nominal carrier of an arithmetic
@@ -289,11 +291,6 @@ theorem add_lt_add_left_pam {a b : PAM M} (h : a < b) (c : PAM M) : c + a < c + 
 
 private theorem le_add_left_pam (a b : PAM M) : a ≤ b + a := ⟨b, add_comm a b⟩
 
-private theorem mul_le_mul_pam {a b c d : PAM M} (h₁ : a ≤ b) (h₂ : c ≤ d) : a * c ≤ b * d := by
-  rcases h₁ with ⟨k₁, rfl⟩
-  rcases h₂ with ⟨k₂, rfl⟩
-  exact ⟨a * k₂ + k₁ * c + k₁ * k₂, by ring⟩
-
 private theorem mul_lt_mul_of_pos_left_pam {a b c : PAM M} (h : a < b) (hc : 0 < c) :
     c * a < c * b := by
   rcases h with ⟨k, rfl⟩
@@ -472,56 +469,64 @@ private theorem strong_ind_pred {P : PAM M → Prop}
       · exact hstep (n + 1) fun c hc ↦ ih c (lt_add_one_iff_le.mp hc)
   exact fun a ↦ hall a a le_rfl
 
-/-! ## Section 3: Euclidean Division, Parity, and Binary Half-Tapes -/
+end Model
+end PAM
+
+namespace Internal
+open _root_.FirstOrder _root_.FirstOrder.Language
+open OpenTuring.Arithmetic.Model PAM Translation
+variable {M : Type*} [PAStructure M] [PAModel M]
+
+/-- Full PA is the specialization admitting every translated induction formula. -/
+theorem pam_models_PA : PAM M ⊨ OpenTuring.Arithmetic.Model.PA :=
+  models_withInduction_pam (admitted := fun _ => True) (fun _ _ => True) (fun _ _ _ => trivial)
+
+/-! The model and order dictionary is independent of the nominal code operations. -/
+
+omit [PAModel M] in
+theorem leA_pam_iff (x y : PAM M) : leA (PAM M) x y ↔ x ≤ y := Iff.rfl
+
+theorem ltA_pam_iff (x y : PAM M) : ltA (PAM M) x y ↔ x < y := by
+  constructor
+  · rintro ⟨z, hz⟩
+    refine ⟨z, ?_⟩
+    simp only [addA_pam, succA_pam] at hz
+    rw [← hz]
+    ring
+  · rintro ⟨z, hz⟩
+    refine ⟨z, ?_⟩
+    simp only [addA_pam, succA_pam]
+    rw [← hz]
+    ring
+
+@[simp] theorem ofNatA_pam (n : ℕ) : ofNatA (PAM M) n = (n : PAM M) := by
+  induction n with
+  | zero => simp [ofNatA]
+  | succ k ih =>
+    simp only [ofNatA, succA_pam, ih, Nat.cast_succ]
+
+end Internal
+
+namespace PAM
+open Internal Translation OpenTuring.Arithmetic.Model
+section Model
+variable {M : Type*} [PAStructure M] [PAModel M]
+
+/-! ## Section 3: Euclidean Division and Code Operations -/
 
 theorem div_mod_exists {b : PAM M} (hb : 0 < b) (a : PAM M) :
     ∃ q r : PAM M, a = b * q + r ∧ r < b := by
-  refine ind_pred (P := fun c ↦ ∃ q r : PAM M, c = b * q + r ∧ r < b)
-    ⟨0, .ex 2 (.ex 3 (.and (.eq (.var 0) (.add (.mul (.var 1) (.var 2)) (.var 3)))
-      (paLt (.var 3) (.var 1)))),
-      fun | 1 => b | _ => 0, fun c ↦ ?_⟩ ⟨0, 0, by simp, hb⟩ (fun c ih ↦ ?_) a
-  · simp [PAFormula.HoldsIn, paLt_holdsIn_iff]
-  · rcases ih with ⟨q, r, rfl, hr⟩
-    by_cases hrb : r + 1 = b
-    · exact ⟨q + 1, 0, by rw [← hrb]; ring, hb⟩
-    · refine ⟨q, r + 1, by ring, ?_⟩
-      exact lt_of_le_of_ne hr hrb
+  obtain ⟨q, r, spec⟩ := pa_divMod_exists (pam_models_PA (M := M)) a b
+  rcases spec with ⟨zero, _, _⟩ | ⟨_, eq, residual⟩
+  · exact ((ne_of_gt hb) zero).elim
+  · exact ⟨q, r, eq, (ltA_pam_iff _ _).mp residual⟩
 
 private theorem div_mod_unique {b q₁ r₁ q₂ r₂ : PAM M} (hr₁ : r₁ < b) (hr₂ : r₂ < b)
     (h : b * q₁ + r₁ = b * q₂ + r₂) : q₁ = q₂ ∧ r₁ = r₂ := by
-  have hq : q₁ = q₂ := by
-    rcases lt_trichotomy q₁ q₂ with hlt | rfl | hgt
-    · rcases hlt with ⟨k, rfl⟩
-      rcases hr₁ with ⟨m, hm⟩
-      have hbad : b * q₁ + r₁ + (m + 1 + b * k + r₂) = b * q₁ + r₁ + 0 := by
-        calc b * q₁ + r₁ + (m + 1 + b * k + r₂)
-          _ = b * q₁ + (r₁ + 1 + m) + b * k + r₂ := by ring
-          _ = b * q₁ + b + b * k + r₂ := by rw [hm]
-          _ = b * (q₁ + 1 + k) + r₂ := by ring
-          _ = b * q₁ + r₁ := h.symm
-          _ = b * q₁ + r₁ + 0 := (add_zero _).symm
-      have h0 : m + b * k + r₂ + 1 = 0 := by
-        have := (add_left_inj_pam (b * q₁ + r₁)).mp hbad
-        rw [show m + b * k + r₂ + 1 = m + 1 + b * k + r₂ by ring]
-        exact this
-      exact absurd h0 (add_one_ne_zero _)
-    · rfl
-    · rcases hgt with ⟨k, rfl⟩
-      rcases hr₂ with ⟨m, hm⟩
-      have hbad : b * q₂ + r₂ + (m + 1 + b * k + r₁) = b * q₂ + r₂ + 0 := by
-        calc b * q₂ + r₂ + (m + 1 + b * k + r₁)
-          _ = b * q₂ + (r₂ + 1 + m) + b * k + r₁ := by ring
-          _ = b * q₂ + b + b * k + r₁ := by rw [hm]
-          _ = b * (q₂ + 1 + k) + r₁ := by ring
-          _ = b * q₂ + r₂ := h
-          _ = b * q₂ + r₂ + 0 := (add_zero _).symm
-      have h0 : m + b * k + r₁ + 1 = 0 := by
-        have := (add_left_inj_pam (b * q₂ + r₂)).mp hbad
-        rw [show m + b * k + r₁ + 1 = m + 1 + b * k + r₁ by ring]
-        exact this
-      exact absurd h0 (add_one_ne_zero _)
-  subst hq
-  exact ⟨rfl, (add_left_inj_pam (b * q₁)).mp h⟩
+  have nz : b ≠ 0 := ne_of_gt (lt_of_le_of_lt (zero_le_pam r₁) hr₁)
+  exact pa_divMod_uniq (pam_models_PA (M := M))
+    (.inr ⟨nz, rfl, (ltA_pam_iff _ _).mpr hr₁⟩)
+    (.inr ⟨nz, h, (ltA_pam_iff _ _).mpr hr₂⟩)
 
 noncomputable instance : Div (PAM M) :=
   ⟨fun a b ↦ if hb : 0 < b then Classical.choose (div_mod_exists hb a) else 0⟩
@@ -562,40 +567,73 @@ theorem div_mod_eq_iff {a b q r : PAM M} (hr : r < b) :
 noncomputable def mBit (a : PAM M) : Fin 2 :=
   if a % 2 = 0 then 0 else 1
 
-private theorem mod_two_eq_zero_or_one (a : PAM M) : a % 2 = 0 ∨ a % 2 = 1 := by
-  have hlt : a % 2 < ((2 : ℕ) : PAM M) := by simpa using mod_lt_pam a zero_lt_two_pam
-  obtain ⟨k, hk, heq⟩ := lt_natCast_iff.mp hlt
-  rcases k with _ | _ | k
-  · exact Or.inl (by simpa using heq)
-  · exact Or.inr (by simpa using heq)
-  · omega
-
-/-! ## Section 4: Bijective Cantor Pairing `mPair` / `mUnpair` -/
-
-private theorem two_dvd_mul_succ_pam (s : PAM M) : ∃ k : PAM M, s * (s + 1) = 2 * k := by
-  have hs := div_add_mod_pam s 2
-  rcases mod_two_eq_zero_or_one s with h0 | h1
-  · refine ⟨(s / 2) * (2 * (s / 2) + 1), ?_⟩
-    rw [h0, add_zero] at hs
-    conv_lhs => rw [← hs]
-    ring
-  · refine ⟨(2 * (s / 2) + 1) * (s / 2 + 1), ?_⟩
-    rw [h1] at hs
-    conv_lhs => rw [← hs]
-    ring
-
 /-- Cantor pairing $x + \frac{(x + y)(x + y + 1)}{2}$ on `PAM M`. -/
 noncomputable def mPair (x y : PAM M) : PAM M :=
   x + ((x + y) * (x + y + 1)) / 2
 
+/-- Gödel's $\beta$-function $c \bmod (1 + (i + 1) d)$ on `PAM M`. -/
+noncomputable def mBeta (c d i : PAM M) : PAM M :=
+  c % (1 + (i + 1) * d)
+
+end Model
+end PAM
+
+namespace Internal
+open _root_.FirstOrder _root_.FirstOrder.Language
+open OpenTuring.Arithmetic.Model PAM Translation
+variable {M : Type*} [PAStructure M] [PAModel M]
+
+private theorem div_zero_pam' (a : PAM M) : a / 0 = 0 := dite_eq_right (lt_irrefl _)
+
+private theorem mod_zero_pam' (a : PAM M) : a % 0 = a := dite_eq_right (lt_irrefl _)
+
+private theorem divModA_pam (a b : PAM M) :
+    divA (PAM M) a b = a / b ∧ modA (PAM M) a b = a % b := by
+  have hPA := pam_models_PA (M := M)
+  by_cases hb : b = 0
+  · subst hb
+    exact ⟨(pa_div_zero hPA a).trans (div_zero_pam' a).symm,
+      (pa_mod_zero hPA a).trans (mod_zero_pam' a).symm⟩
+  · have hpos : 0 < b := lt_of_le_of_ne (zero_le_pam b) (Ne.symm hb)
+    exact pa_div_eq_of_eq_mul_add hPA hb (div_add_mod_pam a b).symm
+      ((ltA_pam_iff _ _).mpr (mod_lt_pam a hpos))
+
+theorem divA_pam_eq (a b : PAM M) : divA (PAM M) a b = a / b := (divModA_pam a b).1
+
+theorem modA_pam_eq (a b : PAM M) : modA (PAM M) a b = a % b := (divModA_pam a b).2
+
+/-- Both pairings add the first coordinate to the triangular number. -/
+theorem cPairA_pam_eq (x y : PAM M) : cPairA (PAM M) x y = mPair x y := by
+  unfold cPairA triA mPair
+  rw [divA_pam_eq]
+  simp only [addA_pam, mulA_pam, succA_pam, ofNatA_pam, Nat.cast_ofNat]
+  exact add_comm _ _
+
+theorem betaA_pam_eq (c d i : PAM M) : betaA (PAM M) c d i = mBeta c d i := by
+  unfold betaA mBeta
+  rw [modA_pam_eq]
+  simp only [succA_pam, mulA_pam]
+  congr 1
+  ring
+
+end Internal
+
+namespace PAM
+open Internal Translation OpenTuring.Arithmetic.Model
+section Model
+variable {M : Type*} [PAStructure M] [PAModel M]
+
+/-! ## Section 4: Cantor pairing laws -/
+
 theorem two_mul_mPair (x y : PAM M) :
     2 * mPair x y = 2 * x + (x + y) * (x + y + 1) := by
-  obtain ⟨k, hk⟩ := two_dvd_mul_succ_pam (x + y)
-  have hdiv : ((x + y) * (x + y + 1)) / 2 = k :=
-    ((div_mod_eq_iff (r := 0) zero_lt_two_pam).mpr (by rw [hk, add_zero])).1
-  unfold mPair
-  rw [hdiv, hk]
-  ring
+  have hPA := pam_models_PA (M := M)
+  have triangle := pa_mul_two_tri hPA (x + y)
+  rw [← cPairA_pam_eq]
+  unfold cPairA
+  simp only [ofNatA_pam, addA_pam, mulA_pam, succA_pam, Nat.cast_ofNat] at triangle ⊢
+  rw [mul_add, triangle]
+  ac_rfl
 
 @[simp]
 theorem mPair_zero_zero : mPair (0 : PAM M) 0 = 0 := by
@@ -613,48 +651,12 @@ theorem paCantorPairEq_holdsIn_iff (v : ℕ → PAM M) (x y z : PATerm) :
 
 theorem mPair_injective {x₁ y₁ x₂ y₂ : PAM M} (h : mPair x₁ y₁ = mPair x₂ y₂) :
     x₁ = x₂ ∧ y₁ = y₂ := by
-  have h2 : 2 * x₁ + (x₁ + y₁) * (x₁ + y₁ + 1) = 2 * x₂ + (x₂ + y₂) * (x₂ + y₂ + 1) := by
-    rw [← two_mul_mPair, ← two_mul_mPair, h]
-  have hnotlt : ∀ {a₁ b₁ a₂ b₂ : PAM M},
-      2 * a₁ + (a₁ + b₁) * (a₁ + b₁ + 1) = 2 * a₂ + (a₂ + b₂) * (a₂ + b₂ + 1) →
-      ¬ (a₁ + b₁ < a₂ + b₂) := by
-    intro a₁ b₁ a₂ b₂ heq hlt
-    rcases hlt with ⟨d, hd⟩
-    have hexp : 2 * a₂ + (a₂ + b₂) * (a₂ + b₂ + 1) =
-        (2 * a₁ + (a₁ + b₁) * (a₁ + b₁ + 1)) +
-          ((2 * a₂ + 2 * b₁ + (2 * (a₁ + b₁) + 3 + d) * d + 1) + 1) := by
-      rw [← hd]
-      ring
-    rw [heq] at hexp
-    have h0 : (2 * a₂ + 2 * b₁ + (2 * (a₁ + b₁) + 3 + d) * d + 1) + 1 = 0 :=
-      (add_left_inj_pam (2 * a₂ + (a₂ + b₂) * (a₂ + b₂ + 1))).mp
-        (by rw [← hexp, add_zero])
-    exact add_one_ne_zero _ h0
-  have hs : x₁ + y₁ = x₂ + y₂ :=
-    le_antisymm (le_of_not_gt (hnotlt h2.symm)) (le_of_not_gt (hnotlt h2))
-  rw [hs] at h2
-  have hx2 : 2 * x₁ = 2 * x₂ := (add_right_inj_pam _).mp h2
-  have hx : x₁ = x₂ := mul_left_cancel_pam two_ne_zero_pam hx2
-  subst hx
-  exact ⟨rfl, (add_left_inj_pam x₁).mp hs⟩
+  apply pa_cPair_inj (pam_models_PA (M := M))
+  simpa only [cPairA_pam_eq] using h
 
 theorem mPair_surjective (z : PAM M) : ∃ x y : PAM M, mPair x y = z := by
-  refine ind_pred (P := fun w ↦ ∃ x y : PAM M, mPair x y = w)
-    ⟨0, .ex 1 (.ex 2 (paCantorPairEq (.var 1) (.var 2) (.var 0))),
-      fun _ ↦ 0, fun w ↦ ?_⟩ ⟨0, 0, mPair_zero_zero⟩ (fun w ih ↦ ?_) z
-  · simp only [PAFormula.HoldsIn, paCantorPairEq_holdsIn_iff, evalIn_var]
-    refine exists_congr fun x ↦ exists_congr fun y ↦ ?_
-    simp [eq_comm]
-  · rcases ih with ⟨x, y, rfl⟩
-    rcases eq_zero_or_exists_succ y with rfl | ⟨y₀, rfl⟩
-    · refine ⟨0, x + 1, ?_⟩
-      apply mul_left_cancel_pam two_ne_zero_pam
-      rw [mul_add, two_mul_mPair, two_mul_mPair]
-      ring
-    · refine ⟨x + 1, y₀, ?_⟩
-      apply mul_left_cancel_pam two_ne_zero_pam
-      rw [mul_add, two_mul_mPair, two_mul_mPair]
-      ring
+  exact ⟨cFstA (PAM M) z, cSndA (PAM M) z, by
+    rw [← cPairA_pam_eq, pa_cPair_cUnpair (pam_models_PA (M := M))]⟩
 
 /-- Inverse Cantor unpairing on `PAM M`. -/
 noncomputable def mUnpair (z : PAM M) : PAM M × PAM M :=
@@ -670,21 +672,35 @@ theorem mUnpair_mPair (x y : PAM M) : mUnpair (mPair x y) = (x, y) := by
   obtain ⟨hx, hy⟩ := mPair_injective (mPair_mUnpair (mPair x y))
   exact Prod.ext hx hy
 
+end Model
+end PAM
+
+namespace Internal
+open _root_.FirstOrder _root_.FirstOrder.Language
+open OpenTuring.Arithmetic.Model PAM Translation
+variable {M : Type*} [PAStructure M] [PAModel M]
+
+/-- The two inverse Cantor operations recover the same ordered pair. -/
+theorem cUnpairA_pam_eq (z : PAM M) : cUnpairA (PAM M) z = mUnpair z := by
+  have eq : cPairA (PAM M) (cFstA (PAM M) z) (cSndA (PAM M) z) =
+      cPairA (PAM M) (mUnpair z).1 (mUnpair z).2 := by
+    rw [pa_cPair_cUnpair pam_models_PA, cPairA_pam_eq, mPair_mUnpair]
+  obtain ⟨left, right⟩ := pa_cPair_inj pam_models_PA eq
+  exact Prod.ext left right
+
+end Internal
+
+namespace PAM
+open Internal Translation OpenTuring.Arithmetic.Model
+section Model
+variable {M : Type*} [PAStructure M] [PAModel M]
+
 theorem le_mPair_left (x y : PAM M) : x ≤ mPair x y :=
   ⟨((x + y) * (x + y + 1)) / 2, rfl⟩
 
-private theorem mul_le_mul_iff_of_pos_left_pam {a b c : PAM M} (hc : 0 < c) :
-    c * a ≤ c * b ↔ a ≤ b := by
-  refine ⟨fun h ↦ ?_, fun h ↦ mul_le_mul_pam le_rfl h⟩
-  by_contra hnot
-  exact not_lt_of_ge h (mul_lt_mul_of_pos_left_pam (lt_of_not_ge hnot) hc)
-
 theorem le_mPair_right (x y : PAM M) : y ≤ mPair x y := by
-  rcases eq_zero_or_exists_succ y with rfl | ⟨y', rfl⟩
-  · exact zero_le_pam _
-  · refine (mul_le_mul_iff_of_pos_left_pam zero_lt_two_pam).mp ?_
-    rw [two_mul_mPair]
-    exact ⟨5 * x + (x + y') * (x + y') + y', by ring⟩
+  rw [← cPairA_pam_eq]
+  exact (leA_pam_iff _ _).mp (pa_right_le_cPair (pam_models_PA (M := M)) x y)
 
 theorem ind1 {P : PAM M → Prop} (hP : PADef1 P) (h0 : P 0) (hs : ∀ a : PAM M, P a → P (a + 1)) :
     ∀ a : PAM M, P a := by
@@ -740,418 +756,64 @@ theorem paFun_sub {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
 
 theorem paFun_div {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
     (hf : PAFunN k f) (hg : PAFunN k g) : PAFunN k (fun args ↦ f args / g args) := by
-  let q : (Fin (k + 1) → PAM M) → PAM M := fun a ↦ a (Fin.last k)
-  let f' : (Fin (k + 1) → PAM M) → PAM M := fun a ↦ f (Fin.init a)
-  let g' : (Fin (k + 1) → PAM M) → PAM M := fun a ↦ g (Fin.init a)
-  have hq : PAFunN (k + 1) q := paFun_proj (Fin.last k)
-  have hf' : PAFunN (k + 1) f' := paFun_weaken hf
-  have hg' : PAFunN (k + 1) g' := paFun_weaken hg
-  have hrem : PADefN (k + 2) (fun b : Fin (k + 2) → PAM M ↦
-      f' (Fin.init b) = g' (Fin.init b) * q (Fin.init b) + b (Fin.last (k + 1)) ∧
-        b (Fin.last (k + 1)) < g' (Fin.init b)) := by
-    have hr : PAFunN (k + 2) (fun b : Fin (k + 2) → PAM M ↦ b (Fin.last (k + 1))) :=
-      paFun_proj (Fin.last (k + 1))
-    exact paDef_and
-      (paDef_eq (paFun_weaken hf') (paFun_add (paFun_mul (paFun_weaken hg') (paFun_weaken hq)) hr))
-      (paDef_lt hr (paFun_weaken hg'))
-  refine paDefN_congr (fun a ↦ ?_)
-    (paDef_or
-      (paDef_and (paDef_eq hg' (paFun_const 0)) (paDef_eq hq (paFun_const 0)))
-      (paDef_and (paDef_lt (paFun_const 0) hg') (paDef_ex hrem)))
-  dsimp only [q, f', g']
-  by_cases hg0 : g (Fin.init a) = 0
-  · have hdiv0 : f (Fin.init a) / 0 = 0 := dite_eq_right_of_eq_false (eq_false (lt_irrefl 0))
-    simp [hg0, hdiv0]
-  · have hpos : 0 < g (Fin.init a) := pos_iff_ne_zero_pam.mpr hg0
-    simp only [hg0, false_and, hpos, true_and, false_or]
-    constructor
-    · rintro ⟨r, heq, hrlt⟩
-      simp only [Fin.init_snoc, Fin.snoc_last] at heq hrlt
-      exact ((div_mod_eq_iff hrlt).mpr heq).1.symm
-    · intro hqeq
-      refine ⟨f (Fin.init a) % g (Fin.init a), ?_⟩
-      simp only [Fin.init_snoc, Fin.snoc_last, hqeq]
-      exact ⟨(div_add_mod_pam _ _).symm, mod_lt_pam _ hpos⟩
+  apply PAFunN.ofFinite
+  simpa only [divA_pam_eq] using
+    (pa_definableFun2_div (pam_models_PA (M := M))).app₂ hf.toFinite hg.toFinite
 
 theorem paFun_mod {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
     (hf : PAFunN k f) (hg : PAFunN k g) : PAFunN k (fun args ↦ f args % g args) := by
-  refine paFunN_congr (fun args ↦ ?_) (paFun_sub hf (paFun_mul hg (paFun_div hf hg)))
-  exact (sub_eq_iff_eq_add_pam ⟨f args % g args, div_add_mod_pam _ _⟩).mpr
-    (div_add_mod_pam _ _).symm
+  apply PAFunN.ofFinite
+  simpa only [modA_pam_eq] using
+    (pa_definableFun2_mod (pam_models_PA (M := M))).app₂ hf.toFinite hg.toFinite
 
 theorem paFun_mPair {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
     (hf : PAFunN k f) (hg : PAFunN k g) : PAFunN k (fun args ↦ mPair (f args) (g args)) := by
-  unfold mPair
-  exact paFun_add hf
-    (paFun_div (paFun_mul (paFun_add hf hg) (paFun_add (paFun_add hf hg) (paFun_const 1)))
-      (paFun_const 2))
+  apply PAFunN.ofFinite
+  simpa only [cPairA_pam_eq] using
+    (pa_definableFun2_cPair (pam_models_PA (M := M))).app₂ hf.toFinite hg.toFinite
 
 theorem paFun_mUnpair_fst {k : ℕ} {f : (Fin k → PAM M) → PAM M} (hf : PAFunN k f) :
     PAFunN k (fun args ↦ (mUnpair (f args)).1) := by
-  have hpair : PADefN (k + 2) (fun b : Fin (k + 2) → PAM M ↦
-      mPair (b ⟨k, by omega⟩) (b (Fin.last (k + 1))) = f (Fin.init (Fin.init b))) :=
-    paDef_eq (paFun_mPair (paFun_proj ⟨k, by omega⟩) (paFun_proj (Fin.last (k + 1))))
-      (paFun_weaken (paFun_weaken hf))
-  refine paDefN_congr (fun a ↦ ?_) (paDef_ex hpair)
-  constructor
-  · rintro ⟨y, hy⟩
-    rw [Fin.snoc_last, Fin.init_snoc, fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k)] at hy
-    change mPair (a (Fin.last k)) y = f (Fin.init a) at hy
-    dsimp only
-    rw [← hy, mUnpair_mPair]
-  · intro hx
-    refine ⟨(mUnpair (f (Fin.init a))).2, ?_⟩
-    rw [Fin.snoc_last, Fin.init_snoc, fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k)]
-    change mPair (a (Fin.last k)) (mUnpair (f (Fin.init a))).2 = f (Fin.init a)
-    rw [hx, mPair_mUnpair]
+  apply PAFunN.ofFinite
+  simpa only [cFstA, cUnpairA_pam_eq] using
+    (pa_definableFun1_cFst (pam_models_PA (M := M))).comp hf.toFinite
 
 theorem paFun_mUnpair_snd {k : ℕ} {f : (Fin k → PAM M) → PAM M} (hf : PAFunN k f) :
     PAFunN k (fun args ↦ (mUnpair (f args)).2) := by
-  have hpair : PADefN (k + 2) (fun b : Fin (k + 2) → PAM M ↦
-      mPair (b (Fin.last (k + 1))) (b ⟨k, by omega⟩) = f (Fin.init (Fin.init b))) :=
-    paDef_eq (paFun_mPair (paFun_proj (Fin.last (k + 1))) (paFun_proj ⟨k, by omega⟩))
-      (paFun_weaken (paFun_weaken hf))
-  refine paDefN_congr (fun a ↦ ?_) (paDef_ex hpair)
-  constructor
-  · rintro ⟨x, hx⟩
-    rw [Fin.snoc_last, Fin.init_snoc, fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k)] at hx
-    change mPair x (a (Fin.last k)) = f (Fin.init a) at hx
-    dsimp only
-    rw [← hx, mUnpair_mPair]
-  · intro hy
-    refine ⟨(mUnpair (f (Fin.init a))).1, ?_⟩
-    rw [Fin.snoc_last, Fin.init_snoc, fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k)]
-    change mPair (mUnpair (f (Fin.init a))).1 (a (Fin.last k)) = f (Fin.init a)
-    rw [hy, mPair_mUnpair]
+  apply PAFunN.ofFinite
+  simpa only [cSndA, cUnpairA_pam_eq] using
+    (pa_definableFun1_cSnd (pam_models_PA (M := M))).comp hf.toFinite
 
 /-! ## Section 5: Gödel's $\beta$-Function, `mBeta_snoc`, and `mBeta_concat` -/
-
-/-- Gödel's $\beta$-function $c \bmod (1 + (i + 1) d)$ on `PAM M`. -/
-noncomputable def mBeta (c d i : PAM M) : PAM M :=
-  c % (1 + (i + 1) * d)
 
 theorem paFun_mBeta {k : ℕ} {fc fd fi : (Fin k → PAM M) → PAM M}
     (hc : PAFunN k fc) (hd : PAFunN k fd) (hi : PAFunN k fi) :
     PAFunN k (fun args ↦ mBeta (fc args) (fd args) (fi args)) :=
   paFun_mod hc (paFun_add (paFun_const 1) (paFun_mul (paFun_add hi (paFun_const 1)) hd))
 
-private def DvdPAM (a b : PAM M) : Prop := ∃ q : PAM M, b = a * q
-
-private def BezoutPAM (a b : PAM M) : Prop := ∃ u v : PAM M, u * a = v * b + 1
-
-omit [PAModel M] in
-private theorem paDef_dvd {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (hf : PAFunN k f) (hg : PAFunN k g) : PADefN k (fun args ↦ DvdPAM (f args) (g args)) := by
-  refine paDefN_congr (fun args ↦ ?_)
-    (paDef_ex (paDef_eq (paFun_weaken hg)
-      (paFun_mul (paFun_weaken hf) (paFun_proj (Fin.last k)))))
-  simp only [DvdPAM, Fin.snoc_last, Fin.init_snoc]
-
-omit [PAModel M] in
-private theorem paDef_bezout {k : ℕ} {f g : (Fin k → PAM M) → PAM M}
-    (hf : PAFunN k f) (hg : PAFunN k g) : PADefN k (fun args ↦ BezoutPAM (f args) (g args)) := by
-  have hu : PAFunN (k + 2) (fun b : Fin (k + 2) → PAM M ↦ b ⟨k, by omega⟩) :=
-    paFun_proj ⟨k, by omega⟩
-  have hv : PAFunN (k + 2) (fun b : Fin (k + 2) → PAM M ↦ b (Fin.last (k + 1))) :=
-    paFun_proj (Fin.last (k + 1))
-  have hf2 : PAFunN (k + 2) (fun b : Fin (k + 2) → PAM M ↦ f (Fin.init (Fin.init b))) :=
-    paFun_weaken (paFun_weaken hf)
-  have hg2 : PAFunN (k + 2) (fun b : Fin (k + 2) → PAM M ↦ g (Fin.init (Fin.init b))) :=
-    paFun_weaken (paFun_weaken hg)
-  refine paDefN_congr (fun args ↦ ?_)
-    (paDef_ex (paDef_ex
-      (paDef_eq (paFun_mul hu hf2) (paFun_add (paFun_mul hv hg2) (paFun_const 1)))))
-  refine exists_congr fun u ↦ exists_congr fun v ↦ ?_
-  rw [Fin.snoc_last, Fin.init_snoc, Fin.init_snoc,
-    fin_snoc_lt _ _ (by omega) (Nat.lt_succ_self k), fin_snoc_eq]
-
-private theorem bezout_one_left (b : PAM M) : BezoutPAM 1 b :=
-  ⟨1, 0, by ring⟩
-
-private theorem bezout_mul_left {a₁ a₂ b : PAM M} (h₁ : BezoutPAM a₁ b)
-    (h₂ : BezoutPAM a₂ b) : BezoutPAM (a₁ * a₂) b := by
-  rcases h₁ with ⟨u₁, v₁, e₁⟩
-  rcases h₂ with ⟨u₂, v₂, e₂⟩
-  refine ⟨u₁ * u₂, v₁ * v₂ * b + v₁ + v₂, ?_⟩
-  calc (u₁ * u₂) * (a₁ * a₂)
-    _ = (u₁ * a₁) * (u₂ * a₂) := by ring
-    _ = (v₁ * b + 1) * (v₂ * b + 1) := by rw [e₁, e₂]
-    _ = (v₁ * v₂ * b + v₁ + v₂) * b + 1 := by ring
-
-private theorem bezout_beta_moduli {d i k : PAM M} (hd : 0 < d) (hik : i < k)
-    (hdvd : DvdPAM (k - i) d) :
-    BezoutPAM (1 + (i + 1) * d) (1 + (k + 1) * d) := by
-  rcases hdvd with ⟨q, hq⟩
-  have hki_le : i ≤ k := le_of_lt hik
-  have hq_pos : 0 < q := by
-    rcases eq_zero_or_exists_succ q with rfl | ⟨q', rfl⟩
-    · rw [mul_zero] at hq
-      exact absurd hq (ne_of_gt hd)
-    · exact ⟨q', by ring⟩
-  set a := i + 1
-  set b := k + 1
-  set δ := k - i
-  set si := 1 + a * d
-  set sk := 1 + b * d
-  have hb_eq : b = a + δ := by
-    dsimp only [a, b, δ]
-    calc k + 1
-      _ = (i + (k - i)) + 1 := congrArg (· + 1) (add_sub_of_le_pam hki_le).symm
-      _ = (i + 1) + (k - i) := by ring
-  have habq_pos : 1 ≤ a * b * q := by
-    rcases eq_zero_or_exists_succ q with rfl | ⟨q', rfl⟩
-    · exact absurd rfl (ne_of_gt hq_pos)
-    · exact ⟨i * (k + 1) * (q' + 1) + k * (q' + 1) + q', by dsimp only [a, b]; ring⟩
-  set U := a * a * q
-  set V := a * b * q - 1
-  have hV : V + 1 = a * b * q := sub_add_cancel_pam habq_pos
-  have hUV : V * si + 1 = U * sk := by
-    apply (add_right_inj_pam si).mp
-    calc (V * si + 1) + si
-      _ = (V + 1) * si + 1 := by ring
-      _ = a * (a + δ) * q * (1 + a * (δ * q)) + 1 := by rw [hV, hb_eq, ← hq]
-      _ = a * a * q * (1 + (a + δ) * (δ * q)) + (1 + a * (δ * q)) := by ring
-      _ = U * sk + si := by dsimp only [U, si, sk]; rw [hb_eq, ← hq]
-  have hu_le : V ≤ (V + 1) * sk :=
-    ⟨(V + 1) * b * d + 1, by dsimp only [sk]; ring⟩
-  set u := (V + 1) * sk - V
-  have hu : u + V = (V + 1) * sk := sub_add_cancel_pam hu_le
-  have hv_le : U ≤ (V + 1) * si := by
-    have hU_le : U ≤ U * sk := ⟨U * (b * d), by dsimp only [sk]; ring⟩
-    refine le_trans hU_le ?_
-    rw [← hUV]
-    exact ⟨a * d, by dsimp only [si]; ring⟩
-  set v := (V + 1) * si - U
-  have hv : v + U = (V + 1) * si := sub_add_cancel_pam hv_le
-  refine ⟨u, v, ?_⟩
-  apply (add_right_inj_pam (U * sk)).mp
-  calc u * si + U * sk
-    _ = u * si + (V * si + 1) := by rw [← hUV]
-    _ = (u + V) * si + 1 := by ring
-    _ = (V + 1) * si * sk + 1 := by rw [hu]; ring
-    _ = (v + U) * sk + 1 := by rw [← hv]
-    _ = (v * sk + 1) + U * sk := by ring
-
-private theorem exists_common_multiple (B : PAM M) :
-    ∃ D : PAM M, 0 < D ∧ ∀ k : PAM M, 0 < k → k ≤ B → DvdPAM k D := by
-  have hdef : PADef1 (fun b : PAM M ↦
-      ∃ D : PAM M, 0 < D ∧ ∀ k : PAM M, 0 < k → k ≤ b → DvdPAM k D) := by
-    have hb2 : PAFunN 3 (fun a : Fin 3 → PAM M ↦ a 0) := paFun_proj 0
-    have hD2 : PAFunN 3 (fun a : Fin 3 → PAM M ↦ a 1) := paFun_proj 1
-    have hk2 : PAFunN 3 (fun a : Fin 3 → PAM M ↦ a 2) := paFun_proj 2
-    have hbody : PADefN 2 (fun a : Fin 2 → PAM M ↦ 0 < a 1 ∧
-        ∀ k : PAM M, 0 < k → k ≤ a 0 → DvdPAM k (a 1)) := by
-      refine paDefN_congr (fun a ↦ ?_)
-        (paDef_and (paDef_lt (paFun_const 0) (paFun_proj 1))
-          (paDef_all (paDef_imp (paDef_lt (paFun_const 0) hk2)
-            (paDef_imp (paDef_le hk2 hb2) (paDef_dvd hk2 hD2)))))
-      simp [Fin.snoc]
-    refine paDefN_congr (fun a ↦ ?_) (paDef_ex hbody)
-    simp [Fin.snoc]
-  refine ind1 hdef ?_ ?_ B
-  · refine ⟨1, zero_lt_one_pam, fun k hk hle ↦ ?_⟩
-    rw [le_zero_iff_pam.mp hle] at hk
-    exact absurd hk (lt_irrefl 0)
-  · rintro b ⟨D, hD_pos, hD⟩
-    refine ⟨D * (b + 1), ?_, fun k hk hle ↦ ?_⟩
-    · rcases hD_pos with ⟨d', hd'⟩
-      exact ⟨d' * (b + 1) + b, by rw [← hd']; ring⟩
-    · rcases le_add_one_iff.mp hle with hkb | rfl
-      · rcases hD k hk hkb with ⟨q, hq⟩
-        exact ⟨q * (b + 1), by rw [hq]; ring⟩
-      · exact ⟨D, mul_comm D (b + 1)⟩
-
-/-- Extend a $\beta$-coded sequence `(c, d)` of length `n` in `PAM M` by appending `val` at index
-`n`. -/
+/-- Extend a β-code by one entry using the PA model extension theorem. -/
 theorem mBeta_snoc (n c d val : PAM M) :
     ∃ c' d' : PAM M, (∀ i < n, mBeta c' d' i = mBeta c d i) ∧ mBeta c' d' n = val := by
-  obtain ⟨D₀, hD₀_pos, hD₀_dvd⟩ := exists_common_multiple (n + 1)
-  let d' := D₀ * (c + val + 1)
-  have hd'_pos : 0 < d' := by
-    rcases hD₀_pos with ⟨m, hm⟩
-    exact ⟨m * (c + val + 1) + c + val, by dsimp only [d']; rw [← hm]; ring⟩
-  have hd'_dvd : ∀ k : PAM M, 0 < k → k ≤ n + 1 → DvdPAM k d' := by
-    intro k hk hle
-    rcases hD₀_dvd k hk hle with ⟨q, hq⟩
-    exact ⟨q * (c + val + 1), by dsimp only [d']; rw [hq]; ring⟩
-  have hd'_gt_c : c < d' := by
-    rcases eq_zero_or_exists_succ D₀ with rfl | ⟨m, rfl⟩
-    · exact absurd rfl (ne_of_gt hD₀_pos)
-    · exact ⟨val + m * (c + val + 1), by dsimp only [d']; ring⟩
-  have hd'_gt_val : val < d' := by
-    rcases eq_zero_or_exists_succ D₀ with rfl | ⟨m, rfl⟩
-    · exact absurd rfl (ne_of_gt hD₀_pos)
-    · exact ⟨c + m * (c + val + 1), by dsimp only [d']; ring⟩
-  let s : PAM M → PAM M := fun i ↦ 1 + (i + 1) * d'
-  have hs_pos : ∀ i : PAM M, 0 < s i := fun i ↦ ⟨(i + 1) * d', by dsimp only [s]; ring⟩
-  have hbez_step : ∀ k : PAM M, k ≤ n →
-      ∃ Mk : PAM M, 0 < Mk ∧ (∀ i < k, DvdPAM (s i) Mk) ∧ BezoutPAM Mk (s k) := by
-    intro k hkn
-    have hdef_bez : PADef1 (fun j : PAM M ↦ j ≤ k →
-        ∃ Mj : PAM M, 0 < Mj ∧ (∀ i < j, DvdPAM (s i) Mj) ∧ BezoutPAM Mj (s k)) := by
-      have hs_fun : PAFunN 3 (fun a : Fin 3 → PAM M ↦ s (a 2)) :=
-        paFun_add (paFun_const 1)
-          (paFun_mul (paFun_add (paFun_proj 2) (paFun_const 1)) (paFun_const d'))
-      have hinner : PADefN 2 (fun a : Fin 2 → PAM M ↦ 0 < a 1 ∧
-          (∀ i < a 0, DvdPAM (s i) (a 1)) ∧ BezoutPAM (a 1) (s k)) := by
-        have hforall : PADefN 2 (fun a : Fin 2 → PAM M ↦
-            ∀ i : PAM M, i < a 0 → DvdPAM (s i) (a 1)) := by
-          refine paDefN_congr (fun a ↦ ?_)
-            (paDef_all (paDef_imp (paDef_lt (paFun_proj 2) (paFun_proj 0))
-              (paDef_dvd hs_fun (paFun_proj 1))))
-          simp [Fin.snoc]
-        exact paDef_and (paDef_lt (paFun_const 0) (paFun_proj 1))
-          (paDef_and hforall (paDef_bezout (paFun_proj 1) (paFun_const (s k))))
-      refine paDefN_congr (fun a ↦ ?_)
-        (paDef_imp (paDef_le (paFun_proj 0) (paFun_const k)) (paDef_ex hinner))
-      simp [Fin.snoc]
-    refine ind1 hdef_bez ?_ ?_ k le_rfl
-    · intro _
-      exact ⟨1, zero_lt_one_pam, fun _ hi ↦ absurd hi (not_lt_zero_pam _), bezout_one_left (s k)⟩
-    · intro j ih hjk
-      have hj_lt_k : j < k := hjk
-      obtain ⟨Mj, hMj_pos, hMj_dvd, hMj_bez⟩ := ih (le_of_lt hj_lt_k)
-      have hkj_pos : 0 < k - j := by
-        have ⟨m, hm⟩ := hj_lt_k
-        have hsub : k - j = 1 + m :=
-          (sub_eq_iff_eq_add_pam (le_of_lt hj_lt_k)).mpr (by rw [← hm]; ring)
-        rw [hsub]
-        exact ⟨m, by ring⟩
-      have hkj_le : k - j ≤ n + 1 := by
-        refine le_trans (b := k) ?_ (le_trans hkn ⟨1, rfl⟩)
-        exact ⟨j, sub_add_cancel_pam (le_of_lt hj_lt_k)⟩
-      have hbez_jk : BezoutPAM (s j) (s k) :=
-        bezout_beta_moduli hd'_pos hj_lt_k (hd'_dvd (k - j) hkj_pos hkj_le)
-      refine ⟨Mj * s j, ?_, ?_, bezout_mul_left hMj_bez hbez_jk⟩
-      · rcases hMj_pos with ⟨m₁, hm₁⟩
-        rcases hs_pos j with ⟨m₂, hm₂⟩
-        exact ⟨m₁ * (1 + m₂) + m₂, by rw [← hm₁, ← hm₂]; ring⟩
-      · intro i hi
-        rcases le_iff_lt_or_eq.mp (lt_add_one_iff_le.mp hi) with hilt | rfl
-        · rcases hMj_dvd i hilt with ⟨q, hq⟩
-          exact ⟨q * s j, by rw [hq]; ring⟩
-        · exact ⟨Mj, mul_comm Mj (s i)⟩
-  let target : PAM M → PAM M := fun i ↦ if i < n then mBeta c d i else val
-  have htarget_lt : ∀ i : PAM M, target i < s i := by
-    intro i
-    dsimp only [target, s]
-    split_ifs with hin
-    · have hle_c : mBeta c d i ≤ c := by
-        unfold mBeta
-        have hdiv := div_add_mod_pam c (1 + (i + 1) * d)
-        exact ⟨(1 + (i + 1) * d) * (c / (1 + (i + 1) * d)), by rw [add_comm]; exact hdiv⟩
-      exact lt_of_le_of_lt hle_c (lt_of_lt_of_le hd'_gt_c ⟨1 + i * d', by ring⟩)
-    · exact lt_of_lt_of_le hd'_gt_val ⟨1 + i * d', by ring⟩
-  have hdef_crt : PADef1 (fun k : PAM M ↦ k ≤ n + 1 →
-      ∃ x : PAM M, ∀ i < k, x % s i = target i) := by
-    have hsi : PAFunN 3 (fun a : Fin 3 → PAM M ↦ s (a 2)) :=
-      paFun_add (paFun_const 1)
-        (paFun_mul (paFun_add (paFun_proj 2) (paFun_const 1)) (paFun_const d'))
-    have htar : PADefN 3 (fun a : Fin 3 → PAM M ↦ a 1 % s (a 2) = target (a 2)) := by
-      have hmod_x : PAFunN 3 (fun a : Fin 3 → PAM M ↦ a 1 % s (a 2)) :=
-        paFun_mod (paFun_proj 1) hsi
-      have hbeta_cd : PAFunN 3 (fun a : Fin 3 → PAM M ↦ mBeta c d (a 2)) :=
-        paFun_mBeta (paFun_const c) (paFun_const d) (paFun_proj 2)
-      refine paDefN_congr (fun a ↦ ?_)
-        (paDef_and
-          (paDef_imp (paDef_lt (paFun_proj 2) (paFun_const n)) (paDef_eq hmod_x hbeta_cd))
-          (paDef_imp (paDef_not (paDef_lt (paFun_proj 2) (paFun_const n)))
-            (paDef_eq hmod_x (paFun_const val))))
-      dsimp only [target]
-      split_ifs with hlt <;> simp [hlt]
-    have hex_x : PADefN 1 (fun a : Fin 1 → PAM M ↦
-        ∃ x : PAM M, ∀ i < a 0, x % s i = target i) := by
-      have hfor_i : PADefN 2 (fun a : Fin 2 → PAM M ↦
-          ∀ i : PAM M, i < a 0 → a 1 % s i = target i) := by
-        refine paDefN_congr (fun a ↦ ?_)
-          (paDef_all (paDef_imp (paDef_lt (paFun_proj 2) (paFun_proj 0)) htar))
-        simp [Fin.snoc]
-      refine paDefN_congr (fun a ↦ ?_) (paDef_ex hfor_i)
-      simp [Fin.snoc]
-    exact paDef_imp (paDef_le (paFun_proj 0) (paFun_const (n + 1))) hex_x
-  have hcrt := ind1 hdef_crt
-    (fun _ ↦ ⟨0, fun _ hi ↦ absurd hi (not_lt_zero_pam _)⟩)
-    (fun k ih hk1 ↦ ?_) (n + 1) le_rfl
-  · obtain ⟨c', hc'⟩ := hcrt
-    refine ⟨c', d', fun i hi ↦ ?_, ?_⟩
-    · have h := hc' i (lt_trans hi (lt_succ_self_pam n))
-      simpa [mBeta, s, target, hi] using h
-    · have h := hc' n (lt_succ_self_pam n)
-      simpa [mBeta, s, target, lt_irrefl n] using h
-  · have hkn : k ≤ n := by
-      rcases hk1 with ⟨m, hm⟩
-      exact ⟨m, (add_right_inj_pam 1).mp (by rw [← hm]; ring)⟩
-    obtain ⟨xk, hxk⟩ := ih (le_trans ⟨1, rfl⟩ hk1)
-    obtain ⟨Mk, _, hMk_dvd, ⟨u, v, huv⟩⟩ := hbez_step k hkn
-    let rem := xk % s k
-    have hrem_le : rem ≤ s k := le_of_lt (mod_lt_pam xk (hs_pos k))
-    let δmod := (s k - rem) + target k
-    have hxδ : xk + δmod = s k * (xk / s k + 1) + target k := by
-      calc xk + δmod
-        _ = (s k * (xk / s k) + rem) + ((s k - rem) + target k) := by
-            conv_lhs => rw [← div_add_mod_pam xk (s k)]
-        _ = s k * (xk / s k) + (rem + (s k - rem)) + target k := by ring
-        _ = s k * (xk / s k) + s k + target k := by rw [add_sub_of_le_pam hrem_le]
-        _ = s k * (xk / s k + 1) + target k := by ring
-    let x' := xk + Mk * (u * δmod)
-    refine ⟨x', fun i hi ↦ ?_⟩
-    rcases le_iff_lt_or_eq.mp (lt_add_one_iff_le.mp hi) with hilt | rfl
-    · obtain ⟨wi, hwi⟩ := hMk_dvd i hilt
-      have hxi : xk = s i * (xk / s i) + target i := by
-        rw [← hxk i hilt]
-        exact (div_add_mod_pam xk (s i)).symm
-      refine ((div_mod_eq_iff (q := xk / s i + wi * (u * δmod)) (htarget_lt i)).mpr ?_).2
-      calc x'
-        _ = (s i * (xk / s i) + target i) + (s i * wi) * (u * δmod) := by
-            dsimp only [x']
-            rw [← hxi, hwi]
-        _ = s i * (xk / s i + wi * (u * δmod)) + target i := by ring
-    · refine ((div_mod_eq_iff (q := xk / s i + 1 + v * δmod) (htarget_lt i)).mpr ?_).2
-      calc x'
-        _ = xk + (u * Mk) * δmod := by dsimp only [x']; ring
-        _ = xk + (v * s i + 1) * δmod := by rw [huv]
-        _ = (xk + δmod) + s i * (v * δmod) := by ring
-        _ = (s i * (xk / s i + 1) + target i) + s i * (v * δmod) := by rw [hxδ]
-        _ = s i * (xk / s i + 1 + v * δmod) + target i := by ring
+  simpa only [ltA_pam_iff, betaA_pam_eq] using
+    pa_beta_extend (pam_models_PA (M := M)) c d n val
 
-/-- Concatenate two $\beta$-coded sequences of lengths `n₁` and `n₂` in `PAM M`. -/
+/-- Concatenate half-open segments. For a nonempty prefix the inclusive splice
+ends its first segment at the predecessor of the offset. -/
 theorem mBeta_concat (n₁ c₁ d₁ n₂ c₂ d₂ : PAM M) :
     ∃ c' d' : PAM M,
       (∀ i < n₁, mBeta c' d' i = mBeta c₁ d₁ i) ∧
       (∀ j < n₂, mBeta c' d' (n₁ + j) = mBeta c₂ d₂ j) := by
-  have hdef : PADef1 (fun k : PAM M ↦
-      ∃ c' d' : PAM M,
-        (∀ i < n₁, mBeta c' d' i = mBeta c₁ d₁ i) ∧
-        (∀ j < k, mBeta c' d' (n₁ + j) = mBeta c₂ d₂ j)) := by
-    have hp1 : PADefN 3 (fun a : Fin 3 → PAM M ↦ ∀ i : PAM M, i < n₁ →
-        mBeta (a 1) (a 2) i = mBeta c₁ d₁ i) := by
-      refine paDefN_congr (fun a ↦ ?_)
-        (paDef_all (paDef_imp (paDef_lt (paFun_proj 3) (paFun_const n₁))
-          (paDef_eq
-            (paFun_mBeta (paFun_proj 1) (paFun_proj 2) (paFun_proj 3))
-            (paFun_mBeta (paFun_const c₁) (paFun_const d₁) (paFun_proj 3)))))
-      simp [Fin.snoc]; rfl
-    have hp2 : PADefN 3 (fun a : Fin 3 → PAM M ↦ ∀ j : PAM M, j < a 0 →
-        mBeta (a 1) (a 2) (n₁ + j) = mBeta c₂ d₂ j) := by
-      refine paDefN_congr (fun a ↦ ?_)
-        (paDef_all (paDef_imp (paDef_lt (paFun_proj 3) (paFun_proj 0))
-          (paDef_eq
-            (paFun_mBeta (paFun_proj 1) (paFun_proj 2)
-              (paFun_add (paFun_const n₁) (paFun_proj 3)))
-            (paFun_mBeta (paFun_const c₂) (paFun_const d₂) (paFun_proj 3)))))
-      simp [Fin.snoc]; rfl
-    refine paDefN_congr (fun a ↦ ?_) (paDef_ex (paDef_ex (paDef_and hp1 hp2)))
-    simp [Fin.snoc]
-  refine ind1 hdef ⟨c₁, d₁, fun _ _ ↦ rfl, fun _ hj ↦ absurd hj (not_lt_zero_pam _)⟩
-    (fun k ⟨c', d', h1, h2⟩ ↦ ?_) n₂
-  obtain ⟨c'', d'', hprev, hlast⟩ := mBeta_snoc (n₁ + k) c' d' (mBeta c₂ d₂ k)
-  refine ⟨c'', d'', fun i hi ↦ ?_, fun j hj ↦ ?_⟩
-  · rw [hprev i (lt_of_lt_of_le hi (le_add_right_pam n₁ k)), h1 i hi]
-  · rcases le_iff_lt_or_eq.mp (lt_add_one_iff_le.mp hj) with hjlt | rfl
-    · rw [hprev (n₁ + j) (add_lt_add_left_pam hjlt n₁), h2 j hjlt]
-    · exact hlast
+  have h := pam_models_PA (M := M)
+  rcases pa_cases h n₁ with rfl | ⟨k, rfl⟩
+  · exact ⟨c₂, d₂, fun i hi => False.elim (not_lt_zero_pam _ hi), fun j _ => by rw [zeroA_pam, zero_add]⟩
+  · have lt := (pa_lt_succ_iff_le h).mpr (pa_le_refl h k)
+    obtain ⟨c, d, first, second⟩ := pa_beta_splice h k c₁ d₁ n₂ c₂ d₂ (succA _ k)
+      ((pa_lt_iff_le_and_ne h).mp lt).1 (fun e => (((pa_lt_iff_le_and_ne h).mp lt).2 e).elim)
+    refine ⟨c, d, fun i hi => ?_, fun j hj => ?_⟩
+    · simpa only [betaA_pam_eq] using first i ((pa_lt_succ_iff_le h).mp ((ltA_pam_iff _ _).mpr hi))
+    · simpa only [betaA_pam_eq, addA_pam] using
+        second j ((pa_lt_iff_le_and_ne h).mp ((ltA_pam_iff _ _).mpr hj)).1
 
 end Model
 end PAM
-
 end OpenTuring.ClassicalProof.Arithmetic

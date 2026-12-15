@@ -8,6 +8,73 @@
   ],
   "rules": [
     {
+      "name": "Native block walks do not require a model or arithmetic definability",
+      "from": ["OpenTuring.RegisterMachine.Blocks.NativeWalk"],
+      "forbid": ["Mathlib*", "Foundation*", "OpenTuring.Theory.*",
+                 "OpenTuring.RegisterMachine.Blocks.Semantics"],
+      "transitive": true
+    },
+    {
+      "name": "A native PA halting reading requires no set-theory interpretation",
+      "from": [
+        "OpenTuring.Arithmetic.NativePA.RegisterHalting"
+      ],
+      "forbid": [
+        "OpenTuring.SetTheory.*",
+        "OpenTuring.Theory.ZF.*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Stratification and its logical combinators do not require a set model or a machine",
+      "from": [
+        "OpenTuring.Logic.Stratification",
+        "OpenTuring.Logic.StratificationCertificate",
+        "OpenTuring.Logic.StratifiedDefinitions",
+        "OpenTuring.Logic.StratifiedDefinitions.*"
+      ],
+      "forbid": [
+        "OpenTuring.SetTheory.*",
+        "OpenTuring.Theory.*",
+        "OpenTuring.Machine.*",
+        "Foundation*",
+        "Mathlib*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Membership primitives do not require histories or internal arithmetic",
+      "from": [
+        "OpenTuring.SetTheory.Membership.Relations",
+        "OpenTuring.SetTheory.Membership.Context",
+        "OpenTuring.Theory.NF.Semantics"
+      ],
+      "forbid": [
+        "OpenTuring.Logic.History",
+        "OpenTuring.SetTheory.Arithmetic.Internal",
+        "Foundation*",
+        "Mathlib*"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "Set formulas do not require machine histories",
+      "from": ["OpenTuring.Logic.SetGraphs", "OpenTuring.Logic.Arithmetic", "OpenTuring.Logic.SetScope"],
+      "forbid": ["OpenTuring.Logic.History"],
+      "transitive": true
+    },
+    {
+      "name": "NFU applicative formula coding does not require PA proof transport",
+      "from": ["OpenTuring.Theory.NFU.Foundation.ApplicativeCoding"],
+      "forbid": [
+        "OpenTuring.Arithmetic.FullInduction",
+        "OpenTuring.Arithmetic.ProofInduction",
+        "OpenTuring.FirstOrder.InternalFormulaInterpretation.Proofs",
+        "OpenTuring.Logic.ProofTransfer.SequentMap"
+      ],
+      "transitive": true
+    },
+    {
       "name": "Checking binary rows does not require an execution model",
       "from": ["OpenTuring.Machine.Binary.Transition", "OpenTuring.Machine.Binary.Terminal.Transition",
                "OpenTuring.Machine.Packed.BinaryTable"],
@@ -77,6 +144,7 @@
       "name": "Generic interpretation and local-algebra owners do not acquire named model adapters",
       "from": [
         "OpenTuring.Calculus.RelationEquations.LocalRelationAlgebra",
+        "OpenTuring.SetTheory.Rank.LimitEmbedding",
         "OpenTuring.SetTheory.Classes.ClassFormulaInterpretation",
         "OpenTuring.SetTheory.Forcing.ForcingTranslation",
         "OpenTuring.SetTheory.Forcing.Language",
@@ -142,15 +210,71 @@
       "transitive": true
     },
     {
+      "name": "Applicative calculi, search, support and Cantorian operations are theory-neutral",
+      "from": ["OpenTuring.Calculus.Applicative.*", "OpenTuring.Search.*",
+               "OpenTuring.SetTheory.Supported.*", "OpenTuring.SetTheory.Cantorian.*"],
+      "forbid": ["OpenTuring.Theory.*"],
+      "transitive": true
+    },
+    {
+      "name": "Pure NF semantics and the finite core import neither Cantorian machinery nor ZF",
+      "from": ["OpenTuring.Theory.NF.Semantics", "OpenTuring.Theory.NF.Completeness",
+               "OpenTuring.Theory.NF.FiniteAxioms.Core*", "OpenTuring.Theory.NF.FinitePresentation.WK.Internal"],
+      "forbid": ["OpenTuring.SetTheory.Cantorian.*", "OpenTuring.Theory.NF.*Cantorian*",
+                 "OpenTuring.Theory.NFU.*", "OpenTuring.Theory.ZF.*"],
+      "transitive": true
+    },
+    {
+      "name": "Base arithmetic and NFU Infinity may use singleton graphs but not the CS axiom",
+      "from": ["OpenTuring.Theory.NF.Arithmetic", "OpenTuring.Theory.NF.ArithmeticReading",
+               "OpenTuring.Theory.NF.PAInduction", "OpenTuring.Theory.NFU.Infinity"],
+      "forbid": ["OpenTuring.SetTheory.Cantorian.Sentence", "OpenTuring.SetTheory.Cantorian.Extension",
+                 "OpenTuring.Theory.NF.CantorianSets", "OpenTuring.Theory.NFU.ApplicativeCantorian"],
+      "transitive": true
+    },
+    {
+      "name": "NFU imports pure NF models only through the explicit finite satisfaction bridge",
+      "from": ["OpenTuring.Theory.NFU.*"],
+      "except": ["OpenTuring.Theory.NFU.FiniteEvaluationSatisfaction",
+                 "OpenTuring.Theory.NFU.Foundation.FiniteBank"],
+      "forbid": ["OpenTuring.Theory.NF.Axioms", "OpenTuring.Theory.NF.Semantics",
+                 "OpenTuring.Theory.NF.Graphs", "OpenTuring.Theory.NF.Definability",
+                 "OpenTuring.Theory.NF.Closure", "OpenTuring.Theory.NF.RelationImage"],
+      "transitive": true
+    },
+    {
+      "name": "Shared stratified formulas do not require an NF or NFU model",
+      "from": ["OpenTuring.Logic.Stratification*", "OpenTuring.Logic.StratifiedDefinitions*",
+               "OpenTuring.SetTheory.Membership.StratifiedFormulas.*", "OpenTuring.SetTheory.Graphs.PowersetLifting"],
+      "forbid": ["OpenTuring.Theory.NF.Axioms", "OpenTuring.Theory.NF.Semantics",
+                 "OpenTuring.Theory.NF.Graphs", "OpenTuring.Theory.NF.Definability",
+                 "OpenTuring.Theory.NF.CantorianSets", "OpenTuring.Theory.NFU.*",
+                 "OpenTuring.SetTheory.Cantorian.Sentence", "OpenTuring.SetTheory.Cantorian.Extension"],
+      "transitive": true
+    },
+    {
+      "name": "Basic NFU constructions need no pure NF model, Infinity or CS",
+      "from": ["OpenTuring.Theory.NFU.Axioms", "OpenTuring.Theory.NFU.RelationGraph",
+               "OpenTuring.Theory.NFU.TypeRaising", "OpenTuring.Theory.NFU.Closure",
+               "OpenTuring.Theory.NFU.PowerCardinals"],
+      "forbid": ["OpenTuring.Theory.NF.Axioms", "OpenTuring.Theory.NF.Semantics",
+                 "OpenTuring.Theory.NF.Graphs", "OpenTuring.Theory.NF.Definability",
+                 "OpenTuring.Theory.NF.CantorianSets", "OpenTuring.Theory.NFU.Infinity",
+                 "OpenTuring.SetTheory.Cantorian.Sentence", "OpenTuring.SetTheory.Cantorian.Extension"],
+      "transitive": true
+    },
+    {
       "name": "Named set-theory adapters are explicit",
       "from": [
         "OpenTuring.SetTheory.*"
       ],
-      "except": [
-        "OpenTuring.SetTheory.Membership.ZF",
-        "OpenTuring.SetTheory.Omega.FoundationCoherence",
-        "OpenTuring.SetTheory.ZFContext"
-      ],
+      "allow_edges": {
+        "OpenTuring.SetTheory.ExpandedZFCContext": ["OpenTuring.Theory.ZF.Adapters.ExpandedMembership"],
+        "OpenTuring.SetTheory.Graphs.ModelEmbedding": ["OpenTuring.Theory.ZF.Adapters.FoundationContext"],
+        "OpenTuring.SetTheory.Membership.ZFC": ["OpenTuring.Theory.ZF.Adapters.Membership"],
+        "OpenTuring.SetTheory.Membership.ZFRank": ["OpenTuring.Theory.ZF.Adapters.Membership"],
+        "OpenTuring.SetTheory.Order.ModelHartogs": ["OpenTuring.Theory.ZF.Adapters.FoundationContext"]
+      },
       "forbid": [
         "OpenTuring.Theory.*"
       ],

@@ -24,7 +24,7 @@ theorem FiniteSymbolTable.Recognition.recognizes_code {Symbol : Nat → Type u}
     (recognition.correct arity code)
 
 /-- Supply arithmetic recognizers only at the effective-language boundary. -/
-def FiniteSymbolTable.languageRecognition {L : Language} [L.DecidableEq]
+@[instance_reducible] def FiniteSymbolTable.languageRecognition {L : Language} [L.DecidableEq]
     (functions : FiniteSymbolTable L.Func) (relations : FiniteSymbolTable L.Rel)
     (functionRecognition : functions.Recognition) (relationRecognition : relations.Recognition) :
     letI : L.Encodable := ⟨functions.encoding, relations.encoding⟩

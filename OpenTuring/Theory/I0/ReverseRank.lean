@@ -1,4 +1,5 @@
 module
+public import OpenTuring.SetTheory.Rank.EvenOrdinal
 public import OpenTuring.SetTheory.Rank.FoundationRankMap
 public import OpenTuring.SetTheory.Classes.RelativeConstructibleStages
 
@@ -161,46 +162,10 @@ theorem rank_seed_recovers (γ : Ordinal V) (closed : ∀ α < γ, α.succ < γ)
     · rintro ⟨hx, y, hy, entry⟩
       exact (reflects hx entry).mpr hy
 
-set_option maxHeartbeats 800000 in
 /-- A successor-closed ordinal has even finite tail zero. -/
 theorem even_of_succ_closed (γ : Ordinal V) (closed : ∀ α < γ, α.succ < γ) :
-    evenOrdinalDef.Evalb ![(γ : V)] := by
-  have empty : Defined (fun x : Fin 1 → V => x 0 = ∅) isEmpty := by
-    refine .mk fun x => ?_
-    simpa [isEmpty, SetTheory.IsEmpty] using (isEmpty_iff_eq_empty (x := x 0))
-  have reading : evenOrdinalDef.Evalb ![(γ : V)] ↔
-      IsOrdinal (γ : V) ∧ ∃ w n chain zero base : V, w = (ω : V) ∧ n ∈ w ∧ zero = ∅ ∧
-        Seq chain ∧ lh chain = SetTheory.succ n ∧ base = znth chain zero ∧
-        (γ : V) = znth chain n ∧ IsOrdinal base ∧ (∀ a ∈ base, ∃ b ∈ base, a ∈ b) ∧
-        ∀ i ∈ n, ∃ a b : V, a = znth chain i ∧ b = znth chain (SetTheory.succ i) ∧
-          b = SetTheory.succ (SetTheory.succ a) := by
-    simp [evenOrdinalDef, Semiformula.eval_nestFormulae, Semiformula.eval_nestFormulaeFunc, IsOrdinal.defined.iff,
-      ω.defined.iff, empty.iff, seq.defined.iff, lh.defined.iff, succ.defined.iff, znth.defined.iff,
-      Semiterm.val_bvar,
-      LogicalConnective.HomClass.map_and, LogicalConnective.HomClass.map_imply,
-      LogicalConnective.Prop.arrow_eq, Matrix.vecForall_iff, Matrix.vec_single_eq_const,
-      Function.comp_def, Fin.forall_fin_succ, eq_comm]
-    intro _
-    constructor
-    · rintro ⟨n, hn, trace, seq, length, ends, ord, limit, moves⟩
-      exact ⟨n, hn, trace, seq, length, ends, ord, limit, fun i hi => moves i hi _ _ _ rfl rfl rfl⟩
-    · rintro ⟨n, hn, trace, seq, length, ends, ord, limit, moves⟩
-      refine ⟨n, hn, trace, seq, length, ends, ord, limit, fun i hi a b j atA atB atJ => ?_⟩
-      subst a
-      subst b
-      subst j
-      exact moves i hi
-  let chain : V := !⟦(γ : V)⟧
-  have seq : Seq chain := singleton_seq _
-  have value : (γ : V) = znth chain (∅ : V) :=
-    (seq.znth_eq_of_mem ((mem_singleton_seq_iff _ _).mpr rfl)).symm
-  refine reading.mpr ⟨γ.ordinal, ω, ∅, chain, ∅, (γ : V), rfl, empty_mem_ω, rfl, seq, ?_,
-    value, value, γ.ordinal, ?_, fun i hi => (not_mem_empty hi).elim⟩
-  · simp [chain]
-  · intro a ha
-    let α := (IsOrdinal.of_mem ha).toOrdinal
-    exact ⟨α.succ, closed α ha, mem_succ_self a⟩
-
+    evenOrdinalDef.Evalb ![(γ : V)] :=
+  SuccClosed.even γ closed
 
 private def ordinalPart : SetTheorySemisentence 2 :=
   “h W. ∀ x, x ∈ h ↔ x ∈ W ∧ !IsOrdinal.dfn x”

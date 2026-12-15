@@ -4,7 +4,7 @@ import OpenTuring.Compiler.Commands
 import OpenTuring.Compiler.Factorization
 
 set_option warningAsError true in
-assert_not_imported OpenTuring.Machine.Tape.Encoding OpenTuring.Search.Arithmetic.ModelTree
+assert_not_imported OpenTuring.Machine.Tape.Encoding OpenTuring.RegisterMachine.ModelTree
 
 open OpenTuring OpenTuring.Compiler
 

@@ -6,6 +6,7 @@ module
 public import OpenTuring.ClassicalProof.Arithmetic.Numerals
 public import OpenTuring.ClassicalProof.Arithmetic.Internal.Deduction
 public import OpenTuring.ClassicalProof.Arithmetic.Internal.EnumerationSoundness
+import OpenTuring.Calculus.SevenHead.Generic.RestrictedImplication
 
 /-! Internal derivability and Hilbert proof combinators. -/
 
@@ -478,222 +479,30 @@ theorem cProof_gen (d : PAM M) {a : PAM M} (ha : J.proves a) :
 
 /-! ### Łukasiewicz Propositional Combinators -/
 
--- The 35-step condensed detachment derivation (`cluk1..32` below) encodes
--- Jan Łukasiewicz's (1948) single-axiom propositional proof following
--- Christoph Wernhard & Wolfgang Bibel (2023, *Investigations into Proof Structures*,
--- `arXiv:2304.12827`, `img4/gen_proptable_luk_02.tex`).
-private theorem cluk1 (v0 v1 v2 v3 : PAM M) (h0 : v1 ≤ v2) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) (cIA (PAM M)
-      (cIA (PAM M) v2 v0) (cIA (PAM M) v3 v0))) :=
-  cProof_axA7 v0 v2 v3 v1 h0
+open OpenTuring.Calculus.SevenHead.RestrictedImplication
 
-private theorem cluk2 (v0 v1 v2 v3 v4 : PAM M) (h0 : v3 ≤ v0) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1))
-      (cIA (PAM M) v1 v3)) (cIA (PAM M) v4 (cIA (PAM M) v1 v3))) :=
-  cProof_mp (cluk1 (cIA (PAM M) v1 v3) v0 (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1)) v4
-    (le_trans (left_le_cIP v0 v1) (left_le_cIP _ _))) (cluk1 v1 v3 v0 v2 h0)
-
-private theorem cluk3 (v0 v1 v2 v3 v4 v5 : PAM M) (h0 : v2 ≤ v3) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) (cIA (PAM M)
-      (cIA (PAM M) v3 v1) (cIA (PAM M) v4 v1))) (cIA (PAM M) v5 (cIA (PAM M) (cIA (PAM M) v3 v1)
-      (cIA (PAM M) v4 v1)))) :=
-  cProof_mp (cluk1 (cIA (PAM M) (cIA (PAM M) v3 v1) (cIA (PAM M) v4 v1)) (cIA (PAM M) v1 v2)
-    (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) v5
-    (right_le_cIP v0 (cIA (PAM M) v1 v2))) (cluk2 v3 v1 v4 v2 v0 h0)
-
-private theorem cluk4 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v1)
-      (cIA (PAM M) v3 v1))) :=
-  cProof_mp (cluk3 (cIA (PAM M) v1 0) v1 v2 (cIA (PAM M) v1 v2) v3 v0 (right_le_cIP v1 v2))
-    (cluk1 v1 0 (cIA (PAM M) v1 v2) v3 (zero_le_pam _))
-
-private theorem cluk5 (v0 v1 v2 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v0) (cIA (PAM M) v2 v0)) :=
-  cProof_mp (cluk4 0 v0 v1 v2) cProof_zero
-
-private theorem cluk6 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v1 v2))
-      (cIA (PAM M) v3 (cIA (PAM M) v1 v2))) :=
-  cProof_mp (cluk1 (cIA (PAM M) v1 v2) v1 (cIA (PAM M) v0 v1) v3 (right_le_cIP v0 v1))
-    (cluk5 v1 v2 v0)
-
-private theorem cluk7 (v0 v1 v2 v3 v4 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 (cIA (PAM M) v1 v2))
-      (cIA (PAM M) v3 v1)) (cIA (PAM M) v4 (cIA (PAM M) v3 v1))) :=
-  cProof_mp (cluk1 (cIA (PAM M) v3 v1) (cIA (PAM M) v1 v2) (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) v4
-    (right_le_cIP v0 (cIA (PAM M) v1 v2))) (cluk6 v3 v1 v2 v0)
-
-private theorem cluk8 (v0 v1 v2 v3 v4 v5 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) (cIA (PAM M) v3
-      (cIA (PAM M) v2 v4))) (cIA (PAM M) v5 (cIA (PAM M) v3 (cIA (PAM M) v2 v4)))) :=
-  cProof_mp (cluk1 (cIA (PAM M) v3 (cIA (PAM M) v2 v4)) (cIA (PAM M) v1 v2) (cIA (PAM M) v0
-    (cIA (PAM M) v1 v2)) v5
-    (right_le_cIP v0 (cIA (PAM M) v1 v2))) (cluk7 v3 v2 v4 v1 v0)
-
-private theorem cluk9 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3)
-      (cIA (PAM M) v2 v3))) :=
-  cProof_mp (cluk8 (cIA (PAM M) v3 0) v1 v2 (cIA (PAM M) (cIA (PAM M) v1 v2) v3) v3 v0)
-    (cluk1 v3 0 (cIA (PAM M) v1 v2) v2 (zero_le_pam _))
-
-private theorem cluk10 (v0 v1 v2 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) (cIA (PAM M) v1 v2)) :=
-  cProof_mp (cluk9 0 v0 v1 v2) cProof_zero
-
-private theorem cluk11 (v0 v1 v2 : PAM M) :
-    J.proves (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1))) :=
-  cProof_mp (cluk10 (cIA (PAM M) v1 0) v0 (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1)))
-    (cluk1 v1 0 v0 v2 (zero_le_pam _))
-
-private theorem cluk12 (v0 v1 v2 v3 v4 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2)
-      (cIA (PAM M) v3 v2)) v0) (cIA (PAM M) v4 v0)) :=
-  cProof_mp (cluk1 v0 v1 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) (cIA (PAM M) v3 v2)) v4
-    (le_trans (le_trans (right_le_cIP v0 v1) (left_le_cIP _ _)) (left_le_cIP _ _)))
-    (cluk11 (cIA (PAM M) v0 v1) v2 v3)
-
-private theorem cluk13 (v0 v1 v2 v3 v4 v5 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) (cIA (PAM M)
-      (cIA (PAM M) v1 v2) v3) (cIA (PAM M) v4 v3))) (cIA (PAM M) v5 (cIA (PAM M)
-      (cIA (PAM M) (cIA (PAM M) v1 v2) v3) (cIA (PAM M) v4 v3)))) :=
-  cProof_mp (cluk1 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3) (cIA (PAM M) v4 v3)) v1
-    (cIA (PAM M) v0 v1) v5
-    (right_le_cIP v0 v1)) (cluk12 v1 v2 v3 v4 v0)
-
-private theorem cluk14 (v0 v1 v2 v3 v4 v5 v6 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) (cIA
-      (PAM M) v1 v2) v3) (cIA (PAM M) v4 v3))) (cIA (PAM M) v5 v1)) (cIA (PAM M) v6
-      (cIA (PAM M) v5 v1))) :=
-  cProof_mp (cluk1 (cIA (PAM M) v5 v1) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3)
-    (cIA (PAM M) v4 v3))
-    (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3) (cIA (PAM M) v4 v3))) v6
-    (right_le_cIP v0 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3) (cIA (PAM M) v4 v3))))
-      (cluk13 v5 v1 v2 v3 v4 v0)
-
-private theorem cluk15 (v0 v1 v2 v3 v4 v5 v6 v7 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) (cIA (PAM M) v3
-      (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v2 v4) v5) (cIA (PAM M) v6 v5))))
-      (cIA (PAM M) v7 (cIA (PAM M) v3 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v2 v4) v5)
-        (cIA (PAM M) v6 v5))))) :=
-  cProof_mp (cluk1 (cIA (PAM M) v3 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v2 v4) v5)
-    (cIA (PAM M) v6 v5))) (cIA (PAM M) v1 v2) (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) v7
-    (right_le_cIP v0 (cIA (PAM M) v1 v2))) (cluk14 v3 v2 v4 v5 v6 v1 v0)
-
-private theorem cluk16 (v0 v1 v2 v3 v4 v5 : PAM M) :
-    J.proves (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2)
-      (cIA (PAM M) v3 v4)) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v2 v5) v4)
-      (cIA (PAM M) v3 v4)))) :=
-  cProof_mp (cluk15 (cIA (PAM M) (cIA (PAM M) v3 v4) 0) v1 v2 (cIA (PAM M) (cIA (PAM M) v1 v2)
-    (cIA (PAM M) v3 v4)) v5 v4 v3 v0)
-    (cluk1 (cIA (PAM M) v3 v4) 0 (cIA (PAM M) v1 v2) (cIA (PAM M) (cIA (PAM M) v2 v5) v4)
-      (zero_le_pam _))
-
-private theorem cluk17 (v0 v1 v2 v3 v4 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v3)) (cIA (PAM M)
-      (cIA (PAM M) (cIA (PAM M) v1 v4) v3) (cIA (PAM M) v2 v3))) :=
-  cProof_mp (cluk16 0 v0 v1 v2 v3 v4) cProof_zero
-
-private theorem cluk18 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v3)) (cIA (PAM M)
-      (cIA (PAM M) v0 v3) (cIA (PAM M) v2 v3))) :=
-  cProof_mp (cluk17 (cIA (PAM M) v3 0) v0 (cIA (PAM M) v0 v3) (cIA (PAM M) v2 v3) v1)
-    (cluk1 v3 0 v0 v2 (zero_le_pam _))
-
-private theorem cluk19 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) v0 (cIA (PAM M) v1 v2)) (cIA (PAM M) (cIA (PAM M)
-      (cIA (PAM M) v0 v3) v2) (cIA (PAM M) v1 v2))) :=
-  cProof_mp (cluk18 v0 v3 (cIA (PAM M) (cIA (PAM M) v0 v3) v2) (cIA (PAM M) v1 v2))
-    (cluk11 (cIA (PAM M) v0 v3) v2 v1)
-
-private theorem cluk20 (v0 v1 v2 v3 v4 : PAM M) (h0 : v1 ≤ v2) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) v3)
-      (cIA (PAM M) v4 v0)) (cIA (PAM M) (cIA (PAM M) v2 v0) (cIA (PAM M) v4 v0))) :=
-  cProof_mp (cluk19 (cIA (PAM M) (cIA (PAM M) v0 v1) v2) (cIA (PAM M) v2 v0) (cIA (PAM M) v4 v0) v3)
-    (cluk1 v0 v1 v2 v4 h0)
-
-private theorem cluk21 (v0 v1 v2 v3 v4 v5 : PAM M) (h0 : v3 ≤ v0) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1))
-      (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v3) v0) v4))
-      (cIA (PAM M) v5 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v3) v0) v4))) :=
-  cProof_mp (cluk1 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v3) v0) v4) (cIA (PAM M) v2 v1)
-    (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1)) v5
-    (right_le_cIP (cIA (PAM M) v0 v1) (cIA (PAM M) v2 v1))) (cluk20 v1 v3 v0 v4 v2 h0)
-
-private theorem cluk22 (v0 v1 v2 v3 v4 v5 : PAM M) (h0 : v3 ≤ cIA (PAM M) v4 v2) (h1 : v5 ≤ v4) :
-    J.proves (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3)
-      (cIA (PAM M) v4 v2)) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v2 v5) v4)
-      (cIA (PAM M) v1 v2)))) :=
-  cProof_mp (cluk21 (cIA (PAM M) v4 v2) (cIA (PAM M) v1 v2) (cIA (PAM M) (cIA (PAM M) v2 v5) v4) v3
-    (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v2 v5) v4) (cIA (PAM M) v1 v2)) v0 h0)
-    (cluk21 v4 v2 v1 v5 (cIA (PAM M) v1 v2) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v2) v3)
-      (cIA (PAM M) v4 v2)) h1)
-
-private theorem cluk23 (v0 v1 v2 v3 v4 : PAM M) (h0 : v2 ≤ cIA (PAM M) v3 v1) (h1 : v4 ≤ v3) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2)
-      (cIA (PAM M) v3 v1)) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v4) v3)
-      (cIA (PAM M) v0 v1))) :=
-  cProof_mp (cluk22 0 v0 v1 v2 v3 v4 h0 h1) cProof_zero
-
-private theorem cluk24 (v0 v1 v2 v3 v4 : PAM M) (h0 : v4 ≤ v0) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2)
-      (cIA (PAM M) v3 v1)) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v1 v4) v0)
-      (cIA (PAM M) v3 v1))) :=
-  cProof_mp (cluk17 (cIA (PAM M) (cIA (PAM M) v3 v1) 0) (cIA (PAM M) v0 v1) (cIA (PAM M)
-    (cIA (PAM M) v1 v4) v0) (cIA (PAM M) v3 v1) v2)
-    (cluk23 v3 v1 0 v0 v4 (zero_le_pam _) h0)
-
-private theorem cluk25 (v0 v1 v2 v3 : PAM M) (h0 : v2 ≤ v3) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) v3) (cIA (PAM M)
-      (cIA (PAM M) v3 v1) (cIA (PAM M) v0 v1))) :=
-  cProof_mp (cluk24 v3 (cIA (PAM M) v0 v1) (cIA (PAM M) v0 v1) (cIA (PAM M) v3 v1) v2 h0) (cluk18 v3
-    (cIA (PAM M) v0 v1) v0 v1)
-
-private theorem cluk26 (v0 v1 : PAM M) : J.proves (cIA (PAM M) v0 (cIA (PAM M) v1 v1)) :=
-  cProof_mp (cluk6 (cIA (PAM M) v1 0) v1 v1 v0) (cluk5 v1 0 v1)
+private def implicationRules :
+    Rules (cIA (PAM M)) (· ≤ ·) (fun p => PLift (J.proves p)) where
+  mp major minor := ⟨cProof_mp major.down minor.down⟩
+  row d h a u hle := ⟨cProof_axA7 a d h u hle⟩
+  refl _ := le_rfl
+  boundLeft b h := le_trans h (left_le_cIP _ b)
+  boundRight a h := le_trans h (right_le_cIP a _)
 
 theorem cProof_cId (a : PAM M) : J.proves (cIA (PAM M) a a) :=
-  cProof_mp (cluk26 0 a) cProof_zero
-
-private theorem cluk28 (v0 v1 v2 : PAM M) (h0 : v1 ≤ v2) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) (cIA (PAM M)
-      (cIA (PAM M) v2 v0) v0)) :=
-  cProof_mp (cluk24 v2 v0 v0 (cIA (PAM M) v2 v0) v1 h0) (cProof_cId (cIA (PAM M)
-    (cIA (PAM M) v2 v0) v0))
-
-private theorem cluk29 (v0 v1 : PAM M) :
-    J.proves (cIA (PAM M) v0 (cIA (PAM M) (cIA (PAM M) v0 v1) v1)) :=
-  cProof_mp (cluk10 (cIA (PAM M) v1 0) v0 (cIA (PAM M) (cIA (PAM M) v0 v1) v1)) (cluk28 v1 0 v0
-    (zero_le_pam _))
-
-private theorem cluk30 (v0 v1 v2 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) v0 v1) (cIA (PAM M) (cIA (PAM M)
-    (cIA (PAM M) v0 v2) v1) v1)) :=
-  cProof_mp (cluk18 v0 v2 (cIA (PAM M) (cIA (PAM M) v0 v2) v1) v1) (cluk29 (cIA (PAM M) v0 v2) v1)
-
-private theorem cluk31 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) (cIA (PAM M)
-      (cIA (PAM M) (cIA (PAM M) v0 v3) v1) v1)) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v3) v1)
-      v1)) :=
-  cProof_mp (cluk30 (cIA (PAM M) v0 v1) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v3) v1) v1) v2)
-    (cluk30 v0 v1 v3)
-
-private theorem cluk32 (v0 v1 v2 v3 : PAM M) :
-    J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) v2)
-      v3) (cIA (PAM M) (cIA (PAM M) v0 v2) v3)) :=
-  cProof_mp (cluk25 (cIA (PAM M) v0 v2) v3 (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) v2)
-    (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) v0 v1) v2) v2) le_rfl) (cluk31 v0 v2 v3 v1)
+  (identity implicationRules a).down
 
 theorem cProof_cB (a b c : PAM M) :
     J.proves (cIA (PAM M) (cIA (PAM M) a b) (cIA (PAM M) (cIA (PAM M) b c)
       (cIA (PAM M) a c))) :=
-  cProof_mp (cluk32 a c b (cIA (PAM M) (cIA (PAM M) b c) (cIA (PAM M) a c))) (cluk25 a c b b le_rfl)
+  (composition implicationRules a b c).down
 
 theorem cProof_cPeirce (a b : PAM M) :
     J.proves (cIA (PAM M) (cIA (PAM M) (cIA (PAM M) a b) a) a) :=
-  cProof_mp (cluk30 a a b) (cProof_cId a)
+  (peirce implicationRules a b).down
 
 theorem cProof_cK (a b : PAM M) : J.proves (cIA (PAM M) a (cIA (PAM M) b a)) :=
-  cProof_mp (cluk10 (cIA (PAM M) 0 b) a (cIA (PAM M) b a)) (cluk10 0 b a)
+  (k implicationRules a b).down
 
 theorem cProof_cComp {a b c : PAM M} (hab : J.proves (cIA (PAM M) a b))
     (hbc : J.proves (cIA (PAM M) b c)) : J.proves (cIA (PAM M) a c) :=
@@ -702,8 +511,7 @@ theorem cProof_cComp {a b c : PAM M} (hab : J.proves (cIA (PAM M) a b))
 theorem cProof_cSwap (a b c : PAM M) :
     J.proves (cIA (PAM M) (cIA (PAM M) a (cIA (PAM M) b c)) (cIA (PAM M) b
       (cIA (PAM M) a c))) :=
-  cProof_cComp (cProof_cB a (cIA (PAM M) b c) c)
-    (cProof_mp (cProof_cB b (cIA (PAM M) (cIA (PAM M) b c) c) (cIA (PAM M) a c)) (cluk29 b c))
+  (exchange implicationRules a b c).down
 
 theorem cProof_cB' (a b c : PAM M) :
     J.proves (cIA (PAM M) (cIA (PAM M) b c) (cIA (PAM M) (cIA (PAM M) a b)
@@ -712,18 +520,12 @@ theorem cProof_cB' (a b c : PAM M) :
 
 theorem cProof_cContr (a b : PAM M) :
     J.proves (cIA (PAM M) (cIA (PAM M) a (cIA (PAM M) a b)) (cIA (PAM M) a b)) :=
-  cProof_cComp (cProof_mp (cProof_cB (cIA (PAM M) (cIA (PAM M) a b) a) a (cIA (PAM M) a b))
-    (cProof_cPeirce a b)) (cProof_cPeirce (cIA (PAM M) a b) a)
+  (contraction implicationRules a b).down
 
 theorem cProof_cS (a b c : PAM M) :
     J.proves (cIA (PAM M) (cIA (PAM M) a (cIA (PAM M) b c)) (cIA (PAM M) (cIA (PAM M) a b)
       (cIA (PAM M) a c))) :=
-  cProof_cComp
-    (cProof_mp (cProof_cB' a (cIA (PAM M) b c) (cIA (PAM M) (cIA (PAM M) a b) (cIA (PAM M) a c)))
-      (cProof_cB' a b c))
-    (cProof_cComp (cProof_cSwap a (cIA (PAM M) a b) (cIA (PAM M) a c))
-      (cProof_mp (cProof_cB' (cIA (PAM M) a b) (cIA (PAM M) a (cIA (PAM M) a c)) (cIA (PAM M) a c))
-        (cProof_cContr a c)))
+  (s implicationRules a b c).down
 
 theorem cProof_cExFalso (x : PAM M) : J.proves (cIA (PAM M) (cFA (PAM M)) x) := by
   let T := cIA (PAM M) (cFA (PAM M)) (cFA (PAM M))
@@ -918,7 +720,7 @@ theorem cProofLP_mono {L₁ L₂ : List (PAM M)} {φ : PAM M} (hsub : ∀ x ∈ 
 /-- Double-negation introduction `x → ¬¬x`. -/
 theorem cProof_cDni (x : PAM M) :
     J.proves (cIA (PAM M) x (cIA (PAM M) (cIA (PAM M) x (cFA (PAM M))) (cFA (PAM M)))) :=
-  cluk29 x (cFA (PAM M))
+  (applyPremise implicationRules x (cFA (PAM M))).down
 
 /-! ### Conjunction combinators (`cAndA a b := ¬(a → ¬b)`) -/
 

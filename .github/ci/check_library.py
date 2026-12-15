@@ -8,17 +8,22 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from library_graph import build_times, component_report, closure, imports, import_entries, modules
+from library_graph import (build_times, component_report, closure, forbidden_packages, import_entries,
+                           imports, modules, negative_imports)
 
 ROOT = Path(__file__).resolve().parents[2]
-MACHINE_NAME = re.compile(r"Palomar|(?:ZF|PA|I[03]|Berkeley|(?<![a-z0-9])B)[-_]?[0-9]{3,}", re.IGNORECASE)
+MACHINE_NAME = re.compile(
+    r"Palomar|(?:ZF|PA|I[03]|NF(?:[-_]?CS|U)?|Berkeley|(?<![a-z0-9])B)[-_]?[0-9]{3,}",
+    re.IGNORECASE,
+)
 LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)(?:\s+\"[^\"]*\")?\)")
 
 
 def check_document_links(root):
     root = Path(root)
     documents = sorted((root / "OpenTuring").rglob("*.md"))
-    documents += [root / name for name in ("Vendor/README.md", ".github/benchmarks/README.md")
+    documents += [root / name for name in ("Vendor/README.md", ".github/benchmarks/README.md",
+                                           ".github/ci/external/README.md")
                   if (root / name).is_file()]
     missing = []
     for document in documents:
@@ -77,7 +82,32 @@ def manifest_requirements(manifest):
     return {item["name"] for item in packages}
 
 
-def caller_import_errors(root, available):
+def negative_import_errors(root, path, text, available):
+    """Lean accepts nonexistent negative targets. Require real local sources."""
+    errors = []
+    for dep in negative_imports(text):
+        package = dep.partition(".")[0]
+        if package in {"OpenTuring", "Turing"}:
+            exists = dep in available
+        else:
+            # A fixture may exclude a machine not shipped in a library-only
+            # export. Check it when present, never against cached .oleans.
+            if package in {"Challenge", "Solution", "Audit"}:
+                manifest = caller_manifest(root, path)
+                if manifest is None:
+                    continue
+                project = manifest.parent
+            else:
+                project = root / package.replace("_", "-") / "formalization"
+                if not project.is_dir():
+                    continue
+            exists = (project / (dep.replace(".", "/") + ".lean")).is_file()
+        if not exists:
+            errors.append(f"{path.relative_to(root)}: missing assert_not_imported target {dep}")
+    return errors
+
+
+def caller_import_errors(root, edges):
     """Reject stale component imports even if an old .olean still exists.
 
     This also works in source exports without Git metadata. The library's own
@@ -95,9 +125,14 @@ def caller_import_errors(root, available):
                 continue
             path = Path(directory) / name
             text = path.read_text()
-            if "Turing" not in text:
+            errors.extend(negative_import_errors(root, path, text, edges))
+            fixture = path.is_relative_to(root / ".github/tests")
+            if not fixture and "Turing" not in text:
                 continue
             imported = imports(text)
+            if fixture and "assert_not_imported" in text:
+                for dep in forbidden_packages(text, closure(edges, imported)):
+                    errors.append(f"{path.relative_to(root)}: forbidden package dependency {dep}")
             relative = path.relative_to(root)
             for dep in imported:
                 if dep == "Turing" or dep.startswith("Turing."):
@@ -119,7 +154,7 @@ def caller_import_errors(root, available):
                 elif "OpenTuring" not in declared:
                     errors.append(f"{relative}: OpenTuring is absent from {manifest.relative_to(root)}")
             for dep in dependencies:
-                if dep not in available:
+                if dep not in edges:
                     errors.append(f"{relative}: missing component {dep}")
     return errors
 
@@ -138,7 +173,10 @@ def check(root):
         if MACHINE_NAME.search(str(relative)):
             errors.append(f"Machine-specific library path: {relative}")
         if source.suffix in {".lean", ".sh"} and source.is_file():
-            for number, line in enumerate(source.read_text().splitlines(), start=1):
+            text = source.read_text()
+            if source.suffix == ".lean":
+                errors.extend(negative_import_errors(root, source, text, paths))
+            for number, line in enumerate(text.splitlines(), start=1):
                 if match := MACHINE_NAME.search(line):
                     errors.append(f"{relative}:{number}: machine-specific name {match.group()}")
     for name, deps in sorted(edges.items()):
@@ -154,7 +192,8 @@ def check(root):
             if not matches(name, rule["from"]) or matches(name, rule.get("except", [])):
                 continue
             candidates = closure(edges, deps) if rule["transitive"] else deps
-            for dep in sorted(candidates):
+            allowed = set(rule.get("allow_edges", {}).get(name, ()))
+            for dep in sorted(candidates - allowed):
                 if matches(dep, rule["forbid"]):
                     errors.append(f"{rule['name']}: {path_to(edges, name, dep)}")
     active, complete = set(), set()
@@ -173,11 +212,12 @@ def check(root):
 
     for name in sorted(edges):
         visit(name, [])
-    errors.extend(caller_import_errors(root, paths))
+    errors.extend(caller_import_errors(root, edges))
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Checked import contracts for all {len(paths)} components.")
     print("Verified caller imports of OpenTuring against maintained sources and containing Lake manifests.")
+    print("Verified project-local assert_not_imported targets against source modules.")
     print("External dependencies checked by root allowlist; Lean builds resolve their modules.")
     return edges
 

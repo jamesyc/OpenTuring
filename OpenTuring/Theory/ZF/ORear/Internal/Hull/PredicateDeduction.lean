@@ -4,8 +4,7 @@ Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
 public import OpenTuring.Theory.ZF.ORear.Internal.Hull.PredicateFormula
-public import OpenTuring.Theory.ZF.ORear.BasicSets.Collection
-public import OpenTuring.Theory.ZF.ORear.Stages.Laws
+public import OpenTuring.Theory.ZF.ORear.ToZF.Interfaces
 
 /-! Natural deduction with pure proofs, tracking variable bounds and predicate arities. -/
 

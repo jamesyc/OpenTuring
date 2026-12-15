@@ -39,7 +39,8 @@ theorem slotEntry_eq (i : Nat) : slotEntry i = Header.entry (addrDigits i) := by
   have bound : word i < 2^(width i) := Nat.mod_lt _ (Nat.pow_pos (by decide))
   change (⟨78, true, _, word i + 2^(width i) * (2^(64-width i+1)-1)⟩ : Header.State) =
     Header.entry (digits (word i) (width i))
-  simp [Header.entry,digits_length,pack_digits _ _ _ bound,pack_marks]
+  simp [Header.entry,OpenTuring.RegisterMachine.DecoderFrame.PackedDecoder.entry,
+    RegisterCore.decoder,layout,controlBits,digits_length,pack_digits _ _ _ bound,pack_marks]
 
 def siteCheck (i : Nat) : Bool :=
   let inbound := fastSeek boundary 200 (slotEntry i)

@@ -3,6 +3,7 @@ Copyright (c) 2026 Google LLC. All rights reserved.
 Released under the Apache License, Version 2.0. See OpenTuring/NOTICE.md.
 -/
 module
+public import OpenTuring.ClassicalProof.Arithmetic.Internal.GroupedFormulaStep
 public import OpenTuring.ClassicalProof.Arithmetic.Internal.Substitution
 
 /-! Relativization to the well-founded part and renaming of binders. -/
@@ -26,130 +27,39 @@ def relativizeWFStep (L : PAM M → PAM M → PAM M → Prop) (c K res : PAM M) 
   (fTagA c = 5 ∧ ∃ r₁ : PAM M, L (fArg2A c) K r₁ ∧
     res = fAllA (fArg1A c) (fImpA (fMemA (fArg1A c) K) r₁))
 
+noncomputable def relativizeWFAlgebra (M : Type*) [PAStructure M] [PAModel M] : FormulaAlgebra M where
+  childArg _ K := K
+  bottom c _ := c
+  equality c _ := c
+  membership c _ := c
+  predicate c _ := c
+  imp := fImpA
+  quantify c K r := fAllA (fArg1A c) (fImpA (fMemA (fArg1A c) K) r)
+  childArg_fun _ hK := hK
+  bottom_fun hc _ := hc
+  equality_fun hc _ := hc
+  membership_fun hc _ := hc
+  predicate_fun hc _ := hc
+  imp_fun hx hy := paFun_fImpA hx hy
+  quantify_fun hc hK hr :=
+    paFun_fAllA (paFun_fArg1A hc) (paFun_fImpA (paFun_fMemA (paFun_fArg1A hc) hK) hr)
+
+noncomputable def relativizeWFSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M :=
+  (relativizeWFAlgebra M).toSpecAs relativizeWFStep (by
+    funext L c a r
+    apply propext
+    simp only [relativizeWFStep, FormulaAlgebra.step, formulaStep, relativizeWFAlgebra,
+      or_and_right, or_assoc])
+
 theorem relativizeWFStep_mono {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c K res : PAM M}
     (hm : ∀ c' a' r', c' < c → L₁ c' a' r' → L₂ c' a' r')
-    (h : relativizeWFStep L₁ c K res) : relativizeWFStep L₂ c K res := by
-  rcases h with h03 | ⟨h4, r₁, r₂, hr₁, hr₂, rfl⟩ | ⟨h5, r₁, hr₁, rfl⟩
-  · exact Or.inl h03
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h4))
-    exact Or.inr (Or.inl ⟨h4, r₁, r₂, hm _ _ _ hlt.1 hr₁, hm _ _ _ hlt.2 hr₂, rfl⟩)
-  · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-      (fun hz ↦
-        fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-        (by simpa only [Nat.cast_ofNat] using h5))
-    exact Or.inr (Or.inr ⟨h5, r₁, hm _ _ _ hlt.2 hr₁, rfl⟩)
+    (h : relativizeWFStep L₁ c K res) : relativizeWFStep L₂ c K res :=
+  (relativizeWFSpec M).mono hm h
 
 theorem relativizeWFStep_det {L₁ L₂ : PAM M → PAM M → PAM M → Prop} {c K r₁ r₂ : PAM M}
     (hd : ∀ c' a' s₁ s₂, c' < c → L₁ c' a' s₁ → L₂ c' a' s₂ → s₁ = s₂)
-    (h1 : relativizeWFStep L₁ c K r₁) (h2 : relativizeWFStep L₂ c K r₂) : r₁ = r₂ := by
-  rcases h1 with ⟨ht1, rfl⟩ | ⟨ht1, a1, b1, ha1, hb1, rfl⟩ | ⟨ht1, a1, ha1, rfl⟩
-  · rcases h2 with ⟨_, rfl⟩ | ⟨ht2, _⟩ | ⟨ht2, _⟩
-    · rfl
-    · exact False.elim (tag03_disj' ht1 4 (by simpa only [Nat.cast_ofNat] using ht2))
-    · exact False.elim (tag03_disj' ht1 5 (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨_, a2, b2, ha2, hb2, rfl⟩ | ⟨ht2, _⟩
-    · exact False.elim (tag03_disj' ht2 4 (by simpa only [Nat.cast_ofNat] using ht1))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.1 ha1 ha2, hd _ _ _ _ hlt.2 hb1 hb2]
-    · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-  · rcases h2 with ⟨ht2, _⟩ | ⟨ht2, _⟩ | ⟨_, a2, ha2, rfl⟩
-    · exact False.elim (tag03_disj' ht2 5 (by simpa only [Nat.cast_ofNat] using ht1))
-    · exact False.elim (fTag_absurd' 5 4 (by simpa only [Nat.cast_ofNat] using ht1)
-        (by simpa only [Nat.cast_ofNat] using ht2))
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht1))
-      rw [hd _ _ _ _ hlt.2 ha1 ha2]
-
-noncomputable def relativizeWFSpec (M : Type*) [PAStructure M] [PAModel M] : TreeRecSpec M where
-  Step := relativizeWFStep
-  mono := relativizeWFStep_mono
-  det := relativizeWFStep_det
-  def3 := by
-    let fe := fun xs : Fin 3 → PAM M ↦ mBeta (xs 0) (xs 1) (xs 2)
-    have hfe : PAFunN 3 fe := paFun_mBeta (paFun_proj 0) (paFun_proj 1) (paFun_proj 2)
-    have hfc := paFun_entryC hfe
-    have hfk := paFun_entryArg hfe
-    have hfr := paFun_entryRes hfe
-    have htag := paFun_fTagA hfc
-    have ha1 := paFun_fArg1A hfc
-    have ha2 := paFun_fArg2A hfc
-    have hd03 := paDef_and
-      (paDef_or (paDef_eq htag (paFun_const 0))
-        (paDef_or (paDef_eq htag (paFun_const 1))
-          (paDef_or (paDef_eq htag (paFun_const 2)) (paDef_eq htag (paFun_const 3)))))
-      (paDef_eq hfr hfc)
-    have hd4 := paDef_and (paDef_eq htag (paFun_const 4))
-      (paDef_ex (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-          (paFun_weaken (paFun_weaken (paFun_proj 1)))
-          (paFun_weaken (paFun_weaken (paFun_proj 2)))
-          (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha1))
-          (paFun_weaken (paFun_weaken hfk)) (paFun_proj (Fin.last 3).castSucc))
-        (paDef_and
-          (paDef_treeLookup (paFun_weaken (paFun_weaken (paFun_proj 0)))
-            (paFun_weaken (paFun_weaken (paFun_proj 1)))
-            (paFun_weaken (paFun_weaken (paFun_proj 2)))
-            (paFun_weaken (paFun_weaken hfc)) (paFun_weaken (paFun_weaken ha2))
-            (paFun_weaken (paFun_weaken hfk)) (paFun_proj (Fin.last 4)))
-          (paDef_eq (paFun_weaken (paFun_weaken hfr))
-            (paFun_fImpA (paFun_proj (Fin.last 3).castSucc) (paFun_proj (Fin.last 4))))))))
-    have hd5 := paDef_and (paDef_eq htag (paFun_const 5))
-      (paDef_ex (paDef_and
-        (paDef_treeLookup (paFun_weaken (paFun_proj 0)) (paFun_weaken (paFun_proj 1))
-          (paFun_weaken (paFun_proj 2)) (paFun_weaken hfc) (paFun_weaken ha2)
-          (paFun_weaken hfk) (paFun_proj (Fin.last 3)))
-        (paDef_eq (paFun_weaken hfr)
-          (paFun_fAllA (paFun_weaken ha1)
-            (paFun_fImpA (paFun_fMemA (paFun_weaken ha1) (paFun_weaken hfk))
-              (paFun_proj (Fin.last 3)))))))
-    exact paDef_or hd03 (paDef_or hd4 hd5)
-  step_ex c K ih := by
-    rcases tag_cases_six (fTagA_lt_six c) with ht | ht | ht | ht | ht | ht
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relativizeWFStep) relativizeWFStep_mono c K c
-          (Or.inl ⟨Or.inl ht, rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relativizeWFStep) relativizeWFStep_mono c K c
-          (Or.inl ⟨Or.inr (Or.inl ht), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relativizeWFStep) relativizeWFStep_mono c K c
-          (Or.inl ⟨Or.inr (Or.inr (Or.inl ht)), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_singleton (Step := relativizeWFStep) relativizeWFStep_mono c K c
-          (Or.inl ⟨Or.inr (Or.inr (Or.inr ht)), rfl⟩)
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 4 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg1A c) hlt.1 K
-      obtain ⟨n2, a2, d2, r2, ht2, hl2⟩ := ih (fArg2A c) hlt.2 K
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend2 (Step := relativizeWFStep) relativizeWFStep_mono ht1 hl1 ht2 hl2 c K
-          (fImpA r1 r2) hlt.1 hlt.2 (fun _ l1 l2 ↦ Or.inr (Or.inl ⟨ht, r1, r2, l1, l2, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
-    · have hlt := fArg_lt_of_fTag_ne_zero (φ := c)
-        (fun hz ↦
-          fTag_absurd' 0 5 (by simpa only [Nat.cast_zero] using hz)
-          (by simpa only [Nat.cast_ofNat] using ht))
-      obtain ⟨n1, a1, d1, r1, ht1, hl1⟩ := ih (fArg2A c) hlt.2 K
-      obtain ⟨n, a, d, res, htr, hb, _⟩ :=
-        treeTrace_extend1 (Step := relativizeWFStep) relativizeWFStep_mono ht1 hl1 c K
-          (fAllA (fArg1A c) (fImpA (fMemA (fArg1A c) K) r1)) hlt.2
-          (fun _ l1 ↦ Or.inr (Or.inr ⟨ht, r1, l1, rfl⟩))
-      exact ⟨n, a, d, res, htr, hb⟩
+    (h1 : relativizeWFStep L₁ c K r₁) (h2 : relativizeWFStep L₂ c K r₂) : r₁ = r₂ :=
+  (relativizeWFSpec M).det hd h1 h2
 
 /-- Relativize all quantifiers in `φ` to `· ∈ K`. -/
 noncomputable def relativizeWFA (K φ : PAM M) : PAM M :=
@@ -184,23 +94,13 @@ theorem paFun_relativizeWFA {k : ℕ} {fK fφ : (Fin k → PAM M) → PAM M}
 
 @[simp] theorem relativizeWFA_imp (K φ ψ : PAM M) :
     relativizeWFA K (fImpA φ ψ) = fImpA (relativizeWFA K φ) (relativizeWFA K ψ) := by
-  have h := (relativizeWFSpec M).spec (fImpA φ ψ) K
-  unfold relativizeWFA
-  rcases h with ⟨ht, _⟩ | ⟨_, r1, r2, ⟨_, hr1⟩, ⟨_, hr2⟩, hr⟩ | ⟨ht, _⟩
-  · exact False.elim (tag03_disj' ht 4 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ))
-  · rw [fArg1A_imp] at hr1; rw [fArg2A_imp] at hr2; rw [hr, hr1, hr2]
-  · exact False.elim (fTag_absurd' 4 5 (by simpa only [Nat.cast_ofNat] using fTagA_imp φ ψ)
-      (by simpa only [Nat.cast_ofNat] using ht))
+  simpa only [relativizeWFA, relativizeWFSpec, FormulaAlgebra.toSpecAs_eq, relativizeWFAlgebra]
+    using! (relativizeWFAlgebra M).eval_imp K φ ψ
 
 @[simp] theorem relativizeWFA_all (K x φ : PAM M) :
     relativizeWFA K (fAllA x φ) = fAllA x (fImpA (fMemA x K) (relativizeWFA K φ)) := by
-  have h := (relativizeWFSpec M).spec (fAllA x φ) K
-  unfold relativizeWFA
-  rcases h with ⟨ht, _⟩ | ⟨ht, _⟩ | ⟨_, r1, ⟨_, hr1⟩, hr⟩
-  · exact False.elim (tag03_disj' ht 5 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ))
-  · exact False.elim (fTag_absurd' 5 4 (by simpa only [Nat.cast_ofNat] using fTagA_all x φ)
-      (by simpa only [Nat.cast_ofNat] using ht))
-  · rw [fArg2A_all] at hr1; rw [fArg1A_all] at hr; rw [hr, hr1]
+  simpa only [relativizeWFA, relativizeWFSpec, FormulaAlgebra.toSpecAs_eq, relativizeWFAlgebra, fArg1A_all]
+    using! (relativizeWFAlgebra M).eval_all K x φ
 
 theorem hasBoundA_relativizeWFA (v K φ : PAM M) :
     hasBoundA v (relativizeWFA K φ) = hasBoundA v φ := by

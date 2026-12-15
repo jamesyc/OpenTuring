@@ -81,7 +81,14 @@ theorem eval_binaryHaltingWith_iff_execute {edge : HistoryEdge} {labels : StateE
     (start : Q) (valuation : Nat → ZFSet.{0}) :
     eval memSet (binaryHaltingSentenceWith edge labels table start).formula valuation ↔
       ∃ n, OpenTuring.PartialRun.advance (OpenTuring.Machine.Binary.step table) (Zipper.blank start).project n = none :=
-  (binaryHaltingSentenceWith_congr rows (HistoryEdge.reads_flat labels table) start valuation).trans
+  (binaryHaltingSentenceWith_iff_binaryHalting rows start valuation).trans
     (eval_binaryHalting_iff_execute labels table start valuation)
+
+/-- Execution semantics for the default compact blank-tape sentence. -/
+theorem eval_binaryHaltingSentence_iff_execute (labels : StateEncoding Q) (table : Transition Q)
+    (start : Q) (valuation : Nat → ZFSet.{0}) :
+    eval memSet (binaryHaltingSentence labels table start).formula valuation ↔
+      ∃ n, OpenTuring.PartialRun.advance (OpenTuring.Machine.Binary.step table) (Zipper.blank start).project n = none :=
+  eval_binaryHaltingWith_iff_execute (HistoryEdge.reads_flat labels table) start valuation
 
 end OpenTuring.SetTheory.Standard
